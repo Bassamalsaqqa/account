@@ -1,0 +1,1506 @@
+{
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "visibility": {
+    "sale__ar__1363x936": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1366x768": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1440x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1250x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1251x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1260x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1261x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1280x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1320x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__ar__1321x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "purchase__ar__1363x936": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1366x768": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1440x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1250x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1251x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1260x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1261x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1280x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1320x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__ar__1321x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "sale__en__1363x936": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1366x768": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1440x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1250x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1251x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1260x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1261x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1280x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1320x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "sale__en__1321x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ]
+    },
+    "purchase__en__1363x936": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1366x768": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1440x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1250x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1251x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1260x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1261x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1280x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1320x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    },
+    "purchase__en__1321x900": {
+      "[data-document-row]": [
+        true,
+        true,
+        true
+      ],
+      ".line-unit select": [
+        true,
+        true,
+        true
+      ],
+      ".line-quantity input": [
+        true,
+        true,
+        true
+      ],
+      ".line-price input": [
+        true,
+        true,
+        true
+      ],
+      ".line-total bdi": [
+        true,
+        true,
+        true
+      ],
+      "#settlement-amount,#purchase-settlement-amount": [
+        true
+      ],
+      ".settlement-balance": [
+        true
+      ],
+      "[data-mobile-confirm]": [
+        true
+      ],
+      "#purchase-confirm-hint": [
+        true
+      ]
+    }
+  },
+  "exceptions": []
+}

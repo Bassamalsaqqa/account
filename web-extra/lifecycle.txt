@@ -1,0 +1,47 @@
+login__ar__1363x936 0 0
+DRAFT ar location-initial true
+draft-party__ar__1363x936 0 0
+draft-item__ar__1363x936 0 0
+DRAFT ar exit beforeunload
+DRAFT ar retained 25.00
+saved-draft__ar__1363x936 0 0
+DRAFT ar resumed 25.00
+resumed-draft__ar__1363x936 0 0
+DRAFT ar location-resumed true
+discard-trigger__ar__320x720 0 0
+discard-trigger__ar__360x800 0 0
+discard-trigger__ar__390x844 0 0
+discard-trigger__ar__393x852 0 0
+discard-trigger__ar__768x1024 0 0
+discard-trigger__ar__1024x768 0 0
+discard-trigger__ar__1363x936 0 0
+discard-trigger__ar__1366x768 0 0
+discard-trigger__ar__1440x900 0 0
+DRAFT ar cancel confirm
+DRAFT ar cancelled true
+DRAFT ar confirm confirm
+DRAFT ar returned true
+DRAFT ar discarded-status 404
+DRAFT en location-initial true
+draft-party__en__1363x936 0 0
+draft-item__en__1363x936 0 0
+DRAFT en exit beforeunload
+DRAFT en retained 25.00
+saved-draft__en__1363x936 0 0
+DRAFT en resumed 25.00
+resumed-draft__en__1363x936 0 0
+DRAFT en location-resumed true
+discard-trigger__en__320x720 0 0
+discard-trigger__en__360x800 0 0
+discard-trigger__en__390x844 0 0
+discard-trigger__en__393x852 0 0
+discard-trigger__en__768x1024 0 0
+discard-trigger__en__1024x768 0 0
+discard-trigger__en__1363x936 0 0
+discard-trigger__en__1366x768 0 0
+discard-trigger__en__1440x900 0 0
+DRAFT en cancel confirm
+DRAFT en cancelled true
+DRAFT en confirm confirm
+DRAFT en returned true
+DRAFT en discarded-status 404

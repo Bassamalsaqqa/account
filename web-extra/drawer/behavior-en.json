@@ -1,0 +1,59 @@
+{
+  "lang": "en",
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "checks": [
+    {
+      "width": 320,
+      "focus": true,
+      "closed": true
+    },
+    {
+      "width": 360,
+      "focus": true,
+      "closed": true
+    },
+    {
+      "width": 390,
+      "focus": true,
+      "closed": true
+    },
+    {
+      "width": 393,
+      "focus": true,
+      "closed": true
+    }
+  ],
+  "scrim": {
+    "cover": 49,
+    "nav": 46
+  },
+  "fallback": true,
+  "sheet": {
+    "open": true,
+    "role": "dialog",
+    "focus": "BUTTON",
+    "within": true,
+    "inert": false
+  },
+  "desktop": {
+    "open": true,
+    "role": "group",
+    "focus": "SUMMARY",
+    "within": true,
+    "inert": false
+  },
+  "escaped": {
+    "open": false,
+    "role": "group",
+    "focus": "SUMMARY",
+    "within": true,
+    "inert": false
+  },
+  "restored": {
+    "open": false,
+    "role": "group",
+    "focus": "SUMMARY",
+    "within": true,
+    "inert": false
+  }
+}

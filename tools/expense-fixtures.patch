@@ -1,0 +1,78 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,8 +376,75 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        // Optional expense QA authorization actors. Disposable ReleaseUi session only.
++        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! preg_match('/^accounting_p8_tmp_[a-f0-9]{12}$/D', \Illuminate\Support\Facades\DB::connection()->getDatabaseName())
++            || is_link($credentialFile) || (fileperms($credentialFile) & 0777) !== 0600) {
++            throw new RuntimeException('Private disposable expense fixtures required.');
++        }
++        $private = json_decode($credData, true, JSON_THROW_ON_ERROR);
++        $makeExpenseActor = static function (string $prefix) use ($email): array {
++            $secret = 'ExpQa!'.bin2hex(random_bytes(16));
++            $actor = new User([
++                'name' => ucfirst($prefix).' Tester',
++                'email' => $prefix.'.'.$email,
++                'password' => Hash::make($secret),
++                'locale' => 'ar',
++            ]);
++            $actor->email_verified_at = now()->toDateTimeString();
++            $actor->save();
++
++            return [$actor, $secret];
++        };
++        [$restricted, $restrictedSecret] = $makeExpenseActor('exprestricted');
++        \App\Models\CompanyUser::create([
++            'company_id' => $company->id, 'user_id' => $restricted->id,
++            'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now(),
++        ]);
++        setPermissionsTeamId($company->id);
++        $restricted->givePermissionTo(['sales.invoice.view']);
++        $restricted->forceFill(['last_active_company_id' => $company->id])->save();
++
++        [$viewer, $viewerSecret] = $makeExpenseActor('expviewer');
++        \App\Models\CompanyUser::create([
++            'company_id' => $company->id, 'user_id' => $viewer->id,
++            'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now(),
++        ]);
++        setPermissionsTeamId($company->id);
++        $viewer->givePermissionTo(['money.expense.view']);
++        $viewer->forceFill(['last_active_company_id' => $company->id])->save();
++
++        [$foreignOwner, $foreignSecret] = $makeExpenseActor('expforeign');
++        $context->clear();
++        $foreignCompany = app(CreateCompanyAction::class)->execute($foreignOwner, [
++            'name_ar' => 'شركة أخرى للاختبار',
++            'name_en' => 'Other Test Trading',
++            'base_currency_code' => 'ILS',
++        ]);
++        $foreignOwner->forceFill(['last_active_company_id' => $foreignCompany->id])->save();
++        $context->setCompany($company, $user);
++        setPermissionsTeamId($company->id);
++        auth()->setUser($user);
++
++        $private['expense_qa'] = [
++            'restricted' => ['email' => $restricted->email, 'secret' => $restrictedSecret],
++            'viewer' => ['email' => $viewer->email, 'secret' => $viewerSecret],
++            'foreign_owner' => ['email' => $foreignOwner->email, 'secret' => $foreignSecret],
++        ];
++        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
++            throw new RuntimeException('Private expense fixture write failed.');
++        }
++        chmod($credentialFile, 0600);
++
+         return [
+             'user_email' => $email,
++            'expense_qa' => [
++                'restricted_email' => $restricted->email,
++                'viewer_email' => $viewer->email,
++                'foreign_owner_email' => $foreignOwner->email,
++                'other_company_public_id' => $foreignCompany->public_id,
++            ],
+             'customer' => ['public_id' => $customer->public_id],
+             'product' => ['public_id' => $product->public_id],
+             'account' => ['public_id' => $cashAccount->public_id],

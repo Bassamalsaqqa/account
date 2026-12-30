@@ -1,0 +1,58 @@
+[
+  {
+    "frame": "frames/numeric-ar-dark-edit.png",
+    "selectionRgb": [
+      148,
+      185,
+      216
+    ],
+    "textRgb": [
+      16,
+      36,
+      64
+    ],
+    "ratio": 7.56
+  },
+  {
+    "frame": "frames/numeric-ar-light-edit.png",
+    "selectionRgb": [
+      84,
+      106,
+      118
+    ],
+    "textRgb": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 5.68
+  },
+  {
+    "frame": "frames/numeric-en-dark-edit.png",
+    "selectionRgb": [
+      148,
+      185,
+      216
+    ],
+    "textRgb": [
+      16,
+      36,
+      64
+    ],
+    "ratio": 7.56
+  },
+  {
+    "frame": "frames/numeric-en-light-edit.png",
+    "selectionRgb": [
+      84,
+      106,
+      118
+    ],
+    "textRgb": [
+      255,
+      255,
+      255
+    ],
+    "ratio": 5.68
+  }
+]

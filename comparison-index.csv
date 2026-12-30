@@ -1,0 +1,1114 @@
+set,frame,reported_state,reported_pixels_different,reported_pixels_total,reference_in_archive,candidate_in_archive,independent_pixel_recount
+assessed-web,actions__ar__320x720.png,changed,89445,230400,expected/actions__ar__320x720.png,assessed-web/actual/actions__ar__320x720.png,MATCHED
+assessed-web,actions__ar__360x800.png,changed,131063,288000,expected/actions__ar__360x800.png,assessed-web/actual/actions__ar__360x800.png,MATCHED
+assessed-web,actions__ar__390x844.png,changed,147500,329160,expected/actions__ar__390x844.png,assessed-web/actual/actions__ar__390x844.png,MATCHED
+assessed-web,actions__ar__393x852.png,changed,151469,334836,expected/actions__ar__393x852.png,assessed-web/actual/actions__ar__393x852.png,MATCHED
+assessed-web,actions__en__320x720.png,changed,91411,230400,expected/actions__en__320x720.png,assessed-web/actual/actions__en__320x720.png,MATCHED
+assessed-web,actions__en__360x800.png,changed,128379,288000,expected/actions__en__360x800.png,assessed-web/actual/actions__en__360x800.png,MATCHED
+assessed-web,actions__en__390x844.png,changed,154350,329160,expected/actions__en__390x844.png,assessed-web/actual/actions__en__390x844.png,MATCHED
+assessed-web,actions__en__393x852.png,changed,158401,334836,expected/actions__en__393x852.png,assessed-web/actual/actions__en__393x852.png,MATCHED
+assessed-web,customer__ar__1024x768.png,changed,447719,786432,expected/customer__ar__1024x768.png,assessed-web/actual/customer__ar__1024x768.png,MATCHED
+assessed-web,customer__ar__1363x936.png,changed,579821,1275768,expected/customer__ar__1363x936.png,assessed-web/actual/customer__ar__1363x936.png,MATCHED
+assessed-web,customer__ar__1366x768.png,changed,573314,1049088,expected/customer__ar__1366x768.png,assessed-web/actual/customer__ar__1366x768.png,MATCHED
+assessed-web,customer__ar__1440x900.png,changed,612255,1296000,expected/customer__ar__1440x900.png,assessed-web/actual/customer__ar__1440x900.png,MATCHED
+assessed-web,customer__ar__320x720.png,changed,132365,230400,expected/customer__ar__320x720.png,assessed-web/actual/customer__ar__320x720.png,MATCHED
+assessed-web,customer__ar__360x800.png,changed,169654,288000,expected/customer__ar__360x800.png,assessed-web/actual/customer__ar__360x800.png,MATCHED
+assessed-web,customer__ar__390x844.png,changed,215700,329160,expected/customer__ar__390x844.png,assessed-web/actual/customer__ar__390x844.png,MATCHED
+assessed-web,customer__ar__393x852.png,changed,220102,334836,expected/customer__ar__393x852.png,assessed-web/actual/customer__ar__393x852.png,MATCHED
+assessed-web,customer__ar__768x1024.png,changed,395713,786432,expected/customer__ar__768x1024.png,assessed-web/actual/customer__ar__768x1024.png,MATCHED
+assessed-web,customer__en__1024x768.png,changed,442137,786432,expected/customer__en__1024x768.png,assessed-web/actual/customer__en__1024x768.png,MATCHED
+assessed-web,customer__en__1363x936.png,changed,543069,1275768,expected/customer__en__1363x936.png,assessed-web/actual/customer__en__1363x936.png,MATCHED
+assessed-web,customer__en__1366x768.png,changed,540759,1049088,expected/customer__en__1366x768.png,assessed-web/actual/customer__en__1366x768.png,MATCHED
+assessed-web,customer__en__1440x900.png,changed,574224,1296000,expected/customer__en__1440x900.png,assessed-web/actual/customer__en__1440x900.png,MATCHED
+assessed-web,customer__en__320x720.png,changed,136059,230400,expected/customer__en__320x720.png,assessed-web/actual/customer__en__320x720.png,MATCHED
+assessed-web,customer__en__360x800.png,changed,167965,288000,expected/customer__en__360x800.png,assessed-web/actual/customer__en__360x800.png,MATCHED
+assessed-web,customer__en__390x844.png,changed,196487,329160,expected/customer__en__390x844.png,assessed-web/actual/customer__en__390x844.png,MATCHED
+assessed-web,customer__en__393x852.png,changed,200793,334836,expected/customer__en__393x852.png,assessed-web/actual/customer__en__393x852.png,MATCHED
+assessed-web,customer__en__768x1024.png,changed,383173,786432,expected/customer__en__768x1024.png,assessed-web/actual/customer__en__768x1024.png,MATCHED
+assessed-web,customers__ar__1024x768.png,changed,433677,786432,expected/customers__ar__1024x768.png,assessed-web/actual/customers__ar__1024x768.png,MATCHED
+assessed-web,customers__ar__1363x936.png,changed,721998,1275768,expected/customers__ar__1363x936.png,assessed-web/actual/customers__ar__1363x936.png,MATCHED
+assessed-web,customers__ar__1366x768.png,changed,538394,1049088,expected/customers__ar__1366x768.png,assessed-web/actual/customers__ar__1366x768.png,MATCHED
+assessed-web,customers__ar__1440x900.png,changed,722786,1296000,expected/customers__ar__1440x900.png,assessed-web/actual/customers__ar__1440x900.png,MATCHED
+assessed-web,customers__ar__320x720.png,changed,94079,230400,expected/customers__ar__320x720.png,assessed-web/actual/customers__ar__320x720.png,MATCHED
+assessed-web,customers__ar__360x800.png,changed,129850,288000,expected/customers__ar__360x800.png,assessed-web/actual/customers__ar__360x800.png,MATCHED
+assessed-web,customers__ar__390x844.png,changed,161545,329160,expected/customers__ar__390x844.png,assessed-web/actual/customers__ar__390x844.png,MATCHED
+assessed-web,customers__ar__393x852.png,changed,165502,334836,expected/customers__ar__393x852.png,assessed-web/actual/customers__ar__393x852.png,MATCHED
+assessed-web,customers__ar__768x1024.png,changed,476927,786432,expected/customers__ar__768x1024.png,assessed-web/actual/customers__ar__768x1024.png,MATCHED
+assessed-web,customers__en__1024x768.png,changed,440851,786432,expected/customers__en__1024x768.png,assessed-web/actual/customers__en__1024x768.png,MATCHED
+assessed-web,customers__en__1363x936.png,changed,707216,1275768,expected/customers__en__1363x936.png,assessed-web/actual/customers__en__1363x936.png,MATCHED
+assessed-web,customers__en__1366x768.png,changed,527757,1049088,expected/customers__en__1366x768.png,assessed-web/actual/customers__en__1366x768.png,MATCHED
+assessed-web,customers__en__1440x900.png,changed,707906,1296000,expected/customers__en__1440x900.png,assessed-web/actual/customers__en__1440x900.png,MATCHED
+assessed-web,customers__en__320x720.png,changed,90820,230400,expected/customers__en__320x720.png,assessed-web/actual/customers__en__320x720.png,MATCHED
+assessed-web,customers__en__360x800.png,changed,116704,288000,expected/customers__en__360x800.png,assessed-web/actual/customers__en__360x800.png,MATCHED
+assessed-web,customers__en__390x844.png,changed,144051,329160,expected/customers__en__390x844.png,assessed-web/actual/customers__en__390x844.png,MATCHED
+assessed-web,customers__en__393x852.png,changed,147914,334836,expected/customers__en__393x852.png,assessed-web/actual/customers__en__393x852.png,MATCHED
+assessed-web,customers__en__768x1024.png,changed,507460,786432,expected/customers__en__768x1024.png,assessed-web/actual/customers__en__768x1024.png,MATCHED
+assessed-web,drawer__ar__320x720.png,changed,93450,230400,expected/drawer__ar__320x720.png,assessed-web/actual/drawer__ar__320x720.png,MATCHED
+assessed-web,drawer__ar__360x800.png,changed,110140,288000,expected/drawer__ar__360x800.png,assessed-web/actual/drawer__ar__360x800.png,MATCHED
+assessed-web,drawer__ar__390x844.png,changed,135939,329160,expected/drawer__ar__390x844.png,assessed-web/actual/drawer__ar__390x844.png,MATCHED
+assessed-web,drawer__ar__393x852.png,changed,139511,334836,expected/drawer__ar__393x852.png,assessed-web/actual/drawer__ar__393x852.png,MATCHED
+assessed-web,drawer__en__320x720.png,changed,97778,230400,expected/drawer__en__320x720.png,assessed-web/actual/drawer__en__320x720.png,MATCHED
+assessed-web,drawer__en__360x800.png,changed,115145,288000,expected/drawer__en__360x800.png,assessed-web/actual/drawer__en__360x800.png,MATCHED
+assessed-web,drawer__en__390x844.png,changed,140883,329160,expected/drawer__en__390x844.png,assessed-web/actual/drawer__en__390x844.png,MATCHED
+assessed-web,drawer__en__393x852.png,changed,144745,334836,expected/drawer__en__393x852.png,assessed-web/actual/drawer__en__393x852.png,MATCHED
+assessed-web,expense-form__ar__1024x768.png,changed,667006,786432,expected/expense-form__ar__1024x768.png,assessed-web/actual/expense-form__ar__1024x768.png,MATCHED
+assessed-web,expense-form__ar__1363x936.png,changed,1215399,1275768,expected/expense-form__ar__1363x936.png,assessed-web/actual/expense-form__ar__1363x936.png,MATCHED
+assessed-web,expense-form__ar__1366x768.png,changed,971669,1049088,expected/expense-form__ar__1366x768.png,assessed-web/actual/expense-form__ar__1366x768.png,MATCHED
+assessed-web,expense-form__ar__1440x900.png,changed,1254737,1296000,expected/expense-form__ar__1440x900.png,assessed-web/actual/expense-form__ar__1440x900.png,MATCHED
+assessed-web,expense-form__ar__320x720.png,changed,203513,230400,expected/expense-form__ar__320x720.png,assessed-web/actual/expense-form__ar__320x720.png,MATCHED
+assessed-web,expense-form__ar__360x800.png,changed,226044,288000,expected/expense-form__ar__360x800.png,assessed-web/actual/expense-form__ar__360x800.png,MATCHED
+assessed-web,expense-form__ar__390x844.png,changed,296479,329160,expected/expense-form__ar__390x844.png,assessed-web/actual/expense-form__ar__390x844.png,MATCHED
+assessed-web,expense-form__ar__393x852.png,changed,292676,334836,expected/expense-form__ar__393x852.png,assessed-web/actual/expense-form__ar__393x852.png,MATCHED
+assessed-web,expense-form__ar__768x1024.png,changed,696408,786432,expected/expense-form__ar__768x1024.png,assessed-web/actual/expense-form__ar__768x1024.png,MATCHED
+assessed-web,expense-form__en__1024x768.png,changed,666634,786432,expected/expense-form__en__1024x768.png,assessed-web/actual/expense-form__en__1024x768.png,MATCHED
+assessed-web,expense-form__en__1363x936.png,changed,1202485,1275768,expected/expense-form__en__1363x936.png,assessed-web/actual/expense-form__en__1363x936.png,MATCHED
+assessed-web,expense-form__en__1366x768.png,changed,960954,1049088,expected/expense-form__en__1366x768.png,assessed-web/actual/expense-form__en__1366x768.png,MATCHED
+assessed-web,expense-form__en__1440x900.png,changed,1242056,1296000,expected/expense-form__en__1440x900.png,assessed-web/actual/expense-form__en__1440x900.png,MATCHED
+assessed-web,expense-form__en__320x720.png,changed,202770,230400,expected/expense-form__en__320x720.png,assessed-web/actual/expense-form__en__320x720.png,MATCHED
+assessed-web,expense-form__en__360x800.png,changed,255439,288000,expected/expense-form__en__360x800.png,assessed-web/actual/expense-form__en__360x800.png,MATCHED
+assessed-web,expense-form__en__390x844.png,changed,285100,329160,expected/expense-form__en__390x844.png,assessed-web/actual/expense-form__en__390x844.png,MATCHED
+assessed-web,expense-form__en__393x852.png,changed,298963,334836,expected/expense-form__en__393x852.png,assessed-web/actual/expense-form__en__393x852.png,MATCHED
+assessed-web,expense-form__en__768x1024.png,changed,687554,786432,expected/expense-form__en__768x1024.png,assessed-web/actual/expense-form__en__768x1024.png,MATCHED
+assessed-web,expenses__ar__1024x768.png,changed,264441,786432,expected/expenses__ar__1024x768.png,assessed-web/actual/expenses__ar__1024x768.png,MATCHED
+assessed-web,expenses__ar__1363x936.png,changed,368268,1275768,expected/expenses__ar__1363x936.png,assessed-web/actual/expenses__ar__1363x936.png,MATCHED
+assessed-web,expenses__ar__1366x768.png,changed,361177,1049088,expected/expenses__ar__1366x768.png,assessed-web/actual/expenses__ar__1366x768.png,MATCHED
+assessed-web,expenses__ar__1440x900.png,changed,386621,1296000,expected/expenses__ar__1440x900.png,assessed-web/actual/expenses__ar__1440x900.png,MATCHED
+assessed-web,expenses__ar__320x720.png,changed,127803,230400,expected/expenses__ar__320x720.png,assessed-web/actual/expenses__ar__320x720.png,MATCHED
+assessed-web,expenses__ar__360x800.png,changed,128344,288000,expected/expenses__ar__360x800.png,assessed-web/actual/expenses__ar__360x800.png,MATCHED
+assessed-web,expenses__ar__390x844.png,changed,131598,329160,expected/expenses__ar__390x844.png,assessed-web/actual/expenses__ar__390x844.png,MATCHED
+assessed-web,expenses__ar__393x852.png,changed,132391,334836,expected/expenses__ar__393x852.png,assessed-web/actual/expenses__ar__393x852.png,MATCHED
+assessed-web,expenses__ar__768x1024.png,changed,264779,786432,expected/expenses__ar__768x1024.png,assessed-web/actual/expenses__ar__768x1024.png,MATCHED
+assessed-web,expenses__en__1024x768.png,changed,266786,786432,expected/expenses__en__1024x768.png,assessed-web/actual/expenses__en__1024x768.png,MATCHED
+assessed-web,expenses__en__1363x936.png,changed,350620,1275768,expected/expenses__en__1363x936.png,assessed-web/actual/expenses__en__1363x936.png,MATCHED
+assessed-web,expenses__en__1366x768.png,changed,347795,1049088,expected/expenses__en__1366x768.png,assessed-web/actual/expenses__en__1366x768.png,MATCHED
+assessed-web,expenses__en__1440x900.png,changed,369005,1296000,expected/expenses__en__1440x900.png,assessed-web/actual/expenses__en__1440x900.png,MATCHED
+assessed-web,expenses__en__320x720.png,changed,140364,230400,expected/expenses__en__320x720.png,assessed-web/actual/expenses__en__320x720.png,MATCHED
+assessed-web,expenses__en__360x800.png,changed,137622,288000,expected/expenses__en__360x800.png,assessed-web/actual/expenses__en__360x800.png,MATCHED
+assessed-web,expenses__en__390x844.png,changed,134403,329160,expected/expenses__en__390x844.png,assessed-web/actual/expenses__en__390x844.png,MATCHED
+assessed-web,expenses__en__393x852.png,changed,135241,334836,expected/expenses__en__393x852.png,assessed-web/actual/expenses__en__393x852.png,MATCHED
+assessed-web,expenses__en__768x1024.png,changed,284099,786432,expected/expenses__en__768x1024.png,assessed-web/actual/expenses__en__768x1024.png,MATCHED
+assessed-web,fields__ar__1024x768.png,changed,488251,786432,expected/fields__ar__1024x768.png,assessed-web/actual/fields__ar__1024x768.png,MATCHED
+assessed-web,fields__ar__1363x936.png,changed,749712,1275768,expected/fields__ar__1363x936.png,assessed-web/actual/fields__ar__1363x936.png,MATCHED
+assessed-web,fields__ar__1366x768.png,changed,584360,1049088,expected/fields__ar__1366x768.png,assessed-web/actual/fields__ar__1366x768.png,MATCHED
+assessed-web,fields__ar__1440x900.png,changed,747557,1296000,expected/fields__ar__1440x900.png,assessed-web/actual/fields__ar__1440x900.png,MATCHED
+assessed-web,fields__ar__320x720.png,changed,144844,230400,expected/fields__ar__320x720.png,assessed-web/actual/fields__ar__320x720.png,MATCHED
+assessed-web,fields__ar__360x800.png,changed,191027,288000,expected/fields__ar__360x800.png,assessed-web/actual/fields__ar__360x800.png,MATCHED
+assessed-web,fields__ar__390x844.png,changed,216208,329160,expected/fields__ar__390x844.png,assessed-web/actual/fields__ar__390x844.png,MATCHED
+assessed-web,fields__ar__393x852.png,changed,220877,334836,expected/fields__ar__393x852.png,assessed-web/actual/fields__ar__393x852.png,MATCHED
+assessed-web,fields__ar__768x1024.png,changed,507529,786432,expected/fields__ar__768x1024.png,assessed-web/actual/fields__ar__768x1024.png,MATCHED
+assessed-web,fields__en__1024x768.png,changed,489826,786432,expected/fields__en__1024x768.png,assessed-web/actual/fields__en__1024x768.png,MATCHED
+assessed-web,fields__en__1363x936.png,changed,730949,1275768,expected/fields__en__1363x936.png,assessed-web/actual/fields__en__1363x936.png,MATCHED
+assessed-web,fields__en__1366x768.png,changed,569792,1049088,expected/fields__en__1366x768.png,assessed-web/actual/fields__en__1366x768.png,MATCHED
+assessed-web,fields__en__1440x900.png,changed,728121,1296000,expected/fields__en__1440x900.png,assessed-web/actual/fields__en__1440x900.png,MATCHED
+assessed-web,fields__en__320x720.png,changed,145604,230400,expected/fields__en__320x720.png,assessed-web/actual/fields__en__320x720.png,MATCHED
+assessed-web,fields__en__360x800.png,changed,191553,288000,expected/fields__en__360x800.png,assessed-web/actual/fields__en__360x800.png,MATCHED
+assessed-web,fields__en__390x844.png,changed,216996,329160,expected/fields__en__390x844.png,assessed-web/actual/fields__en__390x844.png,MATCHED
+assessed-web,fields__en__393x852.png,changed,221674,334836,expected/fields__en__393x852.png,assessed-web/actual/fields__en__393x852.png,MATCHED
+assessed-web,fields__en__768x1024.png,changed,521370,786432,expected/fields__en__768x1024.png,assessed-web/actual/fields__en__768x1024.png,MATCHED
+assessed-web,form-error__ar__1024x768.png,changed,609213,786432,expected/form-error__ar__1024x768.png,assessed-web/actual/form-error__ar__1024x768.png,MATCHED
+assessed-web,form-error__ar__1363x936.png,changed,854746,1275768,expected/form-error__ar__1363x936.png,assessed-web/actual/form-error__ar__1363x936.png,MATCHED
+assessed-web,form-error__ar__1366x768.png,changed,727400,1049088,expected/form-error__ar__1366x768.png,assessed-web/actual/form-error__ar__1366x768.png,MATCHED
+assessed-web,form-error__ar__1440x900.png,changed,873258,1296000,expected/form-error__ar__1440x900.png,assessed-web/actual/form-error__ar__1440x900.png,MATCHED
+assessed-web,form-error__ar__320x720.png,changed,117892,230400,expected/form-error__ar__320x720.png,assessed-web/actual/form-error__ar__320x720.png,MATCHED
+assessed-web,form-error__ar__360x800.png,changed,149179,288000,expected/form-error__ar__360x800.png,assessed-web/actual/form-error__ar__360x800.png,MATCHED
+assessed-web,form-error__ar__390x844.png,changed,167832,329160,expected/form-error__ar__390x844.png,assessed-web/actual/form-error__ar__390x844.png,MATCHED
+assessed-web,form-error__ar__393x852.png,changed,171577,334836,expected/form-error__ar__393x852.png,assessed-web/actual/form-error__ar__393x852.png,MATCHED
+assessed-web,form-error__ar__768x1024.png,changed,585289,786432,expected/form-error__ar__768x1024.png,assessed-web/actual/form-error__ar__768x1024.png,MATCHED
+assessed-web,form-error__en__1024x768.png,changed,606594,786432,expected/form-error__en__1024x768.png,assessed-web/actual/form-error__en__1024x768.png,MATCHED
+assessed-web,form-error__en__1363x936.png,changed,844879,1275768,expected/form-error__en__1363x936.png,assessed-web/actual/form-error__en__1363x936.png,MATCHED
+assessed-web,form-error__en__1366x768.png,changed,718113,1049088,expected/form-error__en__1366x768.png,assessed-web/actual/form-error__en__1366x768.png,MATCHED
+assessed-web,form-error__en__1440x900.png,changed,863909,1296000,expected/form-error__en__1440x900.png,assessed-web/actual/form-error__en__1440x900.png,MATCHED
+assessed-web,form-error__en__320x720.png,changed,129575,230400,expected/form-error__en__320x720.png,assessed-web/actual/form-error__en__320x720.png,MATCHED
+assessed-web,form-error__en__360x800.png,changed,145417,288000,expected/form-error__en__360x800.png,assessed-web/actual/form-error__en__360x800.png,MATCHED
+assessed-web,form-error__en__390x844.png,changed,167670,329160,expected/form-error__en__390x844.png,assessed-web/actual/form-error__en__390x844.png,MATCHED
+assessed-web,form-error__en__393x852.png,changed,171368,334836,expected/form-error__en__393x852.png,assessed-web/actual/form-error__en__393x852.png,MATCHED
+assessed-web,form-error__en__768x1024.png,changed,609282,786432,expected/form-error__en__768x1024.png,assessed-web/actual/form-error__en__768x1024.png,MATCHED
+assessed-web,home__ar__1024x768.png,changed,537284,786432,expected/home__ar__1024x768.png,assessed-web/actual/home__ar__1024x768.png,MATCHED
+assessed-web,home__ar__1363x936.png,changed,781738,1275768,expected/home__ar__1363x936.png,assessed-web/actual/home__ar__1363x936.png,MATCHED
+assessed-web,home__ar__1366x768.png,changed,629339,1049088,expected/home__ar__1366x768.png,assessed-web/actual/home__ar__1366x768.png,MATCHED
+assessed-web,home__ar__1440x900.png,changed,809012,1296000,expected/home__ar__1440x900.png,assessed-web/actual/home__ar__1440x900.png,MATCHED
+assessed-web,home__ar__320x720.png,changed,150340,230400,expected/home__ar__320x720.png,assessed-web/actual/home__ar__320x720.png,MATCHED
+assessed-web,home__ar__360x800.png,changed,177396,288000,expected/home__ar__360x800.png,assessed-web/actual/home__ar__360x800.png,MATCHED
+assessed-web,home__ar__390x844.png,changed,200608,329160,expected/home__ar__390x844.png,assessed-web/actual/home__ar__390x844.png,MATCHED
+assessed-web,home__ar__393x852.png,changed,203608,334836,expected/home__ar__393x852.png,assessed-web/actual/home__ar__393x852.png,MATCHED
+assessed-web,home__ar__768x1024.png,changed,541725,786432,expected/home__ar__768x1024.png,assessed-web/actual/home__ar__768x1024.png,MATCHED
+assessed-web,home__en__1024x768.png,changed,558801,786432,expected/home__en__1024x768.png,assessed-web/actual/home__en__1024x768.png,MATCHED
+assessed-web,home__en__1363x936.png,changed,786134,1275768,expected/home__en__1363x936.png,assessed-web/actual/home__en__1363x936.png,MATCHED
+assessed-web,home__en__1366x768.png,changed,633631,1049088,expected/home__en__1366x768.png,assessed-web/actual/home__en__1366x768.png,MATCHED
+assessed-web,home__en__1440x900.png,changed,810933,1296000,expected/home__en__1440x900.png,assessed-web/actual/home__en__1440x900.png,MATCHED
+assessed-web,home__en__320x720.png,changed,152004,230400,expected/home__en__320x720.png,assessed-web/actual/home__en__320x720.png,MATCHED
+assessed-web,home__en__360x800.png,changed,189575,288000,expected/home__en__360x800.png,assessed-web/actual/home__en__360x800.png,MATCHED
+assessed-web,home__en__390x844.png,changed,203185,329160,expected/home__en__390x844.png,assessed-web/actual/home__en__390x844.png,MATCHED
+assessed-web,home__en__393x852.png,changed,206440,334836,expected/home__en__393x852.png,assessed-web/actual/home__en__393x852.png,MATCHED
+assessed-web,home__en__768x1024.png,changed,542867,786432,expected/home__en__768x1024.png,assessed-web/actual/home__en__768x1024.png,MATCHED
+assessed-web,money__ar__1024x768.png,changed,533648,786432,expected/money__ar__1024x768.png,assessed-web/actual/money__ar__1024x768.png,MATCHED
+assessed-web,money__ar__1363x936.png,changed,826369,1275768,expected/money__ar__1363x936.png,assessed-web/actual/money__ar__1363x936.png,MATCHED
+assessed-web,money__ar__1366x768.png,changed,643029,1049088,expected/money__ar__1366x768.png,assessed-web/actual/money__ar__1366x768.png,MATCHED
+assessed-web,money__ar__1440x900.png,changed,834181,1296000,expected/money__ar__1440x900.png,assessed-web/actual/money__ar__1440x900.png,MATCHED
+assessed-web,money__ar__320x720.png,changed,127401,230400,expected/money__ar__320x720.png,assessed-web/actual/money__ar__320x720.png,MATCHED
+assessed-web,money__ar__360x800.png,changed,167989,288000,expected/money__ar__360x800.png,assessed-web/actual/money__ar__360x800.png,MATCHED
+assessed-web,money__ar__390x844.png,changed,185538,329160,expected/money__ar__390x844.png,assessed-web/actual/money__ar__390x844.png,MATCHED
+assessed-web,money__ar__393x852.png,changed,189603,334836,expected/money__ar__393x852.png,assessed-web/actual/money__ar__393x852.png,MATCHED
+assessed-web,money__ar__768x1024.png,changed,555973,786432,expected/money__ar__768x1024.png,assessed-web/actual/money__ar__768x1024.png,MATCHED
+assessed-web,money__en__1024x768.png,changed,540077,786432,expected/money__en__1024x768.png,assessed-web/actual/money__en__1024x768.png,MATCHED
+assessed-web,money__en__1363x936.png,changed,810200,1275768,expected/money__en__1363x936.png,assessed-web/actual/money__en__1363x936.png,MATCHED
+assessed-web,money__en__1366x768.png,changed,631234,1049088,expected/money__en__1366x768.png,assessed-web/actual/money__en__1366x768.png,MATCHED
+assessed-web,money__en__1440x900.png,changed,818237,1296000,expected/money__en__1440x900.png,assessed-web/actual/money__en__1440x900.png,MATCHED
+assessed-web,money__en__320x720.png,changed,118424,230400,expected/money__en__320x720.png,assessed-web/actual/money__en__320x720.png,MATCHED
+assessed-web,money__en__360x800.png,changed,169303,288000,expected/money__en__360x800.png,assessed-web/actual/money__en__360x800.png,MATCHED
+assessed-web,money__en__390x844.png,changed,190651,329160,expected/money__en__390x844.png,assessed-web/actual/money__en__390x844.png,MATCHED
+assessed-web,money__en__393x852.png,changed,183212,334836,expected/money__en__393x852.png,assessed-web/actual/money__en__393x852.png,MATCHED
+assessed-web,money__en__768x1024.png,changed,557461,786432,expected/money__en__768x1024.png,assessed-web/actual/money__en__768x1024.png,MATCHED
+assessed-web,payment-invalid__ar__1024x768.png,changed,509110,786432,expected/payment-invalid__ar__1024x768.png,assessed-web/actual/payment-invalid__ar__1024x768.png,MATCHED
+assessed-web,payment-invalid__ar__1363x936.png,changed,643353,1275768,expected/payment-invalid__ar__1363x936.png,assessed-web/actual/payment-invalid__ar__1363x936.png,MATCHED
+assessed-web,payment-invalid__ar__1366x768.png,changed,596415,1049088,expected/payment-invalid__ar__1366x768.png,assessed-web/actual/payment-invalid__ar__1366x768.png,MATCHED
+assessed-web,payment-invalid__ar__1440x900.png,changed,665698,1296000,expected/payment-invalid__ar__1440x900.png,assessed-web/actual/payment-invalid__ar__1440x900.png,MATCHED
+assessed-web,payment-invalid__ar__320x720.png,changed,153199,230400,expected/payment-invalid__ar__320x720.png,assessed-web/actual/payment-invalid__ar__320x720.png,MATCHED
+assessed-web,payment-invalid__ar__360x800.png,changed,218327,288000,expected/payment-invalid__ar__360x800.png,assessed-web/actual/payment-invalid__ar__360x800.png,MATCHED
+assessed-web,payment-invalid__ar__390x844.png,changed,245563,329160,expected/payment-invalid__ar__390x844.png,assessed-web/actual/payment-invalid__ar__390x844.png,MATCHED
+assessed-web,payment-invalid__ar__393x852.png,changed,247220,334836,expected/payment-invalid__ar__393x852.png,assessed-web/actual/payment-invalid__ar__393x852.png,MATCHED
+assessed-web,payment-invalid__ar__768x1024.png,changed,580173,786432,expected/payment-invalid__ar__768x1024.png,assessed-web/actual/payment-invalid__ar__768x1024.png,MATCHED
+assessed-web,payment-invalid__en__1024x768.png,changed,513058,786432,expected/payment-invalid__en__1024x768.png,assessed-web/actual/payment-invalid__en__1024x768.png,MATCHED
+assessed-web,payment-invalid__en__1363x936.png,changed,639215,1275768,expected/payment-invalid__en__1363x936.png,assessed-web/actual/payment-invalid__en__1363x936.png,MATCHED
+assessed-web,payment-invalid__en__1366x768.png,changed,592931,1049088,expected/payment-invalid__en__1366x768.png,assessed-web/actual/payment-invalid__en__1366x768.png,MATCHED
+assessed-web,payment-invalid__en__1440x900.png,changed,661019,1296000,expected/payment-invalid__en__1440x900.png,assessed-web/actual/payment-invalid__en__1440x900.png,MATCHED
+assessed-web,payment-invalid__en__320x720.png,changed,148783,230400,expected/payment-invalid__en__320x720.png,assessed-web/actual/payment-invalid__en__320x720.png,MATCHED
+assessed-web,payment-invalid__en__360x800.png,changed,217186,288000,expected/payment-invalid__en__360x800.png,assessed-web/actual/payment-invalid__en__360x800.png,MATCHED
+assessed-web,payment-invalid__en__390x844.png,changed,245850,329160,expected/payment-invalid__en__390x844.png,assessed-web/actual/payment-invalid__en__390x844.png,MATCHED
+assessed-web,payment-invalid__en__393x852.png,changed,251438,334836,expected/payment-invalid__en__393x852.png,assessed-web/actual/payment-invalid__en__393x852.png,MATCHED
+assessed-web,payment-invalid__en__768x1024.png,changed,597645,786432,expected/payment-invalid__en__768x1024.png,assessed-web/actual/payment-invalid__en__768x1024.png,MATCHED
+assessed-web,payment__ar__1024x768.png,changed,530487,786432,expected/payment__ar__1024x768.png,assessed-web/actual/payment__ar__1024x768.png,MATCHED
+assessed-web,payment__ar__1363x936.png,changed,653231,1275768,expected/payment__ar__1363x936.png,assessed-web/actual/payment__ar__1363x936.png,MATCHED
+assessed-web,payment__ar__1366x768.png,changed,619830,1049088,expected/payment__ar__1366x768.png,assessed-web/actual/payment__ar__1366x768.png,MATCHED
+assessed-web,payment__ar__1440x900.png,changed,675492,1296000,expected/payment__ar__1440x900.png,assessed-web/actual/payment__ar__1440x900.png,MATCHED
+assessed-web,payment__ar__320x720.png,changed,179260,230400,expected/payment__ar__320x720.png,assessed-web/actual/payment__ar__320x720.png,MATCHED
+assessed-web,payment__ar__360x800.png,changed,218746,288000,expected/payment__ar__360x800.png,assessed-web/actual/payment__ar__360x800.png,MATCHED
+assessed-web,payment__ar__390x844.png,changed,245197,329160,expected/payment__ar__390x844.png,assessed-web/actual/payment__ar__390x844.png,MATCHED
+assessed-web,payment__ar__393x852.png,changed,251212,334836,expected/payment__ar__393x852.png,assessed-web/actual/payment__ar__393x852.png,MATCHED
+assessed-web,payment__ar__768x1024.png,changed,601400,786432,expected/payment__ar__768x1024.png,assessed-web/actual/payment__ar__768x1024.png,MATCHED
+assessed-web,payment__en__1024x768.png,changed,532257,786432,expected/payment__en__1024x768.png,assessed-web/actual/payment__en__1024x768.png,MATCHED
+assessed-web,payment__en__1363x936.png,changed,646414,1275768,expected/payment__en__1363x936.png,assessed-web/actual/payment__en__1363x936.png,MATCHED
+assessed-web,payment__en__1366x768.png,changed,614171,1049088,expected/payment__en__1366x768.png,assessed-web/actual/payment__en__1366x768.png,MATCHED
+assessed-web,payment__en__1440x900.png,changed,668247,1296000,expected/payment__en__1440x900.png,assessed-web/actual/payment__en__1440x900.png,MATCHED
+assessed-web,payment__en__320x720.png,changed,180293,230400,expected/payment__en__320x720.png,assessed-web/actual/payment__en__320x720.png,MATCHED
+assessed-web,payment__en__360x800.png,changed,228096,288000,expected/payment__en__360x800.png,assessed-web/actual/payment__en__360x800.png,MATCHED
+assessed-web,payment__en__390x844.png,changed,249227,329160,expected/payment__en__390x844.png,assessed-web/actual/payment__en__390x844.png,MATCHED
+assessed-web,payment__en__393x852.png,changed,254394,334836,expected/payment__en__393x852.png,assessed-web/actual/payment__en__393x852.png,MATCHED
+assessed-web,payment__en__768x1024.png,changed,618277,786432,expected/payment__en__768x1024.png,assessed-web/actual/payment__en__768x1024.png,MATCHED
+assessed-web,period__ar__1024x768.png,changed,473207,786432,expected/period__ar__1024x768.png,assessed-web/actual/period__ar__1024x768.png,MATCHED
+assessed-web,period__ar__1363x936.png,changed,700082,1275768,expected/period__ar__1363x936.png,assessed-web/actual/period__ar__1363x936.png,MATCHED
+assessed-web,period__ar__1366x768.png,changed,572240,1049088,expected/period__ar__1366x768.png,assessed-web/actual/period__ar__1366x768.png,MATCHED
+assessed-web,period__ar__1440x900.png,changed,725655,1296000,expected/period__ar__1440x900.png,assessed-web/actual/period__ar__1440x900.png,MATCHED
+assessed-web,period__ar__320x720.png,changed,141712,230400,expected/period__ar__320x720.png,assessed-web/actual/period__ar__320x720.png,MATCHED
+assessed-web,period__ar__360x800.png,changed,186483,288000,expected/period__ar__360x800.png,assessed-web/actual/period__ar__360x800.png,MATCHED
+assessed-web,period__ar__390x844.png,changed,215223,329160,expected/period__ar__390x844.png,assessed-web/actual/period__ar__390x844.png,MATCHED
+assessed-web,period__ar__393x852.png,changed,219805,334836,expected/period__ar__393x852.png,assessed-web/actual/period__ar__393x852.png,MATCHED
+assessed-web,period__ar__768x1024.png,changed,515063,786432,expected/period__ar__768x1024.png,assessed-web/actual/period__ar__768x1024.png,MATCHED
+assessed-web,period__en__1024x768.png,changed,492115,786432,expected/period__en__1024x768.png,assessed-web/actual/period__en__1024x768.png,MATCHED
+assessed-web,period__en__1363x936.png,changed,710133,1275768,expected/period__en__1363x936.png,assessed-web/actual/period__en__1363x936.png,MATCHED
+assessed-web,period__en__1366x768.png,changed,580705,1049088,expected/period__en__1366x768.png,assessed-web/actual/period__en__1366x768.png,MATCHED
+assessed-web,period__en__1440x900.png,changed,736817,1296000,expected/period__en__1440x900.png,assessed-web/actual/period__en__1440x900.png,MATCHED
+assessed-web,period__en__320x720.png,changed,143956,230400,expected/period__en__320x720.png,assessed-web/actual/period__en__320x720.png,MATCHED
+assessed-web,period__en__360x800.png,changed,181713,288000,expected/period__en__360x800.png,assessed-web/actual/period__en__360x800.png,MATCHED
+assessed-web,period__en__390x844.png,changed,217120,329160,expected/period__en__390x844.png,assessed-web/actual/period__en__390x844.png,MATCHED
+assessed-web,period__en__393x852.png,changed,221709,334836,expected/period__en__393x852.png,assessed-web/actual/period__en__393x852.png,MATCHED
+assessed-web,period__en__768x1024.png,changed,519545,786432,expected/period__en__768x1024.png,assessed-web/actual/period__en__768x1024.png,MATCHED
+assessed-web,products__ar__1024x768.png,changed,269123,786432,expected/products__ar__1024x768.png,assessed-web/actual/products__ar__1024x768.png,MATCHED
+assessed-web,products__ar__1363x936.png,changed,541794,1275768,expected/products__ar__1363x936.png,assessed-web/actual/products__ar__1363x936.png,MATCHED
+assessed-web,products__ar__1366x768.png,changed,348467,1049088,expected/products__ar__1366x768.png,assessed-web/actual/products__ar__1366x768.png,MATCHED
+assessed-web,products__ar__1440x900.png,changed,528614,1296000,expected/products__ar__1440x900.png,assessed-web/actual/products__ar__1440x900.png,MATCHED
+assessed-web,products__ar__320x720.png,changed,91850,230400,expected/products__ar__320x720.png,assessed-web/actual/products__ar__320x720.png,MATCHED
+assessed-web,products__ar__360x800.png,changed,104074,288000,expected/products__ar__360x800.png,assessed-web/actual/products__ar__360x800.png,MATCHED
+assessed-web,products__ar__390x844.png,changed,113985,329160,expected/products__ar__390x844.png,assessed-web/actual/products__ar__390x844.png,MATCHED
+assessed-web,products__ar__393x852.png,changed,115138,334836,expected/products__ar__393x852.png,assessed-web/actual/products__ar__393x852.png,MATCHED
+assessed-web,products__ar__768x1024.png,changed,314975,786432,expected/products__ar__768x1024.png,assessed-web/actual/products__ar__768x1024.png,MATCHED
+assessed-web,products__en__1024x768.png,changed,271775,786432,expected/products__en__1024x768.png,assessed-web/actual/products__en__1024x768.png,MATCHED
+assessed-web,products__en__1363x936.png,changed,523311,1275768,expected/products__en__1363x936.png,assessed-web/actual/products__en__1363x936.png,MATCHED
+assessed-web,products__en__1366x768.png,changed,334522,1049088,expected/products__en__1366x768.png,assessed-web/actual/products__en__1366x768.png,MATCHED
+assessed-web,products__en__1440x900.png,changed,510123,1296000,expected/products__en__1440x900.png,assessed-web/actual/products__en__1440x900.png,MATCHED
+assessed-web,products__en__320x720.png,changed,91209,230400,expected/products__en__320x720.png,assessed-web/actual/products__en__320x720.png,MATCHED
+assessed-web,products__en__360x800.png,changed,108112,288000,expected/products__en__360x800.png,assessed-web/actual/products__en__360x800.png,MATCHED
+assessed-web,products__en__390x844.png,changed,119126,329160,expected/products__en__390x844.png,assessed-web/actual/products__en__390x844.png,MATCHED
+assessed-web,products__en__393x852.png,changed,120506,334836,expected/products__en__393x852.png,assessed-web/actual/products__en__393x852.png,MATCHED
+assessed-web,products__en__768x1024.png,changed,348959,786432,expected/products__en__768x1024.png,assessed-web/actual/products__en__768x1024.png,MATCHED
+assessed-web,purchase-detail__ar__1024x768.png,changed,500026,786432,expected/purchase-detail__ar__1024x768.png,assessed-web/actual/purchase-detail__ar__1024x768.png,MATCHED
+assessed-web,purchase-detail__ar__1363x936.png,changed,716841,1275768,expected/purchase-detail__ar__1363x936.png,assessed-web/actual/purchase-detail__ar__1363x936.png,MATCHED
+assessed-web,purchase-detail__ar__1366x768.png,changed,609642,1049088,expected/purchase-detail__ar__1366x768.png,assessed-web/actual/purchase-detail__ar__1366x768.png,MATCHED
+assessed-web,purchase-detail__ar__1440x900.png,changed,759852,1296000,expected/purchase-detail__ar__1440x900.png,assessed-web/actual/purchase-detail__ar__1440x900.png,MATCHED
+assessed-web,purchase-detail__ar__320x720.png,changed,125951,230400,expected/purchase-detail__ar__320x720.png,assessed-web/actual/purchase-detail__ar__320x720.png,MATCHED
+assessed-web,purchase-detail__ar__360x800.png,changed,148733,288000,expected/purchase-detail__ar__360x800.png,assessed-web/actual/purchase-detail__ar__360x800.png,MATCHED
+assessed-web,purchase-detail__ar__390x844.png,changed,167539,329160,expected/purchase-detail__ar__390x844.png,assessed-web/actual/purchase-detail__ar__390x844.png,MATCHED
+assessed-web,purchase-detail__ar__393x852.png,changed,171564,334836,expected/purchase-detail__ar__393x852.png,assessed-web/actual/purchase-detail__ar__393x852.png,MATCHED
+assessed-web,purchase-detail__ar__768x1024.png,changed,521896,786432,expected/purchase-detail__ar__768x1024.png,assessed-web/actual/purchase-detail__ar__768x1024.png,MATCHED
+assessed-web,purchase-detail__en__1024x768.png,changed,499905,786432,expected/purchase-detail__en__1024x768.png,assessed-web/actual/purchase-detail__en__1024x768.png,MATCHED
+assessed-web,purchase-detail__en__1363x936.png,changed,690101,1275768,expected/purchase-detail__en__1363x936.png,assessed-web/actual/purchase-detail__en__1363x936.png,MATCHED
+assessed-web,purchase-detail__en__1366x768.png,changed,592481,1049088,expected/purchase-detail__en__1366x768.png,assessed-web/actual/purchase-detail__en__1366x768.png,MATCHED
+assessed-web,purchase-detail__en__1440x900.png,changed,732429,1296000,expected/purchase-detail__en__1440x900.png,assessed-web/actual/purchase-detail__en__1440x900.png,MATCHED
+assessed-web,purchase-detail__en__320x720.png,changed,127573,230400,expected/purchase-detail__en__320x720.png,assessed-web/actual/purchase-detail__en__320x720.png,MATCHED
+assessed-web,purchase-detail__en__360x800.png,changed,147527,288000,expected/purchase-detail__en__360x800.png,assessed-web/actual/purchase-detail__en__360x800.png,MATCHED
+assessed-web,purchase-detail__en__390x844.png,changed,164172,329160,expected/purchase-detail__en__390x844.png,assessed-web/actual/purchase-detail__en__390x844.png,MATCHED
+assessed-web,purchase-detail__en__393x852.png,changed,167870,334836,expected/purchase-detail__en__393x852.png,assessed-web/actual/purchase-detail__en__393x852.png,MATCHED
+assessed-web,purchase-detail__en__768x1024.png,changed,540108,786432,expected/purchase-detail__en__768x1024.png,assessed-web/actual/purchase-detail__en__768x1024.png,MATCHED
+assessed-web,purchase__ar__1024x768.png,changed,568092,786432,expected/purchase__ar__1024x768.png,assessed-web/actual/purchase__ar__1024x768.png,MATCHED
+assessed-web,purchase__ar__1363x936.png,changed,778493,1275768,expected/purchase__ar__1363x936.png,assessed-web/actual/purchase__ar__1363x936.png,MATCHED
+assessed-web,purchase__ar__1366x768.png,changed,665421,1049088,expected/purchase__ar__1366x768.png,assessed-web/actual/purchase__ar__1366x768.png,MATCHED
+assessed-web,purchase__ar__1440x900.png,changed,807069,1296000,expected/purchase__ar__1440x900.png,assessed-web/actual/purchase__ar__1440x900.png,MATCHED
+assessed-web,purchase__ar__320x720.png,changed,165412,230400,expected/purchase__ar__320x720.png,assessed-web/actual/purchase__ar__320x720.png,MATCHED
+assessed-web,purchase__ar__360x800.png,changed,209805,288000,expected/purchase__ar__360x800.png,assessed-web/actual/purchase__ar__360x800.png,MATCHED
+assessed-web,purchase__ar__390x844.png,changed,206403,329160,expected/purchase__ar__390x844.png,assessed-web/actual/purchase__ar__390x844.png,MATCHED
+assessed-web,purchase__ar__393x852.png,changed,210824,334836,expected/purchase__ar__393x852.png,assessed-web/actual/purchase__ar__393x852.png,MATCHED
+assessed-web,purchase__ar__768x1024.png,changed,561137,786432,expected/purchase__ar__768x1024.png,assessed-web/actual/purchase__ar__768x1024.png,MATCHED
+assessed-web,purchase__en__1024x768.png,changed,507585,786432,expected/purchase__en__1024x768.png,assessed-web/actual/purchase__en__1024x768.png,MATCHED
+assessed-web,purchase__en__1363x936.png,changed,794764,1275768,expected/purchase__en__1363x936.png,assessed-web/actual/purchase__en__1363x936.png,MATCHED
+assessed-web,purchase__en__1366x768.png,changed,625839,1049088,expected/purchase__en__1366x768.png,assessed-web/actual/purchase__en__1366x768.png,MATCHED
+assessed-web,purchase__en__1440x900.png,changed,801588,1296000,expected/purchase__en__1440x900.png,assessed-web/actual/purchase__en__1440x900.png,MATCHED
+assessed-web,purchase__en__320x720.png,changed,168688,230400,expected/purchase__en__320x720.png,assessed-web/actual/purchase__en__320x720.png,MATCHED
+assessed-web,purchase__en__360x800.png,changed,212162,288000,expected/purchase__en__360x800.png,assessed-web/actual/purchase__en__360x800.png,MATCHED
+assessed-web,purchase__en__390x844.png,changed,209618,329160,expected/purchase__en__390x844.png,assessed-web/actual/purchase__en__390x844.png,MATCHED
+assessed-web,purchase__en__393x852.png,changed,214071,334836,expected/purchase__en__393x852.png,assessed-web/actual/purchase__en__393x852.png,MATCHED
+assessed-web,purchase__en__768x1024.png,changed,588579,786432,expected/purchase__en__768x1024.png,assessed-web/actual/purchase__en__768x1024.png,MATCHED
+assessed-web,purchases__ar__1024x768.png,changed,231072,786432,expected/purchases__ar__1024x768.png,assessed-web/actual/purchases__ar__1024x768.png,MATCHED
+assessed-web,purchases__ar__1363x936.png,changed,336029,1275768,expected/purchases__ar__1363x936.png,assessed-web/actual/purchases__ar__1363x936.png,MATCHED
+assessed-web,purchases__ar__1366x768.png,changed,328723,1049088,expected/purchases__ar__1366x768.png,assessed-web/actual/purchases__ar__1366x768.png,MATCHED
+assessed-web,purchases__ar__1440x900.png,changed,348125,1296000,expected/purchases__ar__1440x900.png,assessed-web/actual/purchases__ar__1440x900.png,MATCHED
+assessed-web,purchases__ar__320x720.png,changed,121798,230400,expected/purchases__ar__320x720.png,assessed-web/actual/purchases__ar__320x720.png,MATCHED
+assessed-web,purchases__ar__360x800.png,changed,161393,288000,expected/purchases__ar__360x800.png,assessed-web/actual/purchases__ar__360x800.png,MATCHED
+assessed-web,purchases__ar__390x844.png,changed,189400,329160,expected/purchases__ar__390x844.png,assessed-web/actual/purchases__ar__390x844.png,MATCHED
+assessed-web,purchases__ar__393x852.png,changed,193545,334836,expected/purchases__ar__393x852.png,assessed-web/actual/purchases__ar__393x852.png,MATCHED
+assessed-web,purchases__ar__768x1024.png,changed,389835,786432,expected/purchases__ar__768x1024.png,assessed-web/actual/purchases__ar__768x1024.png,MATCHED
+assessed-web,purchases__en__1024x768.png,changed,233480,786432,expected/purchases__en__1024x768.png,assessed-web/actual/purchases__en__1024x768.png,MATCHED
+assessed-web,purchases__en__1363x936.png,changed,317108,1275768,expected/purchases__en__1363x936.png,assessed-web/actual/purchases__en__1363x936.png,MATCHED
+assessed-web,purchases__en__1366x768.png,changed,313950,1049088,expected/purchases__en__1366x768.png,assessed-web/actual/purchases__en__1366x768.png,MATCHED
+assessed-web,purchases__en__1440x900.png,changed,329566,1296000,expected/purchases__en__1440x900.png,assessed-web/actual/purchases__en__1440x900.png,MATCHED
+assessed-web,purchases__en__320x720.png,changed,125335,230400,expected/purchases__en__320x720.png,assessed-web/actual/purchases__en__320x720.png,MATCHED
+assessed-web,purchases__en__360x800.png,changed,163318,288000,expected/purchases__en__360x800.png,assessed-web/actual/purchases__en__360x800.png,MATCHED
+assessed-web,purchases__en__390x844.png,changed,184339,329160,expected/purchases__en__390x844.png,assessed-web/actual/purchases__en__390x844.png,MATCHED
+assessed-web,purchases__en__393x852.png,changed,188442,334836,expected/purchases__en__393x852.png,assessed-web/actual/purchases__en__393x852.png,MATCHED
+assessed-web,purchases__en__768x1024.png,changed,424026,786432,expected/purchases__en__768x1024.png,assessed-web/actual/purchases__en__768x1024.png,MATCHED
+assessed-web,reports__ar__1024x768.png,changed,334823,786432,expected/reports__ar__1024x768.png,assessed-web/actual/reports__ar__1024x768.png,MATCHED
+assessed-web,reports__ar__1363x936.png,changed,595281,1275768,expected/reports__ar__1363x936.png,assessed-web/actual/reports__ar__1363x936.png,MATCHED
+assessed-web,reports__ar__1366x768.png,changed,508589,1049088,expected/reports__ar__1366x768.png,assessed-web/actual/reports__ar__1366x768.png,MATCHED
+assessed-web,reports__ar__1440x900.png,changed,616949,1296000,expected/reports__ar__1440x900.png,assessed-web/actual/reports__ar__1440x900.png,MATCHED
+assessed-web,reports__ar__320x720.png,changed,107903,230400,expected/reports__ar__320x720.png,assessed-web/actual/reports__ar__320x720.png,MATCHED
+assessed-web,reports__ar__360x800.png,changed,138559,288000,expected/reports__ar__360x800.png,assessed-web/actual/reports__ar__360x800.png,MATCHED
+assessed-web,reports__ar__390x844.png,changed,153120,329160,expected/reports__ar__390x844.png,assessed-web/actual/reports__ar__390x844.png,MATCHED
+assessed-web,reports__ar__393x852.png,changed,154218,334836,expected/reports__ar__393x852.png,assessed-web/actual/reports__ar__393x852.png,MATCHED
+assessed-web,reports__ar__768x1024.png,changed,414861,786432,expected/reports__ar__768x1024.png,assessed-web/actual/reports__ar__768x1024.png,MATCHED
+assessed-web,reports__en__1024x768.png,changed,348217,786432,expected/reports__en__1024x768.png,assessed-web/actual/reports__en__1024x768.png,MATCHED
+assessed-web,reports__en__1363x936.png,changed,585562,1275768,expected/reports__en__1363x936.png,assessed-web/actual/reports__en__1363x936.png,MATCHED
+assessed-web,reports__en__1366x768.png,changed,502584,1049088,expected/reports__en__1366x768.png,assessed-web/actual/reports__en__1366x768.png,MATCHED
+assessed-web,reports__en__1440x900.png,changed,612636,1296000,expected/reports__en__1440x900.png,assessed-web/actual/reports__en__1440x900.png,MATCHED
+assessed-web,reports__en__320x720.png,changed,109091,230400,expected/reports__en__320x720.png,assessed-web/actual/reports__en__320x720.png,MATCHED
+assessed-web,reports__en__360x800.png,changed,144198,288000,expected/reports__en__360x800.png,assessed-web/actual/reports__en__360x800.png,MATCHED
+assessed-web,reports__en__390x844.png,changed,159077,329160,expected/reports__en__390x844.png,assessed-web/actual/reports__en__390x844.png,MATCHED
+assessed-web,reports__en__393x852.png,changed,160263,334836,expected/reports__en__393x852.png,assessed-web/actual/reports__en__393x852.png,MATCHED
+assessed-web,reports__en__768x1024.png,changed,434081,786432,expected/reports__en__768x1024.png,assessed-web/actual/reports__en__768x1024.png,MATCHED
+assessed-web,sale-customer__ar__1024x768.png,changed,585327,786432,expected/sale-customer__ar__1024x768.png,assessed-web/actual/sale-customer__ar__1024x768.png,MATCHED
+assessed-web,sale-customer__ar__1363x936.png,changed,730646,1275768,expected/sale-customer__ar__1363x936.png,assessed-web/actual/sale-customer__ar__1363x936.png,MATCHED
+assessed-web,sale-customer__ar__1366x768.png,changed,700863,1049088,expected/sale-customer__ar__1366x768.png,assessed-web/actual/sale-customer__ar__1366x768.png,MATCHED
+assessed-web,sale-customer__ar__1440x900.png,changed,784219,1296000,expected/sale-customer__ar__1440x900.png,assessed-web/actual/sale-customer__ar__1440x900.png,MATCHED
+assessed-web,sale-customer__ar__320x720.png,changed,147593,230400,expected/sale-customer__ar__320x720.png,assessed-web/actual/sale-customer__ar__320x720.png,MATCHED
+assessed-web,sale-customer__ar__360x800.png,changed,188917,288000,expected/sale-customer__ar__360x800.png,assessed-web/actual/sale-customer__ar__360x800.png,MATCHED
+assessed-web,sale-customer__ar__390x844.png,changed,220263,329160,expected/sale-customer__ar__390x844.png,assessed-web/actual/sale-customer__ar__390x844.png,MATCHED
+assessed-web,sale-customer__ar__393x852.png,changed,224971,334836,expected/sale-customer__ar__393x852.png,assessed-web/actual/sale-customer__ar__393x852.png,MATCHED
+assessed-web,sale-customer__ar__768x1024.png,changed,614093,786432,expected/sale-customer__ar__768x1024.png,assessed-web/actual/sale-customer__ar__768x1024.png,MATCHED
+assessed-web,sale-customer__en__1024x768.png,changed,580132,786432,expected/sale-customer__en__1024x768.png,assessed-web/actual/sale-customer__en__1024x768.png,MATCHED
+assessed-web,sale-customer__en__1363x936.png,changed,718354,1275768,expected/sale-customer__en__1363x936.png,assessed-web/actual/sale-customer__en__1363x936.png,MATCHED
+assessed-web,sale-customer__en__1366x768.png,changed,690115,1049088,expected/sale-customer__en__1366x768.png,assessed-web/actual/sale-customer__en__1366x768.png,MATCHED
+assessed-web,sale-customer__en__1440x900.png,changed,772748,1296000,expected/sale-customer__en__1440x900.png,assessed-web/actual/sale-customer__en__1440x900.png,MATCHED
+assessed-web,sale-customer__en__320x720.png,changed,148567,230400,expected/sale-customer__en__320x720.png,assessed-web/actual/sale-customer__en__320x720.png,MATCHED
+assessed-web,sale-customer__en__360x800.png,changed,188539,288000,expected/sale-customer__en__360x800.png,assessed-web/actual/sale-customer__en__360x800.png,MATCHED
+assessed-web,sale-customer__en__390x844.png,changed,219924,329160,expected/sale-customer__en__390x844.png,assessed-web/actual/sale-customer__en__390x844.png,MATCHED
+assessed-web,sale-customer__en__393x852.png,changed,224606,334836,expected/sale-customer__en__393x852.png,assessed-web/actual/sale-customer__en__393x852.png,MATCHED
+assessed-web,sale-customer__en__768x1024.png,changed,624339,786432,expected/sale-customer__en__768x1024.png,assessed-web/actual/sale-customer__en__768x1024.png,MATCHED
+assessed-web,sale-detail__ar__1024x768.png,changed,492667,786432,expected/sale-detail__ar__1024x768.png,assessed-web/actual/sale-detail__ar__1024x768.png,MATCHED
+assessed-web,sale-detail__ar__1363x936.png,changed,764207,1275768,expected/sale-detail__ar__1363x936.png,assessed-web/actual/sale-detail__ar__1363x936.png,MATCHED
+assessed-web,sale-detail__ar__1366x768.png,changed,606318,1049088,expected/sale-detail__ar__1366x768.png,assessed-web/actual/sale-detail__ar__1366x768.png,MATCHED
+assessed-web,sale-detail__ar__1440x900.png,changed,769010,1296000,expected/sale-detail__ar__1440x900.png,assessed-web/actual/sale-detail__ar__1440x900.png,MATCHED
+assessed-web,sale-detail__ar__320x720.png,changed,96970,230400,expected/sale-detail__ar__320x720.png,assessed-web/actual/sale-detail__ar__320x720.png,MATCHED
+assessed-web,sale-detail__ar__360x800.png,changed,135009,288000,expected/sale-detail__ar__360x800.png,assessed-web/actual/sale-detail__ar__360x800.png,MATCHED
+assessed-web,sale-detail__ar__390x844.png,changed,157156,329160,expected/sale-detail__ar__390x844.png,assessed-web/actual/sale-detail__ar__390x844.png,MATCHED
+assessed-web,sale-detail__ar__393x852.png,changed,161027,334836,expected/sale-detail__ar__393x852.png,assessed-web/actual/sale-detail__ar__393x852.png,MATCHED
+assessed-web,sale-detail__ar__768x1024.png,changed,483657,786432,expected/sale-detail__ar__768x1024.png,assessed-web/actual/sale-detail__ar__768x1024.png,MATCHED
+assessed-web,sale-detail__en__1024x768.png,changed,493669,786432,expected/sale-detail__en__1024x768.png,assessed-web/actual/sale-detail__en__1024x768.png,MATCHED
+assessed-web,sale-detail__en__1363x936.png,changed,745340,1275768,expected/sale-detail__en__1363x936.png,assessed-web/actual/sale-detail__en__1363x936.png,MATCHED
+assessed-web,sale-detail__en__1366x768.png,changed,591697,1049088,expected/sale-detail__en__1366x768.png,assessed-web/actual/sale-detail__en__1366x768.png,MATCHED
+assessed-web,sale-detail__en__1440x900.png,changed,750117,1296000,expected/sale-detail__en__1440x900.png,assessed-web/actual/sale-detail__en__1440x900.png,MATCHED
+assessed-web,sale-detail__en__320x720.png,changed,98585,230400,expected/sale-detail__en__320x720.png,assessed-web/actual/sale-detail__en__320x720.png,MATCHED
+assessed-web,sale-detail__en__360x800.png,changed,141640,288000,expected/sale-detail__en__360x800.png,assessed-web/actual/sale-detail__en__360x800.png,MATCHED
+assessed-web,sale-detail__en__390x844.png,changed,157498,329160,expected/sale-detail__en__390x844.png,assessed-web/actual/sale-detail__en__390x844.png,MATCHED
+assessed-web,sale-detail__en__393x852.png,changed,161423,334836,expected/sale-detail__en__393x852.png,assessed-web/actual/sale-detail__en__393x852.png,MATCHED
+assessed-web,sale-detail__en__768x1024.png,changed,510431,786432,expected/sale-detail__en__768x1024.png,assessed-web/actual/sale-detail__en__768x1024.png,MATCHED
+assessed-web,sale-discard__ar__1024x768.png,changed,520028,786432,expected/sale-discard__ar__1024x768.png,assessed-web/actual/sale-discard__ar__1024x768.png,MATCHED
+assessed-web,sale-discard__ar__1363x936.png,changed,695482,1275768,expected/sale-discard__ar__1363x936.png,assessed-web/actual/sale-discard__ar__1363x936.png,MATCHED
+assessed-web,sale-discard__ar__1366x768.png,changed,615030,1049088,expected/sale-discard__ar__1366x768.png,assessed-web/actual/sale-discard__ar__1366x768.png,MATCHED
+assessed-web,sale-discard__ar__1440x900.png,changed,761234,1296000,expected/sale-discard__ar__1440x900.png,assessed-web/actual/sale-discard__ar__1440x900.png,MATCHED
+assessed-web,sale-discard__ar__320x720.png,changed,125881,230400,expected/sale-discard__ar__320x720.png,assessed-web/actual/sale-discard__ar__320x720.png,MATCHED
+assessed-web,sale-discard__ar__360x800.png,changed,144086,288000,expected/sale-discard__ar__360x800.png,assessed-web/actual/sale-discard__ar__360x800.png,MATCHED
+assessed-web,sale-discard__ar__390x844.png,changed,166330,329160,expected/sale-discard__ar__390x844.png,assessed-web/actual/sale-discard__ar__390x844.png,MATCHED
+assessed-web,sale-discard__ar__393x852.png,changed,170360,334836,expected/sale-discard__ar__393x852.png,assessed-web/actual/sale-discard__ar__393x852.png,MATCHED
+assessed-web,sale-discard__ar__768x1024.png,changed,533161,786432,expected/sale-discard__ar__768x1024.png,assessed-web/actual/sale-discard__ar__768x1024.png,MATCHED
+assessed-web,sale-discard__en__1024x768.png,changed,469647,786432,expected/sale-discard__en__1024x768.png,assessed-web/actual/sale-discard__en__1024x768.png,MATCHED
+assessed-web,sale-discard__en__1363x936.png,changed,699446,1275768,expected/sale-discard__en__1363x936.png,assessed-web/actual/sale-discard__en__1363x936.png,MATCHED
+assessed-web,sale-discard__en__1366x768.png,changed,613203,1049088,expected/sale-discard__en__1366x768.png,assessed-web/actual/sale-discard__en__1366x768.png,MATCHED
+assessed-web,sale-discard__en__1440x900.png,changed,754221,1296000,expected/sale-discard__en__1440x900.png,assessed-web/actual/sale-discard__en__1440x900.png,MATCHED
+assessed-web,sale-discard__en__320x720.png,changed,108040,230400,expected/sale-discard__en__320x720.png,assessed-web/actual/sale-discard__en__320x720.png,MATCHED
+assessed-web,sale-discard__en__360x800.png,changed,146197,288000,expected/sale-discard__en__360x800.png,assessed-web/actual/sale-discard__en__360x800.png,MATCHED
+assessed-web,sale-discard__en__390x844.png,changed,167469,329160,expected/sale-discard__en__390x844.png,assessed-web/actual/sale-discard__en__390x844.png,MATCHED
+assessed-web,sale-discard__en__393x852.png,changed,171615,334836,expected/sale-discard__en__393x852.png,assessed-web/actual/sale-discard__en__393x852.png,MATCHED
+assessed-web,sale-discard__en__768x1024.png,changed,543487,786432,expected/sale-discard__en__768x1024.png,assessed-web/actual/sale-discard__en__768x1024.png,MATCHED
+assessed-web,sale-empty__ar__1024x768.png,changed,420404,786432,expected/sale-empty__ar__1024x768.png,assessed-web/actual/sale-empty__ar__1024x768.png,MATCHED
+assessed-web,sale-empty__ar__1363x936.png,changed,536861,1275768,expected/sale-empty__ar__1363x936.png,assessed-web/actual/sale-empty__ar__1363x936.png,MATCHED
+assessed-web,sale-empty__ar__1366x768.png,changed,520478,1049088,expected/sale-empty__ar__1366x768.png,assessed-web/actual/sale-empty__ar__1366x768.png,MATCHED
+assessed-web,sale-empty__ar__1440x900.png,changed,555034,1296000,expected/sale-empty__ar__1440x900.png,assessed-web/actual/sale-empty__ar__1440x900.png,MATCHED
+assessed-web,sale-empty__ar__320x720.png,changed,120799,230400,expected/sale-empty__ar__320x720.png,assessed-web/actual/sale-empty__ar__320x720.png,MATCHED
+assessed-web,sale-empty__ar__360x800.png,changed,148489,288000,expected/sale-empty__ar__360x800.png,assessed-web/actual/sale-empty__ar__360x800.png,MATCHED
+assessed-web,sale-empty__ar__390x844.png,changed,174951,329160,expected/sale-empty__ar__390x844.png,assessed-web/actual/sale-empty__ar__390x844.png,MATCHED
+assessed-web,sale-empty__ar__393x852.png,changed,178303,334836,expected/sale-empty__ar__393x852.png,assessed-web/actual/sale-empty__ar__393x852.png,MATCHED
+assessed-web,sale-empty__ar__768x1024.png,changed,480869,786432,expected/sale-empty__ar__768x1024.png,assessed-web/actual/sale-empty__ar__768x1024.png,MATCHED
+assessed-web,sale-empty__en__1024x768.png,changed,413735,786432,expected/sale-empty__en__1024x768.png,assessed-web/actual/sale-empty__en__1024x768.png,MATCHED
+assessed-web,sale-empty__en__1363x936.png,changed,519531,1275768,expected/sale-empty__en__1363x936.png,assessed-web/actual/sale-empty__en__1363x936.png,MATCHED
+assessed-web,sale-empty__en__1366x768.png,changed,506907,1049088,expected/sale-empty__en__1366x768.png,assessed-web/actual/sale-empty__en__1366x768.png,MATCHED
+assessed-web,sale-empty__en__1440x900.png,changed,537217,1296000,expected/sale-empty__en__1440x900.png,assessed-web/actual/sale-empty__en__1440x900.png,MATCHED
+assessed-web,sale-empty__en__320x720.png,changed,127443,230400,expected/sale-empty__en__320x720.png,assessed-web/actual/sale-empty__en__320x720.png,MATCHED
+assessed-web,sale-empty__en__360x800.png,changed,150109,288000,expected/sale-empty__en__360x800.png,assessed-web/actual/sale-empty__en__360x800.png,MATCHED
+assessed-web,sale-empty__en__390x844.png,changed,176722,329160,expected/sale-empty__en__390x844.png,assessed-web/actual/sale-empty__en__390x844.png,MATCHED
+assessed-web,sale-empty__en__393x852.png,changed,180242,334836,expected/sale-empty__en__393x852.png,assessed-web/actual/sale-empty__en__393x852.png,MATCHED
+assessed-web,sale-empty__en__768x1024.png,changed,506948,786432,expected/sale-empty__en__768x1024.png,assessed-web/actual/sale-empty__en__768x1024.png,MATCHED
+assessed-web,sale-focus__ar__1024x768.png,changed,609027,786432,expected/sale-focus__ar__1024x768.png,assessed-web/actual/sale-focus__ar__1024x768.png,MATCHED
+assessed-web,sale-focus__ar__1363x936.png,changed,737723,1275768,expected/sale-focus__ar__1363x936.png,assessed-web/actual/sale-focus__ar__1363x936.png,MATCHED
+assessed-web,sale-focus__ar__1366x768.png,changed,705348,1049088,expected/sale-focus__ar__1366x768.png,assessed-web/actual/sale-focus__ar__1366x768.png,MATCHED
+assessed-web,sale-focus__ar__1440x900.png,changed,826421,1296000,expected/sale-focus__ar__1440x900.png,assessed-web/actual/sale-focus__ar__1440x900.png,MATCHED
+assessed-web,sale-focus__ar__320x720.png,changed,195031,230400,expected/sale-focus__ar__320x720.png,assessed-web/actual/sale-focus__ar__320x720.png,MATCHED
+assessed-web,sale-focus__ar__360x800.png,changed,210950,288000,expected/sale-focus__ar__360x800.png,assessed-web/actual/sale-focus__ar__360x800.png,MATCHED
+assessed-web,sale-focus__ar__390x844.png,changed,221363,329160,expected/sale-focus__ar__390x844.png,assessed-web/actual/sale-focus__ar__390x844.png,MATCHED
+assessed-web,sale-focus__ar__393x852.png,changed,228275,334836,expected/sale-focus__ar__393x852.png,assessed-web/actual/sale-focus__ar__393x852.png,MATCHED
+assessed-web,sale-focus__ar__768x1024.png,changed,527874,786432,expected/sale-focus__ar__768x1024.png,assessed-web/actual/sale-focus__ar__768x1024.png,MATCHED
+assessed-web,sale-focus__en__1024x768.png,changed,622124,786432,expected/sale-focus__en__1024x768.png,assessed-web/actual/sale-focus__en__1024x768.png,MATCHED
+assessed-web,sale-focus__en__1363x936.png,changed,823672,1275768,expected/sale-focus__en__1363x936.png,assessed-web/actual/sale-focus__en__1363x936.png,MATCHED
+assessed-web,sale-focus__en__1366x768.png,changed,721567,1049088,expected/sale-focus__en__1366x768.png,assessed-web/actual/sale-focus__en__1366x768.png,MATCHED
+assessed-web,sale-focus__en__1440x900.png,changed,813116,1296000,expected/sale-focus__en__1440x900.png,assessed-web/actual/sale-focus__en__1440x900.png,MATCHED
+assessed-web,sale-focus__en__320x720.png,changed,195073,230400,expected/sale-focus__en__320x720.png,assessed-web/actual/sale-focus__en__320x720.png,MATCHED
+assessed-web,sale-focus__en__360x800.png,changed,211562,288000,expected/sale-focus__en__360x800.png,assessed-web/actual/sale-focus__en__360x800.png,MATCHED
+assessed-web,sale-focus__en__390x844.png,changed,233426,329160,expected/sale-focus__en__390x844.png,assessed-web/actual/sale-focus__en__390x844.png,MATCHED
+assessed-web,sale-focus__en__393x852.png,changed,238953,334836,expected/sale-focus__en__393x852.png,assessed-web/actual/sale-focus__en__393x852.png,MATCHED
+assessed-web,sale-focus__en__768x1024.png,changed,532589,786432,expected/sale-focus__en__768x1024.png,assessed-web/actual/sale-focus__en__768x1024.png,MATCHED
+assessed-web,sale-lookup__ar__1024x768.png,changed,545974,786432,expected/sale-lookup__ar__1024x768.png,assessed-web/actual/sale-lookup__ar__1024x768.png,MATCHED
+assessed-web,sale-lookup__ar__1363x936.png,changed,695147,1275768,expected/sale-lookup__ar__1363x936.png,assessed-web/actual/sale-lookup__ar__1363x936.png,MATCHED
+assessed-web,sale-lookup__ar__1366x768.png,changed,645040,1049088,expected/sale-lookup__ar__1366x768.png,assessed-web/actual/sale-lookup__ar__1366x768.png,MATCHED
+assessed-web,sale-lookup__ar__1440x900.png,changed,786238,1296000,expected/sale-lookup__ar__1440x900.png,assessed-web/actual/sale-lookup__ar__1440x900.png,MATCHED
+assessed-web,sale-lookup__ar__320x720.png,changed,172908,230400,expected/sale-lookup__ar__320x720.png,assessed-web/actual/sale-lookup__ar__320x720.png,MATCHED
+assessed-web,sale-lookup__ar__360x800.png,changed,158975,288000,expected/sale-lookup__ar__360x800.png,assessed-web/actual/sale-lookup__ar__360x800.png,MATCHED
+assessed-web,sale-lookup__ar__390x844.png,changed,187452,329160,expected/sale-lookup__ar__390x844.png,assessed-web/actual/sale-lookup__ar__390x844.png,MATCHED
+assessed-web,sale-lookup__ar__393x852.png,changed,189127,334836,expected/sale-lookup__ar__393x852.png,assessed-web/actual/sale-lookup__ar__393x852.png,MATCHED
+assessed-web,sale-lookup__ar__768x1024.png,changed,517281,786432,expected/sale-lookup__ar__768x1024.png,assessed-web/actual/sale-lookup__ar__768x1024.png,MATCHED
+assessed-web,sale-lookup__en__1024x768.png,changed,540118,786432,expected/sale-lookup__en__1024x768.png,assessed-web/actual/sale-lookup__en__1024x768.png,MATCHED
+assessed-web,sale-lookup__en__1363x936.png,changed,677899,1275768,expected/sale-lookup__en__1363x936.png,assessed-web/actual/sale-lookup__en__1363x936.png,MATCHED
+assessed-web,sale-lookup__en__1366x768.png,changed,630646,1049088,expected/sale-lookup__en__1366x768.png,assessed-web/actual/sale-lookup__en__1366x768.png,MATCHED
+assessed-web,sale-lookup__en__1440x900.png,changed,767367,1296000,expected/sale-lookup__en__1440x900.png,assessed-web/actual/sale-lookup__en__1440x900.png,MATCHED
+assessed-web,sale-lookup__en__320x720.png,changed,138217,230400,expected/sale-lookup__en__320x720.png,assessed-web/actual/sale-lookup__en__320x720.png,MATCHED
+assessed-web,sale-lookup__en__360x800.png,changed,162728,288000,expected/sale-lookup__en__360x800.png,assessed-web/actual/sale-lookup__en__360x800.png,MATCHED
+assessed-web,sale-lookup__en__390x844.png,changed,190053,329160,expected/sale-lookup__en__390x844.png,assessed-web/actual/sale-lookup__en__390x844.png,MATCHED
+assessed-web,sale-lookup__en__393x852.png,changed,191823,334836,expected/sale-lookup__en__393x852.png,assessed-web/actual/sale-lookup__en__393x852.png,MATCHED
+assessed-web,sale-lookup__en__768x1024.png,changed,522199,786432,expected/sale-lookup__en__768x1024.png,assessed-web/actual/sale-lookup__en__768x1024.png,MATCHED
+assessed-web,sale-review__ar__1024x768.png,changed,730952,786432,expected/sale-review__ar__1024x768.png,assessed-web/actual/sale-review__ar__1024x768.png,MATCHED
+assessed-web,sale-review__ar__1363x936.png,changed,1206098,1275768,expected/sale-review__ar__1363x936.png,assessed-web/actual/sale-review__ar__1363x936.png,MATCHED
+assessed-web,sale-review__ar__1366x768.png,changed,1003740,1049088,expected/sale-review__ar__1366x768.png,assessed-web/actual/sale-review__ar__1366x768.png,MATCHED
+assessed-web,sale-review__ar__1440x900.png,changed,1221208,1296000,expected/sale-review__ar__1440x900.png,assessed-web/actual/sale-review__ar__1440x900.png,MATCHED
+assessed-web,sale-review__ar__320x720.png,changed,214171,230400,expected/sale-review__ar__320x720.png,assessed-web/actual/sale-review__ar__320x720.png,MATCHED
+assessed-web,sale-review__ar__360x800.png,changed,261694,288000,expected/sale-review__ar__360x800.png,assessed-web/actual/sale-review__ar__360x800.png,MATCHED
+assessed-web,sale-review__ar__390x844.png,changed,309900,329160,expected/sale-review__ar__390x844.png,assessed-web/actual/sale-review__ar__390x844.png,MATCHED
+assessed-web,sale-review__ar__393x852.png,changed,312386,334836,expected/sale-review__ar__393x852.png,assessed-web/actual/sale-review__ar__393x852.png,MATCHED
+assessed-web,sale-review__ar__768x1024.png,changed,708695,786432,expected/sale-review__ar__768x1024.png,assessed-web/actual/sale-review__ar__768x1024.png,MATCHED
+assessed-web,sale-review__en__1024x768.png,changed,729693,786432,expected/sale-review__en__1024x768.png,assessed-web/actual/sale-review__en__1024x768.png,MATCHED
+assessed-web,sale-review__en__1363x936.png,changed,1193883,1275768,expected/sale-review__en__1363x936.png,assessed-web/actual/sale-review__en__1363x936.png,MATCHED
+assessed-web,sale-review__en__1366x768.png,changed,993154,1049088,expected/sale-review__en__1366x768.png,assessed-web/actual/sale-review__en__1366x768.png,MATCHED
+assessed-web,sale-review__en__1440x900.png,changed,1209171,1296000,expected/sale-review__en__1440x900.png,assessed-web/actual/sale-review__en__1440x900.png,MATCHED
+assessed-web,sale-review__en__320x720.png,changed,215457,230400,expected/sale-review__en__320x720.png,assessed-web/actual/sale-review__en__320x720.png,MATCHED
+assessed-web,sale-review__en__360x800.png,changed,262836,288000,expected/sale-review__en__360x800.png,assessed-web/actual/sale-review__en__360x800.png,MATCHED
+assessed-web,sale-review__en__390x844.png,changed,309416,329160,expected/sale-review__en__390x844.png,assessed-web/actual/sale-review__en__390x844.png,MATCHED
+assessed-web,sale-review__en__393x852.png,changed,313150,334836,expected/sale-review__en__393x852.png,assessed-web/actual/sale-review__en__393x852.png,MATCHED
+assessed-web,sale-review__en__768x1024.png,changed,709390,786432,expected/sale-review__en__768x1024.png,assessed-web/actual/sale-review__en__768x1024.png,MATCHED
+assessed-web,sale__ar__1024x768.png,changed,567751,786432,expected/sale__ar__1024x768.png,assessed-web/actual/sale__ar__1024x768.png,MATCHED
+assessed-web,sale__ar__1363x936.png,changed,727815,1275768,expected/sale__ar__1363x936.png,assessed-web/actual/sale__ar__1363x936.png,MATCHED
+assessed-web,sale__ar__1366x768.png,changed,666487,1049088,expected/sale__ar__1366x768.png,assessed-web/actual/sale__ar__1366x768.png,MATCHED
+assessed-web,sale__ar__1440x900.png,changed,815230,1296000,expected/sale__ar__1440x900.png,assessed-web/actual/sale__ar__1440x900.png,MATCHED
+assessed-web,sale__ar__320x720.png,changed,160749,230400,expected/sale__ar__320x720.png,assessed-web/actual/sale__ar__320x720.png,MATCHED
+assessed-web,sale__ar__360x800.png,changed,202052,288000,expected/sale__ar__360x800.png,assessed-web/actual/sale__ar__360x800.png,MATCHED
+assessed-web,sale__ar__390x844.png,changed,211739,329160,expected/sale__ar__390x844.png,assessed-web/actual/sale__ar__390x844.png,MATCHED
+assessed-web,sale__ar__393x852.png,changed,216277,334836,expected/sale__ar__393x852.png,assessed-web/actual/sale__ar__393x852.png,MATCHED
+assessed-web,sale__ar__768x1024.png,changed,537432,786432,expected/sale__ar__768x1024.png,assessed-web/actual/sale__ar__768x1024.png,MATCHED
+assessed-web,sale__en__1024x768.png,changed,507323,786432,expected/sale__en__1024x768.png,assessed-web/actual/sale__en__1024x768.png,MATCHED
+assessed-web,sale__en__1363x936.png,changed,719819,1275768,expected/sale__en__1363x936.png,assessed-web/actual/sale__en__1363x936.png,MATCHED
+assessed-web,sale__en__1366x768.png,changed,664244,1049088,expected/sale__en__1366x768.png,assessed-web/actual/sale__en__1366x768.png,MATCHED
+assessed-web,sale__en__1440x900.png,changed,802340,1296000,expected/sale__en__1440x900.png,assessed-web/actual/sale__en__1440x900.png,MATCHED
+assessed-web,sale__en__320x720.png,changed,159185,230400,expected/sale__en__320x720.png,assessed-web/actual/sale__en__320x720.png,MATCHED
+assessed-web,sale__en__360x800.png,changed,198653,288000,expected/sale__en__360x800.png,assessed-web/actual/sale__en__360x800.png,MATCHED
+assessed-web,sale__en__390x844.png,changed,209684,329160,expected/sale__en__390x844.png,assessed-web/actual/sale__en__390x844.png,MATCHED
+assessed-web,sale__en__393x852.png,changed,214178,334836,expected/sale__en__393x852.png,assessed-web/actual/sale__en__393x852.png,MATCHED
+assessed-web,sale__en__768x1024.png,changed,550736,786432,expected/sale__en__768x1024.png,assessed-web/actual/sale__en__768x1024.png,MATCHED
+assessed-web,sales__ar__1024x768.png,changed,503453,786432,expected/sales__ar__1024x768.png,assessed-web/actual/sales__ar__1024x768.png,MATCHED
+assessed-web,sales__ar__1363x936.png,changed,793720,1275768,expected/sales__ar__1363x936.png,assessed-web/actual/sales__ar__1363x936.png,MATCHED
+assessed-web,sales__ar__1366x768.png,changed,610200,1049088,expected/sales__ar__1366x768.png,assessed-web/actual/sales__ar__1366x768.png,MATCHED
+assessed-web,sales__ar__1440x900.png,changed,797796,1296000,expected/sales__ar__1440x900.png,assessed-web/actual/sales__ar__1440x900.png,MATCHED
+assessed-web,sales__ar__320x720.png,changed,119660,230400,expected/sales__ar__320x720.png,assessed-web/actual/sales__ar__320x720.png,MATCHED
+assessed-web,sales__ar__360x800.png,changed,155794,288000,expected/sales__ar__360x800.png,assessed-web/actual/sales__ar__360x800.png,MATCHED
+assessed-web,sales__ar__390x844.png,changed,198991,329160,expected/sales__ar__390x844.png,assessed-web/actual/sales__ar__390x844.png,MATCHED
+assessed-web,sales__ar__393x852.png,changed,203259,334836,expected/sales__ar__393x852.png,assessed-web/actual/sales__ar__393x852.png,MATCHED
+assessed-web,sales__ar__768x1024.png,changed,577529,786432,expected/sales__ar__768x1024.png,assessed-web/actual/sales__ar__768x1024.png,MATCHED
+assessed-web,sales__en__1024x768.png,changed,509275,786432,expected/sales__en__1024x768.png,assessed-web/actual/sales__en__1024x768.png,MATCHED
+assessed-web,sales__en__1363x936.png,changed,778265,1275768,expected/sales__en__1363x936.png,assessed-web/actual/sales__en__1363x936.png,MATCHED
+assessed-web,sales__en__1366x768.png,changed,598855,1049088,expected/sales__en__1366x768.png,assessed-web/actual/sales__en__1366x768.png,MATCHED
+assessed-web,sales__en__1440x900.png,changed,782373,1296000,expected/sales__en__1440x900.png,assessed-web/actual/sales__en__1440x900.png,MATCHED
+assessed-web,sales__en__320x720.png,changed,123329,230400,expected/sales__en__320x720.png,assessed-web/actual/sales__en__320x720.png,MATCHED
+assessed-web,sales__en__360x800.png,changed,153624,288000,expected/sales__en__360x800.png,assessed-web/actual/sales__en__360x800.png,MATCHED
+assessed-web,sales__en__390x844.png,changed,180914,329160,expected/sales__en__390x844.png,assessed-web/actual/sales__en__390x844.png,MATCHED
+assessed-web,sales__en__393x852.png,changed,184988,334836,expected/sales__en__393x852.png,assessed-web/actual/sales__en__393x852.png,MATCHED
+assessed-web,sales__en__768x1024.png,changed,599601,786432,expected/sales__en__768x1024.png,assessed-web/actual/sales__en__768x1024.png,MATCHED
+assessed-web,search__ar__1024x768.png,changed,551484,786432,expected/search__ar__1024x768.png,assessed-web/actual/search__ar__1024x768.png,MATCHED
+assessed-web,search__ar__1363x936.png,changed,846315,1275768,expected/search__ar__1363x936.png,assessed-web/actual/search__ar__1363x936.png,MATCHED
+assessed-web,search__ar__1366x768.png,changed,653114,1049088,expected/search__ar__1366x768.png,assessed-web/actual/search__ar__1366x768.png,MATCHED
+assessed-web,search__ar__1440x900.png,changed,870175,1296000,expected/search__ar__1440x900.png,assessed-web/actual/search__ar__1440x900.png,MATCHED
+assessed-web,search__ar__320x720.png,changed,133072,230400,expected/search__ar__320x720.png,assessed-web/actual/search__ar__320x720.png,MATCHED
+assessed-web,search__ar__360x800.png,changed,173368,288000,expected/search__ar__360x800.png,assessed-web/actual/search__ar__360x800.png,MATCHED
+assessed-web,search__ar__390x844.png,changed,201569,329160,expected/search__ar__390x844.png,assessed-web/actual/search__ar__390x844.png,MATCHED
+assessed-web,search__ar__393x852.png,changed,206009,334836,expected/search__ar__393x852.png,assessed-web/actual/search__ar__393x852.png,MATCHED
+assessed-web,search__ar__768x1024.png,changed,641682,786432,expected/search__ar__768x1024.png,assessed-web/actual/search__ar__768x1024.png,MATCHED
+assessed-web,search__en__1024x768.png,changed,569901,786432,expected/search__en__1024x768.png,assessed-web/actual/search__en__1024x768.png,MATCHED
+assessed-web,search__en__1363x936.png,changed,852484,1275768,expected/search__en__1363x936.png,assessed-web/actual/search__en__1363x936.png,MATCHED
+assessed-web,search__en__1366x768.png,changed,661026,1049088,expected/search__en__1366x768.png,assessed-web/actual/search__en__1366x768.png,MATCHED
+assessed-web,search__en__1440x900.png,changed,879056,1296000,expected/search__en__1440x900.png,assessed-web/actual/search__en__1440x900.png,MATCHED
+assessed-web,search__en__320x720.png,changed,130917,230400,expected/search__en__320x720.png,assessed-web/actual/search__en__320x720.png,MATCHED
+assessed-web,search__en__360x800.png,changed,170217,288000,expected/search__en__360x800.png,assessed-web/actual/search__en__360x800.png,MATCHED
+assessed-web,search__en__390x844.png,changed,205066,329160,expected/search__en__390x844.png,assessed-web/actual/search__en__390x844.png,MATCHED
+assessed-web,search__en__393x852.png,changed,209570,334836,expected/search__en__393x852.png,assessed-web/actual/search__en__393x852.png,MATCHED
+assessed-web,search__en__768x1024.png,changed,659993,786432,expected/search__en__768x1024.png,assessed-web/actual/search__en__768x1024.png,MATCHED
+assessed-web,settings__ar__1024x768.png,changed,495140,786432,expected/settings__ar__1024x768.png,assessed-web/actual/settings__ar__1024x768.png,MATCHED
+assessed-web,settings__ar__1363x936.png,changed,736834,1275768,expected/settings__ar__1363x936.png,assessed-web/actual/settings__ar__1363x936.png,MATCHED
+assessed-web,settings__ar__1366x768.png,changed,593757,1049088,expected/settings__ar__1366x768.png,assessed-web/actual/settings__ar__1366x768.png,MATCHED
+assessed-web,settings__ar__1440x900.png,changed,750896,1296000,expected/settings__ar__1440x900.png,assessed-web/actual/settings__ar__1440x900.png,MATCHED
+assessed-web,settings__ar__320x720.png,changed,123239,230400,expected/settings__ar__320x720.png,assessed-web/actual/settings__ar__320x720.png,MATCHED
+assessed-web,settings__ar__360x800.png,changed,164656,288000,expected/settings__ar__360x800.png,assessed-web/actual/settings__ar__360x800.png,MATCHED
+assessed-web,settings__ar__390x844.png,changed,198006,329160,expected/settings__ar__390x844.png,assessed-web/actual/settings__ar__390x844.png,MATCHED
+assessed-web,settings__ar__393x852.png,changed,202261,334836,expected/settings__ar__393x852.png,assessed-web/actual/settings__ar__393x852.png,MATCHED
+assessed-web,settings__ar__768x1024.png,changed,505506,786432,expected/settings__ar__768x1024.png,assessed-web/actual/settings__ar__768x1024.png,MATCHED
+assessed-web,settings__en__1024x768.png,changed,505987,786432,expected/settings__en__1024x768.png,assessed-web/actual/settings__en__1024x768.png,MATCHED
+assessed-web,settings__en__1363x936.png,changed,726969,1275768,expected/settings__en__1363x936.png,assessed-web/actual/settings__en__1363x936.png,MATCHED
+assessed-web,settings__en__1366x768.png,changed,587854,1049088,expected/settings__en__1366x768.png,assessed-web/actual/settings__en__1366x768.png,MATCHED
+assessed-web,settings__en__1440x900.png,changed,741321,1296000,expected/settings__en__1440x900.png,assessed-web/actual/settings__en__1440x900.png,MATCHED
+assessed-web,settings__en__320x720.png,changed,123864,230400,expected/settings__en__320x720.png,assessed-web/actual/settings__en__320x720.png,MATCHED
+assessed-web,settings__en__360x800.png,changed,167642,288000,expected/settings__en__360x800.png,assessed-web/actual/settings__en__360x800.png,MATCHED
+assessed-web,settings__en__390x844.png,changed,191084,329160,expected/settings__en__390x844.png,assessed-web/actual/settings__en__390x844.png,MATCHED
+assessed-web,settings__en__393x852.png,changed,195284,334836,expected/settings__en__393x852.png,assessed-web/actual/settings__en__393x852.png,MATCHED
+assessed-web,settings__en__768x1024.png,changed,527581,786432,expected/settings__en__768x1024.png,assessed-web/actual/settings__en__768x1024.png,MATCHED
+assessed-web,supplier-payment__ar__1024x768.png,changed,530939,786432,expected/supplier-payment__ar__1024x768.png,assessed-web/actual/supplier-payment__ar__1024x768.png,MATCHED
+assessed-web,supplier-payment__ar__1363x936.png,changed,659959,1275768,expected/supplier-payment__ar__1363x936.png,assessed-web/actual/supplier-payment__ar__1363x936.png,MATCHED
+assessed-web,supplier-payment__ar__1366x768.png,changed,626666,1049088,expected/supplier-payment__ar__1366x768.png,assessed-web/actual/supplier-payment__ar__1366x768.png,MATCHED
+assessed-web,supplier-payment__ar__1440x900.png,changed,683792,1296000,expected/supplier-payment__ar__1440x900.png,assessed-web/actual/supplier-payment__ar__1440x900.png,MATCHED
+assessed-web,supplier-payment__ar__320x720.png,changed,179450,230400,expected/supplier-payment__ar__320x720.png,assessed-web/actual/supplier-payment__ar__320x720.png,MATCHED
+assessed-web,supplier-payment__ar__360x800.png,changed,218988,288000,expected/supplier-payment__ar__360x800.png,assessed-web/actual/supplier-payment__ar__360x800.png,MATCHED
+assessed-web,supplier-payment__ar__390x844.png,changed,245431,329160,expected/supplier-payment__ar__390x844.png,assessed-web/actual/supplier-payment__ar__390x844.png,MATCHED
+assessed-web,supplier-payment__ar__393x852.png,changed,251430,334836,expected/supplier-payment__ar__393x852.png,assessed-web/actual/supplier-payment__ar__393x852.png,MATCHED
+assessed-web,supplier-payment__ar__768x1024.png,changed,565504,786432,expected/supplier-payment__ar__768x1024.png,assessed-web/actual/supplier-payment__ar__768x1024.png,MATCHED
+assessed-web,supplier-payment__en__1024x768.png,changed,530029,786432,expected/supplier-payment__en__1024x768.png,assessed-web/actual/supplier-payment__en__1024x768.png,MATCHED
+assessed-web,supplier-payment__en__1363x936.png,changed,651654,1275768,expected/supplier-payment__en__1363x936.png,assessed-web/actual/supplier-payment__en__1363x936.png,MATCHED
+assessed-web,supplier-payment__en__1366x768.png,changed,619509,1049088,expected/supplier-payment__en__1366x768.png,assessed-web/actual/supplier-payment__en__1366x768.png,MATCHED
+assessed-web,supplier-payment__en__1440x900.png,changed,675147,1296000,expected/supplier-payment__en__1440x900.png,assessed-web/actual/supplier-payment__en__1440x900.png,MATCHED
+assessed-web,supplier-payment__en__320x720.png,changed,179561,230400,expected/supplier-payment__en__320x720.png,assessed-web/actual/supplier-payment__en__320x720.png,MATCHED
+assessed-web,supplier-payment__en__360x800.png,changed,228350,288000,expected/supplier-payment__en__360x800.png,assessed-web/actual/supplier-payment__en__360x800.png,MATCHED
+assessed-web,supplier-payment__en__390x844.png,changed,249448,329160,expected/supplier-payment__en__390x844.png,assessed-web/actual/supplier-payment__en__390x844.png,MATCHED
+assessed-web,supplier-payment__en__393x852.png,changed,254638,334836,expected/supplier-payment__en__393x852.png,assessed-web/actual/supplier-payment__en__393x852.png,MATCHED
+assessed-web,supplier-payment__en__768x1024.png,changed,583858,786432,expected/supplier-payment__en__768x1024.png,assessed-web/actual/supplier-payment__en__768x1024.png,MATCHED
+assessed-web,supplier__ar__1024x768.png,changed,500399,786432,expected/supplier__ar__1024x768.png,assessed-web/actual/supplier__ar__1024x768.png,MATCHED
+assessed-web,supplier__ar__1363x936.png,changed,793615,1275768,expected/supplier__ar__1363x936.png,assessed-web/actual/supplier__ar__1363x936.png,MATCHED
+assessed-web,supplier__ar__1366x768.png,changed,602028,1049088,expected/supplier__ar__1366x768.png,assessed-web/actual/supplier__ar__1366x768.png,MATCHED
+assessed-web,supplier__ar__1440x900.png,changed,798944,1296000,expected/supplier__ar__1440x900.png,assessed-web/actual/supplier__ar__1440x900.png,MATCHED
+assessed-web,supplier__ar__320x720.png,changed,109780,230400,expected/supplier__ar__320x720.png,assessed-web/actual/supplier__ar__320x720.png,MATCHED
+assessed-web,supplier__ar__360x800.png,changed,135855,288000,expected/supplier__ar__360x800.png,assessed-web/actual/supplier__ar__360x800.png,MATCHED
+assessed-web,supplier__ar__390x844.png,changed,161649,329160,expected/supplier__ar__390x844.png,assessed-web/actual/supplier__ar__390x844.png,MATCHED
+assessed-web,supplier__ar__393x852.png,changed,165495,334836,expected/supplier__ar__393x852.png,assessed-web/actual/supplier__ar__393x852.png,MATCHED
+assessed-web,supplier__ar__768x1024.png,changed,560961,786432,expected/supplier__ar__768x1024.png,assessed-web/actual/supplier__ar__768x1024.png,MATCHED
+assessed-web,supplier__en__1024x768.png,changed,508115,786432,expected/supplier__en__1024x768.png,assessed-web/actual/supplier__en__1024x768.png,MATCHED
+assessed-web,supplier__en__1363x936.png,changed,779670,1275768,expected/supplier__en__1363x936.png,assessed-web/actual/supplier__en__1363x936.png,MATCHED
+assessed-web,supplier__en__1366x768.png,changed,592457,1049088,expected/supplier__en__1366x768.png,assessed-web/actual/supplier__en__1366x768.png,MATCHED
+assessed-web,supplier__en__1440x900.png,changed,784983,1296000,expected/supplier__en__1440x900.png,assessed-web/actual/supplier__en__1440x900.png,MATCHED
+assessed-web,supplier__en__320x720.png,changed,119832,230400,expected/supplier__en__320x720.png,assessed-web/actual/supplier__en__320x720.png,MATCHED
+assessed-web,supplier__en__360x800.png,changed,134725,288000,expected/supplier__en__360x800.png,assessed-web/actual/supplier__en__360x800.png,MATCHED
+assessed-web,supplier__en__390x844.png,changed,167008,329160,expected/supplier__en__390x844.png,assessed-web/actual/supplier__en__390x844.png,MATCHED
+assessed-web,supplier__en__393x852.png,changed,170897,334836,expected/supplier__en__393x852.png,assessed-web/actual/supplier__en__393x852.png,MATCHED
+assessed-web,supplier__en__768x1024.png,changed,595882,786432,expected/supplier__en__768x1024.png,assessed-web/actual/supplier__en__768x1024.png,MATCHED
+assessed-web,suppliers__ar__1024x768.png,changed,289003,786432,expected/suppliers__ar__1024x768.png,assessed-web/actual/suppliers__ar__1024x768.png,MATCHED
+assessed-web,suppliers__ar__1363x936.png,changed,401445,1275768,expected/suppliers__ar__1363x936.png,assessed-web/actual/suppliers__ar__1363x936.png,MATCHED
+assessed-web,suppliers__ar__1366x768.png,changed,386160,1049088,expected/suppliers__ar__1366x768.png,assessed-web/actual/suppliers__ar__1366x768.png,MATCHED
+assessed-web,suppliers__ar__1440x900.png,changed,420911,1296000,expected/suppliers__ar__1440x900.png,assessed-web/actual/suppliers__ar__1440x900.png,MATCHED
+assessed-web,suppliers__ar__320x720.png,changed,97235,230400,expected/suppliers__ar__320x720.png,assessed-web/actual/suppliers__ar__320x720.png,MATCHED
+assessed-web,suppliers__ar__360x800.png,changed,106366,288000,expected/suppliers__ar__360x800.png,assessed-web/actual/suppliers__ar__360x800.png,MATCHED
+assessed-web,suppliers__ar__390x844.png,changed,111235,329160,expected/suppliers__ar__390x844.png,assessed-web/actual/suppliers__ar__390x844.png,MATCHED
+assessed-web,suppliers__ar__393x852.png,changed,111784,334836,expected/suppliers__ar__393x852.png,assessed-web/actual/suppliers__ar__393x852.png,MATCHED
+assessed-web,suppliers__ar__768x1024.png,changed,248448,786432,expected/suppliers__ar__768x1024.png,assessed-web/actual/suppliers__ar__768x1024.png,MATCHED
+assessed-web,suppliers__en__1024x768.png,changed,293865,786432,expected/suppliers__en__1024x768.png,assessed-web/actual/suppliers__en__1024x768.png,MATCHED
+assessed-web,suppliers__en__1363x936.png,changed,384951,1275768,expected/suppliers__en__1363x936.png,assessed-web/actual/suppliers__en__1363x936.png,MATCHED
+assessed-web,suppliers__en__1366x768.png,changed,374042,1049088,expected/suppliers__en__1366x768.png,assessed-web/actual/suppliers__en__1366x768.png,MATCHED
+assessed-web,suppliers__en__1440x900.png,changed,404441,1296000,expected/suppliers__en__1440x900.png,assessed-web/actual/suppliers__en__1440x900.png,MATCHED
+assessed-web,suppliers__en__320x720.png,changed,100815,230400,expected/suppliers__en__320x720.png,assessed-web/actual/suppliers__en__320x720.png,MATCHED
+assessed-web,suppliers__en__360x800.png,changed,109816,288000,expected/suppliers__en__360x800.png,assessed-web/actual/suppliers__en__360x800.png,MATCHED
+assessed-web,suppliers__en__390x844.png,changed,114871,329160,expected/suppliers__en__390x844.png,assessed-web/actual/suppliers__en__390x844.png,MATCHED
+assessed-web,suppliers__en__393x852.png,changed,115478,334836,expected/suppliers__en__393x852.png,assessed-web/actual/suppliers__en__393x852.png,MATCHED
+assessed-web,suppliers__en__768x1024.png,changed,286831,786432,expected/suppliers__en__768x1024.png,assessed-web/actual/suppliers__en__768x1024.png,MATCHED
+recheck,01_home_screen_ar_light_393dp.png,changed,1513767,3013524,baseline-shell/frames/01_home_screen_ar_light_393dp.png,recheck/frames/01_home_screen_ar_light_393dp.png,MATCHED
+recheck,02_populated_catalog_ar_light_393dp.png,changed,2241860,3013524,baseline-shell/frames/02_populated_catalog_ar_light_393dp.png,recheck/frames/02_populated_catalog_ar_light_393dp.png,MATCHED
+recheck,03_cash_payment_ar_light_393dp.png,changed,2705890,3013524,baseline-shell/frames/03_cash_payment_ar_light_393dp.png,recheck/frames/03_cash_payment_ar_light_393dp.png,MATCHED
+recheck,03_cash_payment_en_light_393dp.png,changed,2711897,3013524,baseline-shell/frames/03_cash_payment_en_light_393dp.png,recheck/frames/03_cash_payment_en_light_393dp.png,MATCHED
+recheck,04_people_customer_flow_ar_light_393dp.png,changed,1654712,3013524,baseline-shell/frames/04_people_customer_flow_ar_light_393dp.png,recheck/frames/04_people_customer_flow_ar_light_393dp.png,MATCHED
+recheck,05_compact_catalog_360dp_font1_5_stress.png,changed,874714,1123200,baseline-shell/frames/05_compact_catalog_360dp_font1_5_stress.png,recheck/frames/05_compact_catalog_360dp_font1_5_stress.png,MATCHED
+recheck,06_home_screen_en_dark_393dp.png,changed,3013524,3013524,baseline-shell/frames/06_home_screen_en_dark_393dp.png,recheck/frames/06_home_screen_en_dark_393dp.png,MATCHED
+recheck,07_compact_catalog_360dp_font2_stress.png,changed,851668,1123200,baseline-shell/frames/07_compact_catalog_360dp_font2_stress.png,recheck/frames/07_compact_catalog_360dp_font2_stress.png,MATCHED
+recheck,08_app_shell_ar_light_393dp.png,changed,2997746,3013524,baseline-shell/frames/08_app_shell_ar_light_393dp.png,recheck/frames/08_app_shell_ar_light_393dp.png,MATCHED
+recheck,09_full_app_360dp_font2_stress.png,changed,903500,1123200,baseline-shell/frames/09_full_app_360dp_font2_stress.png,recheck/frames/09_full_app_360dp_font2_stress.png,MATCHED
+recheck,10_invoices_history_ar_light_393dp.png,changed,3012665,3013524,baseline-shell/frames/10_invoices_history_ar_light_393dp.png,recheck/frames/10_invoices_history_ar_light_393dp.png,MATCHED
+recheck,11_inventory_catalog_ar_light_393dp.png,changed,2102684,3013524,baseline-shell/frames/11_inventory_catalog_ar_light_393dp.png,recheck/frames/11_inventory_catalog_ar_light_393dp.png,MATCHED
+recheck,12_product_detail_ar_light_393dp.png,changed,1444088,3013524,baseline-shell/frames/12_product_detail_ar_light_393dp.png,recheck/frames/12_product_detail_ar_light_393dp.png,MATCHED
+recheck,13_people_hub_pager_ar_light_393dp.png,changed,1967069,3013524,baseline-shell/frames/13_people_hub_pager_ar_light_393dp.png,recheck/frames/13_people_hub_pager_ar_light_393dp.png,MATCHED
+recheck,14_settings_ar_light_393dp.png,changed,1921076,3013524,baseline-shell/frames/14_settings_ar_light_393dp.png,recheck/frames/14_settings_ar_light_393dp.png,MATCHED
+recheck,15_profile_ar_light_393dp.png,changed,2206836,3013524,baseline-shell/frames/15_profile_ar_light_393dp.png,recheck/frames/15_profile_ar_light_393dp.png,MATCHED
+recheck,16_full_app_home_360dp_font2_stress.png,changed,1108581,1123200,baseline-shell/frames/16_full_app_home_360dp_font2_stress.png,recheck/frames/16_full_app_home_360dp_font2_stress.png,MATCHED
+recheck,17_nav_360dp_font2_ar_stress.png,changed,1122960,1123200,baseline-shell/frames/17_nav_360dp_font2_ar_stress.png,recheck/frames/17_nav_360dp_font2_ar_stress.png,MATCHED
+recheck,18_nav_393dp_font1_5_en.png,changed,3012984,3013524,baseline-shell/frames/18_nav_393dp_font1_5_en.png,recheck/frames/18_nav_393dp_font1_5_en.png,MATCHED
+recheck,19_nav_393dp_font1_ar.png,changed,3012984,3013524,baseline-shell/frames/19_nav_393dp_font1_ar.png,recheck/frames/19_nav_393dp_font1_ar.png,MATCHED
+recheck,balances-ar-dark-360dp.png,extra,,,,recheck/frames/balances-ar-dark-360dp.png,NO PAIR
+recheck,balances-ar-light-360dp.png,extra,,,,recheck/frames/balances-ar-light-360dp.png,NO PAIR
+recheck,balances-en-dark-360dp.png,extra,,,,recheck/frames/balances-en-dark-360dp.png,NO PAIR
+recheck,balances-en-light-360dp.png,extra,,,,recheck/frames/balances-en-light-360dp.png,NO PAIR
+recheck,basket-ar-dark-320dp-200-resized.png,extra,,,,recheck/frames/basket-ar-dark-320dp-200-resized.png,NO PAIR
+recheck,basket-ar-dark-320dp-200-rest.png,extra,,,,recheck/frames/basket-ar-dark-320dp-200-rest.png,NO PAIR
+recheck,basket-ar-dark-640dp-200-resized.png,extra,,,,recheck/frames/basket-ar-dark-640dp-200-resized.png,NO PAIR
+recheck,basket-ar-dark-640dp-200-rest.png,extra,,,,recheck/frames/basket-ar-dark-640dp-200-rest.png,NO PAIR
+recheck,basket-ar-light-320dp-200-resized.png,extra,,,,recheck/frames/basket-ar-light-320dp-200-resized.png,NO PAIR
+recheck,basket-ar-light-320dp-200-rest.png,extra,,,,recheck/frames/basket-ar-light-320dp-200-rest.png,NO PAIR
+recheck,basket-ar-light-640dp-200-resized.png,extra,,,,recheck/frames/basket-ar-light-640dp-200-resized.png,NO PAIR
+recheck,basket-ar-light-640dp-200-rest.png,extra,,,,recheck/frames/basket-ar-light-640dp-200-rest.png,NO PAIR
+recheck,basket-en-dark-320dp-200-resized.png,extra,,,,recheck/frames/basket-en-dark-320dp-200-resized.png,NO PAIR
+recheck,basket-en-dark-320dp-200-rest.png,extra,,,,recheck/frames/basket-en-dark-320dp-200-rest.png,NO PAIR
+recheck,basket-en-dark-640dp-200-resized.png,extra,,,,recheck/frames/basket-en-dark-640dp-200-resized.png,NO PAIR
+recheck,basket-en-dark-640dp-200-rest.png,extra,,,,recheck/frames/basket-en-dark-640dp-200-rest.png,NO PAIR
+recheck,basket-en-light-320dp-200-resized.png,extra,,,,recheck/frames/basket-en-light-320dp-200-resized.png,NO PAIR
+recheck,basket-en-light-320dp-200-rest.png,extra,,,,recheck/frames/basket-en-light-320dp-200-rest.png,NO PAIR
+recheck,basket-en-light-640dp-200-resized.png,extra,,,,recheck/frames/basket-en-light-640dp-200-resized.png,NO PAIR
+recheck,basket-en-light-640dp-200-rest.png,extra,,,,recheck/frames/basket-en-light-640dp-200-rest.png,NO PAIR
+recheck,directory-ar-catalog-320dp-200.png,extra,,,,recheck/frames/directory-ar-catalog-320dp-200.png,NO PAIR
+recheck,directory-ar-catalog-product-320dp-200.png,extra,,,,recheck/frames/directory-ar-catalog-product-320dp-200.png,NO PAIR
+recheck,directory-ar-expenses-320dp-200.png,extra,,,,recheck/frames/directory-ar-expenses-320dp-200.png,NO PAIR
+recheck,directory-ar-purchases-320dp-200.png,extra,,,,recheck/frames/directory-ar-purchases-320dp-200.png,NO PAIR
+recheck,directory-ar-purchases-active-320dp-200.png,extra,,,,recheck/frames/directory-ar-purchases-active-320dp-200.png,NO PAIR
+recheck,directory-ar-purchases-summary-320dp-200.png,extra,,,,recheck/frames/directory-ar-purchases-summary-320dp-200.png,NO PAIR
+recheck,directory-en-catalog-320dp-200.png,extra,,,,recheck/frames/directory-en-catalog-320dp-200.png,NO PAIR
+recheck,directory-en-catalog-product-320dp-200.png,extra,,,,recheck/frames/directory-en-catalog-product-320dp-200.png,NO PAIR
+recheck,directory-en-expenses-320dp-200.png,extra,,,,recheck/frames/directory-en-expenses-320dp-200.png,NO PAIR
+recheck,directory-en-purchases-320dp-200.png,extra,,,,recheck/frames/directory-en-purchases-320dp-200.png,NO PAIR
+recheck,directory-en-purchases-active-320dp-200.png,extra,,,,recheck/frames/directory-en-purchases-active-320dp-200.png,NO PAIR
+recheck,directory-en-purchases-summary-320dp-200.png,extra,,,,recheck/frames/directory-en-purchases-summary-320dp-200.png,NO PAIR
+recheck,fields-ar-dark-edit.png,extra,,,,recheck/frames/fields-ar-dark-edit.png,NO PAIR
+recheck,fields-ar-dark-rest.png,extra,,,,recheck/frames/fields-ar-dark-rest.png,NO PAIR
+recheck,fields-ar-light-edit.png,extra,,,,recheck/frames/fields-ar-light-edit.png,NO PAIR
+recheck,fields-ar-light-rest.png,extra,,,,recheck/frames/fields-ar-light-rest.png,NO PAIR
+recheck,fields-en-dark-edit.png,extra,,,,recheck/frames/fields-en-dark-edit.png,NO PAIR
+recheck,fields-en-dark-rest.png,extra,,,,recheck/frames/fields-en-dark-rest.png,NO PAIR
+recheck,fields-en-light-edit.png,extra,,,,recheck/frames/fields-en-light-edit.png,NO PAIR
+recheck,fields-en-light-rest.png,extra,,,,recheck/frames/fields-en-light-rest.png,NO PAIR
+recheck,jade-ar-dark-320dp-100-large.png,extra,,,,recheck/frames/jade-ar-dark-320dp-100-large.png,NO PAIR
+recheck,jade-ar-dark-320dp-100-partial.png,extra,,,,recheck/frames/jade-ar-dark-320dp-100-partial.png,NO PAIR
+recheck,jade-ar-dark-320dp-100-resized.png,extra,,,,recheck/frames/jade-ar-dark-320dp-100-resized.png,NO PAIR
+recheck,jade-ar-dark-320dp-100-total.png,extra,,,,recheck/frames/jade-ar-dark-320dp-100-total.png,NO PAIR
+recheck,jade-ar-dark-320dp-150-large.png,extra,,,,recheck/frames/jade-ar-dark-320dp-150-large.png,NO PAIR
+recheck,jade-ar-dark-320dp-150-partial.png,extra,,,,recheck/frames/jade-ar-dark-320dp-150-partial.png,NO PAIR
+recheck,jade-ar-dark-320dp-150-resized.png,extra,,,,recheck/frames/jade-ar-dark-320dp-150-resized.png,NO PAIR
+recheck,jade-ar-dark-320dp-150-total.png,extra,,,,recheck/frames/jade-ar-dark-320dp-150-total.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-busy.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-busy.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-large.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-large.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-partial.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-partial.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-resized.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-resized.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-submitting.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-submitting.png,NO PAIR
+recheck,jade-ar-dark-320dp-200-total.png,extra,,,,recheck/frames/jade-ar-dark-320dp-200-total.png,NO PAIR
+recheck,jade-ar-dark-360dp-100-large.png,extra,,,,recheck/frames/jade-ar-dark-360dp-100-large.png,NO PAIR
+recheck,jade-ar-dark-360dp-100-partial.png,extra,,,,recheck/frames/jade-ar-dark-360dp-100-partial.png,NO PAIR
+recheck,jade-ar-dark-360dp-100-resized.png,extra,,,,recheck/frames/jade-ar-dark-360dp-100-resized.png,NO PAIR
+recheck,jade-ar-dark-360dp-100-total.png,changed,288000,288000,baseline-shell/frames/jade-ar-dark-360dp-100-total.png,recheck/frames/jade-ar-dark-360dp-100-total.png,MATCHED
+recheck,jade-ar-dark-360dp-150-large.png,extra,,,,recheck/frames/jade-ar-dark-360dp-150-large.png,NO PAIR
+recheck,jade-ar-dark-360dp-150-partial.png,extra,,,,recheck/frames/jade-ar-dark-360dp-150-partial.png,NO PAIR
+recheck,jade-ar-dark-360dp-150-resized.png,extra,,,,recheck/frames/jade-ar-dark-360dp-150-resized.png,NO PAIR
+recheck,jade-ar-dark-360dp-150-total.png,extra,,,,recheck/frames/jade-ar-dark-360dp-150-total.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-busy.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-busy.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-large.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-large.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-partial.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-partial.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-resized.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-resized.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-submitting.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-submitting.png,NO PAIR
+recheck,jade-ar-dark-360dp-200-total.png,extra,,,,recheck/frames/jade-ar-dark-360dp-200-total.png,NO PAIR
+recheck,jade-ar-dark-800dp-100-large.png,extra,,,,recheck/frames/jade-ar-dark-800dp-100-large.png,NO PAIR
+recheck,jade-ar-dark-800dp-100-partial.png,extra,,,,recheck/frames/jade-ar-dark-800dp-100-partial.png,NO PAIR
+recheck,jade-ar-dark-800dp-100-resized.png,extra,,,,recheck/frames/jade-ar-dark-800dp-100-resized.png,NO PAIR
+recheck,jade-ar-dark-800dp-100-total.png,changed,1024000,1024000,baseline-shell/frames/jade-ar-dark-800dp-100-total.png,recheck/frames/jade-ar-dark-800dp-100-total.png,MATCHED
+recheck,jade-ar-dark-800dp-150-large.png,extra,,,,recheck/frames/jade-ar-dark-800dp-150-large.png,NO PAIR
+recheck,jade-ar-dark-800dp-150-partial.png,extra,,,,recheck/frames/jade-ar-dark-800dp-150-partial.png,NO PAIR
+recheck,jade-ar-dark-800dp-150-resized.png,extra,,,,recheck/frames/jade-ar-dark-800dp-150-resized.png,NO PAIR
+recheck,jade-ar-dark-800dp-150-total.png,extra,,,,recheck/frames/jade-ar-dark-800dp-150-total.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-busy.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-busy.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-large.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-large.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-partial.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-partial.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-resized.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-resized.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-submitting.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-submitting.png,NO PAIR
+recheck,jade-ar-dark-800dp-200-total.png,extra,,,,recheck/frames/jade-ar-dark-800dp-200-total.png,NO PAIR
+recheck,jade-ar-light-360dp-100-large.png,extra,,,,recheck/frames/jade-ar-light-360dp-100-large.png,NO PAIR
+recheck,jade-ar-light-360dp-100-partial.png,extra,,,,recheck/frames/jade-ar-light-360dp-100-partial.png,NO PAIR
+recheck,jade-ar-light-360dp-100-resized.png,extra,,,,recheck/frames/jade-ar-light-360dp-100-resized.png,NO PAIR
+recheck,jade-ar-light-360dp-100-total.png,changed,263807,288000,baseline-shell/frames/jade-ar-light-360dp-100-total.png,recheck/frames/jade-ar-light-360dp-100-total.png,MATCHED
+recheck,jade-ar-light-360dp-150-large.png,extra,,,,recheck/frames/jade-ar-light-360dp-150-large.png,NO PAIR
+recheck,jade-ar-light-360dp-150-partial.png,extra,,,,recheck/frames/jade-ar-light-360dp-150-partial.png,NO PAIR
+recheck,jade-ar-light-360dp-150-resized.png,extra,,,,recheck/frames/jade-ar-light-360dp-150-resized.png,NO PAIR
+recheck,jade-ar-light-360dp-150-total.png,extra,,,,recheck/frames/jade-ar-light-360dp-150-total.png,NO PAIR
+recheck,jade-ar-light-360dp-200-busy.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-busy.png,NO PAIR
+recheck,jade-ar-light-360dp-200-large.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-large.png,NO PAIR
+recheck,jade-ar-light-360dp-200-partial.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-partial.png,NO PAIR
+recheck,jade-ar-light-360dp-200-resized.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-resized.png,NO PAIR
+recheck,jade-ar-light-360dp-200-submitting.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-submitting.png,NO PAIR
+recheck,jade-ar-light-360dp-200-total.png,extra,,,,recheck/frames/jade-ar-light-360dp-200-total.png,NO PAIR
+recheck,jade-ar-light-800dp-100-large.png,extra,,,,recheck/frames/jade-ar-light-800dp-100-large.png,NO PAIR
+recheck,jade-ar-light-800dp-100-partial.png,extra,,,,recheck/frames/jade-ar-light-800dp-100-partial.png,NO PAIR
+recheck,jade-ar-light-800dp-100-resized.png,extra,,,,recheck/frames/jade-ar-light-800dp-100-resized.png,NO PAIR
+recheck,jade-ar-light-800dp-100-total.png,changed,956430,1024000,baseline-shell/frames/jade-ar-light-800dp-100-total.png,recheck/frames/jade-ar-light-800dp-100-total.png,MATCHED
+recheck,jade-ar-light-800dp-150-large.png,extra,,,,recheck/frames/jade-ar-light-800dp-150-large.png,NO PAIR
+recheck,jade-ar-light-800dp-150-partial.png,extra,,,,recheck/frames/jade-ar-light-800dp-150-partial.png,NO PAIR
+recheck,jade-ar-light-800dp-150-resized.png,extra,,,,recheck/frames/jade-ar-light-800dp-150-resized.png,NO PAIR
+recheck,jade-ar-light-800dp-150-total.png,extra,,,,recheck/frames/jade-ar-light-800dp-150-total.png,NO PAIR
+recheck,jade-ar-light-800dp-200-busy.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-busy.png,NO PAIR
+recheck,jade-ar-light-800dp-200-large.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-large.png,NO PAIR
+recheck,jade-ar-light-800dp-200-partial.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-partial.png,NO PAIR
+recheck,jade-ar-light-800dp-200-resized.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-resized.png,NO PAIR
+recheck,jade-ar-light-800dp-200-submitting.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-submitting.png,NO PAIR
+recheck,jade-ar-light-800dp-200-total.png,extra,,,,recheck/frames/jade-ar-light-800dp-200-total.png,NO PAIR
+recheck,jade-dialog-compact-200-cancel.png,extra,,,,recheck/frames/jade-dialog-compact-200-cancel.png,NO PAIR
+recheck,jade-dialog-compact-200-confirm.png,extra,,,,recheck/frames/jade-dialog-compact-200-confirm.png,NO PAIR
+recheck,jade-en-dark-360dp-100-large.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-100-large.png,recheck/frames/jade-en-dark-360dp-100-large.png,MATCHED
+recheck,jade-en-dark-360dp-100-partial.png,size,,,baseline-shell/frames/jade-en-dark-360dp-100-partial.png,recheck/frames/jade-en-dark-360dp-100-partial.png,MATCHED
+recheck,jade-en-dark-360dp-100-resized.png,extra,,,,recheck/frames/jade-en-dark-360dp-100-resized.png,NO PAIR
+recheck,jade-en-dark-360dp-100-total.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-100-total.png,recheck/frames/jade-en-dark-360dp-100-total.png,MATCHED
+recheck,jade-en-dark-360dp-150-large.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-150-large.png,recheck/frames/jade-en-dark-360dp-150-large.png,MATCHED
+recheck,jade-en-dark-360dp-150-partial.png,size,,,baseline-shell/frames/jade-en-dark-360dp-150-partial.png,recheck/frames/jade-en-dark-360dp-150-partial.png,MATCHED
+recheck,jade-en-dark-360dp-150-resized.png,extra,,,,recheck/frames/jade-en-dark-360dp-150-resized.png,NO PAIR
+recheck,jade-en-dark-360dp-150-total.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-150-total.png,recheck/frames/jade-en-dark-360dp-150-total.png,MATCHED
+recheck,jade-en-dark-360dp-200-busy.png,extra,,,,recheck/frames/jade-en-dark-360dp-200-busy.png,NO PAIR
+recheck,jade-en-dark-360dp-200-large.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-200-large.png,recheck/frames/jade-en-dark-360dp-200-large.png,MATCHED
+recheck,jade-en-dark-360dp-200-partial.png,size,,,baseline-shell/frames/jade-en-dark-360dp-200-partial.png,recheck/frames/jade-en-dark-360dp-200-partial.png,MATCHED
+recheck,jade-en-dark-360dp-200-resized.png,extra,,,,recheck/frames/jade-en-dark-360dp-200-resized.png,NO PAIR
+recheck,jade-en-dark-360dp-200-submitting.png,extra,,,,recheck/frames/jade-en-dark-360dp-200-submitting.png,NO PAIR
+recheck,jade-en-dark-360dp-200-total.png,changed,288000,288000,baseline-shell/frames/jade-en-dark-360dp-200-total.png,recheck/frames/jade-en-dark-360dp-200-total.png,MATCHED
+recheck,jade-en-dark-800dp-100-large.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-100-large.png,recheck/frames/jade-en-dark-800dp-100-large.png,MATCHED
+recheck,jade-en-dark-800dp-100-partial.png,size,,,baseline-shell/frames/jade-en-dark-800dp-100-partial.png,recheck/frames/jade-en-dark-800dp-100-partial.png,MATCHED
+recheck,jade-en-dark-800dp-100-resized.png,extra,,,,recheck/frames/jade-en-dark-800dp-100-resized.png,NO PAIR
+recheck,jade-en-dark-800dp-100-total.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-100-total.png,recheck/frames/jade-en-dark-800dp-100-total.png,MATCHED
+recheck,jade-en-dark-800dp-150-large.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-150-large.png,recheck/frames/jade-en-dark-800dp-150-large.png,MATCHED
+recheck,jade-en-dark-800dp-150-partial.png,size,,,baseline-shell/frames/jade-en-dark-800dp-150-partial.png,recheck/frames/jade-en-dark-800dp-150-partial.png,MATCHED
+recheck,jade-en-dark-800dp-150-resized.png,extra,,,,recheck/frames/jade-en-dark-800dp-150-resized.png,NO PAIR
+recheck,jade-en-dark-800dp-150-total.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-150-total.png,recheck/frames/jade-en-dark-800dp-150-total.png,MATCHED
+recheck,jade-en-dark-800dp-200-busy.png,extra,,,,recheck/frames/jade-en-dark-800dp-200-busy.png,NO PAIR
+recheck,jade-en-dark-800dp-200-large.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-200-large.png,recheck/frames/jade-en-dark-800dp-200-large.png,MATCHED
+recheck,jade-en-dark-800dp-200-partial.png,size,,,baseline-shell/frames/jade-en-dark-800dp-200-partial.png,recheck/frames/jade-en-dark-800dp-200-partial.png,MATCHED
+recheck,jade-en-dark-800dp-200-resized.png,extra,,,,recheck/frames/jade-en-dark-800dp-200-resized.png,NO PAIR
+recheck,jade-en-dark-800dp-200-submitting.png,extra,,,,recheck/frames/jade-en-dark-800dp-200-submitting.png,NO PAIR
+recheck,jade-en-dark-800dp-200-total.png,changed,1024000,1024000,baseline-shell/frames/jade-en-dark-800dp-200-total.png,recheck/frames/jade-en-dark-800dp-200-total.png,MATCHED
+recheck,jade-en-light-320dp-100-large.png,extra,,,,recheck/frames/jade-en-light-320dp-100-large.png,NO PAIR
+recheck,jade-en-light-320dp-100-partial.png,extra,,,,recheck/frames/jade-en-light-320dp-100-partial.png,NO PAIR
+recheck,jade-en-light-320dp-100-resized.png,extra,,,,recheck/frames/jade-en-light-320dp-100-resized.png,NO PAIR
+recheck,jade-en-light-320dp-100-total.png,extra,,,,recheck/frames/jade-en-light-320dp-100-total.png,NO PAIR
+recheck,jade-en-light-320dp-150-large.png,extra,,,,recheck/frames/jade-en-light-320dp-150-large.png,NO PAIR
+recheck,jade-en-light-320dp-150-partial.png,extra,,,,recheck/frames/jade-en-light-320dp-150-partial.png,NO PAIR
+recheck,jade-en-light-320dp-150-resized.png,extra,,,,recheck/frames/jade-en-light-320dp-150-resized.png,NO PAIR
+recheck,jade-en-light-320dp-150-total.png,extra,,,,recheck/frames/jade-en-light-320dp-150-total.png,NO PAIR
+recheck,jade-en-light-320dp-200-busy.png,extra,,,,recheck/frames/jade-en-light-320dp-200-busy.png,NO PAIR
+recheck,jade-en-light-320dp-200-large.png,extra,,,,recheck/frames/jade-en-light-320dp-200-large.png,NO PAIR
+recheck,jade-en-light-320dp-200-partial.png,extra,,,,recheck/frames/jade-en-light-320dp-200-partial.png,NO PAIR
+recheck,jade-en-light-320dp-200-resized.png,extra,,,,recheck/frames/jade-en-light-320dp-200-resized.png,NO PAIR
+recheck,jade-en-light-320dp-200-submitting.png,extra,,,,recheck/frames/jade-en-light-320dp-200-submitting.png,NO PAIR
+recheck,jade-en-light-320dp-200-total.png,extra,,,,recheck/frames/jade-en-light-320dp-200-total.png,NO PAIR
+recheck,jade-en-light-360dp-100-large.png,changed,267088,288000,baseline-shell/frames/jade-en-light-360dp-100-large.png,recheck/frames/jade-en-light-360dp-100-large.png,MATCHED
+recheck,jade-en-light-360dp-100-partial.png,size,,,baseline-shell/frames/jade-en-light-360dp-100-partial.png,recheck/frames/jade-en-light-360dp-100-partial.png,MATCHED
+recheck,jade-en-light-360dp-100-resized.png,extra,,,,recheck/frames/jade-en-light-360dp-100-resized.png,NO PAIR
+recheck,jade-en-light-360dp-100-total.png,changed,265068,288000,baseline-shell/frames/jade-en-light-360dp-100-total.png,recheck/frames/jade-en-light-360dp-100-total.png,MATCHED
+recheck,jade-en-light-360dp-150-large.png,changed,253230,288000,baseline-shell/frames/jade-en-light-360dp-150-large.png,recheck/frames/jade-en-light-360dp-150-large.png,MATCHED
+recheck,jade-en-light-360dp-150-partial.png,size,,,baseline-shell/frames/jade-en-light-360dp-150-partial.png,recheck/frames/jade-en-light-360dp-150-partial.png,MATCHED
+recheck,jade-en-light-360dp-150-resized.png,extra,,,,recheck/frames/jade-en-light-360dp-150-resized.png,NO PAIR
+recheck,jade-en-light-360dp-150-total.png,changed,251496,288000,baseline-shell/frames/jade-en-light-360dp-150-total.png,recheck/frames/jade-en-light-360dp-150-total.png,MATCHED
+recheck,jade-en-light-360dp-200-busy.png,extra,,,,recheck/frames/jade-en-light-360dp-200-busy.png,NO PAIR
+recheck,jade-en-light-360dp-200-large.png,changed,241760,288000,baseline-shell/frames/jade-en-light-360dp-200-large.png,recheck/frames/jade-en-light-360dp-200-large.png,MATCHED
+recheck,jade-en-light-360dp-200-partial.png,size,,,baseline-shell/frames/jade-en-light-360dp-200-partial.png,recheck/frames/jade-en-light-360dp-200-partial.png,MATCHED
+recheck,jade-en-light-360dp-200-resized.png,extra,,,,recheck/frames/jade-en-light-360dp-200-resized.png,NO PAIR
+recheck,jade-en-light-360dp-200-submitting.png,extra,,,,recheck/frames/jade-en-light-360dp-200-submitting.png,NO PAIR
+recheck,jade-en-light-360dp-200-total.png,changed,248217,288000,baseline-shell/frames/jade-en-light-360dp-200-total.png,recheck/frames/jade-en-light-360dp-200-total.png,MATCHED
+recheck,jade-en-light-800dp-100-large.png,changed,941013,1024000,baseline-shell/frames/jade-en-light-800dp-100-large.png,recheck/frames/jade-en-light-800dp-100-large.png,MATCHED
+recheck,jade-en-light-800dp-100-partial.png,size,,,baseline-shell/frames/jade-en-light-800dp-100-partial.png,recheck/frames/jade-en-light-800dp-100-partial.png,MATCHED
+recheck,jade-en-light-800dp-100-resized.png,extra,,,,recheck/frames/jade-en-light-800dp-100-resized.png,NO PAIR
+recheck,jade-en-light-800dp-100-total.png,changed,957688,1024000,baseline-shell/frames/jade-en-light-800dp-100-total.png,recheck/frames/jade-en-light-800dp-100-total.png,MATCHED
+recheck,jade-en-light-800dp-150-large.png,changed,989561,1024000,baseline-shell/frames/jade-en-light-800dp-150-large.png,recheck/frames/jade-en-light-800dp-150-large.png,MATCHED
+recheck,jade-en-light-800dp-150-partial.png,size,,,baseline-shell/frames/jade-en-light-800dp-150-partial.png,recheck/frames/jade-en-light-800dp-150-partial.png,MATCHED
+recheck,jade-en-light-800dp-150-resized.png,extra,,,,recheck/frames/jade-en-light-800dp-150-resized.png,NO PAIR
+recheck,jade-en-light-800dp-150-total.png,changed,988312,1024000,baseline-shell/frames/jade-en-light-800dp-150-total.png,recheck/frames/jade-en-light-800dp-150-total.png,MATCHED
+recheck,jade-en-light-800dp-200-busy.png,extra,,,,recheck/frames/jade-en-light-800dp-200-busy.png,NO PAIR
+recheck,jade-en-light-800dp-200-large.png,changed,976116,1024000,baseline-shell/frames/jade-en-light-800dp-200-large.png,recheck/frames/jade-en-light-800dp-200-large.png,MATCHED
+recheck,jade-en-light-800dp-200-partial.png,size,,,baseline-shell/frames/jade-en-light-800dp-200-partial.png,recheck/frames/jade-en-light-800dp-200-partial.png,MATCHED
+recheck,jade-en-light-800dp-200-resized.png,extra,,,,recheck/frames/jade-en-light-800dp-200-resized.png,NO PAIR
+recheck,jade-en-light-800dp-200-submitting.png,extra,,,,recheck/frames/jade-en-light-800dp-200-submitting.png,NO PAIR
+recheck,jade-en-light-800dp-200-total.png,changed,973788,1024000,baseline-shell/frames/jade-en-light-800dp-200-total.png,recheck/frames/jade-en-light-800dp-200-total.png,MATCHED
+recheck,nav-en-360dp-200.png,extra,,,,recheck/frames/nav-en-360dp-200.png,NO PAIR
+recheck,numeric-ar-dark-edit.png,extra,,,,recheck/frames/numeric-ar-dark-edit.png,NO PAIR
+recheck,numeric-ar-dark-rest.png,extra,,,,recheck/frames/numeric-ar-dark-rest.png,NO PAIR
+recheck,numeric-ar-light-edit.png,extra,,,,recheck/frames/numeric-ar-light-edit.png,NO PAIR
+recheck,numeric-ar-light-rest.png,extra,,,,recheck/frames/numeric-ar-light-rest.png,NO PAIR
+recheck,numeric-en-dark-edit.png,extra,,,,recheck/frames/numeric-en-dark-edit.png,NO PAIR
+recheck,numeric-en-dark-rest.png,extra,,,,recheck/frames/numeric-en-dark-rest.png,NO PAIR
+recheck,numeric-en-light-edit.png,extra,,,,recheck/frames/numeric-en-light-edit.png,NO PAIR
+recheck,numeric-en-light-rest.png,extra,,,,recheck/frames/numeric-en-light-rest.png,NO PAIR
+recheck,pos-ar-320dp-200-240-details.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-details.png,NO PAIR
+recheck,pos-ar-320dp-200-240-empty.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-empty.png,NO PAIR
+recheck,pos-ar-320dp-200-240-header.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-header.png,NO PAIR
+recheck,pos-ar-320dp-200-240-line-total.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-line-total.png,NO PAIR
+recheck,pos-ar-320dp-200-240-name.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-name.png,NO PAIR
+recheck,pos-ar-320dp-200-240-pack.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-pack.png,NO PAIR
+recheck,pos-ar-320dp-200-240-price.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-price.png,NO PAIR
+recheck,pos-ar-320dp-200-240-restored.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-restored.png,NO PAIR
+recheck,pos-ar-320dp-200-240-review.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-review.png,NO PAIR
+recheck,pos-ar-320dp-200-240-selected.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-selected.png,NO PAIR
+recheck,pos-ar-320dp-200-240-stepper.png,extra,,,,recheck/frames/pos-ar-320dp-200-240-stepper.png,NO PAIR
+recheck,pos-ar-320dp-200-270-details.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-details.png,NO PAIR
+recheck,pos-ar-320dp-200-270-empty.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-empty.png,NO PAIR
+recheck,pos-ar-320dp-200-270-header.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-header.png,NO PAIR
+recheck,pos-ar-320dp-200-270-line-total.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-line-total.png,NO PAIR
+recheck,pos-ar-320dp-200-270-name.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-name.png,NO PAIR
+recheck,pos-ar-320dp-200-270-pack.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-pack.png,NO PAIR
+recheck,pos-ar-320dp-200-270-price.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-price.png,NO PAIR
+recheck,pos-ar-320dp-200-270-restored.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-restored.png,NO PAIR
+recheck,pos-ar-320dp-200-270-review.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-review.png,NO PAIR
+recheck,pos-ar-320dp-200-270-selected.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-selected.png,NO PAIR
+recheck,pos-ar-320dp-200-270-stepper.png,extra,,,,recheck/frames/pos-ar-320dp-200-270-stepper.png,NO PAIR
+recheck,pos-ar-320dp-200-96-details.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-details.png,NO PAIR
+recheck,pos-ar-320dp-200-96-empty.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-empty.png,NO PAIR
+recheck,pos-ar-320dp-200-96-header.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-header.png,NO PAIR
+recheck,pos-ar-320dp-200-96-line-total.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-line-total.png,NO PAIR
+recheck,pos-ar-320dp-200-96-name.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-name.png,NO PAIR
+recheck,pos-ar-320dp-200-96-pack.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-pack.png,NO PAIR
+recheck,pos-ar-320dp-200-96-price.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-price.png,NO PAIR
+recheck,pos-ar-320dp-200-96-restored.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-restored.png,NO PAIR
+recheck,pos-ar-320dp-200-96-review.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-review.png,NO PAIR
+recheck,pos-ar-320dp-200-96-selected.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-selected.png,NO PAIR
+recheck,pos-ar-320dp-200-96-stepper.png,extra,,,,recheck/frames/pos-ar-320dp-200-96-stepper.png,NO PAIR
+recheck,pos-ar-640dp-200-96-details.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-details.png,NO PAIR
+recheck,pos-ar-640dp-200-96-empty.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-empty.png,NO PAIR
+recheck,pos-ar-640dp-200-96-header.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-header.png,NO PAIR
+recheck,pos-ar-640dp-200-96-line-total.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-line-total.png,NO PAIR
+recheck,pos-ar-640dp-200-96-name.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-name.png,NO PAIR
+recheck,pos-ar-640dp-200-96-pack.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-pack.png,NO PAIR
+recheck,pos-ar-640dp-200-96-price.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-price.png,NO PAIR
+recheck,pos-ar-640dp-200-96-restored.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-restored.png,NO PAIR
+recheck,pos-ar-640dp-200-96-review.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-review.png,NO PAIR
+recheck,pos-ar-640dp-200-96-selected.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-selected.png,NO PAIR
+recheck,pos-ar-640dp-200-96-stepper.png,extra,,,,recheck/frames/pos-ar-640dp-200-96-stepper.png,NO PAIR
+recheck,pos-en-320dp-200-240-details.png,extra,,,,recheck/frames/pos-en-320dp-200-240-details.png,NO PAIR
+recheck,pos-en-320dp-200-240-empty.png,extra,,,,recheck/frames/pos-en-320dp-200-240-empty.png,NO PAIR
+recheck,pos-en-320dp-200-240-header.png,extra,,,,recheck/frames/pos-en-320dp-200-240-header.png,NO PAIR
+recheck,pos-en-320dp-200-240-line-total.png,extra,,,,recheck/frames/pos-en-320dp-200-240-line-total.png,NO PAIR
+recheck,pos-en-320dp-200-240-name.png,extra,,,,recheck/frames/pos-en-320dp-200-240-name.png,NO PAIR
+recheck,pos-en-320dp-200-240-pack.png,extra,,,,recheck/frames/pos-en-320dp-200-240-pack.png,NO PAIR
+recheck,pos-en-320dp-200-240-price.png,extra,,,,recheck/frames/pos-en-320dp-200-240-price.png,NO PAIR
+recheck,pos-en-320dp-200-240-restored.png,extra,,,,recheck/frames/pos-en-320dp-200-240-restored.png,NO PAIR
+recheck,pos-en-320dp-200-240-review.png,extra,,,,recheck/frames/pos-en-320dp-200-240-review.png,NO PAIR
+recheck,pos-en-320dp-200-240-selected.png,extra,,,,recheck/frames/pos-en-320dp-200-240-selected.png,NO PAIR
+recheck,pos-en-320dp-200-240-stepper.png,extra,,,,recheck/frames/pos-en-320dp-200-240-stepper.png,NO PAIR
+recheck,pos-en-320dp-200-270-details.png,extra,,,,recheck/frames/pos-en-320dp-200-270-details.png,NO PAIR
+recheck,pos-en-320dp-200-270-empty.png,extra,,,,recheck/frames/pos-en-320dp-200-270-empty.png,NO PAIR
+recheck,pos-en-320dp-200-270-header.png,extra,,,,recheck/frames/pos-en-320dp-200-270-header.png,NO PAIR
+recheck,pos-en-320dp-200-270-line-total.png,extra,,,,recheck/frames/pos-en-320dp-200-270-line-total.png,NO PAIR
+recheck,pos-en-320dp-200-270-name.png,extra,,,,recheck/frames/pos-en-320dp-200-270-name.png,NO PAIR
+recheck,pos-en-320dp-200-270-pack.png,extra,,,,recheck/frames/pos-en-320dp-200-270-pack.png,NO PAIR
+recheck,pos-en-320dp-200-270-price.png,extra,,,,recheck/frames/pos-en-320dp-200-270-price.png,NO PAIR
+recheck,pos-en-320dp-200-270-restored.png,extra,,,,recheck/frames/pos-en-320dp-200-270-restored.png,NO PAIR
+recheck,pos-en-320dp-200-270-review.png,extra,,,,recheck/frames/pos-en-320dp-200-270-review.png,NO PAIR
+recheck,pos-en-320dp-200-270-selected.png,extra,,,,recheck/frames/pos-en-320dp-200-270-selected.png,NO PAIR
+recheck,pos-en-320dp-200-270-stepper.png,extra,,,,recheck/frames/pos-en-320dp-200-270-stepper.png,NO PAIR
+recheck,pos-en-320dp-200-96-details.png,extra,,,,recheck/frames/pos-en-320dp-200-96-details.png,NO PAIR
+recheck,pos-en-320dp-200-96-empty.png,extra,,,,recheck/frames/pos-en-320dp-200-96-empty.png,NO PAIR
+recheck,pos-en-320dp-200-96-header.png,extra,,,,recheck/frames/pos-en-320dp-200-96-header.png,NO PAIR
+recheck,pos-en-320dp-200-96-line-total.png,extra,,,,recheck/frames/pos-en-320dp-200-96-line-total.png,NO PAIR
+recheck,pos-en-320dp-200-96-name.png,extra,,,,recheck/frames/pos-en-320dp-200-96-name.png,NO PAIR
+recheck,pos-en-320dp-200-96-pack.png,extra,,,,recheck/frames/pos-en-320dp-200-96-pack.png,NO PAIR
+recheck,pos-en-320dp-200-96-price.png,extra,,,,recheck/frames/pos-en-320dp-200-96-price.png,NO PAIR
+recheck,pos-en-320dp-200-96-restored.png,extra,,,,recheck/frames/pos-en-320dp-200-96-restored.png,NO PAIR
+recheck,pos-en-320dp-200-96-review.png,extra,,,,recheck/frames/pos-en-320dp-200-96-review.png,NO PAIR
+recheck,pos-en-320dp-200-96-selected.png,extra,,,,recheck/frames/pos-en-320dp-200-96-selected.png,NO PAIR
+recheck,pos-en-320dp-200-96-stepper.png,extra,,,,recheck/frames/pos-en-320dp-200-96-stepper.png,NO PAIR
+recheck,pos-en-640dp-200-96-details.png,extra,,,,recheck/frames/pos-en-640dp-200-96-details.png,NO PAIR
+recheck,pos-en-640dp-200-96-empty.png,extra,,,,recheck/frames/pos-en-640dp-200-96-empty.png,NO PAIR
+recheck,pos-en-640dp-200-96-header.png,extra,,,,recheck/frames/pos-en-640dp-200-96-header.png,NO PAIR
+recheck,pos-en-640dp-200-96-line-total.png,extra,,,,recheck/frames/pos-en-640dp-200-96-line-total.png,NO PAIR
+recheck,pos-en-640dp-200-96-name.png,extra,,,,recheck/frames/pos-en-640dp-200-96-name.png,NO PAIR
+recheck,pos-en-640dp-200-96-pack.png,extra,,,,recheck/frames/pos-en-640dp-200-96-pack.png,NO PAIR
+recheck,pos-en-640dp-200-96-price.png,extra,,,,recheck/frames/pos-en-640dp-200-96-price.png,NO PAIR
+recheck,pos-en-640dp-200-96-restored.png,extra,,,,recheck/frames/pos-en-640dp-200-96-restored.png,NO PAIR
+recheck,pos-en-640dp-200-96-review.png,extra,,,,recheck/frames/pos-en-640dp-200-96-review.png,NO PAIR
+recheck,pos-en-640dp-200-96-selected.png,extra,,,,recheck/frames/pos-en-640dp-200-96-selected.png,NO PAIR
+recheck,pos-en-640dp-200-96-stepper.png,extra,,,,recheck/frames/pos-en-640dp-200-96-stepper.png,NO PAIR
+recheck,reports-ar-390dp-cash.png,extra,,,,recheck/frames/reports-ar-390dp-cash.png,NO PAIR
+recheck,reports-ar-390dp-restricted.png,extra,,,,recheck/frames/reports-ar-390dp-restricted.png,NO PAIR
+recheck,reports-ar-390dp-retry.png,extra,,,,recheck/frames/reports-ar-390dp-retry.png,NO PAIR
+recheck,reports-ar-390dp-sales.png,extra,,,,recheck/frames/reports-ar-390dp-sales.png,NO PAIR
+recheck,reports-en-390dp-cash.png,extra,,,,recheck/frames/reports-en-390dp-cash.png,NO PAIR
+recheck,reports-en-390dp-restricted.png,extra,,,,recheck/frames/reports-en-390dp-restricted.png,NO PAIR
+recheck,reports-en-390dp-retry.png,extra,,,,recheck/frames/reports-en-390dp-retry.png,NO PAIR
+recheck,reports-en-390dp-sales.png,extra,,,,recheck/frames/reports-en-390dp-sales.png,NO PAIR
+recheck,sale-shell-empty-inset-240.png,extra,,,,recheck/frames/sale-shell-empty-inset-240.png,NO PAIR
+recheck,sale-shell-empty-inset-270.png,extra,,,,recheck/frames/sale-shell-empty-inset-270.png,NO PAIR
+recheck,sale-shell-empty-inset-96.png,extra,,,,recheck/frames/sale-shell-empty-inset-96.png,NO PAIR
+recheck,sale-shell-inset-240.png,extra,,,,recheck/frames/sale-shell-inset-240.png,NO PAIR
+recheck,sale-shell-inset-270.png,extra,,,,recheck/frames/sale-shell-inset-270.png,NO PAIR
+recheck,sale-shell-inset-96.png,extra,,,,recheck/frames/sale-shell-inset-96.png,NO PAIR
+recheck,shell-ar-dark-320dp-BUSINESS_SETTINGS.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-dark-320dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-dark-320dp-CASH_PAYMENT.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-CASH_PAYMENT.png,recheck/frames/shell-ar-dark-320dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-dark-320dp-CUSTOMERS.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-CUSTOMERS.png,recheck/frames/shell-ar-dark-320dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-dark-320dp-CUSTOMER_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-dark-320dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-320dp-EXPENSES.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-EXPENSES.png,recheck/frames/shell-ar-dark-320dp-EXPENSES.png,MATCHED
+recheck,shell-ar-dark-320dp-FINANCIAL_REPORTS.png,changed,230398,230400,baseline-shell/frames/shell-ar-dark-320dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-dark-320dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-dark-320dp-HOME.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-HOME.png,recheck/frames/shell-ar-dark-320dp-HOME.png,MATCHED
+recheck,shell-ar-dark-320dp-INVOICES_HISTORY.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-dark-320dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-dark-320dp-INVOICE_REVIEW.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-dark-320dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-dark-320dp-NEW_SALE.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-NEW_SALE.png,recheck/frames/shell-ar-dark-320dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-dark-320dp-PEOPLE.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-PEOPLE.png,recheck/frames/shell-ar-dark-320dp-PEOPLE.png,MATCHED
+recheck,shell-ar-dark-320dp-PRODUCTS_CATALOG.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-dark-320dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-dark-320dp-PRODUCT_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-dark-320dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-dark-320dp-PURCHASES.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-PURCHASES.png,recheck/frames/shell-ar-dark-320dp-PURCHASES.png,MATCHED
+recheck,shell-ar-dark-320dp-RECEIPT.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-RECEIPT.png,recheck/frames/shell-ar-dark-320dp-RECEIPT.png,MATCHED
+recheck,shell-ar-dark-320dp-SUPPLIERS.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-SUPPLIERS.png,recheck/frames/shell-ar-dark-320dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-dark-320dp-SUPPLIER_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-dark-320dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-320dp-USER_PROFILE.png,changed,230400,230400,baseline-shell/frames/shell-ar-dark-320dp-USER_PROFILE.png,recheck/frames/shell-ar-dark-320dp-USER_PROFILE.png,MATCHED
+recheck,shell-ar-dark-390dp-BUSINESS_SETTINGS.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-dark-390dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-dark-390dp-CASH_PAYMENT.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-CASH_PAYMENT.png,recheck/frames/shell-ar-dark-390dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-dark-390dp-CUSTOMERS.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-CUSTOMERS.png,recheck/frames/shell-ar-dark-390dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-dark-390dp-CUSTOMER_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-dark-390dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-390dp-EXPENSES.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-EXPENSES.png,recheck/frames/shell-ar-dark-390dp-EXPENSES.png,MATCHED
+recheck,shell-ar-dark-390dp-FINANCIAL_REPORTS.png,changed,329158,329160,baseline-shell/frames/shell-ar-dark-390dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-dark-390dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-dark-390dp-HOME.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-HOME.png,recheck/frames/shell-ar-dark-390dp-HOME.png,MATCHED
+recheck,shell-ar-dark-390dp-INVOICES_HISTORY.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-dark-390dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-dark-390dp-INVOICE_REVIEW.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-dark-390dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-dark-390dp-NEW_SALE.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-NEW_SALE.png,recheck/frames/shell-ar-dark-390dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-dark-390dp-PEOPLE.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-PEOPLE.png,recheck/frames/shell-ar-dark-390dp-PEOPLE.png,MATCHED
+recheck,shell-ar-dark-390dp-PRODUCTS_CATALOG.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-dark-390dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-dark-390dp-PRODUCT_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-dark-390dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-dark-390dp-PURCHASES.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-PURCHASES.png,recheck/frames/shell-ar-dark-390dp-PURCHASES.png,MATCHED
+recheck,shell-ar-dark-390dp-RECEIPT-expanded.png,extra,,,,recheck/frames/shell-ar-dark-390dp-RECEIPT-expanded.png,NO PAIR
+recheck,shell-ar-dark-390dp-RECEIPT.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-RECEIPT.png,recheck/frames/shell-ar-dark-390dp-RECEIPT.png,MATCHED
+recheck,shell-ar-dark-390dp-SUPPLIERS.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-SUPPLIERS.png,recheck/frames/shell-ar-dark-390dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-dark-390dp-SUPPLIER_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-dark-390dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-390dp-USER_PROFILE.png,changed,329160,329160,baseline-shell/frames/shell-ar-dark-390dp-USER_PROFILE.png,recheck/frames/shell-ar-dark-390dp-USER_PROFILE.png,MATCHED
+recheck,shell-ar-dark-960dp-BUSINESS_SETTINGS.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-dark-960dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-dark-960dp-CASH_PAYMENT.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-CASH_PAYMENT.png,recheck/frames/shell-ar-dark-960dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-dark-960dp-CUSTOMERS.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-CUSTOMERS.png,recheck/frames/shell-ar-dark-960dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-dark-960dp-CUSTOMER_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-dark-960dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-960dp-EXPENSES.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-EXPENSES.png,recheck/frames/shell-ar-dark-960dp-EXPENSES.png,MATCHED
+recheck,shell-ar-dark-960dp-FINANCIAL_REPORTS.png,changed,575998,576000,baseline-shell/frames/shell-ar-dark-960dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-dark-960dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-dark-960dp-HOME.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-HOME.png,recheck/frames/shell-ar-dark-960dp-HOME.png,MATCHED
+recheck,shell-ar-dark-960dp-INVOICES_HISTORY.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-dark-960dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-dark-960dp-INVOICE_REVIEW.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-dark-960dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-dark-960dp-NEW_SALE.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-NEW_SALE.png,recheck/frames/shell-ar-dark-960dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-dark-960dp-PEOPLE.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-PEOPLE.png,recheck/frames/shell-ar-dark-960dp-PEOPLE.png,MATCHED
+recheck,shell-ar-dark-960dp-PRODUCTS_CATALOG.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-dark-960dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-dark-960dp-PRODUCT_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-dark-960dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-dark-960dp-PURCHASES.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-PURCHASES.png,recheck/frames/shell-ar-dark-960dp-PURCHASES.png,MATCHED
+recheck,shell-ar-dark-960dp-RECEIPT.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-RECEIPT.png,recheck/frames/shell-ar-dark-960dp-RECEIPT.png,MATCHED
+recheck,shell-ar-dark-960dp-SUPPLIERS.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-SUPPLIERS.png,recheck/frames/shell-ar-dark-960dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-dark-960dp-SUPPLIER_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-dark-960dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-dark-960dp-USER_PROFILE.png,changed,576000,576000,baseline-shell/frames/shell-ar-dark-960dp-USER_PROFILE.png,recheck/frames/shell-ar-dark-960dp-USER_PROFILE.png,MATCHED
+recheck,shell-ar-light-320dp-BUSINESS_SETTINGS.png,changed,135722,230400,baseline-shell/frames/shell-ar-light-320dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-light-320dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-light-320dp-CASH_PAYMENT.png,changed,194497,230400,baseline-shell/frames/shell-ar-light-320dp-CASH_PAYMENT.png,recheck/frames/shell-ar-light-320dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-light-320dp-CUSTOMERS.png,changed,148155,230400,baseline-shell/frames/shell-ar-light-320dp-CUSTOMERS.png,recheck/frames/shell-ar-light-320dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-light-320dp-CUSTOMER_DETAIL.png,changed,136936,230400,baseline-shell/frames/shell-ar-light-320dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-light-320dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-light-320dp-EXPENSES.png,changed,121687,230400,baseline-shell/frames/shell-ar-light-320dp-EXPENSES.png,recheck/frames/shell-ar-light-320dp-EXPENSES.png,MATCHED
+recheck,shell-ar-light-320dp-FINANCIAL_REPORTS.png,changed,166832,230400,baseline-shell/frames/shell-ar-light-320dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-light-320dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-light-320dp-HOME.png,changed,229144,230400,baseline-shell/frames/shell-ar-light-320dp-HOME.png,recheck/frames/shell-ar-light-320dp-HOME.png,MATCHED
+recheck,shell-ar-light-320dp-INVOICES_HISTORY.png,changed,230334,230400,baseline-shell/frames/shell-ar-light-320dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-light-320dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-light-320dp-INVOICE_REVIEW.png,changed,119338,230400,baseline-shell/frames/shell-ar-light-320dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-light-320dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-light-320dp-NEW_SALE.png,changed,173849,230400,baseline-shell/frames/shell-ar-light-320dp-NEW_SALE.png,recheck/frames/shell-ar-light-320dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-light-320dp-PEOPLE.png,changed,182685,230400,baseline-shell/frames/shell-ar-light-320dp-PEOPLE.png,recheck/frames/shell-ar-light-320dp-PEOPLE.png,MATCHED
+recheck,shell-ar-light-320dp-PRODUCTS_CATALOG.png,changed,160835,230400,baseline-shell/frames/shell-ar-light-320dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-light-320dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-light-320dp-PRODUCT_DETAIL.png,changed,121959,230400,baseline-shell/frames/shell-ar-light-320dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-light-320dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-light-320dp-PURCHASES.png,changed,149388,230400,baseline-shell/frames/shell-ar-light-320dp-PURCHASES.png,recheck/frames/shell-ar-light-320dp-PURCHASES.png,MATCHED
+recheck,shell-ar-light-320dp-RECEIPT.png,changed,187829,230400,baseline-shell/frames/shell-ar-light-320dp-RECEIPT.png,recheck/frames/shell-ar-light-320dp-RECEIPT.png,MATCHED
+recheck,shell-ar-light-320dp-SUPPLIERS.png,changed,162505,230400,baseline-shell/frames/shell-ar-light-320dp-SUPPLIERS.png,recheck/frames/shell-ar-light-320dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-light-320dp-SUPPLIER_DETAIL.png,changed,130698,230400,baseline-shell/frames/shell-ar-light-320dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-light-320dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-light-320dp-USER_PROFILE.png,changed,162656,230400,baseline-shell/frames/shell-ar-light-320dp-USER_PROFILE.png,recheck/frames/shell-ar-light-320dp-USER_PROFILE.png,MATCHED
+recheck,shell-ar-light-390dp-BUSINESS_SETTINGS.png,changed,212615,329160,baseline-shell/frames/shell-ar-light-390dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-light-390dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-light-390dp-CASH_PAYMENT.png,changed,296018,329160,baseline-shell/frames/shell-ar-light-390dp-CASH_PAYMENT.png,recheck/frames/shell-ar-light-390dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-light-390dp-CUSTOMERS.png,changed,184512,329160,baseline-shell/frames/shell-ar-light-390dp-CUSTOMERS.png,recheck/frames/shell-ar-light-390dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-light-390dp-CUSTOMER_DETAIL.png,changed,204053,329160,baseline-shell/frames/shell-ar-light-390dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-light-390dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-light-390dp-EXPENSES.png,changed,168349,329160,baseline-shell/frames/shell-ar-light-390dp-EXPENSES.png,recheck/frames/shell-ar-light-390dp-EXPENSES.png,MATCHED
+recheck,shell-ar-light-390dp-FINANCIAL_REPORTS.png,changed,255579,329160,baseline-shell/frames/shell-ar-light-390dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-light-390dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-light-390dp-HOME.png,changed,327879,329160,baseline-shell/frames/shell-ar-light-390dp-HOME.png,recheck/frames/shell-ar-light-390dp-HOME.png,MATCHED
+recheck,shell-ar-light-390dp-INVOICES_HISTORY.png,changed,329092,329160,baseline-shell/frames/shell-ar-light-390dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-light-390dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-light-390dp-INVOICE_REVIEW.png,changed,204097,329160,baseline-shell/frames/shell-ar-light-390dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-light-390dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-light-390dp-NEW_SALE.png,changed,229602,329160,baseline-shell/frames/shell-ar-light-390dp-NEW_SALE.png,recheck/frames/shell-ar-light-390dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-light-390dp-PEOPLE.png,changed,220369,329160,baseline-shell/frames/shell-ar-light-390dp-PEOPLE.png,recheck/frames/shell-ar-light-390dp-PEOPLE.png,MATCHED
+recheck,shell-ar-light-390dp-PRODUCTS_CATALOG.png,changed,234990,329160,baseline-shell/frames/shell-ar-light-390dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-light-390dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-light-390dp-PRODUCT_DETAIL.png,changed,160901,329160,baseline-shell/frames/shell-ar-light-390dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-light-390dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-light-390dp-PURCHASES.png,changed,219469,329160,baseline-shell/frames/shell-ar-light-390dp-PURCHASES.png,recheck/frames/shell-ar-light-390dp-PURCHASES.png,MATCHED
+recheck,shell-ar-light-390dp-RECEIPT-expanded.png,extra,,,,recheck/frames/shell-ar-light-390dp-RECEIPT-expanded.png,NO PAIR
+recheck,shell-ar-light-390dp-RECEIPT.png,changed,273539,329160,baseline-shell/frames/shell-ar-light-390dp-RECEIPT.png,recheck/frames/shell-ar-light-390dp-RECEIPT.png,MATCHED
+recheck,shell-ar-light-390dp-SUPPLIERS.png,changed,264059,329160,baseline-shell/frames/shell-ar-light-390dp-SUPPLIERS.png,recheck/frames/shell-ar-light-390dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-light-390dp-SUPPLIER_DETAIL.png,changed,193101,329160,baseline-shell/frames/shell-ar-light-390dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-light-390dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-light-390dp-USER_PROFILE.png,changed,242165,329160,baseline-shell/frames/shell-ar-light-390dp-USER_PROFILE.png,recheck/frames/shell-ar-light-390dp-USER_PROFILE.png,MATCHED
+recheck,shell-ar-light-960dp-BUSINESS_SETTINGS.png,changed,243425,576000,baseline-shell/frames/shell-ar-light-960dp-BUSINESS_SETTINGS.png,recheck/frames/shell-ar-light-960dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-ar-light-960dp-CASH_PAYMENT.png,changed,499953,576000,baseline-shell/frames/shell-ar-light-960dp-CASH_PAYMENT.png,recheck/frames/shell-ar-light-960dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-ar-light-960dp-CUSTOMERS.png,changed,338517,576000,baseline-shell/frames/shell-ar-light-960dp-CUSTOMERS.png,recheck/frames/shell-ar-light-960dp-CUSTOMERS.png,MATCHED
+recheck,shell-ar-light-960dp-CUSTOMER_DETAIL.png,changed,294936,576000,baseline-shell/frames/shell-ar-light-960dp-CUSTOMER_DETAIL.png,recheck/frames/shell-ar-light-960dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-ar-light-960dp-EXPENSES.png,changed,237214,576000,baseline-shell/frames/shell-ar-light-960dp-EXPENSES.png,recheck/frames/shell-ar-light-960dp-EXPENSES.png,MATCHED
+recheck,shell-ar-light-960dp-FINANCIAL_REPORTS.png,changed,405297,576000,baseline-shell/frames/shell-ar-light-960dp-FINANCIAL_REPORTS.png,recheck/frames/shell-ar-light-960dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-ar-light-960dp-HOME.png,changed,574506,576000,baseline-shell/frames/shell-ar-light-960dp-HOME.png,recheck/frames/shell-ar-light-960dp-HOME.png,MATCHED
+recheck,shell-ar-light-960dp-INVOICES_HISTORY.png,changed,575935,576000,baseline-shell/frames/shell-ar-light-960dp-INVOICES_HISTORY.png,recheck/frames/shell-ar-light-960dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-ar-light-960dp-INVOICE_REVIEW.png,changed,232909,576000,baseline-shell/frames/shell-ar-light-960dp-INVOICE_REVIEW.png,recheck/frames/shell-ar-light-960dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-ar-light-960dp-NEW_SALE.png,changed,319240,576000,baseline-shell/frames/shell-ar-light-960dp-NEW_SALE.png,recheck/frames/shell-ar-light-960dp-NEW_SALE.png,MATCHED
+recheck,shell-ar-light-960dp-PEOPLE.png,changed,455324,576000,baseline-shell/frames/shell-ar-light-960dp-PEOPLE.png,recheck/frames/shell-ar-light-960dp-PEOPLE.png,MATCHED
+recheck,shell-ar-light-960dp-PRODUCTS_CATALOG.png,changed,447667,576000,baseline-shell/frames/shell-ar-light-960dp-PRODUCTS_CATALOG.png,recheck/frames/shell-ar-light-960dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-ar-light-960dp-PRODUCT_DETAIL.png,changed,224341,576000,baseline-shell/frames/shell-ar-light-960dp-PRODUCT_DETAIL.png,recheck/frames/shell-ar-light-960dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-ar-light-960dp-PURCHASES.png,changed,338513,576000,baseline-shell/frames/shell-ar-light-960dp-PURCHASES.png,recheck/frames/shell-ar-light-960dp-PURCHASES.png,MATCHED
+recheck,shell-ar-light-960dp-RECEIPT.png,changed,488463,576000,baseline-shell/frames/shell-ar-light-960dp-RECEIPT.png,recheck/frames/shell-ar-light-960dp-RECEIPT.png,MATCHED
+recheck,shell-ar-light-960dp-SUPPLIERS.png,changed,376556,576000,baseline-shell/frames/shell-ar-light-960dp-SUPPLIERS.png,recheck/frames/shell-ar-light-960dp-SUPPLIERS.png,MATCHED
+recheck,shell-ar-light-960dp-SUPPLIER_DETAIL.png,changed,283768,576000,baseline-shell/frames/shell-ar-light-960dp-SUPPLIER_DETAIL.png,recheck/frames/shell-ar-light-960dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-ar-light-960dp-USER_PROFILE.png,changed,332256,576000,baseline-shell/frames/shell-ar-light-960dp-USER_PROFILE.png,recheck/frames/shell-ar-light-960dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-dark-320dp-BUSINESS_SETTINGS.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-dark-320dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-dark-320dp-CASH_PAYMENT.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-CASH_PAYMENT.png,recheck/frames/shell-en-dark-320dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-dark-320dp-CUSTOMERS.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-CUSTOMERS.png,recheck/frames/shell-en-dark-320dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-dark-320dp-CUSTOMER_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-dark-320dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-dark-320dp-EXPENSES.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-EXPENSES.png,recheck/frames/shell-en-dark-320dp-EXPENSES.png,MATCHED
+recheck,shell-en-dark-320dp-FINANCIAL_REPORTS.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-dark-320dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-dark-320dp-HOME.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-HOME.png,recheck/frames/shell-en-dark-320dp-HOME.png,MATCHED
+recheck,shell-en-dark-320dp-INVOICES_HISTORY.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-INVOICES_HISTORY.png,recheck/frames/shell-en-dark-320dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-dark-320dp-INVOICE_REVIEW.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-INVOICE_REVIEW.png,recheck/frames/shell-en-dark-320dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-dark-320dp-NEW_SALE.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-NEW_SALE.png,recheck/frames/shell-en-dark-320dp-NEW_SALE.png,MATCHED
+recheck,shell-en-dark-320dp-PEOPLE.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-PEOPLE.png,recheck/frames/shell-en-dark-320dp-PEOPLE.png,MATCHED
+recheck,shell-en-dark-320dp-PRODUCTS_CATALOG.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-dark-320dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-dark-320dp-PRODUCT_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-dark-320dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-dark-320dp-PURCHASES.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-PURCHASES.png,recheck/frames/shell-en-dark-320dp-PURCHASES.png,MATCHED
+recheck,shell-en-dark-320dp-RECEIPT.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-RECEIPT.png,recheck/frames/shell-en-dark-320dp-RECEIPT.png,MATCHED
+recheck,shell-en-dark-320dp-SUPPLIERS.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-SUPPLIERS.png,recheck/frames/shell-en-dark-320dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-dark-320dp-SUPPLIER_DETAIL.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-dark-320dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-dark-320dp-USER_PROFILE.png,changed,230400,230400,baseline-shell/frames/shell-en-dark-320dp-USER_PROFILE.png,recheck/frames/shell-en-dark-320dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-dark-390dp-BUSINESS_SETTINGS.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-dark-390dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-dark-390dp-CASH_PAYMENT.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-CASH_PAYMENT.png,recheck/frames/shell-en-dark-390dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-dark-390dp-CUSTOMERS.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-CUSTOMERS.png,recheck/frames/shell-en-dark-390dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-dark-390dp-CUSTOMER_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-dark-390dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-dark-390dp-EXPENSES.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-EXPENSES.png,recheck/frames/shell-en-dark-390dp-EXPENSES.png,MATCHED
+recheck,shell-en-dark-390dp-FINANCIAL_REPORTS.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-dark-390dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-dark-390dp-HOME.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-HOME.png,recheck/frames/shell-en-dark-390dp-HOME.png,MATCHED
+recheck,shell-en-dark-390dp-INVOICES_HISTORY.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-INVOICES_HISTORY.png,recheck/frames/shell-en-dark-390dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-dark-390dp-INVOICE_REVIEW.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-INVOICE_REVIEW.png,recheck/frames/shell-en-dark-390dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-dark-390dp-NEW_SALE.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-NEW_SALE.png,recheck/frames/shell-en-dark-390dp-NEW_SALE.png,MATCHED
+recheck,shell-en-dark-390dp-PEOPLE.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-PEOPLE.png,recheck/frames/shell-en-dark-390dp-PEOPLE.png,MATCHED
+recheck,shell-en-dark-390dp-PRODUCTS_CATALOG.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-dark-390dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-dark-390dp-PRODUCT_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-dark-390dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-dark-390dp-PURCHASES.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-PURCHASES.png,recheck/frames/shell-en-dark-390dp-PURCHASES.png,MATCHED
+recheck,shell-en-dark-390dp-RECEIPT-expanded.png,extra,,,,recheck/frames/shell-en-dark-390dp-RECEIPT-expanded.png,NO PAIR
+recheck,shell-en-dark-390dp-RECEIPT.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-RECEIPT.png,recheck/frames/shell-en-dark-390dp-RECEIPT.png,MATCHED
+recheck,shell-en-dark-390dp-SUPPLIERS.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-SUPPLIERS.png,recheck/frames/shell-en-dark-390dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-dark-390dp-SUPPLIER_DETAIL.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-dark-390dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-dark-390dp-USER_PROFILE.png,changed,329160,329160,baseline-shell/frames/shell-en-dark-390dp-USER_PROFILE.png,recheck/frames/shell-en-dark-390dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-dark-960dp-BUSINESS_SETTINGS.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-dark-960dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-dark-960dp-CASH_PAYMENT.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-CASH_PAYMENT.png,recheck/frames/shell-en-dark-960dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-dark-960dp-CUSTOMERS.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-CUSTOMERS.png,recheck/frames/shell-en-dark-960dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-dark-960dp-CUSTOMER_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-dark-960dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-dark-960dp-EXPENSES.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-EXPENSES.png,recheck/frames/shell-en-dark-960dp-EXPENSES.png,MATCHED
+recheck,shell-en-dark-960dp-FINANCIAL_REPORTS.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-dark-960dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-dark-960dp-HOME.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-HOME.png,recheck/frames/shell-en-dark-960dp-HOME.png,MATCHED
+recheck,shell-en-dark-960dp-INVOICES_HISTORY.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-INVOICES_HISTORY.png,recheck/frames/shell-en-dark-960dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-dark-960dp-INVOICE_REVIEW.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-INVOICE_REVIEW.png,recheck/frames/shell-en-dark-960dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-dark-960dp-NEW_SALE.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-NEW_SALE.png,recheck/frames/shell-en-dark-960dp-NEW_SALE.png,MATCHED
+recheck,shell-en-dark-960dp-PEOPLE.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-PEOPLE.png,recheck/frames/shell-en-dark-960dp-PEOPLE.png,MATCHED
+recheck,shell-en-dark-960dp-PRODUCTS_CATALOG.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-dark-960dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-dark-960dp-PRODUCT_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-dark-960dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-dark-960dp-PURCHASES.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-PURCHASES.png,recheck/frames/shell-en-dark-960dp-PURCHASES.png,MATCHED
+recheck,shell-en-dark-960dp-RECEIPT.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-RECEIPT.png,recheck/frames/shell-en-dark-960dp-RECEIPT.png,MATCHED
+recheck,shell-en-dark-960dp-SUPPLIERS.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-SUPPLIERS.png,recheck/frames/shell-en-dark-960dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-dark-960dp-SUPPLIER_DETAIL.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-dark-960dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-dark-960dp-USER_PROFILE.png,changed,576000,576000,baseline-shell/frames/shell-en-dark-960dp-USER_PROFILE.png,recheck/frames/shell-en-dark-960dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-light-320dp-BUSINESS_SETTINGS.png,changed,129475,230400,baseline-shell/frames/shell-en-light-320dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-light-320dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-light-320dp-CASH_PAYMENT.png,changed,195728,230400,baseline-shell/frames/shell-en-light-320dp-CASH_PAYMENT.png,recheck/frames/shell-en-light-320dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-light-320dp-CUSTOMERS.png,changed,150433,230400,baseline-shell/frames/shell-en-light-320dp-CUSTOMERS.png,recheck/frames/shell-en-light-320dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-light-320dp-CUSTOMER_DETAIL.png,changed,140194,230400,baseline-shell/frames/shell-en-light-320dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-light-320dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-light-320dp-EXPENSES.png,changed,128919,230400,baseline-shell/frames/shell-en-light-320dp-EXPENSES.png,recheck/frames/shell-en-light-320dp-EXPENSES.png,MATCHED
+recheck,shell-en-light-320dp-FINANCIAL_REPORTS.png,changed,160498,230400,baseline-shell/frames/shell-en-light-320dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-light-320dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-light-320dp-HOME.png,changed,229239,230400,baseline-shell/frames/shell-en-light-320dp-HOME.png,recheck/frames/shell-en-light-320dp-HOME.png,MATCHED
+recheck,shell-en-light-320dp-INVOICES_HISTORY.png,changed,230326,230400,baseline-shell/frames/shell-en-light-320dp-INVOICES_HISTORY.png,recheck/frames/shell-en-light-320dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-light-320dp-INVOICE_REVIEW.png,changed,122860,230400,baseline-shell/frames/shell-en-light-320dp-INVOICE_REVIEW.png,recheck/frames/shell-en-light-320dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-light-320dp-NEW_SALE.png,changed,180755,230400,baseline-shell/frames/shell-en-light-320dp-NEW_SALE.png,recheck/frames/shell-en-light-320dp-NEW_SALE.png,MATCHED
+recheck,shell-en-light-320dp-PEOPLE.png,changed,182964,230400,baseline-shell/frames/shell-en-light-320dp-PEOPLE.png,recheck/frames/shell-en-light-320dp-PEOPLE.png,MATCHED
+recheck,shell-en-light-320dp-PRODUCTS_CATALOG.png,changed,166465,230400,baseline-shell/frames/shell-en-light-320dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-light-320dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-light-320dp-PRODUCT_DETAIL.png,changed,123796,230400,baseline-shell/frames/shell-en-light-320dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-light-320dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-light-320dp-PURCHASES.png,changed,149408,230400,baseline-shell/frames/shell-en-light-320dp-PURCHASES.png,recheck/frames/shell-en-light-320dp-PURCHASES.png,MATCHED
+recheck,shell-en-light-320dp-RECEIPT.png,changed,188466,230400,baseline-shell/frames/shell-en-light-320dp-RECEIPT.png,recheck/frames/shell-en-light-320dp-RECEIPT.png,MATCHED
+recheck,shell-en-light-320dp-SUPPLIERS.png,changed,164968,230400,baseline-shell/frames/shell-en-light-320dp-SUPPLIERS.png,recheck/frames/shell-en-light-320dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-light-320dp-SUPPLIER_DETAIL.png,changed,125366,230400,baseline-shell/frames/shell-en-light-320dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-light-320dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-light-320dp-USER_PROFILE.png,changed,156858,230400,baseline-shell/frames/shell-en-light-320dp-USER_PROFILE.png,recheck/frames/shell-en-light-320dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-light-390dp-BUSINESS_SETTINGS.png,changed,208059,329160,baseline-shell/frames/shell-en-light-390dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-light-390dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-light-390dp-CASH_PAYMENT.png,changed,297105,329160,baseline-shell/frames/shell-en-light-390dp-CASH_PAYMENT.png,recheck/frames/shell-en-light-390dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-light-390dp-CUSTOMERS.png,changed,186983,329160,baseline-shell/frames/shell-en-light-390dp-CUSTOMERS.png,recheck/frames/shell-en-light-390dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-light-390dp-CUSTOMER_DETAIL.png,changed,203194,329160,baseline-shell/frames/shell-en-light-390dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-light-390dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-light-390dp-EXPENSES.png,changed,189537,329160,baseline-shell/frames/shell-en-light-390dp-EXPENSES.png,recheck/frames/shell-en-light-390dp-EXPENSES.png,MATCHED
+recheck,shell-en-light-390dp-FINANCIAL_REPORTS.png,changed,255058,329160,baseline-shell/frames/shell-en-light-390dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-light-390dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-light-390dp-HOME.png,changed,328001,329160,baseline-shell/frames/shell-en-light-390dp-HOME.png,recheck/frames/shell-en-light-390dp-HOME.png,MATCHED
+recheck,shell-en-light-390dp-INVOICES_HISTORY.png,changed,329084,329160,baseline-shell/frames/shell-en-light-390dp-INVOICES_HISTORY.png,recheck/frames/shell-en-light-390dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-light-390dp-INVOICE_REVIEW.png,changed,201656,329160,baseline-shell/frames/shell-en-light-390dp-INVOICE_REVIEW.png,recheck/frames/shell-en-light-390dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-light-390dp-NEW_SALE.png,changed,234131,329160,baseline-shell/frames/shell-en-light-390dp-NEW_SALE.png,recheck/frames/shell-en-light-390dp-NEW_SALE.png,MATCHED
+recheck,shell-en-light-390dp-PEOPLE.png,changed,220946,329160,baseline-shell/frames/shell-en-light-390dp-PEOPLE.png,recheck/frames/shell-en-light-390dp-PEOPLE.png,MATCHED
+recheck,shell-en-light-390dp-PRODUCTS_CATALOG.png,changed,244066,329160,baseline-shell/frames/shell-en-light-390dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-light-390dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-light-390dp-PRODUCT_DETAIL.png,changed,155668,329160,baseline-shell/frames/shell-en-light-390dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-light-390dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-light-390dp-PURCHASES.png,changed,210435,329160,baseline-shell/frames/shell-en-light-390dp-PURCHASES.png,recheck/frames/shell-en-light-390dp-PURCHASES.png,MATCHED
+recheck,shell-en-light-390dp-RECEIPT-expanded.png,extra,,,,recheck/frames/shell-en-light-390dp-RECEIPT-expanded.png,NO PAIR
+recheck,shell-en-light-390dp-RECEIPT.png,changed,302068,329160,baseline-shell/frames/shell-en-light-390dp-RECEIPT.png,recheck/frames/shell-en-light-390dp-RECEIPT.png,MATCHED
+recheck,shell-en-light-390dp-SUPPLIERS.png,changed,263923,329160,baseline-shell/frames/shell-en-light-390dp-SUPPLIERS.png,recheck/frames/shell-en-light-390dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-light-390dp-SUPPLIER_DETAIL.png,changed,188970,329160,baseline-shell/frames/shell-en-light-390dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-light-390dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-light-390dp-USER_PROFILE.png,changed,243279,329160,baseline-shell/frames/shell-en-light-390dp-USER_PROFILE.png,recheck/frames/shell-en-light-390dp-USER_PROFILE.png,MATCHED
+recheck,shell-en-light-960dp-BUSINESS_SETTINGS.png,changed,244096,576000,baseline-shell/frames/shell-en-light-960dp-BUSINESS_SETTINGS.png,recheck/frames/shell-en-light-960dp-BUSINESS_SETTINGS.png,MATCHED
+recheck,shell-en-light-960dp-CASH_PAYMENT.png,changed,501176,576000,baseline-shell/frames/shell-en-light-960dp-CASH_PAYMENT.png,recheck/frames/shell-en-light-960dp-CASH_PAYMENT.png,MATCHED
+recheck,shell-en-light-960dp-CUSTOMERS.png,changed,342017,576000,baseline-shell/frames/shell-en-light-960dp-CUSTOMERS.png,recheck/frames/shell-en-light-960dp-CUSTOMERS.png,MATCHED
+recheck,shell-en-light-960dp-CUSTOMER_DETAIL.png,changed,298823,576000,baseline-shell/frames/shell-en-light-960dp-CUSTOMER_DETAIL.png,recheck/frames/shell-en-light-960dp-CUSTOMER_DETAIL.png,MATCHED
+recheck,shell-en-light-960dp-EXPENSES.png,changed,247411,576000,baseline-shell/frames/shell-en-light-960dp-EXPENSES.png,recheck/frames/shell-en-light-960dp-EXPENSES.png,MATCHED
+recheck,shell-en-light-960dp-FINANCIAL_REPORTS.png,changed,406473,576000,baseline-shell/frames/shell-en-light-960dp-FINANCIAL_REPORTS.png,recheck/frames/shell-en-light-960dp-FINANCIAL_REPORTS.png,MATCHED
+recheck,shell-en-light-960dp-HOME.png,changed,574667,576000,baseline-shell/frames/shell-en-light-960dp-HOME.png,recheck/frames/shell-en-light-960dp-HOME.png,MATCHED
+recheck,shell-en-light-960dp-INVOICES_HISTORY.png,changed,575927,576000,baseline-shell/frames/shell-en-light-960dp-INVOICES_HISTORY.png,recheck/frames/shell-en-light-960dp-INVOICES_HISTORY.png,MATCHED
+recheck,shell-en-light-960dp-INVOICE_REVIEW.png,changed,234796,576000,baseline-shell/frames/shell-en-light-960dp-INVOICE_REVIEW.png,recheck/frames/shell-en-light-960dp-INVOICE_REVIEW.png,MATCHED
+recheck,shell-en-light-960dp-NEW_SALE.png,changed,321775,576000,baseline-shell/frames/shell-en-light-960dp-NEW_SALE.png,recheck/frames/shell-en-light-960dp-NEW_SALE.png,MATCHED
+recheck,shell-en-light-960dp-PEOPLE.png,changed,455578,576000,baseline-shell/frames/shell-en-light-960dp-PEOPLE.png,recheck/frames/shell-en-light-960dp-PEOPLE.png,MATCHED
+recheck,shell-en-light-960dp-PRODUCTS_CATALOG.png,changed,451041,576000,baseline-shell/frames/shell-en-light-960dp-PRODUCTS_CATALOG.png,recheck/frames/shell-en-light-960dp-PRODUCTS_CATALOG.png,MATCHED
+recheck,shell-en-light-960dp-PRODUCT_DETAIL.png,changed,226330,576000,baseline-shell/frames/shell-en-light-960dp-PRODUCT_DETAIL.png,recheck/frames/shell-en-light-960dp-PRODUCT_DETAIL.png,MATCHED
+recheck,shell-en-light-960dp-PURCHASES.png,changed,340248,576000,baseline-shell/frames/shell-en-light-960dp-PURCHASES.png,recheck/frames/shell-en-light-960dp-PURCHASES.png,MATCHED
+recheck,shell-en-light-960dp-RECEIPT.png,changed,489151,576000,baseline-shell/frames/shell-en-light-960dp-RECEIPT.png,recheck/frames/shell-en-light-960dp-RECEIPT.png,MATCHED
+recheck,shell-en-light-960dp-SUPPLIERS.png,changed,379518,576000,baseline-shell/frames/shell-en-light-960dp-SUPPLIERS.png,recheck/frames/shell-en-light-960dp-SUPPLIERS.png,MATCHED
+recheck,shell-en-light-960dp-SUPPLIER_DETAIL.png,changed,284943,576000,baseline-shell/frames/shell-en-light-960dp-SUPPLIER_DETAIL.png,recheck/frames/shell-en-light-960dp-SUPPLIER_DETAIL.png,MATCHED
+recheck,shell-en-light-960dp-USER_PROFILE.png,changed,333369,576000,baseline-shell/frames/shell-en-light-960dp-USER_PROFILE.png,recheck/frames/shell-en-light-960dp-USER_PROFILE.png,MATCHED
+recheck,statement-ar-dark-320dp-100.png,extra,,,,recheck/frames/statement-ar-dark-320dp-100.png,NO PAIR
+recheck,statement-ar-dark-320dp-150.png,extra,,,,recheck/frames/statement-ar-dark-320dp-150.png,NO PAIR
+recheck,statement-ar-dark-320dp-200.png,extra,,,,recheck/frames/statement-ar-dark-320dp-200.png,NO PAIR
+recheck,statement-ar-light-320dp-100.png,extra,,,,recheck/frames/statement-ar-light-320dp-100.png,NO PAIR
+recheck,statement-ar-light-320dp-150.png,extra,,,,recheck/frames/statement-ar-light-320dp-150.png,NO PAIR
+recheck,statement-ar-light-320dp-200.png,extra,,,,recheck/frames/statement-ar-light-320dp-200.png,NO PAIR
+recheck,statement-en-dark-320dp-100.png,extra,,,,recheck/frames/statement-en-dark-320dp-100.png,NO PAIR
+recheck,statement-en-dark-320dp-150.png,extra,,,,recheck/frames/statement-en-dark-320dp-150.png,NO PAIR
+recheck,statement-en-dark-320dp-200.png,extra,,,,recheck/frames/statement-en-dark-320dp-200.png,NO PAIR
+recheck,statement-en-light-320dp-100.png,extra,,,,recheck/frames/statement-en-light-320dp-100.png,NO PAIR
+recheck,statement-en-light-320dp-150.png,extra,,,,recheck/frames/statement-en-light-320dp-150.png,NO PAIR
+recheck,statement-en-light-320dp-200.png,extra,,,,recheck/frames/statement-en-light-320dp-200.png,NO PAIR
+recheck,supplier-ar-320dp-200.png,extra,,,,recheck/frames/supplier-ar-320dp-200.png,NO PAIR
+recheck,supplier-en-320dp-200.png,extra,,,,recheck/frames/supplier-en-320dp-200.png,NO PAIR
+recheck,tools-ar-320dp-open.png,extra,,,,recheck/frames/tools-ar-320dp-open.png,NO PAIR
+recheck,tools-ar-320dp-results.png,extra,,,,recheck/frames/tools-ar-320dp-results.png,NO PAIR
+recheck,tools-en-320dp-open.png,extra,,,,recheck/frames/tools-en-320dp-open.png,NO PAIR
+recheck,tools-en-320dp-results.png,extra,,,,recheck/frames/tools-en-320dp-results.png,NO PAIR
+web152,purchase__en__1363x936.png,changed,635828,1275768,web152/comparison/reference/purchase__en__1363x936.png,web152/comparison/build/purchase__en__1363x936.png,MATCHED
+web152,purchase__en__320x720.png,changed,98182,230400,web152/comparison/reference/purchase__en__320x720.png,web152/comparison/build/purchase__en__320x720.png,MATCHED
+web152,purchase__en__390x844.png,changed,177705,329160,web152/comparison/reference/purchase__en__390x844.png,web152/comparison/build/purchase__en__390x844.png,MATCHED
+web152,sale__en__1363x936.png,changed,525189,1275768,web152/comparison/reference/sale__en__1363x936.png,web152/comparison/build/sale__en__1363x936.png,MATCHED
+web152,sale__en__320x720.png,changed,102066,230400,web152/comparison/reference/sale__en__320x720.png,web152/comparison/build/sale__en__320x720.png,MATCHED
+web152,sale__en__390x844.png,changed,161299,329160,web152/comparison/reference/sale__en__390x844.png,web152/comparison/build/sale__en__390x844.png,MATCHED

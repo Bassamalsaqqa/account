@@ -1,0 +1,4936 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 320,
+      "height": 720
+    }
+  ],
+  "roles": [
+    "guest",
+    "synthetic owner",
+    "unassigned",
+    "opt-in MFA owner of two companies"
+  ],
+  "safety": "Only synthetic data. Error reference masked. Saved item cropped. Other sensitive surfaces are assertion-only.",
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "Guest entry and recovery",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Guest assistance",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Reset, retry and access without a membership",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Opt-in challenge and scoped company choice",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Guest and unconfirmed access boundaries",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Interactive confirmation and verified notice",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Authenticated missing route and operator denial",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Expired form and clean retry",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Saved draft during browser session loss",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "login__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "login__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "login__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "registration-disabled__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "registration-disabled__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "registration-disabled__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "request-help__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "request-help__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "request-help__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "denied-switch__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "denied-switch__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "denied-switch__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "pending-item__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "saved item only"
+        },
+        "recovered-item__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "saved item only"
+        }
+      },
+      "J01": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__ar__1363x936.png",
+          "choose-company__ar__390x844.png",
+          "choose-company__ar__320x720.png",
+          "denied-switch__ar__1363x936.png",
+          "denied-switch__ar__390x844.png",
+          "denied-switch__ar__320x720.png"
+        ],
+        "exceptions": [
+          "Web only. MFA is opt-in for the chooser. No enrollment, platform grant or Android test."
+        ]
+      },
+      "J02": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "One saved invoice line on its edit route",
+            "ok": true,
+            "rows": 1
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original customer and server identifier",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original product SKU",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved quantity",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved unit price",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved line total",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Session loss removes draft from the protected response",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "One saved invoice line on its edit route",
+            "ok": true,
+            "rows": 1
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original customer and server identifier",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original product SKU",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved quantity",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved unit price",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved line total",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Sign-in returns to the exact scoped draft and saved values",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Draft still unposted. No new document, journal, payment or stock movement",
+            "ok": true,
+            "before": {
+              "sales_invoices": 2,
+              "sales_invoice_lines": 2,
+              "posting_batches": 12,
+              "stock_movements": 7,
+              "customer_payments": 1
+            },
+            "after": {
+              "sales_invoices": 2,
+              "sales_invoice_lines": 2,
+              "posting_batches": 12,
+              "stock_movements": 7,
+              "customer_payments": 1
+            }
+          }
+        ],
+        "screenshots": [
+          "pending-item__ar__1363x936.png",
+          "recovered-item__ar__1363x936.png"
+        ],
+        "exceptions": [
+          "Web only. Cleared browser session with a saved draft open. No unsaved-edit, offline outbox or idle timer claim."
+        ]
+      },
+      "J43": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Company owner denied operator access with no privileged actions",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Operator denial returns to business",
+            "ok": true
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expired form rejected before locale selection",
+            "ok": true,
+            "http": 419
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Safe 419 response and recovery action",
+            "ok": true,
+            "rendered": "ar"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expired session follows supported browser locale, independent of rejected input",
+            "ok": true
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "guest-missing__ar__1363x936.png",
+          "guest-missing__ar__390x844.png",
+          "guest-missing__ar__320x720.png",
+          "denied-switch__ar__1363x936.png",
+          "denied-switch__ar__390x844.png",
+          "denied-switch__ar__320x720.png",
+          "authenticated-missing__ar__1363x936.png",
+          "authenticated-missing__ar__390x844.png",
+          "authenticated-missing__ar__320x720.png"
+        ],
+        "exceptions": [
+          "419 inspected as a direct response, then recovered through the browser. Guest protected pages lead to sign-in. 403 checked for authenticated users."
+        ]
+      },
+      "W001": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated root",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authenticated root",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "guest-missing__ar__1363x936.png",
+          "guest-missing__ar__390x844.png",
+          "guest-missing__ar__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W016": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Native busy state sampled at submit. No claim of a separate loading indicator."
+        ]
+      },
+      "W019": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Actionable no-company state without operator privileges",
+            "ok": true
+          },
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          }
+        ],
+        "screenshots": [
+          "unassigned__ar__1363x936.png",
+          "unassigned__ar__390x844.png",
+          "unassigned__ar__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W020": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__ar__1363x936.png",
+          "choose-company__ar__390x844.png",
+          "choose-company__ar__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W021": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__ar__1363x936.png",
+          "choose-company__ar__390x844.png",
+          "choose-company__ar__320x720.png",
+          "denied-switch__ar__1363x936.png",
+          "denied-switch__ar__390x844.png",
+          "denied-switch__ar__320x720.png"
+        ],
+        "exceptions": [
+          "Both authorized choices persisted. An ineligible synthetic identifier was submitted as a negative check."
+        ]
+      },
+      "W124": {
+        "status": "DISABLED",
+        "assertions": [
+          {
+            "stage": "Guest sign-in screen",
+            "check": "One sign-in action, labeled fields and no signup or reporter",
+            "ok": true
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Tab moves from identifier to sign-in secret",
+            "ok": true
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "login__ar__1363x936.png",
+          "login__ar__390x844.png",
+          "login__ar__320x720.png",
+          "registration-disabled__ar__1363x936.png",
+          "registration-disabled__ar__390x844.png",
+          "registration-disabled__ar__320x720.png"
+        ],
+        "exceptions": [
+          "Registration is off. Both verbs return 404. No feature flag changed."
+        ]
+      },
+      "W125": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "One sign-in action, labeled fields and no signup or reporter",
+            "ok": true
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Tab moves from identifier to sign-in secret",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Identifier retained and secret cleared on rejection",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "login__ar__1363x936.png",
+          "login__ar__390x844.png",
+          "login__ar__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W126": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Invalid address rejected in browser",
+            "ok": true
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Unknown address receives generic acknowledgement without sending mail",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "request-help__ar__1363x936.png",
+          "request-help__ar__390x844.png",
+          "request-help__ar__320x720.png"
+        ],
+        "exceptions": [
+          "No delivery service used. The valid synthetic reset was issued privately by the test broker."
+        ]
+      },
+      "W127": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Failed grant retains address and offers a fresh request",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Valid broker grant returns to sign-in with acknowledgement",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Failed grant retains address and offers a fresh request",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Invalid, valid and consumed broker grants exercised. No image of the reset surface."
+        ]
+      },
+      "W128": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Verification notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Verification notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Verification notice",
+            "check": "Verification notice offers resend and exit",
+            "ok": true
+          },
+          {
+            "stage": "Verified account continues without sending mail",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Verified account continues without sending mail",
+            "check": "Already verified actor returns to dashboard",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "No email sent. The already verified action is tested separately."
+        ]
+      },
+      "W129": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Account-bound signature succeeds then returns to the unassigned state",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W130": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W131": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Old workspace is unavailable after sign-out",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Native navigation. The guest sign-in page may return to the installation language after logout."
+        ]
+      },
+      "W132": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider DELETE access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider DELETE access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W133": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Session loss and invalid authenticator input followed by a one-use alternative. No challenge images."
+        ]
+      },
+      "W134": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest and unconfirmed access boundaries",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest and unconfirmed access boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": false
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 201
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W135": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W136": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W137": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W138": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 201
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W139": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid empty provider request",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Direct route validation only. The interactive form uses Livewire."
+        ]
+      },
+      "W140": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Identifier retained and secret cleared on rejection",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W141": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Invalid empty provider request",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Direct route validation only. The interactive form uses Livewire."
+        ]
+      },
+      "W142": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Session loss and invalid authenticator input followed by a one-use alternative. No challenge images."
+        ]
+      },
+      "W143": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W144": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W145": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W146": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Empty update rejected",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Unauthenticated access and invalid update only. No successful profile mutation requested."
+        ]
+      },
+      "W147": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Empty update rejected",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Unauthenticated access and invalid update only. No successful profile mutation requested."
+        ]
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "Guest entry and recovery",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Guest assistance",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Reset, retry and access without a membership",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Opt-in challenge and scoped company choice",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Guest and unconfirmed access boundaries",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Interactive confirmation and verified notice",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Authenticated missing route and operator denial",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Expired form and clean retry",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Saved draft during browser session loss",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "login__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "login__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "login__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "registration-disabled__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "registration-disabled__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "registration-disabled__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "guest-missing__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "request-help__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "request-help__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "request-help__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "unassigned__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "choose-company__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "viewport"
+        },
+        "denied-switch__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "denied-switch__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "denied-switch__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "authenticated-missing__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "overflow": 0,
+          "minButtonHeight": 52,
+          "region": "viewport"
+        },
+        "pending-item__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "saved item only"
+        },
+        "recovered-item__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "minButtonHeight": 44,
+          "region": "saved item only"
+        }
+      },
+      "J01": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__en__1363x936.png",
+          "choose-company__en__390x844.png",
+          "choose-company__en__320x720.png",
+          "denied-switch__en__1363x936.png",
+          "denied-switch__en__390x844.png",
+          "denied-switch__en__320x720.png"
+        ],
+        "exceptions": [
+          "Web only. MFA is opt-in for the chooser. No enrollment, platform grant or Android test."
+        ]
+      },
+      "J02": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "One saved invoice line on its edit route",
+            "ok": true,
+            "rows": 1
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original customer and server identifier",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original product SKU",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved quantity",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved unit price",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved line total",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Session loss removes draft from the protected response",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "One saved invoice line on its edit route",
+            "ok": true,
+            "rows": 1
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original customer and server identifier",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Original product SKU",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved quantity",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved unit price",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Saved line total",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Sign-in returns to the exact scoped draft and saved values",
+            "ok": true
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Saved draft during browser session loss",
+            "check": "Draft still unposted. No new document, journal, payment or stock movement",
+            "ok": true,
+            "before": {
+              "sales_invoices": 2,
+              "sales_invoice_lines": 2,
+              "posting_batches": 12,
+              "stock_movements": 7,
+              "customer_payments": 1
+            },
+            "after": {
+              "sales_invoices": 2,
+              "sales_invoice_lines": 2,
+              "posting_batches": 12,
+              "stock_movements": 7,
+              "customer_payments": 1
+            }
+          }
+        ],
+        "screenshots": [
+          "pending-item__en__1363x936.png",
+          "recovered-item__en__1363x936.png"
+        ],
+        "exceptions": [
+          "Web only. Cleared browser session with a saved draft open. No unsaved-edit, offline outbox or idle timer claim."
+        ]
+      },
+      "J43": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Company owner denied operator access with no privileged actions",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated missing route and operator denial",
+            "check": "Operator denial returns to business",
+            "ok": true
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expired form rejected before locale selection",
+            "ok": true,
+            "http": 419
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Safe 419 response and recovery action",
+            "ok": true,
+            "rendered": "en"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expired session follows supported browser locale, independent of rejected input",
+            "ok": true
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Expired form and clean retry",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "guest-missing__en__1363x936.png",
+          "guest-missing__en__390x844.png",
+          "guest-missing__en__320x720.png",
+          "denied-switch__en__1363x936.png",
+          "denied-switch__en__390x844.png",
+          "denied-switch__en__320x720.png",
+          "authenticated-missing__en__1363x936.png",
+          "authenticated-missing__en__390x844.png",
+          "authenticated-missing__en__320x720.png"
+        ],
+        "exceptions": [
+          "419 inspected as a direct response, then recovered through the browser. Guest protected pages lead to sign-in. 403 checked for authenticated users."
+        ]
+      },
+      "W001": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest missing route",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Authenticated root",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Authenticated root",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "guest-missing__en__1363x936.png",
+          "guest-missing__en__390x844.png",
+          "guest-missing__en__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W016": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Native busy state sampled at submit. No claim of a separate loading indicator."
+        ]
+      },
+      "W019": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Actionable no-company state without operator privileges",
+            "ok": true
+          },
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Signed in without any eligible company",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          }
+        ],
+        "screenshots": [
+          "unassigned__en__1363x936.png",
+          "unassigned__en__390x844.png",
+          "unassigned__en__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W020": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__en__1363x936.png",
+          "choose-company__en__390x844.png",
+          "choose-company__en__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W021": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Only eligible companies appear before selection",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Unique visible choice",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Exactly two eligible companies",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 403,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Foreign membership rejected by the actual switch handler",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "choose-company__en__1363x936.png",
+          "choose-company__en__390x844.png",
+          "choose-company__en__320x720.png",
+          "denied-switch__en__1363x936.png",
+          "denied-switch__en__390x844.png",
+          "denied-switch__en__320x720.png"
+        ],
+        "exceptions": [
+          "Both authorized choices persisted. An ineligible synthetic identifier was submitted as a negative check."
+        ]
+      },
+      "W124": {
+        "status": "DISABLED",
+        "assertions": [
+          {
+            "stage": "Guest sign-in screen",
+            "check": "One sign-in action, labeled fields and no signup or reporter",
+            "ok": true
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Tab moves from identifier to sign-in secret",
+            "ok": true
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Registration disabled",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "login__en__1363x936.png",
+          "login__en__390x844.png",
+          "login__en__320x720.png",
+          "registration-disabled__en__1363x936.png",
+          "registration-disabled__en__390x844.png",
+          "registration-disabled__en__320x720.png"
+        ],
+        "exceptions": [
+          "Registration is off. Both verbs return 404. No feature flag changed."
+        ]
+      },
+      "W125": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Root passes through protected dashboard to sign-in",
+            "ok": true
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest entry and recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "One sign-in action, labeled fields and no signup or reporter",
+            "ok": true
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Guest sign-in screen",
+            "check": "Tab moves from identifier to sign-in secret",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Identifier retained and secret cleared on rejection",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "login__en__1363x936.png",
+          "login__en__390x844.png",
+          "login__en__320x720.png"
+        ],
+        "exceptions": []
+      },
+      "W126": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Invalid address rejected in browser",
+            "ok": true
+          },
+          {
+            "stage": "Request help without account disclosure",
+            "check": "Unknown address receives generic acknowledgement without sending mail",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "request-help__en__1363x936.png",
+          "request-help__en__390x844.png",
+          "request-help__en__320x720.png"
+        ],
+        "exceptions": [
+          "No delivery service used. The valid synthetic reset was issued privately by the test broker."
+        ]
+      },
+      "W127": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Failed grant retains address and offers a fresh request",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Valid broker grant returns to sign-in with acknowledgement",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Failed grant retains address and offers a fresh request",
+            "ok": true
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Reset, retry and access without a membership",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Invalid, valid and consumed broker grants exercised. No image of the reset surface."
+        ]
+      },
+      "W128": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Verification notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Verification notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Verification notice",
+            "check": "Verification notice offers resend and exit",
+            "ok": true
+          },
+          {
+            "stage": "Verified account continues without sending mail",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Verified account continues without sending mail",
+            "check": "Already verified actor returns to dashboard",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "No email sent. The already verified action is tested separately."
+        ]
+      },
+      "W129": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Localized error with a single home action and no stack or account UI",
+            "ok": true
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Home recovers to the expected session state",
+            "ok": true
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Invalid verification signature and valid private verification",
+            "check": "Account-bound signature succeeds then returns to the unassigned state",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W130": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Interactive confirmation and verified notice",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W131": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Explicit logout and protected return",
+            "check": "Old workspace is unavailable after sign-out",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Native navigation. The guest sign-in page may return to the installation language after logout."
+        ]
+      },
+      "W132": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider DELETE access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider DELETE access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W133": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Session loss and invalid authenticator input followed by a one-use alternative. No challenge images."
+        ]
+      },
+      "W134": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest and unconfirmed access boundaries",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest and unconfirmed access boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest and unconfirmed access boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Confirmation initially absent",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": false
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 201
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W135": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W136": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W137": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W138": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 201
+          },
+          {
+            "stage": "Separate provider confirmation",
+            "check": "Provider GET access or validation",
+            "ok": true,
+            "http": 200,
+            "confirmed": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W139": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid empty provider request",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Direct route validation only. The interactive form uses Livewire."
+        ]
+      },
+      "W140": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Identifier retained and secret cleared on rejection",
+            "ok": true
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid sign-in and correction",
+            "check": "Expected actor, active company and no platform entry",
+            "ok": true
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W141": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Guest assistance",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Guest assistance",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Invalid empty provider request",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Direct route validation only. The interactive form uses Livewire."
+        ]
+      },
+      "W142": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Expected destination and response",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Lost challenge returns to sign-in. Fresh challenge has one enabled input and no tenant UI",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Localized field alert linked to invalid control",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Alternative challenge has exclusive focus",
+            "ok": true
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302,
+            "pending": "native navigation only"
+          },
+          {
+            "stage": "Opt-in challenge and scoped company choice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Session loss and invalid authenticator input followed by a one-use alternative. No challenge images."
+        ]
+      },
+      "W143": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W144": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W145": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "No recent confirmation",
+            "check": "Provider POST access or validation",
+            "ok": true,
+            "http": 423
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes."
+        ]
+      },
+      "W146": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Empty update rejected",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Unauthenticated access and invalid update only. No successful profile mutation requested."
+        ]
+      },
+      "W147": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Unauthenticated provider access",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 401
+          },
+          {
+            "stage": "Empty update rejected",
+            "check": "Provider PUT access or validation",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [],
+        "exceptions": [
+          "Unauthenticated access and invalid update only. No successful profile mutation requested."
+        ]
+      }
+    }
+  },
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 637,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 26,
+    "disabled": 2
+  }
+}

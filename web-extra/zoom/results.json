@@ -1,0 +1,361 @@
+{
+  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "checks": [
+    {
+      "lang": "ar",
+      "target": 1,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 89,
+        "expectedPixels": 88,
+        "borderBox": 107.484375,
+        "borders": 0,
+        "padding": 14.4,
+        "clientWidth": 93,
+        "available": 93,
+        "offscreen": false,
+        "selectionPixels": 88
+      },
+      "width": 1430,
+      "height": 913,
+      "scale": 1,
+      "dir": "rtl",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          170.90625,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "target": 1.5,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 77,
+        "expectedPixels": 115,
+        "borderBox": 174.0416717529297,
+        "borders": 0,
+        "padding": 6.4,
+        "clientWidth": 168,
+        "available": 167,
+        "offscreen": false,
+        "selectionPixels": 115
+      },
+      "width": 953,
+      "height": 609,
+      "scale": 1.5,
+      "dir": "rtl",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          92.77083587646484,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "target": 2,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 89,
+        "expectedPixels": 176,
+        "borderBox": 106,
+        "borders": 0,
+        "padding": 14.4,
+        "clientWidth": 92,
+        "available": 91,
+        "offscreen": false,
+        "selectionPixels": 177
+      },
+      "width": 715,
+      "height": 456,
+      "scale": 2,
+      "dir": "rtl",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        },
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          92.765625,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "target": 3,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 77,
+        "expectedPixels": 230,
+        "borderBox": 127.90104675292969,
+        "borders": 0,
+        "padding": 6.4,
+        "clientWidth": 122,
+        "available": 121,
+        "offscreen": false,
+        "selectionPixels": 230
+      },
+      "width": 476,
+      "height": 304,
+      "scale": 3,
+      "dir": "rtl",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        },
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          92.765625,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "target": 1,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 89,
+        "expectedPixels": 88,
+        "borderBox": 107.484375,
+        "borders": 0,
+        "padding": 14.4,
+        "clientWidth": 93,
+        "available": 93,
+        "offscreen": false,
+        "selectionPixels": 88
+      },
+      "width": 1430,
+      "height": 913,
+      "scale": 1,
+      "dir": "ltr",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          170.90625,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "target": 1.5,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 77,
+        "expectedPixels": 115,
+        "borderBox": 174.0416717529297,
+        "borders": 0,
+        "padding": 6.4,
+        "clientWidth": 168,
+        "available": 167,
+        "offscreen": false,
+        "selectionPixels": 115
+      },
+      "width": 953,
+      "height": 609,
+      "scale": 1.5,
+      "dir": "ltr",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          116.95833587646484,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "target": 2,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 89,
+        "expectedPixels": 176,
+        "borderBox": 106,
+        "borders": 0,
+        "padding": 14.4,
+        "clientWidth": 92,
+        "available": 91,
+        "offscreen": false,
+        "selectionPixels": 177
+      },
+      "width": 715,
+      "height": 456,
+      "scale": 2,
+      "dir": "ltr",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        },
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          116.9609375,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "target": 3,
+      "base": 1,
+      "price": {
+        "text": "12308.67",
+        "width": 77,
+        "expectedPixels": 230,
+        "borderBox": 127.90104675292969,
+        "borders": 0,
+        "padding": 6.4,
+        "clientWidth": 122,
+        "available": 121,
+        "offscreen": false,
+        "selectionPixels": 230
+      },
+      "width": 476,
+      "height": 304,
+      "scale": 3,
+      "dir": "ltr",
+      "focused": true,
+      "visible": true,
+      "overflow": false,
+      "rows": 3,
+      "totals": [
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        },
+        {
+          "value": "12,345.67 ILS",
+          "direction": "ltr",
+          "clipped": false
+        }
+      ],
+      "button": {
+        "focused": true,
+        "visible": true,
+        "size": [
+          116.95833587646484,
+          44
+        ]
+      },
+      "previous": true,
+      "pass": true
+    }
+  ]
+}

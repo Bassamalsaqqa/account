@@ -1,0 +1,36 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,6 +376,33 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! preg_match('/^accounting_p8_tmp_[a-f0-9]{12}$/D', \Illuminate\Support\Facades\DB::connection()->getDatabaseName())
++            || is_link($credentialFile) || (fileperms($credentialFile) & 0777) !== 0600) {
++            throw new RuntimeException('Private disposable quotation fixtures required.');
++        }
++        \App\Models\TaxRate::create([
++            'company_id' => $company->id, 'code' => 'IJQ10', 'name_ar' => 'ضريبة العرض',
++            'name_en' => 'Quotation tax', 'rate' => '10',
++            'calculation' => \App\Models\TaxRate::CALC_EXCLUSIVE, 'active' => true,
++        ]);
++        $secret = 'InvQa!'.bin2hex(random_bytes(16));
++        $viewer = new User(['name' => 'Synthetic Reader', 'email' => 'quote.'.$email,
++            'password' => Hash::make($secret), 'locale' => 'ar']);
++        $viewer->email_verified_at = now();
++        $viewer->save();
++        \App\Models\CompanyUser::create(['company_id' => $company->id, 'user_id' => $viewer->id,
++            'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now()]);
++        setPermissionsTeamId($company->id);
++        $viewer->givePermissionTo(['inventory.stock.view']);
++        $viewer->forceFill(['last_active_company_id' => $company->id])->save();
++        $private = json_decode($credData, true, 512, JSON_THROW_ON_ERROR);
++        $private['reader'] = ['email' => $viewer->email, 'password' => $secret];
++        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
++            throw new RuntimeException('Private quotation fixture write failed.');
++        }
++
+         return [
+             'user_email' => $email,
+             'customer' => ['public_id' => $customer->public_id],

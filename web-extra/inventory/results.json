@@ -1,0 +1,4459 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only — J24 and J25 inventory",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "authFixturesApplied": true,
+  "safety": "Synthetic disposable ReleaseUi data only. Only sanitized assertions and main regions exported.",
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "Product recovery",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Inventory owner",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Inventory reader",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "J24-ready__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-ready__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-lost__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-lost__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-blocked__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-blocked__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-repeat__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-repeat__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-catalog__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J24-catalog__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J24-recovered__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J24-recovered__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J25-stock-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-stock-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-lots-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-lots-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-expiry-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expiry-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-soon-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-soon-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expired-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expired-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-unknown-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-unknown-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-stock-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-stock-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-lots-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-lots-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-expiry-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expiry-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-soon-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-soon-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expired-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expired-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-unknown-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-unknown-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expanded-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-reader__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-reader__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        }
+      },
+      "J24": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Active public unit and unused SKU",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Visible unit matches public unit through the native numeric option",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "One committed product with exact fields, no opening stock or journal before retry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "The uncertain save stays blocked, explains the failure and returns focus",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Duplicate SKU validation preserves the same single product and stock",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Find original product",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Find original product",
+            "check": "One matching catalog row",
+            "ok": true
+          },
+          {
+            "stage": "Find original product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Reloaded product matches original submission",
+            "ok": true
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J24-ready__ar__1363x936.png",
+          "J24-ready__ar__390x844.png",
+          "J24-lost__ar__1363x936.png",
+          "J24-lost__ar__390x844.png",
+          "J24-blocked__ar__1363x936.png",
+          "J24-blocked__ar__390x844.png",
+          "J24-repeat__ar__1363x936.png",
+          "J24-repeat__ar__390x844.png",
+          "J24-catalog__ar__1363x936.png",
+          "J24-catalog__ar__390x844.png",
+          "J24-recovered__ar__1363x936.png",
+          "J24-recovered__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web with a unique SKU. Same-tab repeat is blocked. An intentional new identical submission is rejected and the saved record can be found by SKU. No general replay guarantee for blank SKUs."
+        ]
+      },
+      "W030": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Find original product",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Find original product",
+            "check": "One matching catalog row",
+            "ok": true
+          },
+          {
+            "stage": "Find original product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J24-catalog__ar__1363x936.png",
+          "J24-catalog__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only."
+        ]
+      },
+      "W031": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Active public unit and unused SKU",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Visible unit matches public unit through the native numeric option",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "One committed product with exact fields, no opening stock or journal before retry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "The uncertain save stays blocked, explains the failure and returns focus",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Duplicate SKU validation preserves the same single product and stock",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock reader denied creation",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock reader denied creation",
+            "check": "No creation fields returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J24-ready__ar__1363x936.png",
+          "J24-ready__ar__390x844.png",
+          "J24-lost__ar__1363x936.png",
+          "J24-lost__ar__390x844.png",
+          "J24-blocked__ar__1363x936.png",
+          "J24-blocked__ar__390x844.png",
+          "J24-repeat__ar__1363x936.png",
+          "J24-repeat__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only."
+        ]
+      },
+      "W033": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Reloaded product matches original submission",
+            "ok": true
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J24-recovered__ar__1363x936.png",
+          "J24-recovered__ar__390x844.png",
+          "J25-lots-owner__ar__1363x936.png",
+          "J25-lots-owner__ar__390x844.png",
+          "J25-lots-reader__ar__1363x936.png",
+          "J25-lots-reader__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only.",
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "J25": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Valuation stays clear of the action column",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J25-stock-owner__ar__1363x936.png",
+          "J25-stock-owner__ar__390x844.png",
+          "J25-lots-owner__ar__1363x936.png",
+          "J25-lots-owner__ar__390x844.png",
+          "J25-expiry-owner__ar__1363x936.png",
+          "J25-expiry-owner__ar__390x844.png",
+          "J25-soon-owner__ar__1363x936.png",
+          "J25-soon-owner__ar__390x844.png",
+          "J25-expired-owner__ar__1363x936.png",
+          "J25-expired-owner__ar__390x844.png",
+          "J25-unknown-owner__ar__1363x936.png",
+          "J25-unknown-owner__ar__390x844.png",
+          "J25-expanded-owner__ar__1363x936.png",
+          "J25-expanded-owner__ar__390x844.png",
+          "J25-movements-owner__ar__1363x936.png",
+          "J25-movements-owner__ar__390x844.png",
+          "J25-stock-reader__ar__1363x936.png",
+          "J25-stock-reader__ar__390x844.png",
+          "J25-lots-reader__ar__1363x936.png",
+          "J25-lots-reader__ar__390x844.png",
+          "J25-expiry-reader__ar__1363x936.png",
+          "J25-expiry-reader__ar__390x844.png",
+          "J25-soon-reader__ar__1363x936.png",
+          "J25-soon-reader__ar__390x844.png",
+          "J25-expired-reader__ar__1363x936.png",
+          "J25-expired-reader__ar__390x844.png",
+          "J25-unknown-reader__ar__1363x936.png",
+          "J25-unknown-reader__ar__390x844.png",
+          "J25-expanded-reader__ar__1363x936.png",
+          "J25-expanded-reader__ar__390x844.png",
+          "J25-movements-reader__ar__1363x936.png",
+          "J25-movements-reader__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Canonical fixture sale exercises FEFO with dated and undated lots."
+        ]
+      },
+      "W038": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J25-stock-owner__ar__1363x936.png",
+          "J25-stock-owner__ar__390x844.png",
+          "J25-stock-reader__ar__1363x936.png",
+          "J25-stock-reader__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "W039": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J25-expanded-owner__ar__1363x936.png",
+          "J25-expanded-owner__ar__390x844.png",
+          "J25-movements-owner__ar__1363x936.png",
+          "J25-movements-owner__ar__390x844.png",
+          "J25-expanded-reader__ar__1363x936.png",
+          "J25-expanded-reader__ar__390x844.png",
+          "J25-movements-reader__ar__1363x936.png",
+          "J25-movements-reader__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "W044": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Valuation stays clear of the action column",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J25-expiry-owner__ar__1363x936.png",
+          "J25-expiry-owner__ar__390x844.png",
+          "J25-soon-owner__ar__1363x936.png",
+          "J25-soon-owner__ar__390x844.png",
+          "J25-expired-owner__ar__1363x936.png",
+          "J25-expired-owner__ar__390x844.png",
+          "J25-unknown-owner__ar__1363x936.png",
+          "J25-unknown-owner__ar__390x844.png",
+          "J25-expiry-reader__ar__1363x936.png",
+          "J25-expiry-reader__ar__390x844.png",
+          "J25-soon-reader__ar__1363x936.png",
+          "J25-soon-reader__ar__390x844.png",
+          "J25-expired-reader__ar__1363x936.png",
+          "J25-expired-reader__ar__390x844.png",
+          "J25-unknown-reader__ar__1363x936.png",
+          "J25-unknown-reader__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "ownerComplete": true
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "Product recovery",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Inventory owner",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Inventory reader",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "J24-ready__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-ready__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-lost__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-lost__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-blocked__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-blocked__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-repeat__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-repeat__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 13,
+          "fieldProblems": 0
+        },
+        "J24-catalog__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J24-catalog__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0
+        },
+        "J24-recovered__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J24-recovered__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J25-stock-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-stock-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-lots-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-lots-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-expiry-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expiry-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-soon-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-soon-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expired-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expired-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-unknown-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-unknown-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-stock-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-stock-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "J25-lots-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-lots-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J25-expiry-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expiry-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-soon-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-soon-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expired-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expired-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-unknown-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-unknown-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J25-expanded-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-expanded-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-reader__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        },
+        "J25-movements-reader__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0
+        }
+      },
+      "J24": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Active public unit and unused SKU",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Visible unit matches public unit through the native numeric option",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "One committed product with exact fields, no opening stock or journal before retry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "The uncertain save stays blocked, explains the failure and returns focus",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Duplicate SKU validation preserves the same single product and stock",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Find original product",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Find original product",
+            "check": "One matching catalog row",
+            "ok": true
+          },
+          {
+            "stage": "Find original product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Reloaded product matches original submission",
+            "ok": true
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J24-ready__en__1363x936.png",
+          "J24-ready__en__390x844.png",
+          "J24-lost__en__1363x936.png",
+          "J24-lost__en__390x844.png",
+          "J24-blocked__en__1363x936.png",
+          "J24-blocked__en__390x844.png",
+          "J24-repeat__en__1363x936.png",
+          "J24-repeat__en__390x844.png",
+          "J24-catalog__en__1363x936.png",
+          "J24-catalog__en__390x844.png",
+          "J24-recovered__en__1363x936.png",
+          "J24-recovered__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web with a unique SKU. Same-tab repeat is blocked. An intentional new identical submission is rejected and the saved record can be found by SKU. No general replay guarantee for blank SKUs."
+        ]
+      },
+      "W030": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Find original product",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Find original product",
+            "check": "One matching catalog row",
+            "ok": true
+          },
+          {
+            "stage": "Find original product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J24-catalog__en__1363x936.png",
+          "J24-catalog__en__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only."
+        ]
+      },
+      "W031": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Active public unit and unused SKU",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Visible unit matches public unit through the native numeric option",
+            "ok": true
+          },
+          {
+            "stage": "Product recovery",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "One committed product with exact fields, no opening stock or journal before retry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Lost response after commit",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "The uncertain save stays blocked, explains the failure and returns focus",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Repeat the uncertain operation in the same tab",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Names, SKU, price and unit retained without re-entry",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Duplicate SKU validation preserves the same single product and stock",
+            "ok": true
+          },
+          {
+            "stage": "Deliberately resubmit identical SKU on a fresh create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock reader denied creation",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock reader denied creation",
+            "check": "No creation fields returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J24-ready__en__1363x936.png",
+          "J24-ready__en__390x844.png",
+          "J24-lost__en__1363x936.png",
+          "J24-lost__en__390x844.png",
+          "J24-blocked__en__1363x936.png",
+          "J24-blocked__en__390x844.png",
+          "J24-repeat__en__1363x936.png",
+          "J24-repeat__en__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only."
+        ]
+      },
+      "W033": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Reloaded product matches original submission",
+            "ok": true
+          },
+          {
+            "stage": "Recover by opening committed product",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J24-recovered__en__1363x936.png",
+          "J24-recovered__en__390x844.png",
+          "J25-lots-owner__en__1363x936.png",
+          "J25-lots-owner__en__390x844.png",
+          "J25-lots-reader__en__1363x936.png",
+          "J25-lots-reader__en__390x844.png"
+        ],
+        "exceptions": [
+          "Product recovery scope only.",
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "J25": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Valuation stays clear of the action column",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Detail stock and permitted value",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab warehouses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Product tab lots",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Soonest expiry appears first, unknown expiry last",
+            "ok": true
+          },
+          {
+            "stage": "Product detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J25-stock-owner__en__1363x936.png",
+          "J25-stock-owner__en__390x844.png",
+          "J25-lots-owner__en__1363x936.png",
+          "J25-lots-owner__en__390x844.png",
+          "J25-expiry-owner__en__1363x936.png",
+          "J25-expiry-owner__en__390x844.png",
+          "J25-soon-owner__en__1363x936.png",
+          "J25-soon-owner__en__390x844.png",
+          "J25-expired-owner__en__1363x936.png",
+          "J25-expired-owner__en__390x844.png",
+          "J25-unknown-owner__en__1363x936.png",
+          "J25-unknown-owner__en__390x844.png",
+          "J25-expanded-owner__en__1363x936.png",
+          "J25-expanded-owner__en__390x844.png",
+          "J25-movements-owner__en__1363x936.png",
+          "J25-movements-owner__en__390x844.png",
+          "J25-stock-reader__en__1363x936.png",
+          "J25-stock-reader__en__390x844.png",
+          "J25-lots-reader__en__1363x936.png",
+          "J25-lots-reader__en__390x844.png",
+          "J25-expiry-reader__en__1363x936.png",
+          "J25-expiry-reader__en__390x844.png",
+          "J25-soon-reader__en__1363x936.png",
+          "J25-soon-reader__en__390x844.png",
+          "J25-expired-reader__en__1363x936.png",
+          "J25-expired-reader__en__390x844.png",
+          "J25-unknown-reader__en__1363x936.png",
+          "J25-unknown-reader__en__390x844.png",
+          "J25-expanded-reader__en__1363x936.png",
+          "J25-expanded-reader__en__390x844.png",
+          "J25-movements-reader__en__1363x936.png",
+          "J25-movements-reader__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Canonical fixture sale exercises FEFO with dated and undated lots."
+        ]
+      },
+      "W038": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Filtered overview reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J25-stock-owner__en__1363x936.png",
+          "J25-stock-owner__en__390x844.png",
+          "J25-stock-reader__en__1363x936.png",
+          "J25-stock-reader__en__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "W039": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail owner",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Three receipts and one issue at selected warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Inbound IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Outbound movement uses earliest lot",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Expanded issue details follow cost permission",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Active filters count includes product and warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Movement detail reader",
+            "check": "Read workflow preserved stock, lot movements and journal counts",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J25-expanded-owner__en__1363x936.png",
+          "J25-expanded-owner__en__390x844.png",
+          "J25-movements-owner__en__1363x936.png",
+          "J25-movements-owner__en__390x844.png",
+          "J25-expanded-reader__en__1363x936.png",
+          "J25-expanded-reader__en__390x844.png",
+          "J25-movements-reader__en__1363x936.png",
+          "J25-movements-reader__en__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "W044": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Inventory owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory owner",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Valuation stays clear of the action column",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Tracked product has 13 base units at the fixture warehouse",
+            "ok": true
+          },
+          {
+            "stage": "Inventory reader",
+            "check": "Canonical receipt and sale prove FEFO with retained unknown expiry",
+            "ok": true,
+            "received": 15,
+            "issued": 2,
+            "earlyRemaining": 3,
+            "lateRemaining": 5,
+            "unknownRemaining": 5
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Overview matches warehouse, quantity and unit",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Product and warehouse retained",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-EARLY",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-LATE",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry row IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Reader receives no fixture costs in markup or responses",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Exact lot balance IJ-UNKNOWN",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expiry and product views agree on local day and sort undated lots last",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Thirty-day expiry window isolates early lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Expired filter shows an empty list",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Unknown expiry filter isolates undated lot",
+            "ok": true
+          },
+          {
+            "stage": "Expiry filters reader",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J25-expiry-owner__en__1363x936.png",
+          "J25-expiry-owner__en__390x844.png",
+          "J25-soon-owner__en__1363x936.png",
+          "J25-soon-owner__en__390x844.png",
+          "J25-expired-owner__en__1363x936.png",
+          "J25-expired-owner__en__390x844.png",
+          "J25-unknown-owner__en__1363x936.png",
+          "J25-unknown-owner__en__390x844.png",
+          "J25-expiry-reader__en__1363x936.png",
+          "J25-expiry-reader__en__390x844.png",
+          "J25-soon-reader__en__1363x936.png",
+          "J25-soon-reader__en__390x844.png",
+          "J25-expired-reader__en__1363x936.png",
+          "J25-expired-reader__en__390x844.png",
+          "J25-unknown-reader__en__1363x936.png",
+          "J25-unknown-reader__en__390x844.png"
+        ],
+        "exceptions": [
+          "Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions."
+        ]
+      },
+      "ownerComplete": true
+    }
+  },
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 596,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 12
+  }
+}

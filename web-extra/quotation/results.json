@@ -1,0 +1,2293 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only — J21 quotation",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "authFixturesApplied": true,
+  "safety": "Synthetic disposable ReleaseUi data only. Only sanitized assertions and main regions exported.",
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "Quotation owner",
+          "blocked": 0,
+          "runtimeErrors": 0,
+          "firstBlocked": null
+        },
+        {
+          "name": "Stock-only user",
+          "blocked": 0,
+          "runtimeErrors": 0,
+          "firstBlocked": null
+        }
+      ],
+      "frames": {
+        "W051-invalid__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W051-invalid__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W050-empty__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W050-empty__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W050-filtered__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0
+        },
+        "W050-filtered__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0
+        },
+        "W052-invalid__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W052-invalid__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W052-edited__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W052-edited__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W053-draft__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W053-draft__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W053-accepted__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-accepted__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-converted__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-converted__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        }
+      },
+      "J21": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Unused locale-specific description",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Back from untouched form created no record",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Create from keyboard and recover from invalid expiry",
+            "check": "Product shortcut focuses search",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Selected base customer",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Initial currency and document language",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Mobile save target at least 44 pixels high",
+            "ok": true
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "No rows for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Back restores search and row anchor",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Draft fields reloaded",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Draft cannot convert",
+            "ok": true
+          },
+          {
+            "stage": "Transition to sent",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "sent",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "accepted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Cancelled confirmation created no invoice",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "converted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Reload links invoice without repeat conversion, stock movements or journals",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W051-invalid__ar__1363x936.png",
+          "W051-invalid__ar__390x844.png",
+          "W050-empty__ar__1363x936.png",
+          "W050-empty__ar__390x844.png",
+          "W050-filtered__ar__1363x936.png",
+          "W050-filtered__ar__390x844.png",
+          "W052-invalid__ar__1363x936.png",
+          "W052-invalid__ar__390x844.png",
+          "W052-edited__ar__1363x936.png",
+          "W052-edited__ar__390x844.png",
+          "W053-draft__ar__1363x936.png",
+          "W053-draft__ar__390x844.png",
+          "W053-accepted__ar__1363x936.png",
+          "W053-accepted__ar__390x844.png",
+          "W053-converted__ar__1363x936.png",
+          "W053-converted__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Description line. Confirmation cancellation and reload checked. No simultaneous requests or lost-response replay."
+        ]
+      },
+      "W050": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Unused locale-specific description",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Back from untouched form created no record",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "No rows for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Back restores search and row anchor",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W050-empty__ar__1363x936.png",
+          "W050-empty__ar__390x844.png",
+          "W050-filtered__ar__1363x936.png",
+          "W050-filtered__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W051": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Create from keyboard and recover from invalid expiry",
+            "check": "Product shortcut focuses search",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Selected base customer",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Initial currency and document language",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Mobile save target at least 44 pixels high",
+            "ok": true
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W051-invalid__ar__1363x936.png",
+          "W051-invalid__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W052": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Draft fields reloaded",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W052-invalid__ar__1363x936.png",
+          "W052-invalid__ar__390x844.png",
+          "W052-edited__ar__1363x936.png",
+          "W052-edited__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W053": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Initial detail",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Draft cannot convert",
+            "ok": true
+          },
+          {
+            "stage": "Transition to sent",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "sent",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "accepted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Cancelled confirmation created no invoice",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "converted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "en"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Reload links invoice without repeat conversion, stock movements or journals",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W053-draft__ar__1363x936.png",
+          "W053-draft__ar__390x844.png",
+          "W053-accepted__ar__1363x936.png",
+          "W053-accepted__ar__390x844.png",
+          "W053-converted__ar__1363x936.png",
+          "W053-converted__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "Quotation owner",
+          "blocked": 0,
+          "runtimeErrors": 0,
+          "firstBlocked": null
+        },
+        {
+          "name": "Stock-only user",
+          "blocked": 0,
+          "runtimeErrors": 0,
+          "firstBlocked": null
+        }
+      ],
+      "frames": {
+        "W051-invalid__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W051-invalid__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W050-empty__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W050-empty__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W050-filtered__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0
+        },
+        "W050-filtered__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 5,
+          "fieldProblems": 0
+        },
+        "W052-invalid__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W052-invalid__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W052-edited__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 19,
+          "fieldProblems": 0
+        },
+        "W052-edited__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 20,
+          "fieldProblems": 0
+        },
+        "W053-draft__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W053-draft__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W053-accepted__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-accepted__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-converted__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W053-converted__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        }
+      },
+      "J21": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Unused locale-specific description",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Back from untouched form created no record",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Create from keyboard and recover from invalid expiry",
+            "check": "Product shortcut focuses search",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Selected base customer",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Initial currency and document language",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Mobile save target at least 44 pixels high",
+            "ok": true
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "No rows for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Back restores search and row anchor",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Draft fields reloaded",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Draft cannot convert",
+            "ok": true
+          },
+          {
+            "stage": "Transition to sent",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "sent",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "accepted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Cancelled confirmation created no invoice",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "converted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Reload links invoice without repeat conversion, stock movements or journals",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "No quotation content or form returned",
+            "ok": true
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W051-invalid__en__1363x936.png",
+          "W051-invalid__en__390x844.png",
+          "W050-empty__en__1363x936.png",
+          "W050-empty__en__390x844.png",
+          "W050-filtered__en__1363x936.png",
+          "W050-filtered__en__390x844.png",
+          "W052-invalid__en__1363x936.png",
+          "W052-invalid__en__390x844.png",
+          "W052-edited__en__1363x936.png",
+          "W052-edited__en__390x844.png",
+          "W053-draft__en__1363x936.png",
+          "W053-draft__en__390x844.png",
+          "W053-accepted__en__1363x936.png",
+          "W053-accepted__en__390x844.png",
+          "W053-converted__en__1363x936.png",
+          "W053-converted__en__390x844.png"
+        ],
+        "exceptions": [
+          "Description line. Confirmation cancellation and reload checked. No simultaneous requests or lost-response replay."
+        ]
+      },
+      "W050": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Unused locale-specific description",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Back from untouched form created no record",
+            "ok": true
+          },
+          {
+            "stage": "Quotation owner",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "No rows for missing number",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Back restores search and row anchor",
+            "ok": true
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Empty search, exact match and back to filtered row",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W050",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W050-empty__en__1363x936.png",
+          "W050-empty__en__390x844.png",
+          "W050-filtered__en__1363x936.png",
+          "W050-filtered__en__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W051": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Create from keyboard and recover from invalid expiry",
+            "check": "Product shortcut focuses search",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Selected base customer",
+            "ok": true
+          },
+          {
+            "stage": "Choose synthetic customer",
+            "check": "Initial currency and document language",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Invalid expiry on create",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Mobile save target at least 44 pixels high",
+            "ok": true
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Save corrected quotation twice",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W051",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W051-invalid__en__1363x936.png",
+          "W051-invalid__en__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W052": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Draft fields reloaded",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Expiry message matches the visible label and appears only once",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Invalid expiry rejected with a field error and no creation",
+            "ok": true
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "40",
+            "vat": "4",
+            "total": "44",
+            "base": "154",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Edit persisted quotation",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "draft",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W052",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W052-invalid__en__1363x936.png",
+          "W052-invalid__en__390x844.png",
+          "W052-edited__en__1363x936.png",
+          "W052-edited__en__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      },
+      "W053": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "Initial detail",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Initial detail",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Detail displays the saved number, line, dates, currency and total",
+            "ok": true
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Verify detail, send, accept and convert once",
+            "check": "Draft cannot convert",
+            "ok": true
+          },
+          {
+            "stage": "Transition to sent",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "sent",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "accepted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Transition to accepted",
+            "check": "Cancelled confirmation created no invoice",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "One quotation, exact amounts, dates, document language and party and tax snapshots",
+            "ok": true,
+            "status": "converted",
+            "subtotal": "50",
+            "vat": "5",
+            "total": "55",
+            "base": "192.5",
+            "currency": "USD",
+            "documentLocale": "ar"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Single linked unnumbered invoice draft with accepted snapshots and exact economics",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Reload links invoice without repeat conversion, stock movements or journals",
+            "ok": true
+          },
+          {
+            "stage": "Transition to converted",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Stock-only user",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted role W053",
+            "check": "No quotation content or form returned",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W053-draft__en__1363x936.png",
+          "W053-draft__en__390x844.png",
+          "W053-accepted__en__1363x936.png",
+          "W053-accepted__en__390x844.png",
+          "W053-converted__en__1363x936.png",
+          "W053-converted__en__390x844.png"
+        ],
+        "exceptions": [
+          "Focused quotation workflow. No full busy-state, unsaved exit, print or sharing qualification."
+        ]
+      }
+    }
+  },
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 287,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 8
+  }
+}

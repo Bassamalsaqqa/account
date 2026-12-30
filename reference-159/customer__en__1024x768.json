@@ -1,0 +1,203 @@
+{
+  "key": "customer__en__1024x768",
+  "lang": "en",
+  "dir": "ltr",
+  "forced": false,
+  "overflow": 0,
+  "fields": [
+    {
+      "index": 0,
+      "tag": "BUTTON",
+      "box": [
+        211.453,
+        12,
+        396.281,
+        44.797
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(68, 93, 121)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "15.52px",
+      "radius": "12px",
+      "problems": []
+    }
+  ],
+  "parts": {
+    "aside": [],
+    "header": [
+      {
+        "box": [
+          0,
+          0,
+          1009,
+          68.797
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "12px 20.48px",
+        "gap": "13.6px"
+      }
+    ],
+    "main": [
+      {
+        "box": [
+          0,
+          68.797,
+          1009,
+          413.578
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "28px 20.48px 24px",
+        "gap": "16px"
+      }
+    ],
+    "h1": [
+      {
+        "box": [
+          20.469,
+          96.797,
+          196.313,
+          40.828
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "29.6px",
+          "700",
+          "40.848px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".nav.current": [],
+    ".stats": [],
+    ".hero": [],
+    ".blue": [],
+    ".sand": [],
+    ".panel": [
+      {
+        "box": [
+          20.469,
+          183.578,
+          670.469,
+          176.922
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "box": [
+          706.938,
+          183.578,
+          281.594,
+          274.797
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".tr": [
+      {
+        "box": [
+          20.469,
+          250.766,
+          670.469,
+          42.859
+        ],
+        "fill": "rgb(226, 234, 244)",
+        "ink": "rgb(48, 74, 104)",
+        "radius": "0px",
+        "type": [
+          "14.88px",
+          "600",
+          "23.064px"
+        ],
+        "padding": "9.92px 16px",
+        "gap": "7.2px"
+      },
+      {
+        "box": [
+          20.469,
+          293.625,
+          670.469,
+          66.875
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "500",
+          "24.8px"
+        ],
+        "padding": "9.28px 16px",
+        "gap": "7.2px"
+      }
+    ],
+    ".chip": [
+      {
+        "box": [
+          481.734,
+          312.391,
+          97.688,
+          29.344
+        ],
+        "fill": "rgb(255, 235, 197)",
+        "ink": "rgb(119, 66, 0)",
+        "radius": "9.6px",
+        "type": [
+          "14px",
+          "600",
+          "20.72px"
+        ],
+        "padding": "4.32px 8.32px",
+        "gap": "5.6px"
+      }
+    ],
+    ".editor": [],
+    ".identity": [],
+    ".line": [],
+    ".stepper": [],
+    ".summary .total": [],
+    ".balanceLine": [],
+    ".stickyPay": [],
+    ".dock": [],
+    "dialog[open]": [],
+    "dialog[open] .foot": [],
+    "[data-ij-part]": []
+  },
+  "errors": []
+}

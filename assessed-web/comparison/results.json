@@ -1,0 +1,8347 @@
+{
+  "exact": 0,
+  "review": 556,
+  "unresolvedCaptureReports": 0,
+  "results": [
+    {
+      "name": "actions__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 89445,
+      "total": 230400,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "actions__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 131063,
+      "total": 288000,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "actions__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 147500,
+      "total": 329160,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "actions__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 151469,
+      "total": 334836,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "actions__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 91411,
+      "total": 230400,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "actions__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 128379,
+      "total": 288000,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "actions__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 154350,
+      "total": 329160,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "actions__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 158401,
+      "total": 334836,
+      "maxDelta": 230,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "customer__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 447719,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        663
+      ]
+    },
+    {
+      "name": "customer__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 579821,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "customer__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 573314,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "customer__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 612255,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "customer__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 132365,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        712
+      ]
+    },
+    {
+      "name": "customer__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 169654,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        792
+      ]
+    },
+    {
+      "name": "customer__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 215700,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        836
+      ]
+    },
+    {
+      "name": "customer__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 220102,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        844
+      ]
+    },
+    {
+      "name": "customer__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 395713,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "customer__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 442137,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        638
+      ]
+    },
+    {
+      "name": "customer__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 543069,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "customer__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 540759,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "customer__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 574224,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "customer__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 136059,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        712
+      ]
+    },
+    {
+      "name": "customer__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 167965,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        792
+      ]
+    },
+    {
+      "name": "customer__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 196487,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        836
+      ]
+    },
+    {
+      "name": "customer__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 200793,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        844
+      ]
+    },
+    {
+      "name": "customer__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 383173,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "customers__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 433677,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "customers__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 721998,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "customers__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 538394,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "customers__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 722786,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "customers__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 94079,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        712
+      ]
+    },
+    {
+      "name": "customers__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 129850,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        792
+      ]
+    },
+    {
+      "name": "customers__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 161545,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        836
+      ]
+    },
+    {
+      "name": "customers__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 165502,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        844
+      ]
+    },
+    {
+      "name": "customers__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 476927,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "customers__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 440851,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "customers__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 707216,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "customers__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 527757,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "customers__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 707906,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "customers__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 90820,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        712
+      ]
+    },
+    {
+      "name": "customers__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 116704,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        792
+      ]
+    },
+    {
+      "name": "customers__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 144051,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        836
+      ]
+    },
+    {
+      "name": "customers__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 147914,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        844
+      ]
+    },
+    {
+      "name": "customers__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 507460,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "drawer__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 93450,
+      "total": 230400,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "drawer__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 110140,
+      "total": 288000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "drawer__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 135939,
+      "total": 329160,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "drawer__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 139511,
+      "total": 334836,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "drawer__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 97778,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "drawer__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 115145,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "drawer__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 140883,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "drawer__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 144745,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "expense-form__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 667006,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "expense-form__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 1215399,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "expense-form__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 971669,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "expense-form__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 1254737,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "expense-form__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 203513,
+      "total": 230400,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "expense-form__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 226044,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "expense-form__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 296479,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "expense-form__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 292676,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "expense-form__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 696408,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "expense-form__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 666634,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "expense-form__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 1202485,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "expense-form__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 960954,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "expense-form__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 1242056,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "expense-form__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 202770,
+      "total": 230400,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "expense-form__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 255439,
+      "total": 288000,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "expense-form__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 285100,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "expense-form__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 298963,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "expense-form__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 687554,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "expenses__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 264441,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        418
+      ]
+    },
+    {
+      "name": "expenses__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 368268,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "expenses__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 361177,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "expenses__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 386621,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "expenses__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 127803,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "expenses__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 128344,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "expenses__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 131598,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "expenses__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 132391,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "expenses__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 264779,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "expenses__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 266786,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        418
+      ]
+    },
+    {
+      "name": "expenses__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 350620,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "expenses__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 347795,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "expenses__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 369005,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "expenses__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 140364,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "expenses__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 137622,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "expenses__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 134403,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "expenses__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 135241,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "expenses__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 284099,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "fields__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 488251,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "fields__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 749712,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "fields__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 584360,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "fields__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 747557,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "fields__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 144844,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "fields__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 191027,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "fields__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 216208,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "fields__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 220877,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "fields__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 507529,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "fields__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 489826,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "fields__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 730949,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "fields__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 569792,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "fields__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 728121,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "fields__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 145604,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "fields__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 191553,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "fields__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 216996,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "fields__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 221674,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "fields__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 521370,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "form-error__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 609213,
+      "total": 786432,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "form-error__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 854746,
+      "total": 1275768,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "form-error__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 727400,
+      "total": 1049088,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "form-error__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 873258,
+      "total": 1296000,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "form-error__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 117892,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        703
+      ]
+    },
+    {
+      "name": "form-error__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 149179,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        783
+      ]
+    },
+    {
+      "name": "form-error__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 167832,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "form-error__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 171577,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "form-error__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 585289,
+      "total": 786432,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "form-error__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 606594,
+      "total": 786432,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "form-error__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 844879,
+      "total": 1275768,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "form-error__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 718113,
+      "total": 1049088,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "form-error__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 863909,
+      "total": 1296000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "form-error__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 129575,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        703
+      ]
+    },
+    {
+      "name": "form-error__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 145417,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        783
+      ]
+    },
+    {
+      "name": "form-error__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 167670,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "form-error__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 171368,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "form-error__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 609282,
+      "total": 786432,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "home__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 537284,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "home__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 781738,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "home__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 629339,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "home__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 809012,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "home__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 150340,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "home__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 177396,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "home__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 200608,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "home__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 203608,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "home__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 541725,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "home__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 558801,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "home__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 786134,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "home__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 633631,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "home__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 810933,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "home__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 152004,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "home__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 189575,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "home__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 203185,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "home__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 206440,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "home__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 542867,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "money__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 533648,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "money__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 826369,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "money__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 643029,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "money__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 834181,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "money__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 127401,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "money__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 167989,
+      "total": 288000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "money__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 185538,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "money__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 189603,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "money__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 555973,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "money__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 540077,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "money__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 810200,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "money__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 631234,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "money__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 818237,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "money__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 118424,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "money__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 169303,
+      "total": 288000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "money__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 190651,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "money__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 183212,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "money__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 557461,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 509110,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 643353,
+      "total": 1275768,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 596415,
+      "total": 1049088,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 665698,
+      "total": 1296000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 153199,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 218327,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 245563,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 247220,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "payment-invalid__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 580173,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "payment-invalid__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 513058,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "payment-invalid__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 639215,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "payment-invalid__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 592931,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "payment-invalid__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 661019,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "payment-invalid__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 148783,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "payment-invalid__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 217186,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "payment-invalid__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 245850,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "payment-invalid__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 251438,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "payment-invalid__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 597645,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "payment__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 530487,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "payment__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 653231,
+      "total": 1275768,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "payment__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 619830,
+      "total": 1049088,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "payment__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 675492,
+      "total": 1296000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "payment__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 179260,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "payment__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 218746,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "payment__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 245197,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "payment__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 251212,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "payment__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 601400,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "payment__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 532257,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "payment__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 646414,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "payment__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 614171,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "payment__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 668247,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "payment__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 180293,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "payment__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 228096,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "payment__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 249227,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "payment__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 254394,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "payment__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 618277,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "period__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 473207,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "period__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 700082,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "period__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 572240,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "period__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 725655,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "period__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 141712,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        698
+      ]
+    },
+    {
+      "name": "period__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 186483,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        778
+      ]
+    },
+    {
+      "name": "period__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 215223,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        822
+      ]
+    },
+    {
+      "name": "period__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 219805,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        830
+      ]
+    },
+    {
+      "name": "period__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 515063,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "period__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 492115,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "period__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 710133,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "period__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 580705,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "period__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 736817,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "period__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 143956,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        698
+      ]
+    },
+    {
+      "name": "period__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 181713,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        778
+      ]
+    },
+    {
+      "name": "period__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 217120,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        822
+      ]
+    },
+    {
+      "name": "period__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 221709,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        830
+      ]
+    },
+    {
+      "name": "period__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 519545,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "products__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 269123,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "products__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 541794,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "products__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 348467,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "products__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 528614,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "products__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 91850,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "products__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 104074,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "products__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 113985,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "products__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 115138,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "products__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 314975,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "products__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 271775,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "products__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 523311,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "products__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 334522,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "products__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 510123,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "products__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 91209,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "products__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 108112,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "products__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 119126,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "products__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 120506,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "products__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 348959,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 500026,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 716841,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 609642,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 759852,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 125951,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 148733,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 167539,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 171564,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "purchase-detail__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 521896,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchase-detail__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 499905,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "purchase-detail__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 690101,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchase-detail__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 592481,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchase-detail__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 732429,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchase-detail__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 127573,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "purchase-detail__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 147527,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "purchase-detail__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 164172,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "purchase-detail__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 167870,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "purchase-detail__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 540108,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchase__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 568092,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "purchase__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 778493,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchase__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 665421,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchase__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 807069,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchase__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 165412,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "purchase__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 209805,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "purchase__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 206403,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "purchase__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 210824,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "purchase__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 561137,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchase__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 507585,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "purchase__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 794764,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchase__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 625839,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchase__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 801588,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchase__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 168688,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "purchase__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 212162,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "purchase__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 209618,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "purchase__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 214071,
+      "total": 334836,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "purchase__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 588579,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchases__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 231072,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        554
+      ]
+    },
+    {
+      "name": "purchases__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 336029,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchases__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 328723,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchases__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 348125,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchases__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 121798,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "purchases__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 161393,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "purchases__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 189400,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "purchases__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 193545,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "purchases__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 389835,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "purchases__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 233480,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        554
+      ]
+    },
+    {
+      "name": "purchases__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 317108,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "purchases__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 313950,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "purchases__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 329566,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "purchases__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 125335,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "purchases__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 163318,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "purchases__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 184339,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "purchases__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 188442,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "purchases__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 424026,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "reports__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 334823,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "reports__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 595281,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "reports__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 508589,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "reports__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 616949,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "reports__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 107903,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "reports__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 138559,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "reports__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 153120,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "reports__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 154218,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "reports__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 414861,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "reports__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 348217,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "reports__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 585562,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "reports__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 502584,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "reports__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 612636,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "reports__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 109091,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "reports__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 144198,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "reports__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 159077,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "reports__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 160263,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "reports__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 434081,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-customer__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 585327,
+      "total": 786432,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-customer__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 730646,
+      "total": 1275768,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-customer__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 700863,
+      "total": 1049088,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-customer__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 784219,
+      "total": 1296000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-customer__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 147593,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        319,
+        703
+      ]
+    },
+    {
+      "name": "sale-customer__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 188917,
+      "total": 288000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        359,
+        783
+      ]
+    },
+    {
+      "name": "sale-customer__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 220263,
+      "total": 329160,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "sale-customer__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 224971,
+      "total": 334836,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "sale-customer__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 614093,
+      "total": 786432,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-customer__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 580132,
+      "total": 786432,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-customer__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 718354,
+      "total": 1275768,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-customer__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 690115,
+      "total": 1049088,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-customer__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 772748,
+      "total": 1296000,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-customer__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 148567,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        319,
+        703
+      ]
+    },
+    {
+      "name": "sale-customer__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 188539,
+      "total": 288000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        11,
+        359,
+        783
+      ]
+    },
+    {
+      "name": "sale-customer__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 219924,
+      "total": 329160,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        389,
+        827
+      ]
+    },
+    {
+      "name": "sale-customer__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 224606,
+      "total": 334836,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        392,
+        835
+      ]
+    },
+    {
+      "name": "sale-customer__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 624339,
+      "total": 786432,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-detail__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 492667,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-detail__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 764207,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-detail__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 606318,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-detail__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 769010,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-detail__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 96970,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "sale-detail__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 135009,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "sale-detail__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 157156,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "sale-detail__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 161027,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "sale-detail__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 483657,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-detail__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 493669,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-detail__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 745340,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-detail__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 591697,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-detail__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 750117,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-detail__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 98585,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "sale-detail__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 141640,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "sale-detail__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 157498,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "sale-detail__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 161423,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "sale-detail__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 510431,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-discard__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 520028,
+      "total": 786432,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-discard__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 695482,
+      "total": 1275768,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-discard__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 615030,
+      "total": 1049088,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-discard__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 761234,
+      "total": 1296000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-discard__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 125881,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        707
+      ]
+    },
+    {
+      "name": "sale-discard__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 144086,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        787
+      ]
+    },
+    {
+      "name": "sale-discard__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 166330,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        831
+      ]
+    },
+    {
+      "name": "sale-discard__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 170360,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        839
+      ]
+    },
+    {
+      "name": "sale-discard__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 533161,
+      "total": 786432,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-discard__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 469647,
+      "total": 786432,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-discard__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 699446,
+      "total": 1275768,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-discard__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 613203,
+      "total": 1049088,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-discard__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 754221,
+      "total": 1296000,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-discard__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 108040,
+      "total": 230400,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        11,
+        319,
+        703
+      ]
+    },
+    {
+      "name": "sale-discard__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 146197,
+      "total": 288000,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        11,
+        359,
+        787
+      ]
+    },
+    {
+      "name": "sale-discard__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 167469,
+      "total": 329160,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        11,
+        389,
+        831
+      ]
+    },
+    {
+      "name": "sale-discard__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 171615,
+      "total": 334836,
+      "maxDelta": 238,
+      "bounds": [
+        0,
+        11,
+        392,
+        839
+      ]
+    },
+    {
+      "name": "sale-discard__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 543487,
+      "total": 786432,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-empty__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 420404,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        675
+      ]
+    },
+    {
+      "name": "sale-empty__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 536861,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-empty__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 520478,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-empty__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 555034,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-empty__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 120799,
+      "total": 230400,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-empty__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 148489,
+      "total": 288000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-empty__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 174951,
+      "total": 329160,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-empty__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 178303,
+      "total": 334836,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-empty__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 480869,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-empty__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 413735,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        675
+      ]
+    },
+    {
+      "name": "sale-empty__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 519531,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-empty__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 506907,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-empty__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 537217,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-empty__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 127443,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-empty__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 150109,
+      "total": 288000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-empty__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 176722,
+      "total": 329160,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-empty__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 180242,
+      "total": 334836,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-empty__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 506948,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-focus__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 609027,
+      "total": 786432,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-focus__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 737723,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-focus__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 705348,
+      "total": 1049088,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-focus__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 826421,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-focus__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 195031,
+      "total": 230400,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-focus__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 210950,
+      "total": 288000,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-focus__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 221363,
+      "total": 329160,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-focus__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 228275,
+      "total": 334836,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-focus__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 527874,
+      "total": 786432,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-focus__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 622124,
+      "total": 786432,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-focus__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 823672,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-focus__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 721567,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-focus__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 813116,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-focus__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 195073,
+      "total": 230400,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-focus__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 211562,
+      "total": 288000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-focus__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 233426,
+      "total": 329160,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-focus__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 238953,
+      "total": 334836,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-focus__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 532589,
+      "total": 786432,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 545974,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 695147,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 645040,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 786238,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 172908,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 158975,
+      "total": 288000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 187452,
+      "total": 329160,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 189127,
+      "total": 334836,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-lookup__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 517281,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-lookup__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 540118,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-lookup__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 677899,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-lookup__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 630646,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-lookup__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 767367,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-lookup__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 138217,
+      "total": 230400,
+      "maxDelta": 241,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-lookup__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 162728,
+      "total": 288000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-lookup__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 190053,
+      "total": 329160,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-lookup__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 191823,
+      "total": 334836,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-lookup__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 522199,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-review__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 730952,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-review__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 1206098,
+      "total": 1275768,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-review__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 1003740,
+      "total": 1049088,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-review__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 1221208,
+      "total": 1296000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-review__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 214171,
+      "total": 230400,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-review__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 261694,
+      "total": 288000,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-review__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 309900,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-review__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 312386,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-review__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 708695,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale-review__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 729693,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale-review__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 1193883,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale-review__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 993154,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale-review__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 1209171,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale-review__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 215457,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale-review__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 262836,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale-review__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 309416,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale-review__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 313150,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale-review__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 709390,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 567751,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 727815,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 666487,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 815230,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 160749,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 202052,
+      "total": 288000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 211739,
+      "total": 329160,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 216277,
+      "total": 334836,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 537432,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sale__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 507323,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sale__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 719819,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sale__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 664244,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sale__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 802340,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sale__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 159185,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "sale__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 198653,
+      "total": 288000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "sale__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 209684,
+      "total": 329160,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "sale__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 214178,
+      "total": 334836,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "sale__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 550736,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sales__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 503453,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sales__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 793720,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sales__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 610200,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sales__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 797796,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sales__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 119660,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "sales__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 155794,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "sales__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 198991,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "sales__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 203259,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "sales__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 577529,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "sales__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 509275,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "sales__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 778265,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "sales__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 598855,
+      "total": 1049088,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "sales__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 782373,
+      "total": 1296000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "sales__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 123329,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        715
+      ]
+    },
+    {
+      "name": "sales__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 153624,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        795
+      ]
+    },
+    {
+      "name": "sales__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 180914,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        839
+      ]
+    },
+    {
+      "name": "sales__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 184988,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        847
+      ]
+    },
+    {
+      "name": "sales__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 599601,
+      "total": 786432,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "search__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 551484,
+      "total": 786432,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "search__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 846315,
+      "total": 1275768,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "search__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 653114,
+      "total": 1049088,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "search__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 870175,
+      "total": 1296000,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "search__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 133072,
+      "total": 230400,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "search__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 173368,
+      "total": 288000,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "search__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 201569,
+      "total": 329160,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "search__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 206009,
+      "total": 334836,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "search__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 641682,
+      "total": 786432,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "search__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 569901,
+      "total": 786432,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "search__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 852484,
+      "total": 1275768,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "search__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 661026,
+      "total": 1049088,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "search__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 879056,
+      "total": 1296000,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "search__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 130917,
+      "total": 230400,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        11,
+        319,
+        700
+      ]
+    },
+    {
+      "name": "search__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 170217,
+      "total": 288000,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "search__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 205066,
+      "total": 329160,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "search__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 209570,
+      "total": 334836,
+      "maxDelta": 250,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "search__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 659993,
+      "total": 786432,
+      "maxDelta": 251,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "settings__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 495140,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "settings__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 736834,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "settings__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 593757,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "settings__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 750896,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "settings__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 123239,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "settings__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 164656,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "settings__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 198006,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "settings__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 202261,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "settings__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 505506,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "settings__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 505987,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "settings__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 726969,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "settings__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 587854,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "settings__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 741321,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "settings__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 123864,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "settings__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 167642,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "settings__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 191084,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "settings__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 195284,
+      "total": 334836,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "settings__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 527581,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 530939,
+      "total": 786432,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 659959,
+      "total": 1275768,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 626666,
+      "total": 1049088,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 683792,
+      "total": 1296000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 179450,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 218988,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 245431,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 251430,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "supplier-payment__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 565504,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "supplier-payment__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 530029,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "supplier-payment__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 651654,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "supplier-payment__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 619509,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "supplier-payment__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 675147,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "supplier-payment__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 179561,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "supplier-payment__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 228350,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "supplier-payment__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 249448,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "supplier-payment__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 254638,
+      "total": 334836,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        11,
+        392,
+        851
+      ]
+    },
+    {
+      "name": "supplier-payment__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 583858,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "supplier__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 500399,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "supplier__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 793615,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "supplier__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 602028,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "supplier__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 798944,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "supplier__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 109780,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "supplier__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 135855,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "supplier__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 161649,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "supplier__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 165495,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "supplier__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 560961,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "supplier__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 508115,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        767
+      ]
+    },
+    {
+      "name": "supplier__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 779670,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "supplier__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 592457,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "supplier__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 784983,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "supplier__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 119832,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "supplier__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 134725,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "supplier__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 167008,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "supplier__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 170897,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "supplier__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 595882,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "suppliers__ar__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 289003,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        544
+      ]
+    },
+    {
+      "name": "suppliers__ar__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 401445,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "suppliers__ar__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 386160,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "suppliers__ar__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 420911,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "suppliers__ar__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 97235,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        705
+      ]
+    },
+    {
+      "name": "suppliers__ar__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 106366,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        784
+      ]
+    },
+    {
+      "name": "suppliers__ar__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 111235,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        828
+      ]
+    },
+    {
+      "name": "suppliers__ar__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 111784,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        836
+      ]
+    },
+    {
+      "name": "suppliers__ar__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 248448,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    },
+    {
+      "name": "suppliers__en__1024x768.png",
+      "state": "changed",
+      "width": 1024,
+      "height": 768,
+      "changed": 293865,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1023,
+        544
+      ]
+    },
+    {
+      "name": "suppliers__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 384951,
+      "total": 1275768,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1362,
+        935
+      ]
+    },
+    {
+      "name": "suppliers__en__1366x768.png",
+      "state": "changed",
+      "width": 1366,
+      "height": 768,
+      "changed": 374042,
+      "total": 1049088,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1365,
+        767
+      ]
+    },
+    {
+      "name": "suppliers__en__1440x900.png",
+      "state": "changed",
+      "width": 1440,
+      "height": 900,
+      "changed": 404441,
+      "total": 1296000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1439,
+        899
+      ]
+    },
+    {
+      "name": "suppliers__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 100815,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        319,
+        702
+      ]
+    },
+    {
+      "name": "suppliers__en__360x800.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 109816,
+      "total": 288000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        359,
+        782
+      ]
+    },
+    {
+      "name": "suppliers__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 114871,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        389,
+        826
+      ]
+    },
+    {
+      "name": "suppliers__en__393x852.png",
+      "state": "changed",
+      "width": 393,
+      "height": 852,
+      "changed": 115478,
+      "total": 334836,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        11,
+        392,
+        834
+      ]
+    },
+    {
+      "name": "suppliers__en__768x1024.png",
+      "state": "changed",
+      "width": 768,
+      "height": 1024,
+      "changed": 286831,
+      "total": 786432,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        767,
+        1023
+      ]
+    }
+  ]
+}

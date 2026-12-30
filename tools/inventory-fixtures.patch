@@ -1,0 +1,61 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,6 +376,58 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! preg_match('/^accounting_p8_tmp_[a-f0-9]{12}$/D', \Illuminate\Support\Facades\DB::connection()->getDatabaseName())
++            || is_link($credentialFile) || (fileperms($credentialFile) & 0777) !== 0600) {
++            throw new RuntimeException('Private disposable inventory fixtures required.');
++        }
++        $user->update(['name' => 'Sample Stock Clerk']);
++        $tracked = $catalogService->createProduct($company, [
++            'name_ar' => 'صنف تتبع تجريبي', 'name_en' => 'Synthetic tracked goods', 'sku' => 'IJ-J25',
++            'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => true,
++            'base_unit_id' => $pieceUnit->id,
++        ], $user->id);
++        $pu = ProductUnit::where('product_id', $tracked->id)->where('is_base', true)->firstOrFail();
++        $lots = [];
++        foreach (['LATE' => 90, 'UNKNOWN' => null, 'EARLY' => 7] as $tag => $days) {
++            $lots[] = ['lot_number' => 'IJ-'.$tag, 'quantity' => '5', 'product_unit_id' => $pu->id,
++                'expiry_date' => $days === null ? null : now($company->timezone)->addDays($days)->toDateString()];
++        }
++        $receipt = app(CreatePurchaseDraftAction::class)->execute($company, $user, [
++            'vendor_id' => $ijVendor->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
++            'vendor_invoice_number' => 'IJ-J25', 'purchase_date' => now($company->timezone)->toDateString(),
++            'warehouse_id' => $warehouse->id, 'lines' => [[
++                'product_id' => $tracked->id, 'product_unit_id' => $pu->id, 'item_description' => $tracked->name_ar,
++                'quantity' => '15', 'unit_cost' => '73.61', 'lots' => $lots,
++            ]],
++        ]);
++        app(PostPurchaseAction::class)->execute($receipt, $user);
++        $sale = app(CreateSalesInvoiceDraftAction::class)->execute($company, $user, [
++            'customer_id' => $customer->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
++            'issue_date' => now($company->timezone)->toDateString(), 'lines' => [[
++                'product_id' => $tracked->id, 'item_description' => $tracked->name_ar,
++                'quantity' => '2', 'unit_price' => '95.00', 'warehouse_id' => $warehouse->id,
++            ]],
++        ]);
++        app(PostSalesInvoiceAction::class)->execute($sale, $user);
++
++        $secret = 'InvQa!'.bin2hex(random_bytes(16));
++        $viewer = new User(['name' => 'Synthetic Reader', 'email' => 'stock.'.$email,
++            'password' => Hash::make($secret), 'locale' => 'ar']);
++        $viewer->email_verified_at = now();
++        $viewer->save();
++        \App\Models\CompanyUser::create(['company_id' => $company->id, 'user_id' => $viewer->id,
++            'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now()]);
++        setPermissionsTeamId($company->id);
++        $viewer->givePermissionTo(['inventory.stock.view']);
++        $viewer->forceFill(['last_active_company_id' => $company->id])->save();
++        $private = json_decode($credData, true, 512, JSON_THROW_ON_ERROR);
++        $private['reader'] = ['email' => $viewer->email, 'password' => $secret];
++        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
++            throw new RuntimeException('Private inventory fixture write failed.');
++        }
++
+         return [
+             'user_email' => $email,
+             'customer' => ['public_id' => $customer->public_id],

@@ -1,0 +1,241 @@
+{
+  "key": "supplier__ar__1366x768",
+  "lang": "ar",
+  "dir": "rtl",
+  "forced": false,
+  "overflow": 0,
+  "fields": [
+    {
+      "index": 0,
+      "tag": "BUTTON",
+      "box": [
+        564.641,
+        15.594,
+        509.578,
+        44.797
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(68, 93, 121)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "15.52px",
+      "radius": "12px",
+      "problems": []
+    }
+  ],
+  "parts": {
+    "aside": [
+      {
+        "box": [
+          1107,
+          0,
+          244,
+          768
+        ],
+        "fill": "rgb(16, 36, 64)",
+        "ink": "rgb(255, 255, 255)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px 14.4px 16px",
+        "gap": "8px"
+      }
+    ],
+    "header": [
+      {
+        "box": [
+          0,
+          0,
+          1107,
+          76
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "12px 32.784px",
+        "gap": "16px"
+      }
+    ],
+    "main": [
+      {
+        "box": [
+          0,
+          76,
+          1107,
+          353.578
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "28px 32.784px 24px",
+        "gap": "20px"
+      }
+    ],
+    "h1": [
+      {
+        "box": [
+          897.219,
+          104,
+          177,
+          40.828
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "29.6px",
+          "700",
+          "40.848px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".nav.current": [
+      {
+        "box": [
+          1121.391,
+          463.797,
+          215.219,
+          46.078
+        ],
+        "fill": "rgb(37, 88, 216)",
+        "ink": "rgb(255, 255, 255)",
+        "radius": "11.04px",
+        "type": [
+          "16px",
+          "600",
+          "24.8px"
+        ],
+        "padding": "9.92px 14.72px",
+        "gap": "13.92px"
+      }
+    ],
+    ".stats": [],
+    ".hero": [],
+    ".blue": [],
+    ".sand": [],
+    ".panel": [
+      {
+        "box": [
+          397.875,
+          194.781,
+          676.344,
+          176.922
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "box": [
+          32.797,
+          194.781,
+          345.078,
+          210.797
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".tr": [
+      {
+        "box": [
+          397.875,
+          261.969,
+          676.344,
+          42.859
+        ],
+        "fill": "rgb(226, 234, 244)",
+        "ink": "rgb(48, 74, 104)",
+        "radius": "0px",
+        "type": [
+          "14.88px",
+          "600",
+          "23.064px"
+        ],
+        "padding": "9.92px 21.6px",
+        "gap": "10.4px"
+      },
+      {
+        "box": [
+          397.875,
+          304.828,
+          676.344,
+          66.875
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "500",
+          "24.8px"
+        ],
+        "padding": "9.28px 21.6px",
+        "gap": "10.4px"
+      }
+    ],
+    ".chip": [
+      {
+        "box": [
+          520.547,
+          323.594,
+          87.813,
+          29.344
+        ],
+        "fill": "rgb(210, 243, 229)",
+        "ink": "rgb(7, 94, 67)",
+        "radius": "9.6px",
+        "type": [
+          "14px",
+          "600",
+          "20.72px"
+        ],
+        "padding": "4.32px 10.88px",
+        "gap": "5.6px"
+      }
+    ],
+    ".editor": [],
+    ".identity": [],
+    ".line": [],
+    ".stepper": [],
+    ".summary .total": [],
+    ".balanceLine": [],
+    ".stickyPay": [],
+    ".dock": [],
+    "dialog[open]": [],
+    "dialog[open] .foot": [],
+    "[data-ij-part]": []
+  },
+  "errors": []
+}

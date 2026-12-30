@@ -1,0 +1,129 @@
+{
+  "key": "settings__en__393x852",
+  "lang": "en",
+  "dir": "ltr",
+  "forced": false,
+  "overflow": 0,
+  "fields": [],
+  "parts": {
+    "aside": [],
+    "header": [
+      {
+        "box": [
+          0,
+          0,
+          393,
+          65.75
+        ],
+        "fill": "rgb(16, 36, 64)",
+        "ink": "rgb(255, 255, 255)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "10.88px 16px",
+        "gap": "8.32px"
+      }
+    ],
+    "main": [
+      {
+        "box": [
+          0,
+          65.75,
+          393,
+          486.406
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "19.2px 16px 104px",
+        "gap": "15.2px"
+      }
+    ],
+    "h1": [
+      {
+        "box": [
+          16,
+          84.938,
+          96.563,
+          34.219
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "24.8px",
+          "700",
+          "34.224px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".nav.current": [],
+    ".stats": [],
+    ".hero": [],
+    ".blue": [],
+    ".sand": [],
+    ".panel": [
+      {
+        "box": [
+          16,
+          162.578,
+          361,
+          285.578
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".tr": [],
+    ".chip": [],
+    ".editor": [],
+    ".identity": [],
+    ".line": [],
+    ".stepper": [],
+    ".summary .total": [],
+    ".balanceLine": [],
+    ".stickyPay": [],
+    ".dock": [
+      {
+        "box": [
+          0,
+          776.438,
+          393,
+          75.563
+        ],
+        "fill": "rgb(16, 36, 64)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "6.72px 4px 7.2px",
+        "gap": "1.6px"
+      }
+    ],
+    "dialog[open]": [],
+    "dialog[open] .foot": [],
+    "[data-ij-part]": []
+  },
+  "errors": []
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "frame": "frames/shell-en-light-390dp-PRODUCTS_CATALOG.png",
+    "sampleY": 214,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-en-dark-390dp-PRODUCTS_CATALOG.png",
+    "sampleY": 214,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-light-390dp-PRODUCTS_CATALOG.png",
+    "sampleY": 214,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-dark-390dp-PRODUCTS_CATALOG.png",
+    "sampleY": 214,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  },
+  {
+    "frame": "frames/shell-en-light-390dp-PURCHASES.png",
+    "sampleY": 264,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-en-dark-390dp-PURCHASES.png",
+    "sampleY": 264,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-light-390dp-PURCHASES.png",
+    "sampleY": 263,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-dark-390dp-PURCHASES.png",
+    "sampleY": 263,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  },
+  {
+    "frame": "frames/shell-en-light-390dp-EXPENSES.png",
+    "sampleY": 348,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-en-dark-390dp-EXPENSES.png",
+    "sampleY": 348,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-light-390dp-EXPENSES.png",
+    "sampleY": 334,
+    "sampleX": {
+      "14": "#ffffff",
+      "18": "#ffffff",
+      "23": "#e4edf8",
+      "366": "#e4edf8",
+      "371": "#ffffff",
+      "375": "#ffffff"
+    }
+  },
+  {
+    "frame": "frames/shell-ar-dark-390dp-EXPENSES.png",
+    "sampleY": 334,
+    "sampleX": {
+      "14": "#14263c",
+      "18": "#14263c",
+      "23": "#304b6a",
+      "366": "#304b6a",
+      "371": "#14263c",
+      "375": "#14263c"
+    }
+  }
+]

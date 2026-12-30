@@ -1,0 +1,512 @@
+{
+  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "observations": {
+    "evidence-ar-grants": {
+      "name": "ar-grants",
+      "opened": 200,
+      "readable": true,
+      "actions": 0,
+      "denied": 403,
+      "unchanged": true
+    },
+    "evidence-ar-J14": {
+      "name": "ar-J14",
+      "options": [
+        "الكل",
+        "برصيد متبقٍ",
+        "مدفوع جزئياً",
+        "مسودة",
+        "معتمدة",
+        "ملغي"
+      ],
+      "dates": 1,
+      "before": {
+        "page": "2",
+        "date": "2026-12-29",
+        "query": "INV",
+        "customer": "2",
+        "status": "مدفوع جزئياً",
+        "focus": true,
+        "scroll": 1163,
+        "row": "مكتبة الندى\nINV-1048\n2026-12-29",
+        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+      },
+      "back": {
+        "page": "2",
+        "date": "2026-12-29",
+        "query": "INV",
+        "customer": "2",
+        "status": "مدفوع جزئياً",
+        "focus": true,
+        "scroll": 1163,
+        "row": "مكتبة الندى\nINV-1048\n2026-12-29",
+        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+      },
+      "forward": true
+    },
+    "evidence-ar-allocation": {
+      "name": "ar-allocation",
+      "before": {
+        "receipts": 61,
+        "batches": 136,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 61,
+        "batches": 136,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "rejection": {
+        "value": "500.00",
+        "focused": true,
+        "invalid": "true",
+        "adjacent": true,
+        "messages": [
+          "المبلغ المخصّص أكبر من الرصيد المستحق."
+        ],
+        "described": "sales-payment-AkBRHYaoJspvDAiEvDFg-allocations-0-allocated_amount-error"
+      }
+    },
+    "evidence-ar-manual-correction": {
+      "name": "ar-manual-correction",
+      "correction": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "receiptCorrection": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "afterBlur": "100.50",
+      "preserved": "100.50"
+    },
+    "evidence-ar-preview": {
+      "name": "ar-preview",
+      "preview": "الزبون: مكتبة الندى\n\nكم قبضت؟ (ILS) *\nكامل المتبقي على الفاتورة\nأين وضعت المبلغ؟ *\nاختر حساب الخزينة أو البنك\nالصندوق - ILS\nبنك الأفق التجاري — ILS\n\nطريقة القبض: نقدي\n\nهذه الفاتورة فقط\n\nINV-1048\n\nالمطلوب\n480.00 ILS\nهذه الدفعة\n480.00 ILS\nالمتبقي\n0.00 ILS\n\n20.00 ILS بعد تسجيل القبض، يبقى المبلغ الزائد رصيدًا للزبون لفاتورة لاحقة.\n\nحساب الزبون قبل هذا القبض\n+\nالتاريخ *\nلغة المستند\nالعربية\nالإنجليزية\nخيارات إضافية (اختياري)\nرصيد للزبون لدفعة لاحقة 20.00 ILS\nإغلاق\nتسجيل القبض",
+      "typed": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "fallback": false,
+      "previewCorrect": true
+    },
+    "evidence-ar-posted": {
+      "name": "ar-posted",
+      "before": {
+        "receipts": 61,
+        "batches": 136,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 62,
+        "batches": 137,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "summary": "الإجمالي\n500.00 ILS\nالمبلغ المدفوع\n120.50 ILS\nالمبلغ المتبقي\n379.50 ILS\nتاريخ الاستحقاق\n—"
+    },
+    "evidence-en-grants": {
+      "name": "en-grants",
+      "opened": 200,
+      "readable": true,
+      "actions": 0,
+      "denied": 403,
+      "unchanged": true
+    },
+    "evidence-en-J14": {
+      "name": "en-J14",
+      "options": [
+        "All",
+        "Balance due",
+        "Partially Paid",
+        "Draft",
+        "Confirmed",
+        "Voided"
+      ],
+      "dates": 1,
+      "before": {
+        "page": "2",
+        "date": "2026-12-29",
+        "query": "INV",
+        "customer": "2",
+        "status": "Partially Paid",
+        "focus": true,
+        "scroll": 155,
+        "row": "INV-1048\n2026-12-29",
+        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+      },
+      "back": {
+        "page": "2",
+        "date": "2026-12-29",
+        "query": "INV",
+        "customer": "2",
+        "status": "Partially Paid",
+        "focus": true,
+        "scroll": 155,
+        "row": "INV-1048\n2026-12-29",
+        "url": "?q=INV&customer=2&date=2026-12-29&status=partial&page=2"
+      },
+      "forward": true
+    },
+    "evidence-en-allocation": {
+      "name": "en-allocation",
+      "before": {
+        "receipts": 62,
+        "batches": 137,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 62,
+        "batches": 137,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "rejection": {
+        "value": "500.00",
+        "focused": true,
+        "invalid": "true",
+        "adjacent": true,
+        "messages": [
+          "The amount applied exceeds the outstanding balance."
+        ],
+        "described": "sales-payment-NPaXaL6Dld4cgdXmpDV8-allocations-1-allocated_amount-error"
+      }
+    },
+    "evidence-en-manual-correction": {
+      "name": "en-manual-correction",
+      "correction": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "receiptCorrection": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "afterBlur": "100.50",
+      "preserved": "100.50"
+    },
+    "evidence-en-preview": {
+      "name": "en-preview",
+      "preview": "Customer: Al Nada Books\n\nHow much did you receive? (ILS) *\nFull invoice balance\nReceived into *\nSelect Money Account\nCash - ILS\nHorizon Commercial Bank — ILS\n\nReceipt Method: Cash\n\nThis invoice only\n\nINV-1049\n\nDue\n480.00 ILS\nThis payment\n480.00 ILS\nRemaining\n0.00 ILS\n\n20.00 ILS After you record this receipt, the customer can use the extra money on a future invoice.\n\nCustomer balance before this receipt\n+\nDate *\nDocument language\nArabic\nEnglish\nMore options (optional)\nCustomer credit for later 20.00 ILS\nClose\nRecord receipt",
+      "typed": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "fallback": false,
+      "previewCorrect": true
+    },
+    "evidence-en-posted": {
+      "name": "en-posted",
+      "before": {
+        "receipts": 62,
+        "batches": 137,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 63,
+        "batches": 138,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "summary": "Total\n500.00 ILS\nPaid Amount\n120.50 ILS\nOutstanding Amount\n379.50 ILS\nDue Date\n—"
+    },
+    "manual-ar-allocation": {
+      "name": "ar-allocation",
+      "before": {
+        "receipts": 64,
+        "batches": 139,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 64,
+        "batches": 139,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "rejection": {
+        "value": "500.00",
+        "focused": true,
+        "invalid": "true",
+        "adjacent": true,
+        "messages": [
+          "المبلغ المخصّص أكبر من الرصيد المستحق."
+        ],
+        "described": "sales-payment-bVmSLnn00oWyjO1Ozc2B-allocations-4-allocated_amount-error"
+      }
+    },
+    "manual-ar-manual-correction": {
+      "name": "ar-manual-correction",
+      "correction": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "receiptCorrection": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "afterBlur": "100.50",
+      "preserved": "100.50"
+    },
+    "manual-ar-same-form": {
+      "name": "ar-same-form",
+      "before": {
+        "receipts": 64,
+        "batches": 139,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "arabicResult": {
+        "receipts": 65,
+        "batches": 140,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "rejected": false,
+      "alerts": []
+    },
+    "manual-ar-same-form-persisted": {
+      "name": "ar-same-form-persisted",
+      "before": {
+        "receipts": 64,
+        "batches": 139,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "final": {
+        "receipts": 65,
+        "batches": 140,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "summary": "الإجمالي\n500.00 ILS\nالمبلغ المدفوع\n120.50 ILS\nالمبلغ المتبقي\n379.50 ILS\nتاريخ الاستحقاق\n—"
+    },
+    "manual-en-allocation": {
+      "name": "en-allocation",
+      "before": {
+        "receipts": 66,
+        "batches": 141,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "after": {
+        "receipts": 66,
+        "batches": 141,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "rejection": {
+        "value": "500.00",
+        "focused": true,
+        "invalid": "true",
+        "adjacent": true,
+        "messages": [
+          "The amount applied exceeds the outstanding balance."
+        ],
+        "described": "sales-payment-VmJvfxT6hFsNn0egHUjS-allocations-5-allocated_amount-error"
+      }
+    },
+    "manual-en-manual-correction": {
+      "name": "en-manual-correction",
+      "correction": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "receiptCorrection": {
+        "raw": "100.50",
+        "value": "100.50"
+      },
+      "afterBlur": "100.50",
+      "preserved": "100.50"
+    },
+    "manual-en-same-form": {
+      "name": "en-same-form",
+      "before": {
+        "receipts": 66,
+        "batches": 141,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "arabicResult": {
+        "receipts": 67,
+        "batches": 142,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "rejected": false,
+      "alerts": []
+    },
+    "manual-en-same-form-persisted": {
+      "name": "en-same-form-persisted",
+      "before": {
+        "receipts": 66,
+        "batches": 141,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "final": {
+        "receipts": 67,
+        "batches": 142,
+        "allocations": 2,
+        "due": "379.500000",
+        "correct": "1"
+      },
+      "summary": "Total\n500.00 ILS\nPaid Amount\n120.50 ILS\nOutstanding Amount\n379.50 ILS\nDue Date\n—"
+    },
+    "recovery-ar-lost-reply": {
+      "name": "ar-lost-reply",
+      "before": {
+        "receipts": 67,
+        "batches": 142,
+        "allocations": 0,
+        "due": "500.000000",
+        "correct": null
+      },
+      "posted": {
+        "receipts": 68,
+        "batches": 143,
+        "allocations": 1,
+        "due": "399.500000",
+        "correct": "1"
+      },
+      "dropped": true,
+      "serverStatus": 200,
+      "visible": true,
+      "focused": true
+    },
+    "recovery-ar-recovered": {
+      "name": "ar-recovered",
+      "final": {
+        "receipts": 68,
+        "batches": 143,
+        "allocations": 1,
+        "due": "399.500000",
+        "correct": "1"
+      },
+      "summary": "الإجمالي\n500.00 ILS\nالمبلغ المدفوع\n100.50 ILS\nالمبلغ المتبقي\n399.50 ILS\nتاريخ الاستحقاق\n—"
+    },
+    "recovery-en-lost-reply": {
+      "name": "en-lost-reply",
+      "before": {
+        "receipts": 68,
+        "batches": 143,
+        "allocations": 0,
+        "due": "500.000000",
+        "correct": null
+      },
+      "posted": {
+        "receipts": 69,
+        "batches": 144,
+        "allocations": 1,
+        "due": "399.500000",
+        "correct": "1"
+      },
+      "dropped": true,
+      "serverStatus": 200,
+      "visible": true,
+      "focused": true
+    },
+    "recovery-en-recovered": {
+      "name": "en-recovered",
+      "final": {
+        "receipts": 69,
+        "batches": 144,
+        "allocations": 1,
+        "due": "399.500000",
+        "correct": "1"
+      },
+      "summary": "Total\n500.00 ILS\nPaid Amount\n100.50 ILS\nOutstanding Amount\n399.50 ILS\nDue Date\n—"
+    },
+    "cancel-ar-J15": {
+      "name": "ar-J15",
+      "before": {
+        "receipts": 69,
+        "batches": 144,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "previous": "الإجمالي\n1,280.00 ILS\nالمبلغ المدفوع\n800.00 ILS\nالمبلغ المتبقي\n480.00 ILS\nتاريخ الاستحقاق\n—",
+      "during": {
+        "receipts": 69,
+        "batches": 144,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "cancelled": {
+        "receipts": 69,
+        "batches": 144,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "final": {
+        "receipts": 70,
+        "batches": 145,
+        "allocations": 2,
+        "due": "380.000000",
+        "correct": "0"
+      },
+      "after": "الإجمالي\n1,280.00 ILS\nالمبلغ المدفوع\n900.00 ILS\nالمبلغ المتبقي\n380.00 ILS\nتاريخ الاستحقاق\n—"
+    },
+    "cancel-en-J15": {
+      "name": "en-J15",
+      "before": {
+        "receipts": 70,
+        "batches": 145,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "previous": "Total\n1,280.00 ILS\nPaid Amount\n800.00 ILS\nOutstanding Amount\n480.00 ILS\nDue Date\n—",
+      "during": {
+        "receipts": 70,
+        "batches": 145,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "cancelled": {
+        "receipts": 70,
+        "batches": 145,
+        "allocations": 1,
+        "due": "480.000000",
+        "correct": "0"
+      },
+      "final": {
+        "receipts": 71,
+        "batches": 146,
+        "allocations": 2,
+        "due": "380.000000",
+        "correct": "0"
+      },
+      "after": "Total\n1,280.00 ILS\nPaid Amount\n900.00 ILS\nOutstanding Amount\n380.00 ILS\nDue Date\n—"
+    }
+  },
+  "environment": "Scoped release tester and invoice reader. Disposable MariaDB. Lost-reply transport deliberately aborted after successful response, then the original result was reopened."
+}

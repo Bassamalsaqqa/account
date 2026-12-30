@@ -1,0 +1,104 @@
+[
+  {
+    "id": "J04-1363",
+    "lang": "en",
+    "status": "observed",
+    "mobile": false,
+    "activeLinks": 1,
+    "expanded": true,
+    "back": true,
+    "inertWhenClosed": null
+  },
+  {
+    "id": "J03-1363",
+    "lang": "en",
+    "status": "observed",
+    "before": {
+      "recent": false,
+      "balances": true,
+      "before": false,
+      "amounts": [
+        "2026-12-30",
+        "Horizon Commercial Bank",
+        "100.00 ILS",
+        "Cash - ILS",
+        "-3,225.00 ILS"
+      ]
+    },
+    "after": {
+      "recent": true,
+      "balances": true,
+      "before": true,
+      "amounts": [
+        "2026-12-30",
+        "Horizon Commercial Bank",
+        "100.00 ILS",
+        "Cash - ILS",
+        "-3,225.00 ILS"
+      ]
+    },
+    "initial": "Choose dates\n2026-12-30",
+    "updated": "Choose dates\n2026-12-01 – 2026-12-30",
+    "restored": true
+  },
+  {
+    "id": "J39-1363",
+    "lang": "en",
+    "status": "observed",
+    "empty": true,
+    "query": "ST-303",
+    "first": "Box of pens\nST-303\nACTIVE",
+    "focused": true
+  },
+  {
+    "id": "J04-390",
+    "lang": "en",
+    "status": "observed",
+    "mobile": true,
+    "activeLinks": 1,
+    "expanded": true,
+    "back": true,
+    "inertWhenClosed": true
+  },
+  {
+    "id": "J03-390",
+    "lang": "en",
+    "status": "observed",
+    "before": {
+      "recent": false,
+      "balances": true,
+      "before": false,
+      "amounts": [
+        "2026-12-30",
+        "Horizon Commercial Bank",
+        "100.00 ILS",
+        "Cash - ILS",
+        "-3,225.00 ILS"
+      ]
+    },
+    "after": {
+      "recent": true,
+      "balances": true,
+      "before": true,
+      "amounts": [
+        "2026-12-30",
+        "Horizon Commercial Bank",
+        "100.00 ILS",
+        "Cash - ILS",
+        "-3,225.00 ILS"
+      ]
+    },
+    "initial": "Choose dates\n2026-12-30",
+    "updated": "Choose dates\n2026-12-01 – 2026-12-30",
+    "restored": true
+  },
+  {
+    "id": "J39-390",
+    "lang": "en",
+    "status": "observed",
+    "empty": true,
+    "query": "ST-303",
+    "first": "Box of pens\nST-303\nACTIVE",
+    "focused": true
+  }
+]

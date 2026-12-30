@@ -1,0 +1,482 @@
+[
+  {
+    "name": "sale",
+    "lang": "ar",
+    "width": 390,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "sale",
+    "lang": "ar",
+    "width": 768,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "sale",
+    "lang": "ar",
+    "width": 1363,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "purchase",
+    "lang": "ar",
+    "width": 390,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  },
+  {
+    "name": "purchase",
+    "lang": "ar",
+    "width": 768,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  },
+  {
+    "name": "purchase",
+    "lang": "ar",
+    "width": 1363,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  },
+  {
+    "name": "sale",
+    "lang": "en",
+    "width": 390,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "sale",
+    "lang": "en",
+    "width": 768,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "sale",
+    "lang": "en",
+    "width": 1363,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 2
+  },
+  {
+    "name": "purchase",
+    "lang": "en",
+    "width": 390,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  },
+  {
+    "name": "purchase",
+    "lang": "en",
+    "width": 768,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  },
+  {
+    "name": "purchase",
+    "lang": "en",
+    "width": 1363,
+    "steps": [
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-price"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "INPUT",
+        "line-quantity"
+      ],
+      [
+        "BUTTON",
+        "line-quantity"
+      ],
+      [
+        "SELECT",
+        "line-unit"
+      ]
+    ],
+    "options": 3
+  }
+]

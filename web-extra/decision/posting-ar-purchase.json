@@ -1,0 +1,14 @@
+{
+  "posted": 1,
+  "total": "125.300000",
+  "due": "25.300000",
+  "allocations": "1",
+  "payments": "1",
+  "allocated": "100.000000",
+  "paid": "100.000000",
+  "reversed": "0",
+  "batches": "2",
+  "lines": "3",
+  "movementMatches": "3",
+  "quantityDelta": "9.000000"
+}

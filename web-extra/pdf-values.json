@@ -1,0 +1,158 @@
+{
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "files": {
+    "purchase-ar.pdf": {
+      "pages": 1,
+      "amounts": [
+        "75.59",
+        "1.21",
+        "19.20",
+        "25.10",
+        "0.40",
+        "8.50",
+        "24.61",
+        "0.39",
+        "12.50",
+        "127.30",
+        "2.00",
+        "125.30"
+      ],
+      "sha256": "e30d6a0d4a55a1fd9aeb1529b4b2a28596dd668622b4294ac0959ff1849eec60",
+      "separateTenderInDocument": false
+    },
+    "purchase-en.pdf": {
+      "pages": 1,
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ],
+      "sha256": "76162de646fb9ebf07a14cc379b3348224b5531e51d4a73254ed93ef36236d96",
+      "separateTenderInDocument": false
+    },
+    "purchase-print-ar.pdf": {
+      "pages": 1,
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ],
+      "sha256": "342bbf7d96f2b0ef7a4e8312518b8b2ae555b3e5ee701c2d9b13b29f12bb298d",
+      "separateTenderInDocument": false
+    },
+    "purchase-print-en.pdf": {
+      "pages": 1,
+      "amounts": [
+        "19.20",
+        "1.21",
+        "75.59",
+        "8.50",
+        "0.40",
+        "25.10",
+        "12.50",
+        "0.39",
+        "24.61",
+        "127.30",
+        "2.00",
+        "125.30"
+      ],
+      "sha256": "1fadacd21fa2d2e95124f3b7cb5114f54ccbf04d4c77016c82ea16845dece892",
+      "separateTenderInDocument": false
+    },
+    "sale-ar.pdf": {
+      "pages": 1,
+      "amounts": [
+        "98.84",
+        "25.00",
+        "1.16",
+        "35.58",
+        "12.00",
+        "0.42",
+        "35.58",
+        "18.00",
+        "0.42",
+        "172.00",
+        "2.00",
+        "170.00"
+      ],
+      "sha256": "568abf9b3ae7e1cb2b3b97d16ad44566eb35d649d9841e50a83a3cee10e4ef64",
+      "separateTenderInDocument": false
+    },
+    "sale-en.pdf": {
+      "pages": 1,
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ],
+      "sha256": "172dfbef6192babbd43b244dc6e719e3a9b5bff853dffe828200f18ddc99873f",
+      "separateTenderInDocument": false
+    },
+    "sale-print-ar.pdf": {
+      "pages": 1,
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ],
+      "sha256": "25c1316fe5b35415ed8f71e1c32abb604fdaf8706e55d54f6c113d78929f6e3f",
+      "separateTenderInDocument": false
+    },
+    "sale-print-en.pdf": {
+      "pages": 1,
+      "amounts": [
+        "1.16",
+        "25.00",
+        "98.84",
+        "0.42",
+        "12.00",
+        "35.58",
+        "0.42",
+        "18.00",
+        "35.58",
+        "172.00",
+        "2.00",
+        "170.00"
+      ],
+      "sha256": "aafbc1519a8702e8654ecf31478abb350943d29a919555003d1c988af0917360",
+      "separateTenderInDocument": false
+    }
+  },
+  "meaning": "Purchase and sale PDFs and background-free browser print. Exact decimal text tokens, including repeated allocations. Gross, allocated shares and final amounts verified. Payments are separate records in the posted detail. This check makes no claim about physical paper."
+}

@@ -1,0 +1,345 @@
+login__ar__1363x936 0 0
+sale-party__ar__1363x936 0 0
+sale-item-0__ar__1363x936 0 0
+line ar ST-301 4 25.00
+sale-item-1__ar__1363x936 0 0
+line ar ST-302 3 12.00
+sale-item-2__ar__1363x936 0 0
+line ar ST-303 2 18.00
+balanced ar sale 170.00 100.00 70.00
+sale__ar__320x720 0 0
+sale__ar__360x800 0 0
+sale__ar__390x844 0 0
+sale__ar__393x852 0 0
+sale__ar__768x1024 0 0
+sale__ar__1024x768 0 0
+sale__ar__1363x936 0 0
+sale__ar__1366x768 0 0
+sale__ar__1440x900 0 0
+sale__ar__719x900 0 0
+sale__ar__720x900 0 0
+sale__ar__721x900 0 0
+sale__ar__855x900 0 0
+sale__ar__856x900 0 0
+sale__ar__857x900 0 0
+sale__ar__1089x900 0 0
+sale__ar__1090x900 0 0
+sale__ar__1091x900 0 0
+sale__ar__1249x900 0 0
+sale__ar__1250x900 0 0
+sale__ar__1251x900 0 0
+sale__ar__1260x900 0 0
+sale__ar__1261x900 0 0
+sale__ar__1280x900 0 0
+sale__ar__1320x900 0 0
+sale__ar__1321x900 0 0
+sale-discard__ar__320x720 0 0
+sale-discard__ar__360x800 0 0
+sale-discard__ar__390x844 0 0
+sale-discard__ar__393x852 0 0
+sale-discard__ar__768x1024 0 0
+sale-discard__ar__1024x768 0 0
+sale-discard__ar__1363x936 0 0
+sale-discard__ar__1366x768 0 0
+sale-discard__ar__1440x900 0 0
+VERIFY sale ar dismissed discard twice with rows, tender and focus restored
+SHARE ar sale true
+sale-share__ar__1363x936 0 0
+currency sale ar 100 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity ar 100 [ [ 48, 48 ], [ 48, 48 ], [ 48, 48 ] ]
+sale-quantity-100__ar__320x720 0 0
+currency sale ar 150 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity ar 150 [ [ 48, 72 ], [ 48, 72 ], [ 48, 72 ] ]
+sale-quantity-150__ar__320x720 0 0
+currency sale ar 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity ar 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
+sale-quantity-200__ar__320x720 0 0
+sale-focus__ar__320x720 0 0
+sale-focus__ar__360x800 0 0
+sale-focus__ar__390x844 0 0
+sale-focus__ar__393x852 0 0
+sale-focus__ar__768x1024 0 0
+sale-focus__ar__1024x768 0 0
+sale-focus__ar__1363x936 0 0
+sale-focus__ar__1366x768 0 0
+sale-focus__ar__1440x900 0 0
+sale-review__ar__320x720 0 0
+sale-review__ar__360x800 0 0
+sale-review__ar__390x844 0 0
+sale-review__ar__393x852 0 0
+sale-review__ar__768x1024 0 0
+sale-review__ar__1024x768 0 0
+sale-review__ar__1363x936 0 0
+sale-review__ar__1366x768 0 0
+sale-review__ar__1440x900 0 0
+REVIEW ar [ true, true, true ]
+VERIFY sale ar saved draft and return destination retained after preview
+POSTED ar sale [ '70.00', '170.00', '100.00', '98.84', '1.16' ] [ true, true, true, true, true ]
+sale-posted__ar__320x720 0 0
+sale-posted__ar__360x800 0 0
+sale-posted__ar__390x844 0 0
+sale-posted__ar__393x852 0 0
+sale-posted__ar__768x1024 0 0
+sale-posted__ar__1024x768 0 0
+sale-posted__ar__1363x936 0 0
+sale-posted__ar__1366x768 0 0
+sale-posted__ar__1440x900 0 0
+PDF ar sale 200 46311 true
+PRINT ar sale {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
+purchase-party__ar__1363x936 0 0
+purchase-item-0__ar__1363x936 0 0
+line ar ST-301 4 19.20
+purchase-item-1__ar__1363x936 0 0
+line ar ST-302 3 8.50
+purchase-item-2__ar__1363x936 0 0
+line ar ST-303 2 12.50
+balanced ar purchase 125.30 100.00 25.30
+purchase-expanded__ar__320x720 0 0
+purchase-expanded__ar__360x800 0 0
+purchase-expanded__ar__390x844 0 0
+purchase-expanded__ar__393x852 0 0
+purchase-expanded__ar__768x1024 0 0
+purchase-expanded__ar__1024x768 0 0
+purchase-expanded__ar__1363x936 0 0
+purchase-expanded__ar__1366x768 0 0
+purchase-expanded__ar__1440x900 0 0
+purchase__ar__320x720 0 0
+purchase__ar__360x800 0 0
+purchase__ar__390x844 0 0
+purchase__ar__393x852 0 0
+purchase__ar__768x1024 0 0
+purchase__ar__1024x768 0 0
+purchase__ar__1363x936 0 0
+purchase__ar__1366x768 0 0
+purchase__ar__1440x900 0 0
+purchase__ar__719x900 0 0
+purchase__ar__720x900 0 0
+purchase__ar__721x900 0 0
+purchase__ar__855x900 0 0
+purchase__ar__856x900 0 0
+purchase__ar__857x900 0 0
+purchase__ar__1089x900 0 0
+purchase__ar__1090x900 0 0
+purchase__ar__1091x900 0 0
+purchase__ar__1249x900 0 0
+purchase__ar__1250x900 0 0
+purchase__ar__1251x900 0 0
+purchase__ar__1260x900 0 0
+purchase__ar__1261x900 0 0
+purchase__ar__1280x900 0 0
+purchase__ar__1320x900 0 0
+purchase__ar__1321x900 0 0
+purchase-discard__ar__320x720 0 0
+purchase-discard__ar__360x800 0 0
+purchase-discard__ar__390x844 0 0
+purchase-discard__ar__393x852 0 0
+purchase-discard__ar__768x1024 0 0
+purchase-discard__ar__1024x768 0 0
+purchase-discard__ar__1363x936 0 0
+purchase-discard__ar__1366x768 0 0
+purchase-discard__ar__1440x900 0 0
+VERIFY purchase ar dismissed discard twice with rows, tender and focus restored
+SHARE ar purchase true
+purchase-share__ar__1363x936 0 0
+currency purchase ar 100 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity ar 100 [ [ 48, 48 ], [ 48, 48 ], [ 48, 48 ] ]
+purchase-quantity-100__ar__320x720 0 0
+currency purchase ar 150 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity ar 150 [ [ 48, 72 ], [ 48, 72 ], [ 48, 72 ] ]
+purchase-quantity-150__ar__320x720 0 0
+currency purchase ar 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity ar 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
+purchase-quantity-200__ar__320x720 0 0
+purchase-focus__ar__320x720 0 0
+purchase-focus__ar__360x800 0 0
+purchase-focus__ar__390x844 0 0
+purchase-focus__ar__393x852 0 0
+purchase-focus__ar__768x1024 0 0
+purchase-focus__ar__1024x768 0 0
+purchase-focus__ar__1363x936 0 0
+purchase-focus__ar__1366x768 0 0
+purchase-focus__ar__1440x900 0 0
+POSTED ar purchase [ '25.30', '125.30', '100.00', '75.59', '1.21' ] [ true, true, true, true, true ]
+purchase-posted__ar__320x720 0 0
+purchase-posted__ar__360x800 0 0
+purchase-posted__ar__390x844 0 0
+purchase-posted__ar__393x852 0 0
+purchase-posted__ar__768x1024 0 0
+purchase-posted__ar__1024x768 0 0
+purchase-posted__ar__1363x936 0 0
+purchase-posted__ar__1366x768 0 0
+purchase-posted__ar__1440x900 0 0
+PDF ar purchase 200 45907 true
+PRINT ar purchase {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
+sale-party__en__1363x936 0 0
+sale-item-0__en__1363x936 0 0
+line en ST-301 4 25.00
+sale-item-1__en__1363x936 0 0
+line en ST-302 3 12.00
+sale-item-2__en__1363x936 0 0
+line en ST-303 2 18.00
+balanced en sale 170.00 100.00 70.00
+sale__en__320x720 0 0
+sale__en__360x800 0 0
+sale__en__390x844 0 0
+sale__en__393x852 0 0
+sale__en__768x1024 0 0
+sale__en__1024x768 0 0
+sale__en__1363x936 0 0
+sale__en__1366x768 0 0
+sale__en__1440x900 0 0
+sale__en__719x900 0 0
+sale__en__720x900 0 0
+sale__en__721x900 0 0
+sale__en__855x900 0 0
+sale__en__856x900 0 0
+sale__en__857x900 0 0
+sale__en__1089x900 0 0
+sale__en__1090x900 0 0
+sale__en__1091x900 0 0
+sale__en__1249x900 0 0
+sale__en__1250x900 0 0
+sale__en__1251x900 0 0
+sale__en__1260x900 0 0
+sale__en__1261x900 0 0
+sale__en__1280x900 0 0
+sale__en__1320x900 0 0
+sale__en__1321x900 0 0
+sale-discard__en__320x720 0 0
+sale-discard__en__360x800 0 0
+sale-discard__en__390x844 0 0
+sale-discard__en__393x852 0 0
+sale-discard__en__768x1024 0 0
+sale-discard__en__1024x768 0 0
+sale-discard__en__1363x936 0 0
+sale-discard__en__1366x768 0 0
+sale-discard__en__1440x900 0 0
+VERIFY sale en dismissed discard twice with rows, tender and focus restored
+SHARE en sale true
+sale-share__en__1363x936 0 0
+currency sale en 100 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity en 100 [ [ 48, 48 ], [ 48, 48 ], [ 48, 48 ] ]
+sale-quantity-100__en__320x720 0 0
+currency sale en 150 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity en 150 [ [ 48, 72 ], [ 48, 72 ], [ 48, 72 ] ]
+sale-quantity-150__en__320x720 0 0
+currency sale en 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"36.00","lines":1,"clipped":false},{"text":"49,452.68 ILS","lines":1,"clipped":false}]
+quantity en 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
+sale-quantity-200__en__320x720 0 0
+sale-focus__en__320x720 0 0
+sale-focus__en__360x800 0 0
+sale-focus__en__390x844 0 0
+sale-focus__en__393x852 0 0
+sale-focus__en__768x1024 0 0
+sale-focus__en__1024x768 0 0
+sale-focus__en__1363x936 0 0
+sale-focus__en__1366x768 0 0
+sale-focus__en__1440x900 0 0
+sale-review__en__320x720 0 0
+sale-review__en__360x800 0 0
+sale-review__en__390x844 0 0
+sale-review__en__393x852 0 0
+sale-review__en__768x1024 0 0
+sale-review__en__1024x768 0 0
+sale-review__en__1363x936 0 0
+sale-review__en__1366x768 0 0
+sale-review__en__1440x900 0 0
+REVIEW en [ true, true, true ]
+VERIFY sale en saved draft and return destination retained after preview
+POSTED en sale [ '70.00', '170.00', '100.00', '98.84', '1.16' ] [ true, true, true, true, true ]
+sale-posted__en__320x720 0 0
+sale-posted__en__360x800 0 0
+sale-posted__en__390x844 0 0
+sale-posted__en__393x852 0 0
+sale-posted__en__768x1024 0 0
+sale-posted__en__1024x768 0 0
+sale-posted__en__1363x936 0 0
+sale-posted__en__1366x768 0 0
+sale-posted__en__1440x900 0 0
+PDF en sale 200 44564 true
+PRINT en sale {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}
+purchase-party__en__1363x936 0 0
+purchase-item-0__en__1363x936 0 0
+line en ST-301 4 19.20
+purchase-item-1__en__1363x936 0 0
+line en ST-302 3 8.50
+purchase-item-2__en__1363x936 0 0
+line en ST-303 2 12.50
+balanced en purchase 125.30 100.00 25.30
+purchase-expanded__en__320x720 0 0
+purchase-expanded__en__360x800 0 0
+purchase-expanded__en__390x844 0 0
+purchase-expanded__en__393x852 0 0
+purchase-expanded__en__768x1024 0 0
+purchase-expanded__en__1024x768 0 0
+purchase-expanded__en__1363x936 0 0
+purchase-expanded__en__1366x768 0 0
+purchase-expanded__en__1440x900 0 0
+purchase__en__320x720 0 0
+purchase__en__360x800 0 0
+purchase__en__390x844 0 0
+purchase__en__393x852 0 0
+purchase__en__768x1024 0 0
+purchase__en__1024x768 0 0
+purchase__en__1363x936 0 0
+purchase__en__1366x768 0 0
+purchase__en__1440x900 0 0
+purchase__en__719x900 0 0
+purchase__en__720x900 0 0
+purchase__en__721x900 0 0
+purchase__en__855x900 0 0
+purchase__en__856x900 0 0
+purchase__en__857x900 0 0
+purchase__en__1089x900 0 0
+purchase__en__1090x900 0 0
+purchase__en__1091x900 0 0
+purchase__en__1249x900 0 0
+purchase__en__1250x900 0 0
+purchase__en__1251x900 0 0
+purchase__en__1260x900 0 0
+purchase__en__1261x900 0 0
+purchase__en__1280x900 0 0
+purchase__en__1320x900 0 0
+purchase__en__1321x900 0 0
+purchase-discard__en__320x720 0 0
+purchase-discard__en__360x800 0 0
+purchase-discard__en__390x844 0 0
+purchase-discard__en__393x852 0 0
+purchase-discard__en__768x1024 0 0
+purchase-discard__en__1024x768 0 0
+purchase-discard__en__1363x936 0 0
+purchase-discard__en__1366x768 0 0
+purchase-discard__en__1440x900 0 0
+VERIFY purchase en dismissed discard twice with rows, tender and focus restored
+SHARE en purchase true
+purchase-share__en__1363x936 0 0
+currency purchase en 100 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity en 100 [ [ 48, 48 ], [ 48, 48 ], [ 48, 48 ] ]
+purchase-quantity-100__en__320x720 0 0
+currency purchase en 150 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity en 150 [ [ 48, 72 ], [ 48, 72 ], [ 48, 72 ] ]
+purchase-quantity-150__en__320x720 0 0
+currency purchase en 200 [{"text":"49,380.68","lines":1,"clipped":false},{"text":"25.50","lines":1,"clipped":false},{"text":"25.00","lines":1,"clipped":false},{"text":"49,431.18 ILS","lines":1,"clipped":false}]
+quantity en 200 [ [ 48, 96 ], [ 48, 96 ], [ 48, 96 ] ]
+purchase-quantity-200__en__320x720 0 0
+purchase-focus__en__320x720 0 0
+purchase-focus__en__360x800 0 0
+purchase-focus__en__390x844 0 0
+purchase-focus__en__393x852 0 0
+purchase-focus__en__768x1024 0 0
+purchase-focus__en__1024x768 0 0
+purchase-focus__en__1363x936 0 0
+purchase-focus__en__1366x768 0 0
+purchase-focus__en__1440x900 0 0
+POSTED en purchase [ '25.30', '125.30', '100.00', '75.59', '1.21' ] [ true, true, true, true, true ]
+purchase-posted__en__320x720 0 0
+purchase-posted__en__360x800 0 0
+purchase-posted__en__390x844 0 0
+purchase-posted__en__393x852 0 0
+purchase-posted__en__768x1024 0 0
+purchase-posted__en__1024x768 0 0
+purchase-posted__en__1363x936 0 0
+purchase-posted__en__1366x768 0 0
+purchase-posted__en__1440x900 0 0
+PDF en purchase 200 45431 true
+PRINT en purchase {"printed":{"afterDiscount":true,"subtotal":true,"discount":true,"total":true,"line":true,"share":true},"paidPresent":false,"duePresent":false}

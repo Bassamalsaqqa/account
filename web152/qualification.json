@@ -1,0 +1,8 @@
+{
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "base": "6a5656ecc33d4a7855edc20b84f5c6808099fd7d",
+  "previousImplementation": "73e1c92a1529a2f28407be1f227629aebf56b8d6",
+  "design": "b89953d4cd20d092be82bff18137e8424be02191",
+  "acceptance": "OPEN",
+  "tests": "See README.md and checked-in evidence. No reference approval inferred from candidate comparisons."
+}

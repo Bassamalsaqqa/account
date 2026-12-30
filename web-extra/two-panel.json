@@ -1,0 +1,261 @@
+{
+  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "results": [
+    {
+      "frame": "sale__ar__1024x768",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1363x936",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1366x768",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1440x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__857x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1089x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1090x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1091x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1249x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1250x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1251x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1260x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1261x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1280x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1320x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__ar__1321x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1024x768",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1363x936",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1366x768",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1440x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__857x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1089x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1090x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1091x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1249x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1250x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1251x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1260x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1261x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1280x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1320x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__ar__1321x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1024x768",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1363x936",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1366x768",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1440x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__857x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1089x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1090x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1091x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1249x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1250x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1251x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1260x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1261x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1280x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1320x900",
+      "incomplete": []
+    },
+    {
+      "frame": "sale__en__1321x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1024x768",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1363x936",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1366x768",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1440x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__857x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1089x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1090x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1091x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1249x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1250x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1251x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1260x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1261x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1280x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1320x900",
+      "incomplete": []
+    },
+    {
+      "frame": "purchase__en__1321x900",
+      "incomplete": []
+    }
+  ]
+}

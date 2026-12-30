@@ -1,0 +1,2047 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only — J22 historical opening debt & J23 multicurrency statements/settlements",
+  "desktop": {
+    "width": 1250,
+    "height": 900
+  },
+  "phone": {
+    "width": 390,
+    "height": 844
+  },
+  "sizes": [
+    {
+      "width": 1250,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "limitations": [
+    "Synthetic disposable loopback MariaDB ReleaseUi session only; no hosted/live data or provider calls.",
+    "J22 covers customer ILS overdue opening debt and vendor USD opening debt at FX 3.70, guest/restricted 403 gates, invalid empty date rejection, statement inspection, and zero sales/expense/stock side effects.",
+    "J23 covers ILS and USD statements separately with partial allocation + unallocated credit/advance (distinct from invoice/purchase remainder and net account balance) and zero stock effects from payments.",
+    "Does not cover Android native flows, cross-currency settlement FX gains/losses from paying an ILS invoice with a USD account, payment reversals, public share unlock, or PDF binary print layout."
+  ],
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "J22": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "accounting"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "customers"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "vendors"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "payments"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "vendor-payments"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Restricted clerk sees no opening-balance, statement, or receipt links",
+            "ok": true
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Denied actor created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Customer detail shows authorized opening balance link",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Linked customer opening form locks party and hides side switcher",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-opening-form",
+            "width": 1250
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-opening-form",
+            "width": 390
+          },
+          {
+            "stage": "J22 customer invalid blank opening date",
+            "check": "Blank opening date blocked by required constraint with amount retained",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid blank opening date",
+            "check": "Blank opening date created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid negative opening amount",
+            "check": "Server rejected negative opening amount with entered metadata retained",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid negative opening amount",
+            "check": "Invalid opening submit created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Customer detail displays correct receivable direction and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening side",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening customer",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening vendor",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening date",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening due",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening currency",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening rate",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening base",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening status",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening posting",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening debit",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening credit",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "SQL proves customer opening trade item posts DR AR / CR OBE with zero sales/expense/stock effects",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Customer statement displays opening balance direction, date, reference, and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Customer statement places overdue opening debt in days_1_30 bucket",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-statement",
+            "width": 1250
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-statement",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Vendor detail shows authorized opening balance link",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-opening-form",
+            "width": 1250
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-opening-form",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Vendor detail displays correct payable direction and USD amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening side",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening customer",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening vendor",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening date",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening due",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening currency",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening rate",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening base",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening status",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening posting",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening debit",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening credit",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "SQL proves vendor USD opening trade item posts DR OBE / CR AP at exact carrying value with zero side effects",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Vendor statement displays USD opening balance direction, date, reference, and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Opening balance description and reference are in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-statement",
+            "width": 1250
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-statement",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          }
+        ],
+        "screenshots": [
+          "J22-customer-opening-form__ar__1250x900.png",
+          "J22-customer-opening-form__ar__390x844.png",
+          "J22-customer-statement__ar__1250x900.png",
+          "J22-customer-statement__ar__390x844.png",
+          "J22-vendor-opening-form__ar__1250x900.png",
+          "J22-vendor-opening-form__ar__390x844.png",
+          "J22-vendor-statement__ar__1250x900.png",
+          "J22-vendor-statement__ar__390x844.png"
+        ],
+        "exceptions": [],
+        "deltas": {
+          "customer": {
+            "opening_trade_items": 1,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 1,
+            "posting_lines": 2
+          },
+          "vendor": {
+            "opening_trade_items": 1,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 1,
+            "posting_lines": 2
+          }
+        }
+      },
+      "J23": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Customer detail separates ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Customer statement separates ILS and USD currency sections before collection",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-before",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-before",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Receipt form shows separate pre-receipt ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-collect-form",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-collect-form",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Customer receipt detail separates received 150.00, allocated 120.00, and credit 30.00 ILS",
+            "ok": true,
+            "cards": [
+              "150.00",
+              "120.00",
+              "30.00"
+            ]
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Footer labels full 150.00 ILS with payment direction rather than allocation total",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-receipt-credit",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-receipt-credit",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "ILS invoice remainder is 380.00 (distinct from 350.00 account balance)",
+            "ok": true,
+            "cards": [
+              "500.00",
+              "120.00",
+              "380.00"
+            ]
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "USD invoice remainder is 60.00",
+            "ok": true,
+            "cards": [
+              "100.00",
+              "40.00",
+              "60.00"
+            ]
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Customer card shows net account balances 350.00 ILS and 60.00 USD separately",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Customer statement separates ILS closing 350.00 from open invoice aging 380.00 and USD closing 60.00",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Aging explains the ILS difference and isolates USD",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-after",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-after",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Vendor detail separates ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Vendor statement displays ILS and USD sections separately before payment",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-before",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-before",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-pay-form",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-pay-form",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Vendor payment detail separates paid 130.00, allocated 100.00, and unallocated advance 30.00 ILS",
+            "ok": true,
+            "cards": [
+              "130.00",
+              "100.00",
+              "30.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Footer labels full 130.00 ILS with payment direction rather than allocation total",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-payment-credit",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-payment-credit",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "ILS purchase remainder is 300.00 (distinct from 270.00 vendor balance)",
+            "ok": true,
+            "cards": [
+              "400.00",
+              "100.00",
+              "300.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "USD purchase remainder is 55.00",
+            "ok": true,
+            "cards": [
+              "80.00",
+              "25.00",
+              "55.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Vendor card shows net account balances 270.00 ILS and 55.00 USD separately",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Vendor statement separates ILS closing 270.00, gross open 300.00, unapplied credit 30.00, and USD closing 55.00",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-after",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-after",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "All opening trade and payment posting batches balance to zero base variance",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          }
+        ],
+        "screenshots": [
+          "J23-customer-statement-before__ar__1250x900.png",
+          "J23-customer-statement-before__ar__390x844.png",
+          "J23-customer-collect-form__ar__1250x900.png",
+          "J23-customer-collect-form__ar__390x844.png",
+          "J23-customer-receipt-credit__ar__1250x900.png",
+          "J23-customer-receipt-credit__ar__390x844.png",
+          "J23-customer-statement-after__ar__1250x900.png",
+          "J23-customer-statement-after__ar__390x844.png",
+          "J23-vendor-statement-before__ar__1250x900.png",
+          "J23-vendor-statement-before__ar__390x844.png",
+          "J23-vendor-pay-form__ar__1250x900.png",
+          "J23-vendor-pay-form__ar__390x844.png",
+          "J23-vendor-payment-credit__ar__1250x900.png",
+          "J23-vendor-payment-credit__ar__390x844.png",
+          "J23-vendor-statement-after__ar__1250x900.png",
+          "J23-vendor-statement-after__ar__390x844.png"
+        ],
+        "exceptions": [],
+        "cPayCounts": {
+          "opening_trade_items": 0,
+          "sales_invoices": 0,
+          "sales_invoice_lines": 0,
+          "purchases": 0,
+          "purchase_lines": 0,
+          "expenses": 0,
+          "stock_movements": 0,
+          "customer_payments": 2,
+          "customer_payment_allocations": 2,
+          "vendor_payments": 0,
+          "vendor_payment_allocations": 0,
+          "posting_batches": 2,
+          "posting_lines": 5
+        },
+        "vPayCounts": {
+          "opening_trade_items": 0,
+          "sales_invoices": 0,
+          "sales_invoice_lines": 0,
+          "purchases": 0,
+          "purchase_lines": 0,
+          "expenses": 0,
+          "stock_movements": 0,
+          "customer_payments": 0,
+          "customer_payment_allocations": 0,
+          "vendor_payments": 2,
+          "vendor_payment_allocations": 2,
+          "posting_batches": 2,
+          "posting_lines": 5
+        },
+        "deltas": {
+          "customerPayments": {
+            "opening_trade_items": 0,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 2,
+            "customer_payment_allocations": 2,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 2,
+            "posting_lines": 5
+          },
+          "vendorPayments": {
+            "opening_trade_items": 0,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 2,
+            "vendor_payment_allocations": 2,
+            "posting_batches": 2,
+            "posting_lines": 5
+          }
+        }
+      },
+      "frames": {
+        "J22-customer-opening-form__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-customer-opening-form__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-customer-statement__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-customer-statement__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-vendor-opening-form__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-vendor-opening-form__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-vendor-statement__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J22-vendor-statement__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-statement-before__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-statement-before__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-collect-form__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-collect-form__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-receipt-credit__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-receipt-credit__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-statement-after__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-customer-statement-after__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-statement-before__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-statement-before__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-pay-form__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-pay-form__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-payment-credit__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-payment-credit__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-statement-after__ar__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        },
+        "J23-vendor-statement-after__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "rtl"
+        }
+      },
+      "errors": []
+    },
+    "en": {
+      "direction": "ltr",
+      "J22": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "accounting"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "customers"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "vendors"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "payments"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Guest redirected to sign-in",
+            "ok": true,
+            "route": "vendor-payments"
+          },
+          {
+            "stage": "Guest authorization gates",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Restricted clerk sees no opening-balance, statement, or receipt links",
+            "ok": true
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Error shell contains no leaked paths, credentials, or diagnostics",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Localized error shell matches expected status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Denied actor created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "Restricted actor denied opening balance and statement actions",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Customer detail shows authorized opening balance link",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Linked customer opening form locks party and hides side switcher",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-opening-form",
+            "width": 1250
+          },
+          {
+            "stage": "J22 customer linked opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-opening-form",
+            "width": 390
+          },
+          {
+            "stage": "J22 customer invalid blank opening date",
+            "check": "Blank opening date blocked by required constraint with amount retained",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid blank opening date",
+            "check": "Blank opening date created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid negative opening amount",
+            "check": "Server rejected negative opening amount with entered metadata retained",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer invalid negative opening amount",
+            "check": "Invalid opening submit created zero DB rows",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Customer detail displays correct receivable direction and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening side",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening customer",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening vendor",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening date",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening due",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening currency",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening rate",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening base",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening status",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening posting",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening debit",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "Check customer opening credit",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer post opening debt",
+            "check": "SQL proves customer opening trade item posts DR AR / CR OBE with zero sales/expense/stock effects",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Customer statement displays opening balance direction, date, reference, and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Customer statement places overdue opening debt in days_1_30 bucket",
+            "ok": true
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-statement",
+            "width": 1250
+          },
+          {
+            "stage": "J22 customer statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-customer-statement",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Vendor detail shows authorized opening balance link",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-opening-form",
+            "width": 1250
+          },
+          {
+            "stage": "J22 vendor linked USD opening form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-opening-form",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Vendor detail displays correct payable direction and USD amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening side",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening customer",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening vendor",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening date",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening due",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening currency",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening rate",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening base",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening status",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening posting",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening debit",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "Check vendor opening credit",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor post opening debt",
+            "check": "SQL proves vendor USD opening trade item posts DR OBE / CR AP at exact carrying value with zero side effects",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Vendor statement displays USD opening balance direction, date, reference, and amount",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Opening balance description and reference are in the selected language",
+            "ok": true
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-statement",
+            "width": 1250
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J22-vendor-statement",
+            "width": 390
+          },
+          {
+            "stage": "J22 vendor statement inspection",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          }
+        ],
+        "screenshots": [
+          "J22-customer-opening-form__en__1250x900.png",
+          "J22-customer-opening-form__en__390x844.png",
+          "J22-customer-statement__en__1250x900.png",
+          "J22-customer-statement__en__390x844.png",
+          "J22-vendor-opening-form__en__1250x900.png",
+          "J22-vendor-opening-form__en__390x844.png",
+          "J22-vendor-statement__en__1250x900.png",
+          "J22-vendor-statement__en__390x844.png"
+        ],
+        "exceptions": [],
+        "deltas": {
+          "customer": {
+            "opening_trade_items": 1,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 1,
+            "posting_lines": 2
+          },
+          "vendor": {
+            "opening_trade_items": 1,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 1,
+            "posting_lines": 2
+          }
+        }
+      },
+      "J23": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Customer detail separates ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Customer statement separates ILS and USD currency sections before collection",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-before",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-before",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Receipt form shows separate pre-receipt ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-collect-form",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-collect-form",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Customer receipt detail separates received 150.00, allocated 120.00, and credit 30.00 ILS",
+            "ok": true,
+            "cards": [
+              "150.00",
+              "120.00",
+              "30.00"
+            ]
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Footer labels full 150.00 ILS with payment direction rather than allocation total",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-receipt-credit",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer ILS partial collection with unallocated credit",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-receipt-credit",
+            "width": 390
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "ILS invoice remainder is 380.00 (distinct from 350.00 account balance)",
+            "ok": true,
+            "cards": [
+              "500.00",
+              "120.00",
+              "380.00"
+            ]
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "USD invoice remainder is 60.00",
+            "ok": true,
+            "cards": [
+              "100.00",
+              "40.00",
+              "60.00"
+            ]
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Customer card shows net account balances 350.00 ILS and 60.00 USD separately",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Customer statement separates ILS closing 350.00 from open invoice aging 380.00 and USD closing 60.00",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Aging explains the ILS difference and isolates USD",
+            "ok": true
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-after",
+            "width": 1250
+          },
+          {
+            "stage": "J23 customer invoice remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-customer-statement-after",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Vendor detail separates ILS and USD balances",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Vendor statement displays ILS and USD sections separately before payment",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-before",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor multicurrency statement before",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-before",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-pay-form",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-pay-form",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Vendor payment detail separates paid 130.00, allocated 100.00, and unallocated advance 30.00 ILS",
+            "ok": true,
+            "cards": [
+              "130.00",
+              "100.00",
+              "30.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Footer labels full 130.00 ILS with payment direction rather than allocation total",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-payment-credit",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor ILS partial payment with unallocated advance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-payment-credit",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "ILS purchase remainder is 300.00 (distinct from 270.00 vendor balance)",
+            "ok": true,
+            "cards": [
+              "400.00",
+              "100.00",
+              "300.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "USD purchase remainder is 55.00",
+            "ok": true,
+            "cards": [
+              "80.00",
+              "25.00",
+              "55.00"
+            ]
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Vendor card shows net account balances 270.00 ILS and 55.00 USD separately",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Vendor statement separates ILS closing 270.00, gross open 300.00, unapplied credit 30.00, and USD closing 55.00",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-after",
+            "width": 1250
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "J23-vendor-statement-after",
+            "width": 390
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "All opening trade and payment posting batches balance to zero base variance",
+            "ok": true
+          },
+          {
+            "stage": "J23 vendor purchase remainders vs statement balance",
+            "check": "Zero blocked requests and page errors",
+            "ok": true,
+            "blockedDelta": 0,
+            "pageErrorsDelta": 0
+          }
+        ],
+        "screenshots": [
+          "J23-customer-statement-before__en__1250x900.png",
+          "J23-customer-statement-before__en__390x844.png",
+          "J23-customer-collect-form__en__1250x900.png",
+          "J23-customer-collect-form__en__390x844.png",
+          "J23-customer-receipt-credit__en__1250x900.png",
+          "J23-customer-receipt-credit__en__390x844.png",
+          "J23-customer-statement-after__en__1250x900.png",
+          "J23-customer-statement-after__en__390x844.png",
+          "J23-vendor-statement-before__en__1250x900.png",
+          "J23-vendor-statement-before__en__390x844.png",
+          "J23-vendor-pay-form__en__1250x900.png",
+          "J23-vendor-pay-form__en__390x844.png",
+          "J23-vendor-payment-credit__en__1250x900.png",
+          "J23-vendor-payment-credit__en__390x844.png",
+          "J23-vendor-statement-after__en__1250x900.png",
+          "J23-vendor-statement-after__en__390x844.png"
+        ],
+        "exceptions": [],
+        "cPayCounts": {
+          "opening_trade_items": 0,
+          "sales_invoices": 0,
+          "sales_invoice_lines": 0,
+          "purchases": 0,
+          "purchase_lines": 0,
+          "expenses": 0,
+          "stock_movements": 0,
+          "customer_payments": 2,
+          "customer_payment_allocations": 2,
+          "vendor_payments": 0,
+          "vendor_payment_allocations": 0,
+          "posting_batches": 2,
+          "posting_lines": 5
+        },
+        "vPayCounts": {
+          "opening_trade_items": 0,
+          "sales_invoices": 0,
+          "sales_invoice_lines": 0,
+          "purchases": 0,
+          "purchase_lines": 0,
+          "expenses": 0,
+          "stock_movements": 0,
+          "customer_payments": 0,
+          "customer_payment_allocations": 0,
+          "vendor_payments": 2,
+          "vendor_payment_allocations": 2,
+          "posting_batches": 2,
+          "posting_lines": 5
+        },
+        "deltas": {
+          "customerPayments": {
+            "opening_trade_items": 0,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 2,
+            "customer_payment_allocations": 2,
+            "vendor_payments": 0,
+            "vendor_payment_allocations": 0,
+            "posting_batches": 2,
+            "posting_lines": 5
+          },
+          "vendorPayments": {
+            "opening_trade_items": 0,
+            "sales_invoices": 0,
+            "sales_invoice_lines": 0,
+            "purchases": 0,
+            "purchase_lines": 0,
+            "expenses": 0,
+            "stock_movements": 0,
+            "customer_payments": 0,
+            "customer_payment_allocations": 0,
+            "vendor_payments": 2,
+            "vendor_payment_allocations": 2,
+            "posting_batches": 2,
+            "posting_lines": 5
+          }
+        }
+      },
+      "frames": {
+        "J22-customer-opening-form__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-customer-opening-form__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 7,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-customer-statement__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-customer-statement__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-vendor-opening-form__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-vendor-opening-form__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-vendor-statement__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J22-vendor-statement__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-statement-before__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-statement-before__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-collect-form__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-collect-form__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-receipt-credit__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-receipt-credit__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-statement-after__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-customer-statement-after__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-statement-before__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-statement-before__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-pay-form__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-pay-form__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-payment-credit__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-payment-credit__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-statement-after__en__1250x900.png": {
+          "region": "main#app-main",
+          "width": 1250,
+          "height": 900,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        },
+        "J23-vendor-statement-after__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 2,
+          "fieldProblems": 0,
+          "dir": "ltr"
+        }
+      },
+      "errors": []
+    }
+  },
+  "executedWithoutErrors": true
+}

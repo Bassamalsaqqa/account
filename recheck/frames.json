@@ -1,0 +1,3865 @@
+{
+  "commit": "06763a1e478b99c6a712f92d17f9e59a3832c4b5",
+  "native": true,
+  "sdk": 35,
+  "engine": "Robolectric native Android Canvas",
+  "frames": {
+    "01_home_screen_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "033dbb1e9841490e33db34f269a90ee328217f1bb0d485e9c189b390999858d3"
+    },
+    "02_populated_catalog_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "e6e2a3ddc3eaec206f1149a1ee39812eca98ba4e0ff928ff1bba92442393d7cf"
+    },
+    "03_cash_payment_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "44788548ffbf6e43edf301096a833ecd15557e7c260a81c0f5bfe13b2586f4cd"
+    },
+    "03_cash_payment_en_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "7eff418199f8d935bdd4760f2143f2e06446aedb5bf47693bc9d1b8f54bf0ca5"
+    },
+    "04_people_customer_flow_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "598b26c40ec6ce888ebc55c644fce90e2d2da46c3a87104132a590545ee0be65"
+    },
+    "05_compact_catalog_360dp_font1_5_stress.png": {
+      "px": [
+        720,
+        1560
+      ],
+      "sha256": "bc1cec2e9e9855bcafdefc72ae4f22097293d28fb03e996afae643106e45eee6"
+    },
+    "06_home_screen_en_dark_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "a1dbcd74864a53ba7422a6a2423e298ce732466cda0aae9d49874f903309a6f9"
+    },
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "px": [
+        720,
+        1560
+      ],
+      "sha256": "65fce25e8fac143952f91bbf4f641b3be4f94a536f0ae5b32ba0bee4e8826090"
+    },
+    "08_app_shell_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "049719514ff7838954b9de8a9f00419341cd2ee858e7a7a23031e7a1d20b4550"
+    },
+    "09_full_app_360dp_font2_stress.png": {
+      "px": [
+        720,
+        1560
+      ],
+      "sha256": "7cf9f6e5f4f05096cc5bc972dbc94dbd8beb7152e46ee6a1ca16b02368a4eeea"
+    },
+    "10_invoices_history_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "a42c418ab4b7de207b6d4980b19a7a36c71e342c933cf33f9509d10721f9d77e"
+    },
+    "11_inventory_catalog_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "b6a724f6054513d21e09f3c9666b776fede51f66eacd3891e53cdd301bc92c7c"
+    },
+    "12_product_detail_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "cfd8e9c4b2b8a035e36d042eb799d9e07eb61f8538936eb10717ec752d8eec71"
+    },
+    "13_people_hub_pager_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "1b8caae8028f983079cc814c51331d2ae635f8ad8bf099496ed834a0e2e8d628"
+    },
+    "14_settings_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "fbcb928e290f03086c865b868245896e09aaee586aefb13ea02e1f672b883a61"
+    },
+    "15_profile_ar_light_393dp.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "46f86a57c98e996b666da9611fe6e458061b31a01f74b3b22d1e41129b06cda5"
+    },
+    "16_full_app_home_360dp_font2_stress.png": {
+      "px": [
+        720,
+        1560
+      ],
+      "sha256": "b32ab48e54eea4d789cf5e26d2046c5bd483c8fab9e20b7aede3642c2262d99b"
+    },
+    "17_nav_360dp_font2_ar_stress.png": {
+      "px": [
+        720,
+        1560
+      ],
+      "sha256": "7e88cc2e293cbc083036b891fba2ef7c4e89c2eca5913cd7ec4bf31b0017e809"
+    },
+    "18_nav_393dp_font1_5_en.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "b20a49cecf3867970a757fbb481230bedf1c0fc753c69792b41d6056f586fc03"
+    },
+    "19_nav_393dp_font1_ar.png": {
+      "px": [
+        1179,
+        2556
+      ],
+      "sha256": "3935cab1a60b9b4d77080adb07c39d4e1e73094ec4ef037286828d5872c2ea0a"
+    },
+    "balances-ar-dark-360dp.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "e02e9f54e4a0c0ae82bd52401afd7090339fc5c316590cc2129650105d3aa7e9"
+    },
+    "balances-ar-light-360dp.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "bf0f547b084f0862333fd2a254904063ef506ac6a618e57964ffb5a0405de19b"
+    },
+    "balances-en-dark-360dp.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "bbc43a1a25de874d36e811813f0c1323af20dc3d6cb8b401dd1623c16f751144"
+    },
+    "balances-en-light-360dp.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "d2c0af0efe75f46b7d16a241da08aff23f3849184fe286b419d68f2c3cdc4c00"
+    },
+    "basket-ar-dark-320dp-200-resized.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "7361da375167602cb44ebc0b23dce25c35833926cf6c67f033e0748908f94207"
+    },
+    "basket-ar-dark-320dp-200-rest.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "ebbb2040390527c9a964ddf44d1affe2f518ce91079201b75ba565bfb3447ec9"
+    },
+    "basket-ar-dark-640dp-200-resized.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "9e00561271485c0c1a48dce078025bb9b87852ae27136528375a31e17c81885f"
+    },
+    "basket-ar-dark-640dp-200-rest.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "dbe54b1fe64167c12a4a6d198fb8d240144cbaf199cefc0b81503d4ca44ea388"
+    },
+    "basket-ar-light-320dp-200-resized.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "d3103c4ab8ffe599211b526f0ac6a4e9e549e2fd413309d2d3f8a49e6818e8f8"
+    },
+    "basket-ar-light-320dp-200-rest.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "6af53793a239d45e8fe40b41f02026d692d5fe0a3805870be92ba39f898745e7"
+    },
+    "basket-ar-light-640dp-200-resized.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "9fd94025c2c2ad3b4abd6d975fb28964ca1fed18c608c655a1dec6c8bd52a688"
+    },
+    "basket-ar-light-640dp-200-rest.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "b156b031a4218ba353e234521c275e8ada6e95f6efa170fea9ca7d6dde48d742"
+    },
+    "basket-en-dark-320dp-200-resized.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "68df1ee3bf7461bc71b6905f096f4c09476cf241d34b366f3c02044545543a0e"
+    },
+    "basket-en-dark-320dp-200-rest.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "683f2441bbd8e8058f4a91429d49667f5e5d67b91f8f4093b6a47eea51d8c95d"
+    },
+    "basket-en-dark-640dp-200-resized.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "a882014aa9a6773654befce07c9a5ea730995fe173a3757b06951145678789bc"
+    },
+    "basket-en-dark-640dp-200-rest.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "6b90e9c4d8ab09abdf7872d6956cbfe080f65c70e04c970831ecc49b6bae0cf9"
+    },
+    "basket-en-light-320dp-200-resized.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "af2ad3f405def5b43b246f1a81ac69838bba59b50cd474a0c2dc9fad63eff61a"
+    },
+    "basket-en-light-320dp-200-rest.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "557deb274572567647e0a5150b41806e7d4e8f14a21b96cc4d65b572ae49bb28"
+    },
+    "basket-en-light-640dp-200-resized.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "4128f01f5bbfc4b7a8242fecbedfd08242a7a2072c30cd615796eb36d5d79f0f"
+    },
+    "basket-en-light-640dp-200-rest.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "0ab22dbfabb5a37b98331fd5441009259e994cae669d2cf0382501a99f9c8a55"
+    },
+    "directory-ar-catalog-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "880e996e98b942851cddf6c3198f2a6054ddf1c3643ec277b011f8436ba67cde"
+    },
+    "directory-ar-catalog-product-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "239ef784e7fd644c53700f394bbeb24e786fbfeb0edc656bb4e28bb697e81543"
+    },
+    "directory-ar-expenses-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "7df2927e8766ade67ea2f773774c50adf4592bb1823b5fecf90087df6bd605c2"
+    },
+    "directory-ar-purchases-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "410a41f370b949b2333005861727d3cf051f12ea779d5e4a4b0883025262ed53"
+    },
+    "directory-ar-purchases-active-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "191b0dae305ec21e7fd1ccdf0e0eb5c05f632f33d48f0b098934d68a8be40bfc"
+    },
+    "directory-ar-purchases-summary-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5f026f7d1790dede21b407b47aaf297a4d4d03623dc7601e9184307be9cf37aa"
+    },
+    "directory-en-catalog-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5064b66f3c0f5ee19bac81fc3bc519a7833534a18671c0028ed446fee3f64c2b"
+    },
+    "directory-en-catalog-product-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e6bb7c75158aad169a59144b86bf373441afbb98dacc6ac723bdff03f2a3de10"
+    },
+    "directory-en-expenses-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "ccd01029d5650fb7852f4270effb42a74047a2013a0eecef22a858f1c6ea32d8"
+    },
+    "directory-en-purchases-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "ff9aa357e50733d02e4bcf663bf2da809b6bc49c66a98911e6959b055745421f"
+    },
+    "directory-en-purchases-active-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "2040866c6f0fa6bccbe27756506cb0210b8150ea3f34f00bcf8a9938fe7d7c4d"
+    },
+    "directory-en-purchases-summary-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "467e1a98b9a2bc44a9674e1fd5dca7030811ef1698abe49f74735f635001b166"
+    },
+    "fields-ar-dark-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "ab0601960b5d6a20032130696110b583c414bd993310af824707449e8e538f04"
+    },
+    "fields-ar-dark-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "d079b86be1bfb55e26b4ef800ec137980f0878e3724fec45496cbc4849a8f7a8"
+    },
+    "fields-ar-light-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "f1337841cc4826b1936f8a34580ba04835d615a9ad1e71d5cb500783e4c110cd"
+    },
+    "fields-ar-light-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "011101fcfbf9b82fe02d744f07d723226fc6635c271312ec18652f9b36f57cea"
+    },
+    "fields-en-dark-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "f9c43c0a8b971622199e6adb6fbab9017b941602b94f34963b0edc0e7773f7d2"
+    },
+    "fields-en-dark-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "a1a654e9582bd82a0f3951ccee65b17c5241f965d54408aea379589341d91c3b"
+    },
+    "fields-en-light-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "971bd044198e0e6c871239ce24b19fdeecce3629098196ac4573f9edfc2a15b3"
+    },
+    "fields-en-light-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "03464e53ce11195a63def512b9926a70476889c1cbe3ffd52e3d410f0d8c5afa"
+    },
+    "jade-ar-dark-320dp-100-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "650c536b7ddefdd184b83ea47af91181b1aebb3fb16db7ef65a1b5cb9a15a482"
+    },
+    "jade-ar-dark-320dp-100-partial.png": {
+      "px": [
+        320,
+        386
+      ],
+      "sha256": "4a7ccce2117e46b03e690a1ef330426b8012ea04dfadd6c59c107fce9cc8682b"
+    },
+    "jade-ar-dark-320dp-100-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "466bcc4ceaeb6c4f032d17421c6e799b88bd7b54282c0b6f09d79091a153b138"
+    },
+    "jade-ar-dark-320dp-100-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "717b68a0bcde84b7cb29ba44c7e4211be672619d4f4098c37d64862199ff83d5"
+    },
+    "jade-ar-dark-320dp-150-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "8a8b3525823b9d5012ef2649d1bc7782d31d79a58ff006907515a09af34c270b"
+    },
+    "jade-ar-dark-320dp-150-partial.png": {
+      "px": [
+        320,
+        466
+      ],
+      "sha256": "0deb6a08002f24da5c9a090a4e4c7daf71f1415cecbb43836e8a63966c10747e"
+    },
+    "jade-ar-dark-320dp-150-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e44f21e79ff535b6ff7f0a7a3bbe2f95e789cc4d935d331135351fd754fe608f"
+    },
+    "jade-ar-dark-320dp-150-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b21c58c5c6f44a6c9244ef265d2bebfa13326417977c5eb7cb3bc5e41f6c87fc"
+    },
+    "jade-ar-dark-320dp-200-busy.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39"
+    },
+    "jade-ar-dark-320dp-200-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "83ea9088af2b581eea90802dc4d43d56da8d653d1b3009b4b99ee696b4d37312"
+    },
+    "jade-ar-dark-320dp-200-partial.png": {
+      "px": [
+        320,
+        571
+      ],
+      "sha256": "4e6d7891af4d8a3767019f5b4252c13570c93345ae0099db01ae70260b57aa41"
+    },
+    "jade-ar-dark-320dp-200-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e2cbb20d8c457844d056b3247084d9c35d9671177b71c8b822b6a0a5622da1d5"
+    },
+    "jade-ar-dark-320dp-200-submitting.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39"
+    },
+    "jade-ar-dark-320dp-200-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "1c54ce920b4d2eaa6ea29e56d654c295f27175f4c9207b1a50feb762da045691"
+    },
+    "jade-ar-dark-360dp-100-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "d6e633e82b9ccae925d8aee1f01743d10793043701f4e1b2240e5aed07504713"
+    },
+    "jade-ar-dark-360dp-100-partial.png": {
+      "px": [
+        360,
+        386
+      ],
+      "sha256": "c8488511f211941f6ee4fed99f8381918f28cb41885ace932db6c17563854382"
+    },
+    "jade-ar-dark-360dp-100-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "14ec53e93fe9f403eeacfe880185a717deb715d37c00432f80b479ab889ee0b2"
+    },
+    "jade-ar-dark-360dp-100-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "7618703a417edbf97329777ee5745c916635c14a7f8c5b1c570be85e9beebb94"
+    },
+    "jade-ar-dark-360dp-150-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "9c2bdedc315c163380667cc3dac54fa04f30c2e1ccfc9793b9a58eb421424caf"
+    },
+    "jade-ar-dark-360dp-150-partial.png": {
+      "px": [
+        360,
+        466
+      ],
+      "sha256": "f4f231294deda72a309335861101b477d277533723516826b9878433ca086c2d"
+    },
+    "jade-ar-dark-360dp-150-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "c95fd13d64145a67e4fe0c02c41248c4232368fcf47941aef261cd83c25d3f3a"
+    },
+    "jade-ar-dark-360dp-150-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "c76b13db19904810f5af8bdf51985388253e21363b0179bdee6cba53a5e5b686"
+    },
+    "jade-ar-dark-360dp-200-busy.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a"
+    },
+    "jade-ar-dark-360dp-200-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "c7e45335b7f10b1bce8e2b1af05c4c6b5244e7102a3541a6a6bc3be4645854a0"
+    },
+    "jade-ar-dark-360dp-200-partial.png": {
+      "px": [
+        360,
+        529
+      ],
+      "sha256": "d7d0b914d6776e82289010567860f512c7f47276e38a8080700cc583288d8684"
+    },
+    "jade-ar-dark-360dp-200-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "34534123247769253f7936e3d0d54b6e0e1d1b208110c583ab08b31ce414a543"
+    },
+    "jade-ar-dark-360dp-200-submitting.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a"
+    },
+    "jade-ar-dark-360dp-200-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "4e6f2977086622230049a82b3dd2b1c392a82c36907156ca1bed127243ca5ec2"
+    },
+    "jade-ar-dark-800dp-100-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "57394895eb36e2b1de5451b4b9d42851e212fcf3059daf4a55aadcb682163c7f"
+    },
+    "jade-ar-dark-800dp-100-partial.png": {
+      "px": [
+        480,
+        386
+      ],
+      "sha256": "d8b8677216392df6debb481d3161d3040e8266ab74457943c78e3e8c9c65c387"
+    },
+    "jade-ar-dark-800dp-100-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "677af7f13dde953c6dab11d1c80937f0edf22a666b80d65c5355d51f2b6c7d0c"
+    },
+    "jade-ar-dark-800dp-100-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "9c37d1fea5b757db198c8cd2321eebaf5e09d0df217a6b8078360ac8591f2ecc"
+    },
+    "jade-ar-dark-800dp-150-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "4b5a7d48783fe69fd32a7743956e7191d76ef1b9384591296f696317ded381bb"
+    },
+    "jade-ar-dark-800dp-150-partial.png": {
+      "px": [
+        480,
+        466
+      ],
+      "sha256": "633d3002475a024dc65a1711c4e93cfa3b035f28570c06f04fa38092357e7d9c"
+    },
+    "jade-ar-dark-800dp-150-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "b05c24878e2107b19007a196b2f1463ca9a04ccef5d4ef371037657ccb6da475"
+    },
+    "jade-ar-dark-800dp-150-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "7a775cba4ab40a7054a2b174f6660d2faa20db8e7e4b20550ee76bd6b0e73aa7"
+    },
+    "jade-ar-dark-800dp-200-busy.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9"
+    },
+    "jade-ar-dark-800dp-200-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "934a2e2318755f5103785fd297c9c0d10bedac981dca662472391d8daf1dc149"
+    },
+    "jade-ar-dark-800dp-200-partial.png": {
+      "px": [
+        480,
+        529
+      ],
+      "sha256": "bbf03d9d87c478a5f8c1466ce12470c29aaf5af9a0ee7c9d2f36b600c0c0edc2"
+    },
+    "jade-ar-dark-800dp-200-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "b848f415caf7237d809280dd53315f679a030f76784f5efd6a1ca71d59526f93"
+    },
+    "jade-ar-dark-800dp-200-submitting.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9"
+    },
+    "jade-ar-dark-800dp-200-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "16916ac734b17def4ee0a9e0b0558bdecfacc6926113fcbe726b29415270fe76"
+    },
+    "jade-ar-light-360dp-100-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "1e59161831826e47daf62c2842c48f1f6965c5d8a051520410b981f937f4ecf3"
+    },
+    "jade-ar-light-360dp-100-partial.png": {
+      "px": [
+        360,
+        386
+      ],
+      "sha256": "ffdba17c98bd9d47b8d6e6a375c2508df4ef0e061dbfe247c9724ba9f30badb0"
+    },
+    "jade-ar-light-360dp-100-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "e52a4b671696deb76d7f9da66f35770a2e6d39ccf8f7d347de5e4a8834684361"
+    },
+    "jade-ar-light-360dp-100-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "468284133bee042b0ea6a6b03ebb39296021bf1bb70a2e0c94cdd3d15d988950"
+    },
+    "jade-ar-light-360dp-150-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "4ede3cf0f6ddb5411781dd02e9af62f3d3634fe4a5eb071d51a6986f5cd651c5"
+    },
+    "jade-ar-light-360dp-150-partial.png": {
+      "px": [
+        360,
+        466
+      ],
+      "sha256": "a44143f6d2c94095c349343a7025a0b4791f637e9b6593d995dd40b3d401539c"
+    },
+    "jade-ar-light-360dp-150-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "ffec9be440078302287dc4fbc90aaa72934d82819fe5d8d6514493217df09688"
+    },
+    "jade-ar-light-360dp-150-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "b38e5e22b832e0443dbe3e774478247d28c5d46e9ca850b946ab5579e576f5b8"
+    },
+    "jade-ar-light-360dp-200-busy.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef"
+    },
+    "jade-ar-light-360dp-200-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "8f26f2f37452f8f23802ccfe7eb945d1a73368a333498f8be0551667f884a497"
+    },
+    "jade-ar-light-360dp-200-partial.png": {
+      "px": [
+        360,
+        529
+      ],
+      "sha256": "313d71fbc0b237c2af68d6c9ec9c4a4baa36a81526eff4f4da4647aaa379b978"
+    },
+    "jade-ar-light-360dp-200-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "6944f2157709f767f3e7fd307d1d2142daea613f369aa96ff8608dcc793aa284"
+    },
+    "jade-ar-light-360dp-200-submitting.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef"
+    },
+    "jade-ar-light-360dp-200-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "020e3f0b3d6a8d43eadd6b56e442918870bac900fbc038d86aa9b06ead7c3e5c"
+    },
+    "jade-ar-light-800dp-100-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "8de9a43a9af8ba437c7695d88c61f4cc9c23f075db21c73be1aba2f7141512ff"
+    },
+    "jade-ar-light-800dp-100-partial.png": {
+      "px": [
+        480,
+        386
+      ],
+      "sha256": "7386615423c79ea1505829b54eb8cccb7b25fea2394017b8f1a143f76aa39973"
+    },
+    "jade-ar-light-800dp-100-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "391cd30886cf55d99312a7efe42f1939339a840bb6cc3da7b51ce7c480a01cfa"
+    },
+    "jade-ar-light-800dp-100-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "72f7ae81a9f73baf170c90d2c58ecb548e6a965434029836396b5a0abd6d2d36"
+    },
+    "jade-ar-light-800dp-150-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "4d6690b077f5ccb14fc265a6e69b1e26e616b29d3cf5e31add1d5514e4b4d463"
+    },
+    "jade-ar-light-800dp-150-partial.png": {
+      "px": [
+        480,
+        466
+      ],
+      "sha256": "3ec23c4a67527546f4a0c8d3dd51e843c2ac02b83c448397d187e0cff7c247dc"
+    },
+    "jade-ar-light-800dp-150-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "a89025804e18f2f3778efc7cdf06f8ed1de465db6f017bc55d27b31cad5b20c4"
+    },
+    "jade-ar-light-800dp-150-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "7d445d0999b9966a4cfa3164ae21b0beb69048eafb58cb3882882aeb27587885"
+    },
+    "jade-ar-light-800dp-200-busy.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5"
+    },
+    "jade-ar-light-800dp-200-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "e562f6208cbff30f2d87d4c2d9636c3456513fdd21c8b8b83020a0cdb06bf363"
+    },
+    "jade-ar-light-800dp-200-partial.png": {
+      "px": [
+        480,
+        529
+      ],
+      "sha256": "9c5d1f2dde423af5fd734e03560e96398686770ae9efdb95bc78061c78a9024c"
+    },
+    "jade-ar-light-800dp-200-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "8c431f717d2b8158eea9500cea13976de0afc3f57471e4655cc8c247dde3c269"
+    },
+    "jade-ar-light-800dp-200-submitting.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5"
+    },
+    "jade-ar-light-800dp-200-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "5291cc30a5142f25242ef4acee97dbf942fe7a0214af9c12b2eaf607353a599f"
+    },
+    "jade-dialog-compact-200-cancel.png": {
+      "px": [
+        480,
+        242
+      ],
+      "sha256": "a851e4ff8b78928087cd49169df6b9bc997ec368777d0ddb33a3bee88a685b80"
+    },
+    "jade-dialog-compact-200-confirm.png": {
+      "px": [
+        480,
+        242
+      ],
+      "sha256": "b4dc28dd7292f896e59715880aa42eb37ff3e8b8e9a8a505009be24f4385cf03"
+    },
+    "jade-en-dark-360dp-100-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "6ce1e55d79ce9b02a5a786b78ac5b736066906c4984db328feaf802bd6c2145b"
+    },
+    "jade-en-dark-360dp-100-partial.png": {
+      "px": [
+        360,
+        386
+      ],
+      "sha256": "670f3ce5b1ffd4458f8882992d10610e685b806651b4a8fc37a6a80aa25ed056"
+    },
+    "jade-en-dark-360dp-100-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "30330d99445c931b2402f646b6853d4848d29a4ead7e39b09c5fcdbc73935a5a"
+    },
+    "jade-en-dark-360dp-100-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "f9a8b06c0ce84b9adfb3e1f879ad8320afcdd86ad2e666a062a15156729ba746"
+    },
+    "jade-en-dark-360dp-150-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "9d2222faf0e85a38d6d8de4581675eeb4647a5c775bde395c5d8fe0ecfe24623"
+    },
+    "jade-en-dark-360dp-150-partial.png": {
+      "px": [
+        360,
+        466
+      ],
+      "sha256": "a8b1ed004362be785ae956cabaf537c4f02115fce63b429c6b23c7c8c45404e1"
+    },
+    "jade-en-dark-360dp-150-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "8be105bb5f4f4c3049cd8358e218240b6dcc4c0d02f480340b5175bc78bd0a8e"
+    },
+    "jade-en-dark-360dp-150-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "7a28b75514eebd7c5dbbf98fcdae88b495f488e18419fbbd7cdf8f7082768b1d"
+    },
+    "jade-en-dark-360dp-200-busy.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e"
+    },
+    "jade-en-dark-360dp-200-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "3f0e6088f932cc9a882dd0bcbb8e1d34703911756b5f0fd5c9282b02d7032d3d"
+    },
+    "jade-en-dark-360dp-200-partial.png": {
+      "px": [
+        360,
+        571
+      ],
+      "sha256": "33924e3ea1170be402fb1c219bf8acba6a46dc5126ddf3a32900eac9fbf31bbc"
+    },
+    "jade-en-dark-360dp-200-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "3f51e25f479dfe3a81f2e997bf42dc00c6249d6aee6f80e0ea09201cd477e87b"
+    },
+    "jade-en-dark-360dp-200-submitting.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e"
+    },
+    "jade-en-dark-360dp-200-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "7f7466e35889581c9998bb1e6e2468c792dec25623dfa4ba66764bb14130dad3"
+    },
+    "jade-en-dark-800dp-100-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "696de18c46749e0912ec332c9b12e4cde0d252c6ba317dda41f598e80c9cede1"
+    },
+    "jade-en-dark-800dp-100-partial.png": {
+      "px": [
+        480,
+        386
+      ],
+      "sha256": "41188d081aca7007e4e9621399288aa34ec683b148d9b8634bb9d8bad79335f5"
+    },
+    "jade-en-dark-800dp-100-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "f7c075703f057eb4ba94c524c5e3b4296085ab4235054b8108aa72bd96be917e"
+    },
+    "jade-en-dark-800dp-100-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "6f2ebc9a7a07a9610e4e7d7c37b0237bf980506c8532a1044aee80594afbd36d"
+    },
+    "jade-en-dark-800dp-150-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "81ff679213d9eeeb64f08d3ab786564dfe819d0c0fef30fcf41be4ef1aca2227"
+    },
+    "jade-en-dark-800dp-150-partial.png": {
+      "px": [
+        480,
+        466
+      ],
+      "sha256": "0d026ce4bca963b43f6db659e9cd759ca54802d69ec15668b6eda133ea4bd817"
+    },
+    "jade-en-dark-800dp-150-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "168666d17c8f6ceae84a9ae94bae859950d7425ccb5ac7e91a3886def115be0e"
+    },
+    "jade-en-dark-800dp-150-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "315c67e8faa68197cd98d5218f42a0bc58becf71abff02f042e112c8995acdad"
+    },
+    "jade-en-dark-800dp-200-busy.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83"
+    },
+    "jade-en-dark-800dp-200-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "e4959ca2a3758f244cfe6b2f39dcad68aa1df50ce714987e37509d24e8f62858"
+    },
+    "jade-en-dark-800dp-200-partial.png": {
+      "px": [
+        480,
+        529
+      ],
+      "sha256": "7108014cdbb346e7e4f4f73c344223b0e85b28e9cb1d8e3545a89288e6f75ed4"
+    },
+    "jade-en-dark-800dp-200-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "ed178ea10018a3a4a2f4da0245d4a7b419480b63ca3018640e2313914050ac2b"
+    },
+    "jade-en-dark-800dp-200-submitting.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83"
+    },
+    "jade-en-dark-800dp-200-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "781748071388003aacc9ded4b4438d1169239fe859c632da5c0cd8b6a8f178ee"
+    },
+    "jade-en-light-320dp-100-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5016e0245b2e0a3f8be6723853c278bec2ce2fea63f6c8a71cb687f002288d46"
+    },
+    "jade-en-light-320dp-100-partial.png": {
+      "px": [
+        320,
+        386
+      ],
+      "sha256": "3b718a5d6a115f662021ba3adbe10da420d466bc0061c62cb802994a87a8d2ac"
+    },
+    "jade-en-light-320dp-100-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "4cd355173e9e122ea438e0ab16c1cceaa6462c3450f2d3ec2fd1efea86eec9af"
+    },
+    "jade-en-light-320dp-100-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "da4b0e0607f683b06066be4bb549b2d5f3c72b2d90349b0acda713a1d9122076"
+    },
+    "jade-en-light-320dp-150-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "55ae8df88304ed76b7cf47e54cf20eca57e839050e55e7c67875acaae1b4229f"
+    },
+    "jade-en-light-320dp-150-partial.png": {
+      "px": [
+        320,
+        501
+      ],
+      "sha256": "0e1ab94e7fbacdb9bce490a33c46b72bb28e29dcde1fee8d914afb7bd34ab339"
+    },
+    "jade-en-light-320dp-150-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "ea4af19933a057222822581370d45b764fac37cc18234fd58d421f61acc34e9e"
+    },
+    "jade-en-light-320dp-150-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "8d03c37c780598db8b060ee3e21845f53fd2dc485578fb0419d6d0caf1eb39bc"
+    },
+    "jade-en-light-320dp-200-busy.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050"
+    },
+    "jade-en-light-320dp-200-large.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b40518c493af40634496b4ef8e5ffbdee400f8bc617531ec2c7c4562aa46ae4e"
+    },
+    "jade-en-light-320dp-200-partial.png": {
+      "px": [
+        320,
+        634
+      ],
+      "sha256": "ea95335117c7342a27885a04af3c213885a2fab459a8c76095d044c7cac30354"
+    },
+    "jade-en-light-320dp-200-resized.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "0dd586ccb438ff155b9f8c8845f8f59549318b7ef97b25bc7cd7ab2bf0b47f54"
+    },
+    "jade-en-light-320dp-200-submitting.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050"
+    },
+    "jade-en-light-320dp-200-total.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "247e04459dfa813b37c851bfef1a424aaf2e6837625a5aa41b57f759ed265697"
+    },
+    "jade-en-light-360dp-100-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "8c409fc2f0eb02574e50835cbcb9a6975347b3f5ce86796cdde19fdb5753bc20"
+    },
+    "jade-en-light-360dp-100-partial.png": {
+      "px": [
+        360,
+        386
+      ],
+      "sha256": "1b28e0b9a8c8a203856edcd5acefd06c48c0fe28edd809d2dc430435e825bef8"
+    },
+    "jade-en-light-360dp-100-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "46eef9b7a271245b9f9e2dfb5cc9bd910ad8200be1e3b4d4530f99f91d6d8c77"
+    },
+    "jade-en-light-360dp-100-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "986613bd81b5278d635f28ac5659cd1182cb5ca26c3379f8c065c09a55eec8be"
+    },
+    "jade-en-light-360dp-150-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "53319587acc2fe883a45941e45788e01741d4da3e98b20a79314bc78a9133b9a"
+    },
+    "jade-en-light-360dp-150-partial.png": {
+      "px": [
+        360,
+        466
+      ],
+      "sha256": "1bfb4d2b44375da350408c02e70576d914cd8f8180bdf1d8b3c2de0ce4db7d05"
+    },
+    "jade-en-light-360dp-150-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "4cf0c3c9ac95899aee9097252e473a9973d03085ad4d570b148baba74b822522"
+    },
+    "jade-en-light-360dp-150-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "f0baf856b002e70913d03ce4c1d718f9d723541d8754b584dfad5a94a02547d7"
+    },
+    "jade-en-light-360dp-200-busy.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3"
+    },
+    "jade-en-light-360dp-200-large.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "a275d61f639a94a07b1c1a3db5e139d220eef81e402aa9b35286b1079f21730f"
+    },
+    "jade-en-light-360dp-200-partial.png": {
+      "px": [
+        360,
+        571
+      ],
+      "sha256": "b3af8dec9c00a1a1de0b7486dcffd07eb5a273838facbec8e26970f0f9688b6c"
+    },
+    "jade-en-light-360dp-200-resized.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "49faf9d1ed36a6538abba99eab5cd049f5206edd652d28eee3b43b38d0793c4f"
+    },
+    "jade-en-light-360dp-200-submitting.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3"
+    },
+    "jade-en-light-360dp-200-total.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "6f6fe6682b95edf5956e02a18c60f241249cce0c7d8bc9cea93a6526ee3326ed"
+    },
+    "jade-en-light-800dp-100-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "25843ac300e24530a41f7e65f64507091c4a764a76b0c508bc4d04984f61038e"
+    },
+    "jade-en-light-800dp-100-partial.png": {
+      "px": [
+        480,
+        386
+      ],
+      "sha256": "3d2d160f0dfa8b1fb27f37e2077b07b0f447a29016ec7c9491c258163f627cd9"
+    },
+    "jade-en-light-800dp-100-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "d2babce09396c3694321c126ba4728e176621ed8f73c08570fafff5eefc2ad50"
+    },
+    "jade-en-light-800dp-100-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "5177e8c791482a8642d85b45411ab14b13faf1bd37804234e5909f7fb10e7491"
+    },
+    "jade-en-light-800dp-150-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "e3d83d981352e3b8dbda4032f97b9a9545f2ece0066263ed2161052e82d1403f"
+    },
+    "jade-en-light-800dp-150-partial.png": {
+      "px": [
+        480,
+        466
+      ],
+      "sha256": "bdcadba0ab09cd3d7b15f4db59e4f34b5a3c351388aa68049f9c53012976eb20"
+    },
+    "jade-en-light-800dp-150-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "805fd149cfa38f8e2fc27c772f38211605f38302d24af7c716468bd03d0a6d77"
+    },
+    "jade-en-light-800dp-150-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "def06e8568d01b90247ebb7a4fb9801e954e3d10698d0d60ccb8252ba5207f62"
+    },
+    "jade-en-light-800dp-200-busy.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0"
+    },
+    "jade-en-light-800dp-200-large.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "8e783e1b4699b29a36b1a70ea43b70d74735f7c1cc94307fbe951468627bf6c1"
+    },
+    "jade-en-light-800dp-200-partial.png": {
+      "px": [
+        480,
+        529
+      ],
+      "sha256": "ce82cb932739751b0ef8ae8f6c3ddc5988ee01effb26bb999b8d58e72078f0ad"
+    },
+    "jade-en-light-800dp-200-resized.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "bdec7ff40ec687981062a9fff2e1cdd03eff9edd7b4bef6ad3348a204cfcd10f"
+    },
+    "jade-en-light-800dp-200-submitting.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0"
+    },
+    "jade-en-light-800dp-200-total.png": {
+      "px": [
+        800,
+        1280
+      ],
+      "sha256": "d6fa660e88fca4a0f292175d22b9e88f1d0c5e310e6ebf0a4bab7e9261e1f334"
+    },
+    "nav-en-360dp-200.png": {
+      "px": [
+        360,
+        780
+      ],
+      "sha256": "d3b2d5bbd940e085800b105672f81b9377942ca308d417de037e28b54d4e72ce"
+    },
+    "numeric-ar-dark-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "7a1195b95e08c741cfbbbb437bc19e6c4a265faeb6a25fc4d214a3436e17e3d2"
+    },
+    "numeric-ar-dark-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "d2e4f1ea83216acca7edcbb96ed365773145a3caa33f35bb9999ef08631ec832"
+    },
+    "numeric-ar-light-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "a350a4d8d41974cfcde977f477b44ddef934f442d2cddd8b8403aba6b50cd71d"
+    },
+    "numeric-ar-light-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "0078eee32d5d541c21f400f10a09f756eaabdbbe426bfcb6955f964c7828376c"
+    },
+    "numeric-en-dark-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "3be990f3103d59498ca9784deb169f40838d0dafb438f5a74f5020578099dffa"
+    },
+    "numeric-en-dark-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "4d424a2f0157d52c49a37e870916ad6fc86799d55a1f084c9e53f58d18ea3756"
+    },
+    "numeric-en-light-edit.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "52f5781c833032a63056131fac4a0135fc236df024de251d80e0090b953aed08"
+    },
+    "numeric-en-light-rest.png": {
+      "px": [
+        360,
+        800
+      ],
+      "sha256": "7adcad37bb331ffbaa39a9600fee11a7ec0e2a8a07fc3db5161e807d11d6f7c1"
+    },
+    "pos-ar-320dp-200-240-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "1dec8c131528cff2415cb2915d624456069a1cf1134421464dc6143c0baaacfa"
+    },
+    "pos-ar-320dp-200-240-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "3bdac53f0ba97e750e27a65907834f5d9b9e673d1d949ee0e27874088b645548"
+    },
+    "pos-ar-320dp-200-240-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "3bdac53f0ba97e750e27a65907834f5d9b9e673d1d949ee0e27874088b645548"
+    },
+    "pos-ar-320dp-200-240-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f4e24dea7f01415b25b2d38b4eee39f974a88bd2441b6f454a0900360baaea40"
+    },
+    "pos-ar-320dp-200-240-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0e42ee88a7ff8e3e3b3c9f4de8fa8f69ee2a2dc585eca7cd03dbef9f0bc29868"
+    },
+    "pos-ar-320dp-200-240-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f105462fc91177f41a72e8834e1186c535b15a01df119903d26a0e6a18bc78af"
+    },
+    "pos-ar-320dp-200-240-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "7b0cfc4d91ca46a93293b94a4c22ee6990d899480823bdf5b2030242549ec839"
+    },
+    "pos-ar-320dp-200-240-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "c7683b93aef9c49dd81729b0bdf5ed03a84ecfdfb9d48d34a4bbba64e782e8ff"
+    },
+    "pos-ar-320dp-200-240-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f1ae4ac2bbe657a06ef79bb2f882a6e5e1060be3bfc2b97121ae38ceeec182c5"
+    },
+    "pos-ar-320dp-200-240-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "33b2a201af9338076b489544db474595a179130719ff50a015c0bc7e12c7b5da"
+    },
+    "pos-ar-320dp-200-240-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "a0e2020b2cb525104d1d87af249e741402f903bb1e370a70b8dd0350d444c0e8"
+    },
+    "pos-ar-320dp-200-270-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "1dec8c131528cff2415cb2915d624456069a1cf1134421464dc6143c0baaacfa"
+    },
+    "pos-ar-320dp-200-270-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "2e06c222c64f8f17737a6595c90417f02b1a14b24c56a88c2201d463c529f0e4"
+    },
+    "pos-ar-320dp-200-270-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "2e06c222c64f8f17737a6595c90417f02b1a14b24c56a88c2201d463c529f0e4"
+    },
+    "pos-ar-320dp-200-270-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "b9b91f349de229cd637f51dfe3c97a9e3dda933724e38ede71a593745645d50f"
+    },
+    "pos-ar-320dp-200-270-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0e42ee88a7ff8e3e3b3c9f4de8fa8f69ee2a2dc585eca7cd03dbef9f0bc29868"
+    },
+    "pos-ar-320dp-200-270-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f105462fc91177f41a72e8834e1186c535b15a01df119903d26a0e6a18bc78af"
+    },
+    "pos-ar-320dp-200-270-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "7d3eb9722e11f48536504bdee2ea4b8fb1b6abe5628235bf5c52e75f2ba6e1b9"
+    },
+    "pos-ar-320dp-200-270-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "c7683b93aef9c49dd81729b0bdf5ed03a84ecfdfb9d48d34a4bbba64e782e8ff"
+    },
+    "pos-ar-320dp-200-270-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f1ae4ac2bbe657a06ef79bb2f882a6e5e1060be3bfc2b97121ae38ceeec182c5"
+    },
+    "pos-ar-320dp-200-270-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "afad13aefc54318d0168ae6403e01dd598f5876d7cf97825922c0b734487e6d2"
+    },
+    "pos-ar-320dp-200-270-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "a0e2020b2cb525104d1d87af249e741402f903bb1e370a70b8dd0350d444c0e8"
+    },
+    "pos-ar-320dp-200-96-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "8ae95c3cc70bf9a47cc43a9a3fac1c6695a943e9100217cbf1ee3ec928349afe"
+    },
+    "pos-ar-320dp-200-96-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "174c5b524450108c9374e1fb1d3980b67dadca6df9052dfdfad914d25a9deedf"
+    },
+    "pos-ar-320dp-200-96-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "174c5b524450108c9374e1fb1d3980b67dadca6df9052dfdfad914d25a9deedf"
+    },
+    "pos-ar-320dp-200-96-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "fd9dfae85a1b20934a732514e550dad0e3be881f12ee30665c3ad839f667580e"
+    },
+    "pos-ar-320dp-200-96-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "c1b870094bab56f69b142278bc6f58b550f4e1312447b433f43f2d78302a4c62"
+    },
+    "pos-ar-320dp-200-96-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "777a3d9a643b3ea376f571d437104ec30162674cddfe7a4fa390cafe3c79c80e"
+    },
+    "pos-ar-320dp-200-96-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0a163174e59c5d98477aba3ed4a81f036a1fde2f186554a3659f50111b6a7de8"
+    },
+    "pos-ar-320dp-200-96-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "208bafc080caba35a6ea3cdc725953290d5bbddc3cc37573b16032a602b06bde"
+    },
+    "pos-ar-320dp-200-96-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "2564be86ace8cc2e417e81a5ae8d1d664954e0d0ecc437ec2d569b11b9c01ad6"
+    },
+    "pos-ar-320dp-200-96-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0a163174e59c5d98477aba3ed4a81f036a1fde2f186554a3659f50111b6a7de8"
+    },
+    "pos-ar-320dp-200-96-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "a8ec236a815c79d024424084105b03dac8eb16fa2f0f91796aa951f2a19c1e28"
+    },
+    "pos-ar-640dp-200-96-details.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "393a307f39d4816c40cb2cb690490d7dad571876fd675bee939e56365ad71a72"
+    },
+    "pos-ar-640dp-200-96-empty.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "1088c408c5b20f8a01430d15319529166387a13061ec6f1c5a82c4a4c0b01227"
+    },
+    "pos-ar-640dp-200-96-header.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "1088c408c5b20f8a01430d15319529166387a13061ec6f1c5a82c4a4c0b01227"
+    },
+    "pos-ar-640dp-200-96-line-total.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "76554fd8e0d5a8b983f69f01ea702040d5d71232d1e98ddc5d92cdcb234745c9"
+    },
+    "pos-ar-640dp-200-96-name.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "8fb5cc2f0d20543d398ce925de84551b84592ae9919b8179c701c19bf547b371"
+    },
+    "pos-ar-640dp-200-96-pack.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "8fb5cc2f0d20543d398ce925de84551b84592ae9919b8179c701c19bf547b371"
+    },
+    "pos-ar-640dp-200-96-price.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "5e9c21153b750c664492f1f56d4d55292d54fa413b7446db550cc10caa290eba"
+    },
+    "pos-ar-640dp-200-96-restored.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "9b1a492bca064ac30cffac37ae305d835a5176b35d496ee78b683cd63c18ac85"
+    },
+    "pos-ar-640dp-200-96-review.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "87b111b1883c7397a7e4821268362b3ea190af2a26d6ab811e117ccb613e70ef"
+    },
+    "pos-ar-640dp-200-96-selected.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "83c44a938b3669cf00c7ce1105f0a7af2668cc227ab1144c627c097aac798ef8"
+    },
+    "pos-ar-640dp-200-96-stepper.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "dc349053d6a277b79f3dbcbe9f6fa3344426c8c749caf6fcde6c70bead408437"
+    },
+    "pos-en-320dp-200-240-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "cc56809a4d9eb06c3f7f0e01d94187b9733d5ec903f73bd634753ee5c94929b6"
+    },
+    "pos-en-320dp-200-240-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "52fef7b40824a064715cae64b07c0d1bfbedfe19e3cce5b5eafcb1ef56f6c18f"
+    },
+    "pos-en-320dp-200-240-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "52fef7b40824a064715cae64b07c0d1bfbedfe19e3cce5b5eafcb1ef56f6c18f"
+    },
+    "pos-en-320dp-200-240-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "cbb2074d6e6eea20aec4f1a96b2189b3b7fb752c47e111f2294e1f7130ee2cfd"
+    },
+    "pos-en-320dp-200-240-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "7e80b67049376f27ee190348ba972b3055361f10f52dc4558e9be0678f71a9ce"
+    },
+    "pos-en-320dp-200-240-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "25f61eb3d4d44dc5c0a48462fa451478313b679e56304086d67e2554ef75eb6e"
+    },
+    "pos-en-320dp-200-240-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "94c126a4df5efb3242be032700a263cfd3d336c99e1e3f3712f35c5498f968b3"
+    },
+    "pos-en-320dp-200-240-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "87d83241a6bda8bf8a6a3f8a24bfa3809007a8cf1eb2511667f20da57b22cda2"
+    },
+    "pos-en-320dp-200-240-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "adb27daec74d73e79188e54ed1bfeeb80e2592536bea73cbc98ecb35ce301e97"
+    },
+    "pos-en-320dp-200-240-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "be56eb4048d95bb3763655d5b1882e73358e1362b2834ab0029e04706434efc3"
+    },
+    "pos-en-320dp-200-240-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f507f9b8d53bb4d0c6cae8eb9d8d2eea84f95caec43300511a6f5ad5991753cf"
+    },
+    "pos-en-320dp-200-270-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "cc56809a4d9eb06c3f7f0e01d94187b9733d5ec903f73bd634753ee5c94929b6"
+    },
+    "pos-en-320dp-200-270-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0734c3ee069dc41d94bfc021fabe520d6a72d6bd6ad350b1662edc67ac0db5f4"
+    },
+    "pos-en-320dp-200-270-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "0734c3ee069dc41d94bfc021fabe520d6a72d6bd6ad350b1662edc67ac0db5f4"
+    },
+    "pos-en-320dp-200-270-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "41d3983005e9b49abedb3ca5087b7bff48b321d257da6c311311bc4f81176f7d"
+    },
+    "pos-en-320dp-200-270-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "7e80b67049376f27ee190348ba972b3055361f10f52dc4558e9be0678f71a9ce"
+    },
+    "pos-en-320dp-200-270-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "25f61eb3d4d44dc5c0a48462fa451478313b679e56304086d67e2554ef75eb6e"
+    },
+    "pos-en-320dp-200-270-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "3a18c477aa534a25d6d0dcd77e6d00aef911fdf9bb1358c27d546570fdda11ae"
+    },
+    "pos-en-320dp-200-270-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "87d83241a6bda8bf8a6a3f8a24bfa3809007a8cf1eb2511667f20da57b22cda2"
+    },
+    "pos-en-320dp-200-270-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "adb27daec74d73e79188e54ed1bfeeb80e2592536bea73cbc98ecb35ce301e97"
+    },
+    "pos-en-320dp-200-270-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "5994cb19056a73bbc3cc2b6e632d2224abaafe0d28c8bcf839962bbd9bbe9415"
+    },
+    "pos-en-320dp-200-270-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f507f9b8d53bb4d0c6cae8eb9d8d2eea84f95caec43300511a6f5ad5991753cf"
+    },
+    "pos-en-320dp-200-96-details.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "a550725b62f86085e13e0c72ab63c5e999d2d2ab86849f0de5bab56098396021"
+    },
+    "pos-en-320dp-200-96-empty.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "2d35906a56d5df2e8fac31143f648facce76625f2fb0b023a25db398d9d35feb"
+    },
+    "pos-en-320dp-200-96-header.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "2d35906a56d5df2e8fac31143f648facce76625f2fb0b023a25db398d9d35feb"
+    },
+    "pos-en-320dp-200-96-line-total.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "e08963ef9815649980f55d2edada808d7fe626d4284128441e31394b0b2373c4"
+    },
+    "pos-en-320dp-200-96-name.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "be565c1183973cd740f40920c86c1cc38b26ab51969a083ef0cee46e1ec6ad03"
+    },
+    "pos-en-320dp-200-96-pack.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "e874f1f5d1478b80f6d87ed125a8a47cc86a436dc7203ff6c2ac896fe76f257e"
+    },
+    "pos-en-320dp-200-96-price.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "72b6df3dcde88615e1a2e7eddef640d0f4bc6888f0cf46421304e9e781ea0ed4"
+    },
+    "pos-en-320dp-200-96-restored.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "8e007381089752840e74a28a76ea97e34063c6d0d08b4397c7271f2b19696365"
+    },
+    "pos-en-320dp-200-96-review.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "38319e59c5d5a980bc3786f177cda2b026d09ed756e6728b530adf1ebe0735e9"
+    },
+    "pos-en-320dp-200-96-selected.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "72b6df3dcde88615e1a2e7eddef640d0f4bc6888f0cf46421304e9e781ea0ed4"
+    },
+    "pos-en-320dp-200-96-stepper.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "8a9199c564cd7398125d56cb49740fa5b75a67eaadc633df07e07cb1952bcfc6"
+    },
+    "pos-en-640dp-200-96-details.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "21d1b35dd21edb3784123cc242757585e66ffa9b781438223adc4a4c84a69df5"
+    },
+    "pos-en-640dp-200-96-empty.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "1e1dada15b6082b09585479bd35a22aec3a260f7a223972c2cd96c2528cbaaf4"
+    },
+    "pos-en-640dp-200-96-header.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "02317cf15182eac122bee7f96f5bbbdab01d1476fcdc9867270cc8549a17aa71"
+    },
+    "pos-en-640dp-200-96-line-total.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "3115cb4d2db94b95eca84a6f78b27e134b3edff7c3cb63d34315f21f9c5887c7"
+    },
+    "pos-en-640dp-200-96-name.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "763bcad870c648228ba4d9440504d95a5edde8a171b8a10b7052d4bbd36ef637"
+    },
+    "pos-en-640dp-200-96-pack.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "763bcad870c648228ba4d9440504d95a5edde8a171b8a10b7052d4bbd36ef637"
+    },
+    "pos-en-640dp-200-96-price.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "f50101bb50ae039494239c2fbc24897722fd983e8e8d9b6e43c89e1ae7a58bff"
+    },
+    "pos-en-640dp-200-96-restored.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "e114a6b4ec51b8cfb315cddb40e715823de2a9f05defd416a8686cfceed02bb6"
+    },
+    "pos-en-640dp-200-96-review.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "d8128bc936be81bb4f0fcb22b8859020ef33f7ed22e3bcf02d773d9471fc0425"
+    },
+    "pos-en-640dp-200-96-selected.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "18f41b67dd490fa38c2a8f2e2fb077eab031ab1134ef753bcde6d1bef21aaa50"
+    },
+    "pos-en-640dp-200-96-stepper.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "25f001bfac98c1da03e9296a5e3f19b887c31eec92957a71ee71d8dc94408657"
+    },
+    "reports-ar-390dp-cash.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "aecf01c3c81d1c540a1044005978343ac81904896484713d459630e1c103ea36"
+    },
+    "reports-ar-390dp-restricted.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "a4cea1b27e0f6d454ff9ffc02823f03232ff0dfb0e62592772f3b23dc3957a82"
+    },
+    "reports-ar-390dp-retry.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "698a5b3476fa868b35e2915ea872e4dc63a25e25c930b35ff3197104f96de7a4"
+    },
+    "reports-ar-390dp-sales.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "77b980bb59abb90c669df53325f40b5cdf837187c06f07e4c7e579da9c3dfc7b"
+    },
+    "reports-en-390dp-cash.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "7e8915346cbbe856d347443974bda0345cf653d98cbceda76c35be9209a0f89e"
+    },
+    "reports-en-390dp-restricted.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "bbc85168aa3e435bc982e45daf13f7fc456e0b2d743f92cb1465a5c1ee02ee4f"
+    },
+    "reports-en-390dp-retry.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d3e865ac17c27b668c276763a7c2a61be7ced850982e810377843ca932f6e694"
+    },
+    "reports-en-390dp-sales.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "8fe3864a58f0d1d54c72457beca8676c9c479d6308ad1b38dcbd18363330f2ea"
+    },
+    "sale-shell-empty-inset-240.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a44ee2d317ab53db98110b27ce50e558d606cb869b42984036c6769ae8b8c72e"
+    },
+    "sale-shell-empty-inset-270.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "e677766089d70f31e99c5d9f580e7eee78429411643f502cddebe925cc6410ca"
+    },
+    "sale-shell-empty-inset-96.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "46f44f1907f6209640e11c6546a81024737f380b820a93d1619fec885d4fe8d9"
+    },
+    "sale-shell-inset-240.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "1cc52c262213c6229f7f672df1773ad8b3a693a729f3e59c494e1ba4aae41f77"
+    },
+    "sale-shell-inset-270.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "f0a37538f1ed15d26668155093182474ef608997873390a601bbb3bc6b2b38e8"
+    },
+    "sale-shell-inset-96.png": {
+      "px": [
+        640,
+        320
+      ],
+      "sha256": "92ec152ab33d5579380d3a45b7473a83550b8c7f9f8e5d7a93250268d0702b6d"
+    },
+    "shell-ar-dark-320dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "d9a9b00f8e25cdcfddfb098ac1c6dfcda4dc21acbaaae13f7d4601b8f6be1ad7"
+    },
+    "shell-ar-dark-320dp-CASH_PAYMENT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "f2b3d9c9378119212558b1e530992cd4b9bb40701d2bf17da61b6c5fc0e07ad9"
+    },
+    "shell-ar-dark-320dp-CUSTOMERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "7936eb8960025fa1a4a2f5f925059868a5e8865c6ae9ce59c1e90152022ad53b"
+    },
+    "shell-ar-dark-320dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "6c37d99a2e4fb6f97b63ac73211eb7ce79fc7db95eefdcc6bd1e3f624113214c"
+    },
+    "shell-ar-dark-320dp-EXPENSES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "129156494a04756080388b351bee04d2d37dddd316a41021829e8524433b8c45"
+    },
+    "shell-ar-dark-320dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5e2be1017e27baabea3e2b842707403209596c8de4c6fcad9336bce4810f29f4"
+    },
+    "shell-ar-dark-320dp-HOME.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e6fdfe01c7314749c7ba109091e16f19b2dc06275a9ad118902e59d2c4bf4784"
+    },
+    "shell-ar-dark-320dp-INVOICES_HISTORY.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "9df6288d231b89f02d9683f7b444151d68be4de6e992070ac2ebe169b5699e9e"
+    },
+    "shell-ar-dark-320dp-INVOICE_REVIEW.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "875d540aaefa4ea6c4c5c7a94c705e677cb6bdb9e2847987f815997d5fb84b1d"
+    },
+    "shell-ar-dark-320dp-NEW_SALE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "55928ab67da4b29ae9a1b2ecf1b80d421c9c8f637e58709f03a205efc3c973d0"
+    },
+    "shell-ar-dark-320dp-PEOPLE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "27d10cffec337a1a549b4627f80158bdf4e79801508fbdc5aba2755417a09899"
+    },
+    "shell-ar-dark-320dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "fefc22772d26e5d7dd819cdd704e472e743e70e489a4a89ca6b41aab6c096561"
+    },
+    "shell-ar-dark-320dp-PRODUCT_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "63745ce38a3b5512fb3bede401523a19a7862b2297201c682ce6c2f1444c5454"
+    },
+    "shell-ar-dark-320dp-PURCHASES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "3e1cc1d35c47e83de9ca5c573cc04635ee1642288e61408900fd02c0a10b9c80"
+    },
+    "shell-ar-dark-320dp-RECEIPT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "cd53bc1abdaa6ecc08b2daf4d03b8c3e2a4d4c05fc77cd59dfa80357c4155c19"
+    },
+    "shell-ar-dark-320dp-SUPPLIERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "88b206479586f68425d250fe57f6a4969848e5f7dea5727d5d0df678e042c374"
+    },
+    "shell-ar-dark-320dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5ec5fc5e5e049979b256407d44f427515d5468ee36af624f20c63408e2f765bf"
+    },
+    "shell-ar-dark-320dp-USER_PROFILE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5d397b4ff092fb92893eac994a14ee75f4fd0b7f83f89381bded4424f2769bcd"
+    },
+    "shell-ar-dark-390dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "2e13b20a5249dd2d2d0ad8ba44b39a5c1cd1acf2c82dfb6bfb5ba9959ff66fcf"
+    },
+    "shell-ar-dark-390dp-CASH_PAYMENT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "12f536086275c1278d5b6eb8131762423c53f8a6b046e5f87273d4e7786eb254"
+    },
+    "shell-ar-dark-390dp-CUSTOMERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "45c469ac2ae4ab03030f6ad560726caa8f02ebe9faa94a895364e440712dc87d"
+    },
+    "shell-ar-dark-390dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "280613921fe9e44923775b29c63f67100ae37e04cfe0e0de1b589ef3b08ee61b"
+    },
+    "shell-ar-dark-390dp-EXPENSES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "aed12eb87c7b92635cb69ce45e0b11a346eadf652aca522e791e93cdfc875250"
+    },
+    "shell-ar-dark-390dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "67e566fa29fd5b3f97480671ff9aad253079c1f07fdce0201fa1c25852516913"
+    },
+    "shell-ar-dark-390dp-HOME.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "8b987cdfdeea8a8b58af72296c7d8b47f9a0835a739b53ede83dfa6a63bed0be"
+    },
+    "shell-ar-dark-390dp-INVOICES_HISTORY.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "7eff5b11d1e7f790a6431d24fde9d8a5a88d0078481dfaedcb11dade0d5bd15c"
+    },
+    "shell-ar-dark-390dp-INVOICE_REVIEW.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "24d9a79b384bed41cc57b79490b09a7165b356c1870ab838389003b9f4bcf82a"
+    },
+    "shell-ar-dark-390dp-NEW_SALE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "6e89be0226f122953b0150441d8371e976e709a14f838a331e5e1df6e4280bb1"
+    },
+    "shell-ar-dark-390dp-PEOPLE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "2949443e0528fd34f26c6ceb227263ff52bf630ca1a953d309051a1e6dd3c33b"
+    },
+    "shell-ar-dark-390dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "bcad85b9895411cbefcb059991828988becc8cbb3536bee51d6b16abaad4e578"
+    },
+    "shell-ar-dark-390dp-PRODUCT_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "ca3cb7c70336ab031c5457870a51ba7a78bfbe9af47eb5404acc7f95d5c8d9d7"
+    },
+    "shell-ar-dark-390dp-PURCHASES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "689162f5ffdb42eaa801812dae4d83dff6533f970a8ba4bfde0d2b431219bf7e"
+    },
+    "shell-ar-dark-390dp-RECEIPT-expanded.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "931ef3578eff7ae403528d0de2b468653f0499eca933e6937daf00580ccddd93"
+    },
+    "shell-ar-dark-390dp-RECEIPT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d856e2cc87bc30faf63cfd6807ec7d3f14ad1ac7dfaf282e7d9ad24ea6e80c41"
+    },
+    "shell-ar-dark-390dp-SUPPLIERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d3b76010173e0330af79d712466219c5d4e5a2959f9b5a0b7802e41b8eefc165"
+    },
+    "shell-ar-dark-390dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "877cbfe82e82d136ca11e62e617cac6808c83533526051592c8b5e4eaa147ac9"
+    },
+    "shell-ar-dark-390dp-USER_PROFILE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "920ad6e046379bd61e0d81a7147f29a364d7c327fc2a6db885d246736f881121"
+    },
+    "shell-ar-dark-960dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "93003a2a5726c70a0d751cd08bf3493dd7b6c7eb5b02d97f0b6354cf675f98fa"
+    },
+    "shell-ar-dark-960dp-CASH_PAYMENT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "e377194abd31536b1327cf162eb4afc702b8c25f909f13c341b2505e1e28ddb6"
+    },
+    "shell-ar-dark-960dp-CUSTOMERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "75bae70e2ad5027295c8b088c362af430240995fcc8d10c4823bd7949c1506f4"
+    },
+    "shell-ar-dark-960dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f6769105d547a94efd6f0647195e6b1a0e4864d068d002ae210dedf3d87a48d1"
+    },
+    "shell-ar-dark-960dp-EXPENSES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a81efea58415d503d0e63d570f1d14487c2918c2c59526ba2d1255b737f6b37a"
+    },
+    "shell-ar-dark-960dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "b00306a734fc1d817920e61c2346c93c127a0af8f413dc11bfdd9bf95da63dbe"
+    },
+    "shell-ar-dark-960dp-HOME.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a2d5579946c0f40cf2336de2ba7ad0a833b102167be3e7ab938c141231f59e37"
+    },
+    "shell-ar-dark-960dp-INVOICES_HISTORY.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "aa0ec6be89f2ad9457f0e43ffbe0f74ad5c401b9d7ecf81732eab8cbc5e75643"
+    },
+    "shell-ar-dark-960dp-INVOICE_REVIEW.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a29afebc30768600989cb7237aef4cad9c9114083ae138770d8735e16aabc374"
+    },
+    "shell-ar-dark-960dp-NEW_SALE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "19ef363a701927cf57c22c881515b3f87dc5b5a0d3a1bc6386aec63d706ba5d2"
+    },
+    "shell-ar-dark-960dp-PEOPLE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "1f38ab90f7b17d0f63a968df76f706eed5c262b140f7b13c54dadb549f621412"
+    },
+    "shell-ar-dark-960dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f3af7ae686727ce8a0fc288692c73c07531843c8d2174cbbe8d3d6e44b520d6e"
+    },
+    "shell-ar-dark-960dp-PRODUCT_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "776fe6831fddf3b4cd59c319e26763dd2ec72ef40eb7f7047479b2674cad4bab"
+    },
+    "shell-ar-dark-960dp-PURCHASES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "0fdd379aa4c6eff6830a9ff3045c4d01728d33142a3a5da9861e57caae7948aa"
+    },
+    "shell-ar-dark-960dp-RECEIPT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "97cf8425754ce22b2c92761fe22a92cd6968253d8a68542e45a936fc2f345c69"
+    },
+    "shell-ar-dark-960dp-SUPPLIERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "bb2073df306ee71d564c5bfbd7a5c56932b2fe3becb151a5cb935e78523e8fdb"
+    },
+    "shell-ar-dark-960dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "836360974e4877b725fe55d7c61d733a3a23ac2ef359dd59eee7717fee7d5017"
+    },
+    "shell-ar-dark-960dp-USER_PROFILE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "2fdf48ea6983df81f1f7e10d7627ec74ccd8555b7d6dcd23c4ba4295e217ae77"
+    },
+    "shell-ar-light-320dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "7a4d826e28fcdf9aba77ce897a04a691811effcd71f2ea1db08588e87e7fdd16"
+    },
+    "shell-ar-light-320dp-CASH_PAYMENT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "a9da4b40cbe28b21f5215fbde6b0eb5b55e0c59509bcbe141b3b2c6fae7a43e9"
+    },
+    "shell-ar-light-320dp-CUSTOMERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "fac82fbe4ae862c148163d0f8e09f67e6ab1073fcd0ad9576677e2032a6dd434"
+    },
+    "shell-ar-light-320dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "cc3d230679cb048f727754e2003ff1c6e00e0c28807a49df80a3d46f9986d1de"
+    },
+    "shell-ar-light-320dp-EXPENSES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "3a31a4fad896f9a73724e8123b306d7c749c3329eaf74ee802a50461f93cf7bf"
+    },
+    "shell-ar-light-320dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "6d007ab955cf309a6bca75c171796fc43fa4419c49498c7d2479b7f67f463b5c"
+    },
+    "shell-ar-light-320dp-HOME.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5d68d3b2fca7b7e98281ced78a8a1d8946db601dafe784901d689f9a360c0ce6"
+    },
+    "shell-ar-light-320dp-INVOICES_HISTORY.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "0881cfd9e99dddf9d9ae55644621bd9ac555bdf5b61d7ce62e97f73b9faefbd6"
+    },
+    "shell-ar-light-320dp-INVOICE_REVIEW.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "0fd00ebd5c648989dfef8bad7cacda512237b85b46e24248113083f7c0a21386"
+    },
+    "shell-ar-light-320dp-NEW_SALE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "8373902884060b49977cbe51e26e7cea81aa29c3f9dba6b00fdae59fb595b696"
+    },
+    "shell-ar-light-320dp-PEOPLE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "d66d3ceaefba7f7a0c64d74c9c91438a551918e44905682535ea683b77bd2bba"
+    },
+    "shell-ar-light-320dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "10300efa8dc36a2bd69c2f7493ed7f41e7edf6e7bf5a3a22b798196b6711f6db"
+    },
+    "shell-ar-light-320dp-PRODUCT_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "9666f374ece1aef6fec5f1999f335d61b36cf34e572a15c8704c19ef4cf91c12"
+    },
+    "shell-ar-light-320dp-PURCHASES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b761e7b41467374e1e53071a65471c1265fcb5c2df2668d689cfb043e0cf2e9c"
+    },
+    "shell-ar-light-320dp-RECEIPT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "130ccdabffa3f7d06b74b056a82a9a3edd10102cd65a6ade285348fc91bdc251"
+    },
+    "shell-ar-light-320dp-SUPPLIERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "68dd6137564ca2d75e24a0e4c1d3f9070f27ad1623a945b78658c97c6d1f0050"
+    },
+    "shell-ar-light-320dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "d4c48ddd1e9034b194a3d1b62baca790040e362d5d0e7a55ca0df7a72cdaddbb"
+    },
+    "shell-ar-light-320dp-USER_PROFILE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "17a8ba14a535bb1898e8cd0b7aa41e1ff193afc08aa5e1e446207cf6eb8c95f6"
+    },
+    "shell-ar-light-390dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "fbbc38e2dce1106dbe4ea56b623912d04f9359a92444db6d0e1d14a451112d59"
+    },
+    "shell-ar-light-390dp-CASH_PAYMENT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "1240caae06321ddc98bc44193f6ec4b22d2aeafc9a2298ffb19160590b864ba3"
+    },
+    "shell-ar-light-390dp-CUSTOMERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "fbbd29c2a788238f6e7a866035e583fb8a2f61072ff5e616eca6563dd344bcdd"
+    },
+    "shell-ar-light-390dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "a72e28d87c13a715bef27b29fb2fbdc65a06e27f2b6bf0c2c2038b8317edd9b0"
+    },
+    "shell-ar-light-390dp-EXPENSES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "72a30e429e5f1e0982409b83c9571229a6ea24945d7362334062af5f5ed6c59c"
+    },
+    "shell-ar-light-390dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "95e69e08a66e095d9672d744871a040f2c0e4ff4efda25e9798672187fbedb8f"
+    },
+    "shell-ar-light-390dp-HOME.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "bbf766fac989c7a11f946584016d2ebe1ba389c5b84cfcd8f73b44fbe42dacdb"
+    },
+    "shell-ar-light-390dp-INVOICES_HISTORY.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "26c8a0690ccbb104ac50b219b8d85b469e0fe8b9dff3ed0d0c7891859d9ff2f3"
+    },
+    "shell-ar-light-390dp-INVOICE_REVIEW.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "5cc9e5550678bbf6c70a73fc73ae45dc4a74b1622de9ba37b18c5fd0ab9e8d04"
+    },
+    "shell-ar-light-390dp-NEW_SALE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "e08f9da575b2f150bfeae7431a9232e8b5099e9c3261651f8354917f0f16b41a"
+    },
+    "shell-ar-light-390dp-PEOPLE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "8f87156d428a6e4ad3169967cd31741947e58d940c147d2a1695301e200716b8"
+    },
+    "shell-ar-light-390dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "24be3cae6cc1bc1c47f4a702f4c5f4e840581f1168e86335d580305001f32218"
+    },
+    "shell-ar-light-390dp-PRODUCT_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "2435f8bf7c162bcb2ed55112b96f50699c0be7f35d9d0bfceb3a4078577e2ecd"
+    },
+    "shell-ar-light-390dp-PURCHASES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "222332d4f677e7e29e37144407ab6ed31e291153259ddcd4151044d2dbdee5c1"
+    },
+    "shell-ar-light-390dp-RECEIPT-expanded.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "3ac1bde9666677bbfc255f28e7ed33bd8f4a8b7e9dbb629dd4ae486fdac74d43"
+    },
+    "shell-ar-light-390dp-RECEIPT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "b7e1b68c18c9396b8eea2970d44da4f26e5789b771f364cfb609fbd4b1b0990a"
+    },
+    "shell-ar-light-390dp-SUPPLIERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "56ffbab3999f9d1ee17ab953d7fc5062ee991a3142afa4d934488da3e65ad54a"
+    },
+    "shell-ar-light-390dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "08c98de74911c1a05a64975947be243c4310e377977d45e83c1756979bf827f2"
+    },
+    "shell-ar-light-390dp-USER_PROFILE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "4f9f72523129b0b08a72604d3fc268caec7aeb3683310261ddbec4b8915264d1"
+    },
+    "shell-ar-light-960dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a054925b319328ef901b43c52da64a288cb9e326077574c6d38f3383f47dc0fa"
+    },
+    "shell-ar-light-960dp-CASH_PAYMENT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f2e9e0da997e6724eb0a658a63b9870bd73889fc06bf3111e8985c6f735e74fd"
+    },
+    "shell-ar-light-960dp-CUSTOMERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "e2e4eb2c84a49ef0551dadebefc61d5f58f73ab326becb7ea178110b748dd03e"
+    },
+    "shell-ar-light-960dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "cf840339f5c121907afabdae1fd7832932df563b6cc8e31becef0991fdbbcc82"
+    },
+    "shell-ar-light-960dp-EXPENSES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "dfffe85993168697a753acaba1a4f05b757951dca0e0bc2a0020e9c595cc8287"
+    },
+    "shell-ar-light-960dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "4d59ef67245a866e2f958ebc28b9a5f1d9e72e167e2752b67a0388ee32404f92"
+    },
+    "shell-ar-light-960dp-HOME.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "87ea0e36c8879f560228e36117d0ce53bb6e5961c5dbc3afac4f7135e89dbf6b"
+    },
+    "shell-ar-light-960dp-INVOICES_HISTORY.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "803d53391b00af0d1f5dc878317ff2c2a106b7743532b0d3dc8f5f224980567b"
+    },
+    "shell-ar-light-960dp-INVOICE_REVIEW.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f3d82fd66c06b9d9129e83b88d9d26e96d7bf826604b4533f0f9bec05e12dee6"
+    },
+    "shell-ar-light-960dp-NEW_SALE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "e49dd9829bc976d4134fb2bda3c15935b083384a45c5d12603c61fb72a0cf043"
+    },
+    "shell-ar-light-960dp-PEOPLE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "d05596943f0f22ce6d8e15de4cdc986e3087e8e75131f91d5d3655a5aaf6f750"
+    },
+    "shell-ar-light-960dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "d04e580eaec39ff86a8e98458295df8a6f73dec1e7e5f5dc4eb001d1aa2945a3"
+    },
+    "shell-ar-light-960dp-PRODUCT_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "b6ae169172c7a8e4c88fc690064c01a5aa08af22466080803c87f116f1925f90"
+    },
+    "shell-ar-light-960dp-PURCHASES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "9d58e37ec8012ea5c8924e93a0182e31718f1bb4111eb916a78f90bf077e6d74"
+    },
+    "shell-ar-light-960dp-RECEIPT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "c07780cd21b99b7ce84c653dcd3c120bb1f9aa431834a8be5b420341f0146fb3"
+    },
+    "shell-ar-light-960dp-SUPPLIERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "3777e6c9bc204653583297a7232dbcfd7f5d409ec8c3f6a60f8246002cbf3f39"
+    },
+    "shell-ar-light-960dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f05b81892164c40b4333e901dbfa4fca40361a32c7896d5f55d6d476f9078a2e"
+    },
+    "shell-ar-light-960dp-USER_PROFILE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "ce3b227b99d92bfc07522ed00b391658b6efd361ad090d1976cf2a8586c3de3f"
+    },
+    "shell-en-dark-320dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "f6e8a706b7d621e17761176aa007922abda5498a8e241a92aecdfba9c504f5fa"
+    },
+    "shell-en-dark-320dp-CASH_PAYMENT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "7364027b3223935f1523c02c122eef2edbcd79dcbf400c3a0320d5770a5cfc26"
+    },
+    "shell-en-dark-320dp-CUSTOMERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "a98148335db3f59f06fe7c66ef6c9155a142b47c1180cb207a9277e190dc3b7d"
+    },
+    "shell-en-dark-320dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "c9d76da23d318f013c3336d2144a8a81f807e699df0d1363afbbc58cedbfaed3"
+    },
+    "shell-en-dark-320dp-EXPENSES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e356d134f1ef40ea28970cdc7d8c1251370ad7c87a4343f69a23b263e95972d8"
+    },
+    "shell-en-dark-320dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "a25791484a05093b3968283c6fa01b121c64c8d7e86a8c0d3eb0264aed97c25f"
+    },
+    "shell-en-dark-320dp-HOME.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "0b73d0dda0d34bab40bf1dbd86f655bd3b92d403de29f30162762a426a847e1c"
+    },
+    "shell-en-dark-320dp-INVOICES_HISTORY.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "9e7cdf8873622626523717fd22794872ddd10301f5a5c5a4cf6dbd2bd4b16589"
+    },
+    "shell-en-dark-320dp-INVOICE_REVIEW.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "79ada17a334f1d1b9d48c953d9b5f7444da4603a6a16f71124010cd793daed18"
+    },
+    "shell-en-dark-320dp-NEW_SALE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "68d3ae64ff0a141920f26429b54706e2650f9aab9f8308e8aed8b996d5c2670e"
+    },
+    "shell-en-dark-320dp-PEOPLE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "58f339ddd27098e313e07cba96c6faef51861b9c796b23a11c1d5d9927fc46eb"
+    },
+    "shell-en-dark-320dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "f6ddec8cdea6b5690e5d1095f3217a63135bc44f35ca93bd21bd45d97fe245ad"
+    },
+    "shell-en-dark-320dp-PRODUCT_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "3435fec699c7ef1260844028ea910b1cc77c043b7e42a82e84feb819f583b11a"
+    },
+    "shell-en-dark-320dp-PURCHASES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "6722332e7169575df999686c85aa625341d8b0ee8b783b82b57017241819a391"
+    },
+    "shell-en-dark-320dp-RECEIPT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "a7102727901280eb4e4714490582d225c5576a516328214352ab97e8a2f7ac36"
+    },
+    "shell-en-dark-320dp-SUPPLIERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "956334bdfc5e578de2ffe9c5686fd8d0960e2d94a539204f11c20b5fe073e1f3"
+    },
+    "shell-en-dark-320dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "2ee04d5632df3f5ccd249751ca7af6e015a803fdfd67f840eff4005af9d9d84d"
+    },
+    "shell-en-dark-320dp-USER_PROFILE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e776f94baf91b5e72a7cbaadc99c37915e8b0026b1db77b665b863e059f54eed"
+    },
+    "shell-en-dark-390dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "df2cf8fc7fd0b77a980f83ecd389968523dd5f38d4b1ba9736d7261d6f16e2d6"
+    },
+    "shell-en-dark-390dp-CASH_PAYMENT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "228fcf2e9db023bc73e58be5c08ba5dce78914d4780a8be6a12de68325c15fd8"
+    },
+    "shell-en-dark-390dp-CUSTOMERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "605a76f9575468b4443735178ca3f7e908f5cde205bddd1f38d9ea38992f1397"
+    },
+    "shell-en-dark-390dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "fb4a8163fac7c13203bc9866b56b58b93cf2c6a651c31ac36761cab0c36518a1"
+    },
+    "shell-en-dark-390dp-EXPENSES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d5137552aec84422706de4db5dd819307472fb2483d8735f2f0a84d9f8b5e287"
+    },
+    "shell-en-dark-390dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "494579104522af3bf3cc27a3658cfb1cb817ad7943dedb6b6744bcbf14bde96b"
+    },
+    "shell-en-dark-390dp-HOME.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "4c13404f609cacf5ac9809a7cb45b94449ed50cbf909a33ba6adab19b9fd1f81"
+    },
+    "shell-en-dark-390dp-INVOICES_HISTORY.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "58d6136598acc9f646d6b04b9f33be936e05e4652ee37253825f096bfe86e79d"
+    },
+    "shell-en-dark-390dp-INVOICE_REVIEW.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d3758151d460babc3115623bcf3d5d12e58cda93bc58be791f2d16b29999516f"
+    },
+    "shell-en-dark-390dp-NEW_SALE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "8b3ea7d8b177471453cb84c37c254ae81698fc5172f3e299d0046e422dd2798d"
+    },
+    "shell-en-dark-390dp-PEOPLE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "91d7120e07283ee7fd2d02ae8aec1bfe843b9869b5048bfbe93bedee644a9daf"
+    },
+    "shell-en-dark-390dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "b499279d8314e84554e01d03070d53c1a3999712f92d06deb680c051eeabcc38"
+    },
+    "shell-en-dark-390dp-PRODUCT_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "21252e36409f69d3398b09c8185c34d415f8735c9ad049ef7e193aa2203cdbcc"
+    },
+    "shell-en-dark-390dp-PURCHASES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "03bc5cb55c2adaf78f47dfb5ff10a5609940bf5d9e298f9231be16ca7c0b53bf"
+    },
+    "shell-en-dark-390dp-RECEIPT-expanded.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "ab4c93a47c7b8998817a1f4419fd9d95a31c8a314f76f39ba80393154d5589f8"
+    },
+    "shell-en-dark-390dp-RECEIPT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "752def14157ce220fca8395955a3df049a65a5d0147700e610f8a704af34ecb8"
+    },
+    "shell-en-dark-390dp-SUPPLIERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "5e1df6be843a4fe5911205062eb4285c26cb95b8d2baf9ad0a3ad53b195a02b0"
+    },
+    "shell-en-dark-390dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "7c2221ec193ec17a7429edc75a4403b5265c0ebe6474a3ae68c443a0bf9a1021"
+    },
+    "shell-en-dark-390dp-USER_PROFILE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "78016f507f751f60f7156969d36aaf774fd5d4c0e45eee583487d2d80dec7dd9"
+    },
+    "shell-en-dark-960dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "da8ea73a7c9c4403424d7e2cb8ab7a2f65071ddb593119c25bde603e58577934"
+    },
+    "shell-en-dark-960dp-CASH_PAYMENT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "60af2fa1f22704faa9887533413fde44a1391fc7db6ad35a19de2e254230a68b"
+    },
+    "shell-en-dark-960dp-CUSTOMERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "7eeb3ad49b61bb55821c2d43af68b3d1d6d21ff3a1b55c1711ce957530ff7b6e"
+    },
+    "shell-en-dark-960dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f0d155bfb7e4a2db581dda19615e339a6d0dc9291f066241dbc826a5fae00e48"
+    },
+    "shell-en-dark-960dp-EXPENSES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "4e0ed2f42fc3694e96445324e46114fa6dd483d630ed74987b040a88682f90d5"
+    },
+    "shell-en-dark-960dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "fa05af7d945c125251d3d0af9c3dff914840c30b436b16266bd31a3866e68be6"
+    },
+    "shell-en-dark-960dp-HOME.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "4e4054a5c48becb95a19dd9aa536e76aaa5ed5f672ac8b739da2e3324e6623be"
+    },
+    "shell-en-dark-960dp-INVOICES_HISTORY.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "06172bfd366f6394f4d8ac9c7ded6314c3ab6e22907dc9d678594412f10ae0d2"
+    },
+    "shell-en-dark-960dp-INVOICE_REVIEW.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "09d76430cc3cd4f939931e6383ad0ae495dd824745f6ab9382370ad36baea09c"
+    },
+    "shell-en-dark-960dp-NEW_SALE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "1ae909f0a0a5d52349aecd486d6dd714586609dfb3442f0a6d11dbc62712a617"
+    },
+    "shell-en-dark-960dp-PEOPLE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "7041c54617923f9b7eb3c60caf39900a20e1abe4ee8fa9da5b133893c7069510"
+    },
+    "shell-en-dark-960dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "49b97113ce8e033a88077b8705c4ef50306ea876332d5b022e5e0ae4083d9448"
+    },
+    "shell-en-dark-960dp-PRODUCT_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "33d648d57405d623ad5adbc202542701e93354cbf568f949e838bef9bc470e44"
+    },
+    "shell-en-dark-960dp-PURCHASES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "9427535c1ffe3a0097d66ed1d40a18ca74f34ddc07ccd9461337bfe35376670d"
+    },
+    "shell-en-dark-960dp-RECEIPT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "564809b49942a212a68db03d69ca8dafd03fac6b24d57f64ca8cb265dd6da785"
+    },
+    "shell-en-dark-960dp-SUPPLIERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "b87cb3db883a91625cf952dc91b6a15ae66fba4bbd6464fcd6a551d3af652ba6"
+    },
+    "shell-en-dark-960dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "40286b45a9cd8040ad3690d99e07686fbdc59cf3f173428a1b02a9ba36bcc118"
+    },
+    "shell-en-dark-960dp-USER_PROFILE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "b3a6daeb59ccac6051e69cc63032765e9109e3f715875cb935e153e58b1cf0b6"
+    },
+    "shell-en-light-320dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e1fc01ef200f6f607840b5ce6b1ba8123967203b82b20987bc13af16fb2976b2"
+    },
+    "shell-en-light-320dp-CASH_PAYMENT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "a1239e99468e1627009b50adf0a39b39e795b616397da9f7b1ec999e10da5e01"
+    },
+    "shell-en-light-320dp-CUSTOMERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "2ed7aaa883c98262a9b08108c654f396ca5e11fc3e266641d43273e38bb01f3f"
+    },
+    "shell-en-light-320dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "80282662d6197c0f2cda2963c4f6e9c96f7fe6514f23b86b4535bc7dcb3d578e"
+    },
+    "shell-en-light-320dp-EXPENSES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "5d10c5ffab8e2fc8326c172be6176765323c2b07736caf970d5bd2ad0e7f453e"
+    },
+    "shell-en-light-320dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "bd5563a372738ef71440b171ad6e56846d738cd39082837e023681dcddec764d"
+    },
+    "shell-en-light-320dp-HOME.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "2afe6b60891855d392deb5bc7e970eebcc6f11e87b49b65ab03427ea79b1865c"
+    },
+    "shell-en-light-320dp-INVOICES_HISTORY.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "89e7a2c1408726ac98b8aaf7d81affd1c7799e06722c656b3676f2aa2f920b83"
+    },
+    "shell-en-light-320dp-INVOICE_REVIEW.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "09c9162f9fd061cf7b0ff99798c1ae77dfbf08d9552bc4a9a28862e96cfaf90a"
+    },
+    "shell-en-light-320dp-NEW_SALE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "657472d386976869183f6705edb00f76d02744c42fdffb7399cc3ecd45829a33"
+    },
+    "shell-en-light-320dp-PEOPLE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "9dd35f8ccdfdd4420153df17beb6d8424aa7bc4a785f776d31f4a1474df5b347"
+    },
+    "shell-en-light-320dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "22c69fc2f1b74cf4afd22fccda4b2794c7625358cd02814320051bfe35717cd4"
+    },
+    "shell-en-light-320dp-PRODUCT_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b6e0eba7788e2d5f95df5779c35041e56b82fcebb5ad6a0e915758f90d32b4d3"
+    },
+    "shell-en-light-320dp-PURCHASES.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b27d188515bc6f33a596f9d32d38cc783e78abf4c619bc84f50fd3a4ba61938a"
+    },
+    "shell-en-light-320dp-RECEIPT.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "82c1fae516eb63199cbf5f5ac2a717d26b1bed9758f22390b9dbda44c8fe4adf"
+    },
+    "shell-en-light-320dp-SUPPLIERS.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "6129373633d15749184022a52e9971611f3892c6e7d2790e4cbb60b2c75c2ef8"
+    },
+    "shell-en-light-320dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "fb92bf3c16ba19e8d6e21b7947f54e3c2737a52386a891d4b0616af2f62ca96c"
+    },
+    "shell-en-light-320dp-USER_PROFILE.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "db61289286d1c038a34128ee623a1d2bb93824f5b6b1de7a73c3fcf8c6cc31dc"
+    },
+    "shell-en-light-390dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "50d5c8faded493bed219119e196b5c8ad2066286c1338489cbe724fd55ab0576"
+    },
+    "shell-en-light-390dp-CASH_PAYMENT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "db31a921d3cc43ec282f5ae7bcf256b2e056f6710058b469553ecec4e9ce25fb"
+    },
+    "shell-en-light-390dp-CUSTOMERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "1e69cdd0240de4a544c99f6d9ffe4b925052d83d3d8b31c480a8aa341cd98c2e"
+    },
+    "shell-en-light-390dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "56955482d52d4e6d1e6c49716a0e0d0ca39bf31b9c842a53353284c30bc903af"
+    },
+    "shell-en-light-390dp-EXPENSES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "7ac61bede34dce06941905344e07f1db526d96927a76dc438cc51253c73cab8b"
+    },
+    "shell-en-light-390dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "7b17dd42ec223f026ea71edb4e6de328ff4c57e6ea44fa5abebf035ef1fb3451"
+    },
+    "shell-en-light-390dp-HOME.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "a893a6748d33cff6f82fc473a1ca6cfb03ff25920e24191f1a5744158080ba56"
+    },
+    "shell-en-light-390dp-INVOICES_HISTORY.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "0eb16f46f4742b3e1c0e73de17568dbd972e311e07721bc15f8f205e9f7f3205"
+    },
+    "shell-en-light-390dp-INVOICE_REVIEW.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "cf28a59b0af6ac12d3dbe442cdba9c9c6236966945d6951714e845014494af8e"
+    },
+    "shell-en-light-390dp-NEW_SALE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "11d85969c782c9fbbf8692c38480607113b9c17ced01336e394e85f6ef1cab37"
+    },
+    "shell-en-light-390dp-PEOPLE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "138d24f599b76657b1b79f705dfe216c434aac57bd24181715c607b2316c8f87"
+    },
+    "shell-en-light-390dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "c1007259926e3a56c7b60b33828fb59b80896682d83b411d6d5743ca138f28d3"
+    },
+    "shell-en-light-390dp-PRODUCT_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "af731beace7da4c5b49e250b97f803cfbe81876217eade4f6d007c0780e36c87"
+    },
+    "shell-en-light-390dp-PURCHASES.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "4bba912ba7c8a4a307ba44ed1ef9a559c324489facc1336ae71c77d6f6e27d4a"
+    },
+    "shell-en-light-390dp-RECEIPT-expanded.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "d143a94f4ba806ea720f0d3224117c649648f5bf31c3ca36ded9602c4a484b4d"
+    },
+    "shell-en-light-390dp-RECEIPT.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "29cb6f73df33767d907f8acc410922edf768cde373a14c73d172414564f02af8"
+    },
+    "shell-en-light-390dp-SUPPLIERS.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "9d8769008f5309b623e52261ac0b116290752459e39fd8f04644cc182ce0f9e8"
+    },
+    "shell-en-light-390dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "ba7507dc784a4c62d5ac94b9987b668dc1bc7c34d44e8b428facbc7ec267beae"
+    },
+    "shell-en-light-390dp-USER_PROFILE.png": {
+      "px": [
+        390,
+        844
+      ],
+      "sha256": "213973fab037022d900e3732678e0d4a2edb40b5c1cffbd09fe826c4fdbb4108"
+    },
+    "shell-en-light-960dp-BUSINESS_SETTINGS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f0c0b594f88815a05db3554336e4e703b86c031890f3c659636543b683940430"
+    },
+    "shell-en-light-960dp-CASH_PAYMENT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "f2246ed7e0922adb31e082068baedcdeb010a3d26ed2ed9fcbbfd6dc732a0827"
+    },
+    "shell-en-light-960dp-CUSTOMERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "6f8929128cefc841072c664dc15d375ef13f3445683f6257bf7e6c11e571689f"
+    },
+    "shell-en-light-960dp-CUSTOMER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "e81d0f470ff6ae6b12c2edb46875433de001e73c36de2d846d4e1f5b5dde4685"
+    },
+    "shell-en-light-960dp-EXPENSES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "532e943472e476370947d71af8ebea8dac7085600c55572338987ba8cfc242fe"
+    },
+    "shell-en-light-960dp-FINANCIAL_REPORTS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "3f0aca802f201430fb30ad3ef8f7cf014a2fcb4b514a2f3ba0f68eeb89b58317"
+    },
+    "shell-en-light-960dp-HOME.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "756b1445262b4e1d19cecc18295eccf6a29647f73a03cea66cd9abb5d80777f3"
+    },
+    "shell-en-light-960dp-INVOICES_HISTORY.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "aa44057e017e46cc17a80035c3764bbe5a00e443cec3152dc7b8537446fe3482"
+    },
+    "shell-en-light-960dp-INVOICE_REVIEW.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "03d790d9fa4fb5fcd1e02aa865acc1e7d3b43704c268688fb749f6f33d64c2a0"
+    },
+    "shell-en-light-960dp-NEW_SALE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "41cd7e881a6505003fc7838059e9b8aaccf84e77061faef1771b73ff08a078f5"
+    },
+    "shell-en-light-960dp-PEOPLE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "96bf52409b72aaa78af3e1dcccef8011c25d0c948fa5b963528d29a2a5ac2be9"
+    },
+    "shell-en-light-960dp-PRODUCTS_CATALOG.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "8a7bb04111e962f85db3f892c8214c5c132f9d31b92b7689e2cbee79f7108d43"
+    },
+    "shell-en-light-960dp-PRODUCT_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "6e15613a629f5f68a31bb9508450961441db9e354c0e618687719f48daa6e86b"
+    },
+    "shell-en-light-960dp-PURCHASES.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "a8f3bc3892881a71a28955bdc1771f119f7b01c411a1f9d931e2b7cfd032114a"
+    },
+    "shell-en-light-960dp-RECEIPT.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "c5849f87a3398c98dab28efcad9c31a5d7bcfc19bc7f092dd821c4afeb3cdca4"
+    },
+    "shell-en-light-960dp-SUPPLIERS.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "08f882708cc05e50a961256209c7bc1baa3ee529771fbff132d4d76779be4bd3"
+    },
+    "shell-en-light-960dp-SUPPLIER_DETAIL.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "c56bde38019c071703f18b0578add13e554b5b371165aea266a049aed59fae30"
+    },
+    "shell-en-light-960dp-USER_PROFILE.png": {
+      "px": [
+        960,
+        600
+      ],
+      "sha256": "85b4ed7a5c44807b39e3db15364c7b9c8797104e5c143e00a0566a7a6e81f63d"
+    },
+    "statement-ar-dark-320dp-100.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "1142eb8b534899c13bf0860f9345444de9fa26acbb3017b55dc297fdf293428a"
+    },
+    "statement-ar-dark-320dp-150.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "de927050bc754b949e573ac524d62dbd63b5822a413bf0bcd693f9de9e397a0d"
+    },
+    "statement-ar-dark-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "f3428392c00e56a9fb89e7215b154b93f747ea3e928ea89524789f0835a36afd"
+    },
+    "statement-ar-light-320dp-100.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "cf2a7b26c6914320b255477caa489f47bf1e915133d268e14ddb7ba725960ff9"
+    },
+    "statement-ar-light-320dp-150.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "3aec15f23dbdedfbb0922661ba9b613bac8d85d0a1b8614883631c95e6f757b7"
+    },
+    "statement-ar-light-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "e2266a12e2bc88ac932502cb2ec0a668406bba7e7a5438164ce6ff04a7bd9213"
+    },
+    "statement-en-dark-320dp-100.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "b44ed0fef16972a6765a72becf359148ece285326d82a65b5662632097efa986"
+    },
+    "statement-en-dark-320dp-150.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "f1807e56009dff40bcbbb166fa5d7843bae0266fa1f4c05f4b59ea2eaf620490"
+    },
+    "statement-en-dark-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "ee7fbfd5505194bf5038b99b76474a62d8a27bac5e2fc4cc2f11d8beb67ce120"
+    },
+    "statement-en-light-320dp-100.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "8303e8c184dadf8710aa9a37f35360bc43542b936c63e47422de23e8dc9cf5dd"
+    },
+    "statement-en-light-320dp-150.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "06b1dd2a6fde5a34b38a544fb6c3edb97e85c02bff7a83b9013f46843eea37f9"
+    },
+    "statement-en-light-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "08fff13fe8548c0d12f0602c18d9286177190549b61642c21905eb02cb173a19"
+    },
+    "supplier-ar-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "d237ce366b10d82d8fc99afe613b183d048d3abc8d1a4799ddd28e229e25889b"
+    },
+    "supplier-en-320dp-200.png": {
+      "px": [
+        320,
+        720
+      ],
+      "sha256": "428fcdedf0871e1ea236127816bde81830d470bb868973199821becfa039a8b7"
+    },
+    "tools-ar-320dp-open.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "b8733b07a8e8ff8d5cf3329ae08658aa03e8c6a2a30a5d68f44117970a2b1f60"
+    },
+    "tools-ar-320dp-results.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "de49879709ad036bfd75982a788da7e66810901ba8860c1d671490c3a052b892"
+    },
+    "tools-en-320dp-open.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "cf5a70604da39f037984c520d203efebda16750bf9f6a968a0c587f8e29ef5dc"
+    },
+    "tools-en-320dp-results.png": {
+      "px": [
+        320,
+        470
+      ],
+      "sha256": "20279283ec844bbde355d3eba3af63c9247e93450564395793fa371f8a462c89"
+    }
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "key": "fields__en__320x720",
+  "lang": "en",
+  "dir": "ltr",
+  "forced": false,
+  "overflow": 0,
+  "fields": [
+    {
+      "index": 0,
+      "tag": "INPUT",
+      "box": [
+        27.188,
+        317.344,
+        265.625,
+        48
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(17, 37, 67)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    },
+    {
+      "index": 1,
+      "tag": "LABEL",
+      "box": [
+        27.188,
+        411.656,
+        265.625,
+        53.75
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(17, 37, 67)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    },
+    {
+      "index": 2,
+      "tag": "INPUT",
+      "box": [
+        39.188,
+        417.406,
+        208.422,
+        48
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(17, 37, 67)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "18.4px",
+      "radius": "0px",
+      "problems": []
+    },
+    {
+      "index": 3,
+      "tag": "SELECT",
+      "box": [
+        27.188,
+        511.719,
+        265.625,
+        48
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(17, 37, 67)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    },
+    {
+      "index": 4,
+      "tag": "TEXTAREA",
+      "box": [
+        27.188,
+        606.031,
+        265.625,
+        80
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(228, 237, 248)",
+      "color": "rgb(17, 37, 67)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    },
+    {
+      "index": 5,
+      "tag": "LABEL",
+      "box": [
+        27.188,
+        732.344,
+        265.625,
+        53.75
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(255, 224, 227)",
+      "color": "rgb(161, 37, 50)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    },
+    {
+      "index": 6,
+      "tag": "INPUT",
+      "box": [
+        39.188,
+        738.094,
+        208.422,
+        48
+      ],
+      "focus": false,
+      "invalid": true,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(161, 37, 50)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "18.4px",
+      "radius": "0px",
+      "problems": []
+    },
+    {
+      "index": 7,
+      "tag": "INPUT",
+      "box": [
+        27.188,
+        862.969,
+        265.625,
+        48
+      ],
+      "focus": false,
+      "invalid": false,
+      "background": "rgb(238, 241, 246)",
+      "color": "rgb(82, 103, 129)",
+      "font": "\"IBM Plex Sans Arabic\", Tahoma, Arial, sans-serif",
+      "fontSize": "16px",
+      "radius": "12px",
+      "problems": []
+    }
+  ],
+  "parts": {
+    "aside": [],
+    "header": [
+      {
+        "box": [
+          0,
+          0,
+          320,
+          66.875
+        ],
+        "fill": "rgb(16, 36, 64)",
+        "ink": "rgb(255, 255, 255)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "10.88px 11.2px",
+        "gap": "5.6px"
+      }
+    ],
+    "main": [
+      {
+        "box": [
+          0,
+          66.875,
+          320,
+          2913.203
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "19.2px 11.2px 104px",
+        "gap": "12.16px"
+      }
+    ],
+    "h1": [
+      {
+        "box": [
+          11.188,
+          86.063,
+          209.031,
+          34.219
+        ],
+        "fill": "rgba(0, 0, 0, 0)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "24.8px",
+          "700",
+          "34.224px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      }
+    ],
+    ".nav.current": [],
+    ".stats": [],
+    ".hero": [],
+    ".blue": [],
+    ".sand": [],
+    ".panel": [
+      {
+        "box": [
+          11.188,
+          221.141,
+          297.625,
+          708.703
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "box": [
+          11.188,
+          942,
+          297.625,
+          799.516
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "0px",
+        "gap": "normal"
+      },
+      {
+        "box": [
+          11.188,
+          1753.672,
+          297.625,
+          344.844
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "18.88px 16px",
+        "gap": "16px"
+      },
+      {
+        "box": [
+          11.188,
+          2114.516,
+          297.625,
+          411.172
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "18.88px 16px",
+        "gap": "16px"
+      },
+      {
+        "box": [
+          11.188,
+          2537.844,
+          297.625,
+          338.234
+        ],
+        "fill": "rgb(255, 255, 255)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "16px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "18.88px 16px",
+        "gap": "16px"
+      }
+    ],
+    ".tr": [],
+    ".chip": [
+      {
+        "box": [
+          27.188,
+          1950.25,
+          72.688,
+          29.344
+        ],
+        "fill": "rgb(210, 243, 229)",
+        "ink": "rgb(7, 94, 67)",
+        "radius": "19.2px",
+        "type": [
+          "14px",
+          "600",
+          "20.72px"
+        ],
+        "padding": "4.32px 10.88px",
+        "gap": "5.6px"
+      },
+      {
+        "box": [
+          109.781,
+          1950.25,
+          103.016,
+          29.344
+        ],
+        "fill": "rgb(255, 235, 197)",
+        "ink": "rgb(119, 66, 0)",
+        "radius": "19.2px",
+        "type": [
+          "14px",
+          "600",
+          "20.72px"
+        ],
+        "padding": "4.32px 10.88px",
+        "gap": "5.6px"
+      },
+      {
+        "box": [
+          27.188,
+          1989.5,
+          90.203,
+          29.344
+        ],
+        "fill": "rgb(234, 229, 251)",
+        "ink": "rgb(85, 53, 137)",
+        "radius": "19.2px",
+        "type": [
+          "14px",
+          "600",
+          "20.72px"
+        ],
+        "padding": "4.32px 10.88px",
+        "gap": "5.6px"
+      }
+    ],
+    ".editor": [],
+    ".identity": [],
+    ".line": [],
+    ".stepper": [],
+    ".summary .total": [],
+    ".balanceLine": [],
+    ".stickyPay": [],
+    ".dock": [
+      {
+        "box": [
+          0,
+          646.297,
+          320,
+          73.703
+        ],
+        "fill": "rgb(16, 36, 64)",
+        "ink": "rgb(17, 37, 67)",
+        "radius": "0px",
+        "type": [
+          "16px",
+          "400",
+          "24.8px"
+        ],
+        "padding": "6.72px 4px 7.2px",
+        "gap": "1.6px"
+      }
+    ],
+    "dialog[open]": [],
+    "dialog[open] .foot": [],
+    "[data-ij-part]": []
+  },
+  "errors": []
+}

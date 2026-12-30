@@ -1,0 +1,5419 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only — J03, J29, W024-W027 dashboard, report hub, reports and CSV export",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "narrow": {
+    "width": 320,
+    "height": 720
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "authFixturesApplied": true,
+  "safety": "Synthetic disposable ReleaseUi data only. Only sanitized assertions and main/dialog regions exported.",
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "Owner insights workflow",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Sales clerk restricted workflow",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "No-reports member denial",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "J03-dashboard-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-owner__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-lastmonth__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-lastmonth__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "W024-dashboard-error__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "dialog",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "W024-dashboard-error__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "dialog",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__ar__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-empty__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-empty__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J29-sales-summary__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-summary__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-usd__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-usd__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-money-balances__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-money-balances__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-by-product-owner__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-clerk__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-clerk__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "W025-hub-clerk__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J29-by-product-clerk__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-by-product-clerk__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-restricted__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-restricted__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W025-hub-restricted__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        }
+      },
+      "J03": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Fixture provides negative cash and positive bank balances",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard current balances show exact signed amounts and today as-of date",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Current balances heading is truthful",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month includes prior-month synthetic sale",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Current balances remain unchanged across period switch",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Reversed range flagged aria-invalid",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Applied custom date visible",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Custom single-day sales shows 279.00 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk sees permitted sales metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see purchases metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see money balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see invoice create buttons",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Restricted dashboard notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "No metrics rendered for restricted user",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J03-dashboard-owner__ar__1363x936.png",
+          "J03-dashboard-owner__ar__390x844.png",
+          "J03-dashboard-owner__ar__320x720.png",
+          "J03-dashboard-lastmonth__ar__1363x936.png",
+          "J03-dashboard-lastmonth__ar__390x844.png",
+          "W024-dashboard-error__ar__1363x936.png",
+          "W024-dashboard-error__ar__390x844.png",
+          "J03-dashboard-clerk__ar__1363x936.png",
+          "J03-dashboard-clerk__ar__390x844.png",
+          "J03-dashboard-restricted__ar__1363x936.png",
+          "J03-dashboard-restricted__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "J29": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown returns matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__ar__1363x936.png",
+          "J29-sales-summary__ar__390x844.png",
+          "J29-sales-usd__ar__1363x936.png",
+          "J29-sales-usd__ar__390x844.png",
+          "J29-money-balances__ar__1363x936.png",
+          "J29-money-balances__ar__390x844.png",
+          "J29-by-product-owner__ar__1363x936.png",
+          "J29-by-product-clerk__ar__1363x936.png",
+          "J29-by-product-clerk__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W024": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Fixture provides negative cash and positive bank balances",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard current balances show exact signed amounts and today as-of date",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Current balances heading is truthful",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month includes prior-month synthetic sale",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Current balances remain unchanged across period switch",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Reversed range flagged aria-invalid",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Applied custom date visible",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Custom single-day sales shows 279.00 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk sees permitted sales metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see purchases metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see money balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see invoice create buttons",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Restricted dashboard notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "No metrics rendered for restricted user",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "J03-dashboard-owner__ar__1363x936.png",
+          "J03-dashboard-owner__ar__390x844.png",
+          "J03-dashboard-owner__ar__320x720.png",
+          "J03-dashboard-lastmonth__ar__1363x936.png",
+          "J03-dashboard-lastmonth__ar__390x844.png",
+          "W024-dashboard-error__ar__1363x936.png",
+          "W024-dashboard-error__ar__390x844.png",
+          "J03-dashboard-clerk__ar__1363x936.png",
+          "J03-dashboard-clerk__ar__390x844.png",
+          "J03-dashboard-restricted__ar__1363x936.png",
+          "J03-dashboard-restricted__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W025": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Report hub displays carried period date",
+            "ok": true
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Report hub distinguishes cutoff and current basis",
+            "ok": true
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Owner sees full report directory",
+            "ok": true,
+            "count": 69
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Search narrows visible reports",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Impossible query shows empty state",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Reset restores focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Group select isolates sales reports",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Local filtering restores the complete list with no pending load or server trip",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Directory back link retains dates",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Back restores exact report and directory scroll position",
+            "ok": true,
+            "hubTop": 0,
+            "returned": 0
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "A later report requires actual scrolling on a phone",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Back restores a later tile and nonzero scroll on mobile",
+            "ok": true,
+            "top": 4438,
+            "restored": 4438
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Invalid hub dates show range validation alert",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Invalid hub dates expose default-dates recovery link",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk sees sales.summary",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk sees sales.by-product",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides purchases.summary",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides profit",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides money.balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides sales.gross-profit",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Restricted hub notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "No report directory controls rendered",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          }
+        ],
+        "screenshots": [
+          "W025-hub-owner__ar__1363x936.png",
+          "W025-hub-owner__ar__390x844.png",
+          "W025-hub-owner__ar__320x720.png",
+          "W025-hub-empty__ar__1363x936.png",
+          "W025-hub-empty__ar__390x844.png",
+          "W025-hub-clerk__ar__1363x936.png",
+          "W025-hub-restricted__ar__1363x936.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W026": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range shows no-records state",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range CSV returns header-only BOM file",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Invalid range hides export link",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "No-reports member denied report and CSV endpoints",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "No-reports member denied report and CSV endpoints",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__ar__1363x936.png",
+          "J29-sales-summary__ar__390x844.png",
+          "J29-sales-usd__ar__1363x936.png",
+          "J29-sales-usd__ar__390x844.png",
+          "J29-money-balances__ar__1363x936.png",
+          "J29-money-balances__ar__390x844.png",
+          "J29-by-product-owner__ar__1363x936.png",
+          "J29-by-product-clerk__ar__1363x936.png",
+          "J29-by-product-clerk__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W027": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown returns matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range shows no-records state",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range CSV returns header-only BOM file",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Invalid range hides export link",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__ar__1363x936.png",
+          "J29-sales-summary__ar__390x844.png",
+          "J29-sales-usd__ar__1363x936.png",
+          "J29-sales-usd__ar__390x844.png",
+          "J29-money-balances__ar__1363x936.png",
+          "J29-money-balances__ar__390x844.png",
+          "J29-by-product-owner__ar__1363x936.png",
+          "J29-by-product-clerk__ar__1363x936.png",
+          "J29-by-product-clerk__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "Owner insights workflow",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Sales clerk restricted workflow",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "No-reports member denial",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "J03-dashboard-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-owner__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-lastmonth__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-lastmonth__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "W024-dashboard-error__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "dialog",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "W024-dashboard-error__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "dialog",
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-owner__en__320x720.png": {
+          "width": 320,
+          "height": 720,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-empty__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "W025-hub-empty__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J29-sales-summary__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-summary__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-usd__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-sales-usd__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 10,
+          "fieldProblems": 0
+        },
+        "J29-money-balances__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-money-balances__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-by-product-owner__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 12,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-clerk__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-clerk__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 1,
+          "fieldProblems": 0
+        },
+        "W025-hub-clerk__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 4,
+          "fieldProblems": 0
+        },
+        "J29-by-product-clerk__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J29-by-product-clerk__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-restricted__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J03-dashboard-restricted__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "W025-hub-restricted__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        }
+      },
+      "J03": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Fixture provides negative cash and positive bank balances",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard current balances show exact signed amounts and today as-of date",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Current balances heading is truthful",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month includes prior-month synthetic sale",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Current balances remain unchanged across period switch",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Reversed range flagged aria-invalid",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Applied custom date visible",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Custom single-day sales shows 279.00 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk sees permitted sales metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see purchases metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see money balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see invoice create buttons",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Restricted dashboard notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "No metrics rendered for restricted user",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J03-dashboard-owner__en__1363x936.png",
+          "J03-dashboard-owner__en__390x844.png",
+          "J03-dashboard-owner__en__320x720.png",
+          "J03-dashboard-lastmonth__en__1363x936.png",
+          "J03-dashboard-lastmonth__en__390x844.png",
+          "W024-dashboard-error__en__1363x936.png",
+          "W024-dashboard-error__en__390x844.png",
+          "J03-dashboard-clerk__en__1363x936.png",
+          "J03-dashboard-clerk__en__390x844.png",
+          "J03-dashboard-restricted__en__1363x936.png",
+          "J03-dashboard-restricted__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "J29": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown returns matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__en__1363x936.png",
+          "J29-sales-summary__en__390x844.png",
+          "J29-sales-usd__en__1363x936.png",
+          "J29-sales-usd__en__390x844.png",
+          "J29-money-balances__en__1363x936.png",
+          "J29-money-balances__en__390x844.png",
+          "J29-by-product-owner__en__1363x936.png",
+          "J29-by-product-clerk__en__1363x936.png",
+          "J29-by-product-clerk__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W024": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Fixture provides negative cash and positive bank balances",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard MTD purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Dashboard current balances show exact signed amounts and today as-of date",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Current balances heading is truthful",
+            "ok": true
+          },
+          {
+            "stage": "Owner dashboard month-to-date",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month includes prior-month synthetic sale",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month sales matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Last month purchases matches DB net-after-returns",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Current balances remain unchanged across period switch",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard last_month switch separates period from balances",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Reversed range flagged aria-invalid",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Applied custom date visible",
+            "ok": true
+          },
+          {
+            "stage": "Dashboard date picker validation and custom apply",
+            "check": "Custom single-day sales shows 279.00 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk sees permitted sales metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see purchases metric",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see money balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Clerk does not see invoice create buttons",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk dashboard hides purchases, balances and create actions",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Restricted dashboard notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "No metrics rendered for restricted user",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted dashboard notice",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "J03-dashboard-owner__en__1363x936.png",
+          "J03-dashboard-owner__en__390x844.png",
+          "J03-dashboard-owner__en__320x720.png",
+          "J03-dashboard-lastmonth__en__1363x936.png",
+          "J03-dashboard-lastmonth__en__390x844.png",
+          "W024-dashboard-error__en__1363x936.png",
+          "W024-dashboard-error__en__390x844.png",
+          "J03-dashboard-clerk__en__1363x936.png",
+          "J03-dashboard-clerk__en__390x844.png",
+          "J03-dashboard-restricted__en__1363x936.png",
+          "J03-dashboard-restricted__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W025": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Report hub displays carried period date",
+            "ok": true
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Report hub distinguishes cutoff and current basis",
+            "ok": true
+          },
+          {
+            "stage": "Report hub carries dates and truthful basis",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Owner sees full report directory",
+            "ok": true,
+            "count": 69
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Search narrows visible reports",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Impossible query shows empty state",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Reset restores focus to search input",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Group select isolates sales reports",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Local filtering restores the complete list with no pending load or server trip",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Directory back link retains dates",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Back restores exact report and directory scroll position",
+            "ok": true,
+            "hubTop": 0,
+            "returned": 0
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "A later report requires actual scrolling on a phone",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Back restores a later tile and nonzero scroll on mobile",
+            "ok": true,
+            "top": 4647,
+            "restored": 4647
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Invalid hub dates show range validation alert",
+            "ok": true
+          },
+          {
+            "stage": "Report hub search, empty, group and reset",
+            "check": "Invalid hub dates expose default-dates recovery link",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk sees sales.summary",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk sees sales.by-product",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides purchases.summary",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides profit",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides money.balances",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Clerk hub hides sales.gross-profit",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk report hub hides restricted families",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Restricted hub notice displayed",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "No report directory controls rendered",
+            "ok": true
+          },
+          {
+            "stage": "No-reports member sees restricted report hub",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          }
+        ],
+        "screenshots": [
+          "W025-hub-owner__en__1363x936.png",
+          "W025-hub-owner__en__390x844.png",
+          "W025-hub-owner__en__320x720.png",
+          "W025-hub-empty__en__1363x936.png",
+          "W025-hub-empty__en__390x844.png",
+          "W025-hub-clerk__en__1363x936.png",
+          "W025-hub-restricted__en__1363x936.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W026": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range shows no-records state",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range CSV returns header-only BOM file",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Invalid range hides export link",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "No-reports member denial",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "No-reports member denied report and CSV endpoints",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "No-reports member denied report and CSV endpoints",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__en__1363x936.png",
+          "J29-sales-summary__en__390x844.png",
+          "J29-sales-usd__en__1363x936.png",
+          "J29-sales-usd__en__390x844.png",
+          "J29-money-balances__en__1363x936.png",
+          "J29-money-balances__en__390x844.png",
+          "J29-by-product-owner__en__1363x936.png",
+          "J29-by-product-clerk__en__1363x936.png",
+          "J29-by-product-clerk__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      },
+      "W027": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner insights workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner insights workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Applied scope shows exact range and base currency",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Summary matches DB net-after-returns and returns total",
+            "ok": true,
+            "commercialNet": "760.00",
+            "returns": "80.00"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Rendered row count matches DB event count",
+            "ok": true,
+            "domRows": 6,
+            "dbRows": 6
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Reversed invoice displays negative -110.00 sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Sales return displays negative -80.00 net revenue sign",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "USD invoice shows currency code and base amount",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV row count matches visible and DB event count",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV headers match visible permitted columns (normalizing net_revenue_row label alias)",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "CSV text cells are formula-safe",
+            "ok": true
+          },
+          {
+            "stage": "Sales summary with return, reversal, FX and CSV export",
+            "check": "Every CSV row matches DB exact amount, date, currency and sign",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD filter shows single row",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD row matches base equivalent",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "USD CSV matches the original invoice and DB amounts",
+            "ok": true,
+            "count": 1,
+            "columns": 8,
+            "db": [
+              [
+                "USD",
+                "161000000",
+                "161000000",
+                "0"
+              ]
+            ],
+            "observed": [
+              [
+                "USD",
+                "161.000000",
+                "0.000000",
+                "161.000000",
+                "0.000000"
+              ]
+            ],
+            "currencyFilter": "USD"
+          },
+          {
+            "stage": "Currency filter isolates USD invoice and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown returns matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Report drilldown opens source documents",
+            "check": "Drilldown invoices matches source document",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range shows no-records state",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Empty range CSV returns header-only BOM file",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Pending filter change suppresses stale export and shows apply prompt",
+            "ok": true,
+            "pending": true,
+            "exportVisible": false,
+            "currency": ""
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "Invalid range hides export link",
+            "ok": true
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Empty report state and invalid filter failure paths",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances shows exact signed cash and bank",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV matches DB account count",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Money balances CSV preserves exact negative and positive values",
+            "ok": true
+          },
+          {
+            "stage": "Money balances preserves sign and currency in UI and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product shows revenue, COGS and gross profit",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Owner sales.by-product CSV includes cost/profit/margin columns",
+            "ok": true
+          },
+          {
+            "stage": "Owner sales.by-product exposes cost/profit/margin",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Sales clerk restricted workflow",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sees permitted sales revenue",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk DOM contains no forbidden COGS, profit or margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk markup contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk HTTP/Livewire responses contain no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV content type",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV private no-store",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV nosniff header",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV attachment filename",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "CSV UTF-8 BOM marker",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Click downloads exact CSV for the displayed filters",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk sales.by-product CSV omits 3 restricted columns",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Clerk CSV contains no forbidden cost/profit/margin values",
+            "ok": true
+          },
+          {
+            "stage": "Sales clerk sales.by-product redacts cost/profit/margin in DOM, responses and CSV",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Sales clerk denied restricted reports and exports",
+            "check": "CSV HTTP status",
+            "ok": true,
+            "http": 422
+          }
+        ],
+        "screenshots": [
+          "J29-sales-summary__en__1363x936.png",
+          "J29-sales-summary__en__390x844.png",
+          "J29-sales-usd__en__1363x936.png",
+          "J29-sales-usd__en__390x844.png",
+          "J29-money-balances__en__1363x936.png",
+          "J29-money-balances__en__390x844.png",
+          "J29-by-product-owner__en__1363x936.png",
+          "J29-by-product-clerk__en__1363x936.png",
+          "J29-by-product-clerk__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Disposable ReleaseUi synthetic data with exact DB checks for owner, sales clerk, and no-reports member."
+        ]
+      }
+    }
+  },
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 826,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 0
+  }
+}

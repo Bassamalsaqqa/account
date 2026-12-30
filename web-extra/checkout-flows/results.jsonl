@@ -1,0 +1,309 @@
+{"journey":"J05","lang":"ar","stage":"duplicate product search","status":"PASS","check":"editor language and direction"}
+{"journey":"J05","lang":"ar","stage":"search by SKU and press Enter","status":"PASS","check":"one matching product"}
+{"journey":"J05","lang":"ar","stage":"search by SKU and press Enter","status":"PASS","check":"render and field audit","key":"J05-sku__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"ar","stage":"search by SKU and press Enter","status":"PASS","check":"focus ready for next item"}
+{"journey":"J05","lang":"ar","stage":"search by SKU and press Enter","status":"PASS","check":"first add"}
+{"journey":"J05","lang":"ar","stage":"add by Arabic name","status":"PASS","check":"one matching product"}
+{"journey":"J05","lang":"ar","stage":"add by Arabic name","status":"PASS","check":"render and field audit","key":"J05-arabic-query__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"ar","stage":"add by Arabic name","status":"PASS","check":"focus ready for next item"}
+{"journey":"J05","lang":"ar","stage":"add by Arabic name","status":"PASS","check":"duplicate increments same line","lines":1,"quantities":["2"]}
+{"journey":"J05","lang":"ar","stage":"add by Arabic name","status":"PASS","check":"render and field audit","key":"J05-duplicate__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"ar","stage":"stock visibility after duplicate","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
+{"journey":"J05","lang":"ar","stage":"stock visibility after duplicate","status":"PASS","check":"stock remains visible without opening details"}
+{"journey":"J05","lang":"ar","stage":"stock visibility after duplicate","status":"PASS","check":"render and field audit","key":"J05-stock__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"editor language and direction"}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"scanner transmits exact text"}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"registered leading-zero barcode selects matching piece"}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"scanner transmits exact text"}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"scan twice increments one matching row and keeps focus"}
+{"journey":"J05","lang":"ar","stage":"scan and retry","status":"PASS","check":"render and field audit","key":"J05-scanner__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"existing draft","status":"PASS","check":"editor language and direction"}
+{"journey":"J06","lang":"ar","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J06","lang":"ar","stage":"save unpaid draft once","status":"INFO","check":"one disposable draft retained for both locales"}
+{"journey":"J06","lang":"ar","stage":"save unpaid draft once","status":"PASS","check":"editor language and direction"}
+{"journey":"J06","lang":"ar","stage":"save unpaid draft once","status":"PASS","check":"reopened draft has the saved line"}
+{"journey":"J06","lang":"ar","stage":"save unpaid draft once","status":"PASS","check":"draft presents the current warehouse and unclipped price"}
+{"journey":"J06","lang":"ar","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J06","lang":"ar","stage":"cancel unmatched search","status":"PASS","check":"new name has no match"}
+{"journey":"J06","lang":"ar","stage":"cancel unmatched search","status":"PASS","check":"render and field audit","key":"J06-no-match__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"cancel unmatched search","status":"PASS","check":"search cancel retains focus, selection and lines"}
+{"journey":"J06","lang":"ar","stage":"cancel quick customer creation","status":"PASS","check":"dialog focuses primary name"}
+{"journey":"J06","lang":"ar","stage":"cancel quick customer creation","status":"PASS","check":"render and field audit","key":"J06-quick-party__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"cancel quick customer creation","status":"PASS","check":"modal cancel restores trigger and draft"}
+{"journey":"J06","lang":"ar","stage":"cancel quick customer creation","status":"PASS","check":"J42 Escape restores original scroll on a long invoice","beforeDialog":66,"afterDialog":66}
+{"journey":"J06","lang":"ar","stage":"cancel quick customer creation","status":"PASS","check":"render and field audit","key":"J06-cancelled__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":1,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":2,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":3,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":4,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"ar","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":5,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"ar","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":92,"afterCancel":92}
+{"journey":"J07","lang":"ar","stage":"alternate sale unit","status":"PASS","check":"editor language and direction"}
+{"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
+{"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"16.8","initiallyVisible":true}
+{"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"five pieces per pack","pieces":"84","packs":"16.8"}
+{"journey":"J07","lang":"ar","stage":"piece to pack conversion","status":"PASS","check":"render and field audit","key":"J07-pack-stock__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"type quantity and retain focus through recalculation","status":"PASS","check":"Tab stays on the same row increment button"}
+{"journey":"J07","lang":"ar","stage":"type quantity and retain focus through recalculation","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"render and field audit","key":"J07-pack-plus__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":86,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":95,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"render and field audit","key":"J07-pack-plus__ar__320x720","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":137,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":137,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"ar","stage":"phone unit, price and stepper at 320","status":"PASS","check":"render and field audit","key":"J07-pack-return__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"fractional quantity","status":"PASS","check":"editor language and direction"}
+{"journey":"J07","lang":"ar","stage":"fractional eligibility and exact typed input","status":"PASS","check":"typed digits preserved without rounding","typed":"2.375","quantum":"0.001","eligible":true}
+{"journey":"J07","lang":"ar","stage":"fractional eligibility and exact typed input","status":"PASS","check":"render and field audit","key":"J07-typed-fraction__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"fractional keyboard"}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.376","price":"10.00","extended":"23.76","expected":["2.376","10.00","23.76"]}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":66,"available":93}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-plus__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
+{"journey":"J07","lang":"ar","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-minus__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"ar","stage":"mode transitions","status":"PASS","check":"editor language and direction"}
+{"journey":"J10","lang":"ar","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J10","lang":"ar","stage":"unpaid defaults","status":"PASS","check":"unpaid, no stale fields or invented credit limit"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"automatic full payment follows changed total","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"automatic full payment follows changed total","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"automatic full payment follows changed total","status":"PASS","check":"full amount has no partial balance or change"}
+{"journey":"J10","lang":"ar","stage":"automatic full payment follows changed total","status":"PASS","check":"render and field audit","key":"J10-auto-full__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"partial rejects full amount with linked correction"}
+{"journey":"J10","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"partial balance only","expected":"—"}
+{"journey":"J10","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"render and field audit","key":"J10-partial-limit__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"ar","stage":"enter tender 17.35","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"ar","stage":"enter tender 17.35","status":"PASS","check":"corrected amount clears error"}
+{"journey":"J10","lang":"ar","stage":"enter tender 17.35","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank transfer leaves cash account"}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":67,"available":282}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":150,"available":282}
+{"journey":"J10","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J10-bank-partial__ar__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"ar","stage":"switch to unpaid","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"ar","stage":"switch to unpaid","status":"PASS","check":"unpaid hides receipt controls and balance"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"switch to partial","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"ar","stage":"switch to cash","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to cash","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"enter tender ","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"ar","stage":"switch to full","status":"PASS","check":"render and field audit","key":"J10-restored-full__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"ar","stage":"cash excess","status":"PASS","check":"editor language and direction"}
+{"journey":"J11","lang":"ar","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J11","lang":"ar","stage":"unpaid defaults","status":"PASS","check":"unpaid, no stale fields or invented credit limit"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.25","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.25","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.25"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.25","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.25","status":"PASS","check":"render and field audit","key":"J11-undecided__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"ar","stage":"cash decision change","status":"PASS","check":"localized receipt shows only the amount kept","kept":"50.00"}
+{"journey":"J11","lang":"ar","stage":"cash decision change","status":"PASS","check":"render and field audit","key":"J11-change__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"ar","stage":"cash decision credit","status":"PASS","check":"localized receipt shows only the amount kept","kept":"56.25"}
+{"journey":"J11","lang":"ar","stage":"cash decision credit","status":"PASS","check":"render and field audit","key":"J11-credit__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.26","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.26","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"ar","stage":"enter tender 56.26","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"bank overpayment explains credit without offering cash change"}
+{"journey":"J11","lang":"ar","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J11-bank-credit__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"ar","stage":"switch to cash","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"ar","stage":"switch to cash","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"ar","stage":"switch to cash","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"ar","stage":"switch to cash","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"ar","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"ar","stage":"switch to partial","status":"PASS","check":"partial overpayment gives correction and removes credit"}
+{"journey":"J11","lang":"ar","stage":"switch to partial","status":"PASS","check":"partial balance only","expected":"—"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"ar","stage":"switch to full","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"exact tender clears choices and remaining"}
+{"journey":"J11","lang":"ar","stage":"enter tender 50.00","status":"PASS","check":"render and field audit","key":"J11-exact__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"restricted invoice clerk","status":"PASS","check":"editor language and direction"}
+{"journey":"J06","lang":"ar","stage":"restricted invoice clerk","status":"PASS","check":"no quick customer action without management grant"}
+{"journey":"J06","lang":"ar","stage":"restricted invoice clerk","status":"PASS","check":"render and field audit","key":"J06-clerk__ar__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"ar","stage":"restricted invoice clerk","status":"PASS","check":"direct customer directory denied"}
+{"lang":"ar","journey":"J05","status":"PASS","passed":19,"failed":0,"missing":0}
+{"lang":"ar","journey":"J06","status":"PASS","passed":24,"failed":0,"missing":0}
+{"lang":"ar","journey":"J07","status":"PASS","passed":33,"failed":0,"missing":0}
+{"lang":"ar","journey":"J10","status":"PASS","passed":40,"failed":0,"missing":0}
+{"lang":"ar","journey":"J11","status":"PASS","passed":34,"failed":0,"missing":0}
+{"journey":"J05","lang":"en","stage":"duplicate product search","status":"PASS","check":"editor language and direction"}
+{"journey":"J05","lang":"en","stage":"search by SKU and press Enter","status":"PASS","check":"one matching product"}
+{"journey":"J05","lang":"en","stage":"search by SKU and press Enter","status":"PASS","check":"render and field audit","key":"J05-sku__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"en","stage":"search by SKU and press Enter","status":"PASS","check":"focus ready for next item"}
+{"journey":"J05","lang":"en","stage":"search by SKU and press Enter","status":"PASS","check":"first add"}
+{"journey":"J05","lang":"en","stage":"add by Arabic name","status":"PASS","check":"one matching product"}
+{"journey":"J05","lang":"en","stage":"add by Arabic name","status":"PASS","check":"render and field audit","key":"J05-arabic-query__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"en","stage":"add by Arabic name","status":"PASS","check":"focus ready for next item"}
+{"journey":"J05","lang":"en","stage":"add by Arabic name","status":"PASS","check":"duplicate increments same line","lines":1,"quantities":["2"]}
+{"journey":"J05","lang":"en","stage":"add by Arabic name","status":"PASS","check":"render and field audit","key":"J05-duplicate__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"en","stage":"stock visibility after duplicate","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
+{"journey":"J05","lang":"en","stage":"stock visibility after duplicate","status":"PASS","check":"stock remains visible without opening details"}
+{"journey":"J05","lang":"en","stage":"stock visibility after duplicate","status":"PASS","check":"render and field audit","key":"J05-stock__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"editor language and direction"}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"scanner transmits exact text"}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"registered leading-zero barcode selects matching piece"}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"scanner transmits exact text"}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"scan twice increments one matching row and keeps focus"}
+{"journey":"J05","lang":"en","stage":"scan and retry","status":"PASS","check":"render and field audit","key":"J05-scanner__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"existing draft","status":"PASS","check":"editor language and direction"}
+{"journey":"J06","lang":"en","stage":"existing draft","status":"PASS","check":"reopened draft has the saved line"}
+{"journey":"J06","lang":"en","stage":"existing draft","status":"PASS","check":"draft presents the current warehouse and unclipped price"}
+{"journey":"J06","lang":"en","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J06","lang":"en","stage":"cancel unmatched search","status":"PASS","check":"new name has no match"}
+{"journey":"J06","lang":"en","stage":"cancel unmatched search","status":"PASS","check":"render and field audit","key":"J06-no-match__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"cancel unmatched search","status":"PASS","check":"search cancel retains focus, selection and lines"}
+{"journey":"J06","lang":"en","stage":"cancel quick customer creation","status":"PASS","check":"dialog focuses primary name"}
+{"journey":"J06","lang":"en","stage":"cancel quick customer creation","status":"PASS","check":"render and field audit","key":"J06-quick-party__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"cancel quick customer creation","status":"PASS","check":"modal cancel restores trigger and draft"}
+{"journey":"J06","lang":"en","stage":"cancel quick customer creation","status":"PASS","check":"J42 Escape restores original scroll on a long invoice","beforeDialog":66,"afterDialog":66}
+{"journey":"J06","lang":"en","stage":"cancel quick customer creation","status":"PASS","check":"render and field audit","key":"J06-cancelled__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":1,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":2,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":3,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":4,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"en","stage":"click verified scrim above a real control","status":"PASS","check":"J42 backdrop closes only the upper layer without click-through","attempt":5,"overButton":true,"beforeScrim":0,"outside":0,"pressPrevented":true,"active":"BUTTON","trigger":true,"disabled":false,"dialog":false,"afterScrim":0,"unchanged":true,"stillFocused":true}
+{"journey":"J06","lang":"en","stage":"explicit cancel via dialog footer","status":"PASS","check":"J42 cancel keeps original scroll, caller and draft","beforeCancel":92,"afterCancel":92}
+{"journey":"J07","lang":"en","stage":"alternate sale unit","status":"PASS","check":"editor language and direction"}
+{"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"84","initiallyVisible":true}
+{"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"stock shown in product disclosure","available":"16.8","initiallyVisible":true}
+{"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"five pieces per pack","pieces":"84","packs":"16.8"}
+{"journey":"J07","lang":"en","stage":"piece to pack conversion","status":"PASS","check":"render and field audit","key":"J07-pack-stock__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"type quantity and retain focus through recalculation","status":"PASS","check":"Tab stays on the same row increment button"}
+{"journey":"J07","lang":"en","stage":"type quantity and retain focus through recalculation","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"render and field audit","key":"J07-pack-plus__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":96,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":95,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 390","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"3","price":"19.25","extended":"57.75","expected":["3","19.25","57.75"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"render and field audit","key":"J07-pack-plus__en__320x720","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"phone controls reachable and numeric direction preserved","geometry":[{"width":137,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":48,"height":48,"fits":true,"ltr":true},{"width":44,"height":48,"fits":true,"ltr":true},{"width":137,"height":48,"fits":true,"ltr":true}]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2","price":"19.25","extended":"38.50","expected":["2","19.25","38.50"]}
+{"journey":"J07","lang":"en","stage":"phone unit, price and stepper at 320","status":"PASS","check":"render and field audit","key":"J07-pack-return__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"fractional quantity","status":"PASS","check":"editor language and direction"}
+{"journey":"J07","lang":"en","stage":"fractional eligibility and exact typed input","status":"PASS","check":"typed digits preserved without rounding","typed":"2.375","quantum":"0.001","eligible":true}
+{"journey":"J07","lang":"en","stage":"fractional eligibility and exact typed input","status":"PASS","check":"render and field audit","key":"J07-typed-fraction__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"fractional keyboard"}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.376","price":"10.00","extended":"23.76","expected":["2.376","10.00","23.76"]}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"fractional unit label fits the closed selector","textWidth":83,"available":93}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-plus__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"stepper synchronized without recovery"}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"unit, exact quantity, price and totals","qty":"2.375","price":"10.00","extended":"23.75","expected":["2.375","10.00","23.75"]}
+{"journey":"J07","lang":"en","stage":"eligible fractional stepper","status":"PASS","check":"render and field audit","key":"J07-fraction-minus__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"en","stage":"mode transitions","status":"PASS","check":"editor language and direction"}
+{"journey":"J10","lang":"en","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J10","lang":"en","stage":"unpaid defaults","status":"PASS","check":"unpaid, no stale fields or invented credit limit"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"automatic full payment follows changed total","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"automatic full payment follows changed total","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"automatic full payment follows changed total","status":"PASS","check":"full amount has no partial balance or change"}
+{"journey":"J10","lang":"en","stage":"automatic full payment follows changed total","status":"PASS","check":"render and field audit","key":"J10-auto-full__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"partial rejects full amount with linked correction"}
+{"journey":"J10","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"partial balance only","expected":"—"}
+{"journey":"J10","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"render and field audit","key":"J10-partial-limit__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"en","stage":"enter tender 17.35","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"en","stage":"enter tender 17.35","status":"PASS","check":"corrected amount clears error"}
+{"journey":"J10","lang":"en","stage":"enter tender 17.35","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank transfer leaves cash account"}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"transfer method fits the closed selector","textWidth":97,"available":282}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank name and currency fit the closed selector","textWidth":230,"available":282}
+{"journey":"J10","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J10-bank-partial__en__1363x936","overflow":0,"fieldIssues":0}
+{"journey":"J10","lang":"en","stage":"switch to unpaid","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"en","stage":"switch to unpaid","status":"PASS","check":"unpaid hides receipt controls and balance"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"switch to partial","status":"PASS","check":"partial balance only","expected":"32.65 ILS"}
+{"journey":"J10","lang":"en","stage":"switch to cash","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to cash","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"enter tender ","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J10","lang":"en","stage":"switch to full","status":"PASS","check":"render and field audit","key":"J10-restored-full__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"en","stage":"cash excess","status":"PASS","check":"editor language and direction"}
+{"journey":"J11","lang":"en","stage":"select customer","status":"PASS","check":"localized selected customer"}
+{"journey":"J11","lang":"en","stage":"unpaid defaults","status":"PASS","check":"unpaid, no stale fields or invented credit limit"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.25","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.25","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.25"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.25","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.25","status":"PASS","check":"render and field audit","key":"J11-undecided__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"en","stage":"cash decision change","status":"PASS","check":"localized receipt shows only the amount kept","kept":"50.00"}
+{"journey":"J11","lang":"en","stage":"cash decision change","status":"PASS","check":"render and field audit","key":"J11-change__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"en","stage":"cash decision credit","status":"PASS","check":"localized receipt shows only the amount kept","kept":"56.25"}
+{"journey":"J11","lang":"en","stage":"cash decision credit","status":"PASS","check":"render and field audit","key":"J11-credit__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"en","stage":"enter tender 56.26","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.26","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"en","stage":"enter tender 56.26","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"bank overpayment explains credit without offering cash change"}
+{"journey":"J11","lang":"en","stage":"switch to bank_transfer","status":"PASS","check":"render and field audit","key":"J11-bank-credit__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J11","lang":"en","stage":"switch to cash","status":"PASS","check":"receipt direction and eligible account"}
+{"journey":"J11","lang":"en","stage":"switch to cash","status":"PASS","check":"date, amount and same-currency fields"}
+{"journey":"J11","lang":"en","stage":"switch to cash","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"en","stage":"switch to cash","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"en","stage":"switch to partial","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"en","stage":"switch to partial","status":"PASS","check":"partial overpayment gives correction and removes credit"}
+{"journey":"J11","lang":"en","stage":"switch to partial","status":"PASS","check":"partial balance only","expected":"—"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"one active payment mode"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"localized change and credit are separate, both show the excess","difference":"6.26"}
+{"journey":"J11","lang":"en","stage":"switch to full","status":"PASS","check":"no implied excess decision"}
+{"journey":"J11","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"amount and focus retained after server response"}
+{"journey":"J11","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"exact tender clears choices and remaining"}
+{"journey":"J11","lang":"en","stage":"enter tender 50.00","status":"PASS","check":"render and field audit","key":"J11-exact__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"restricted invoice clerk","status":"PASS","check":"editor language and direction"}
+{"journey":"J06","lang":"en","stage":"restricted invoice clerk","status":"PASS","check":"no quick customer action without management grant"}
+{"journey":"J06","lang":"en","stage":"restricted invoice clerk","status":"PASS","check":"render and field audit","key":"J06-clerk__en__390x844","overflow":0,"fieldIssues":0}
+{"journey":"J06","lang":"en","stage":"restricted invoice clerk","status":"PASS","check":"direct customer directory denied"}
+{"lang":"en","journey":"J05","status":"PASS","passed":19,"failed":0,"missing":0}
+{"lang":"en","journey":"J06","status":"PASS","passed":22,"failed":0,"missing":0}
+{"lang":"en","journey":"J07","status":"PASS","passed":33,"failed":0,"missing":0}
+{"lang":"en","journey":"J10","status":"PASS","passed":40,"failed":0,"missing":0}
+{"lang":"en","journey":"J11","status":"PASS","passed":34,"failed":0,"missing":0}

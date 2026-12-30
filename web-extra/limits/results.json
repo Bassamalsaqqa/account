@@ -1,0 +1,800 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 102,
+    "failures": 0,
+    "partial": 6,
+    "unrun": 0
+  },
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "frames": {
+        "W017-validation__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "[data-pr-error]"
+        },
+        "W017-invalid__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-invalid__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-pending__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-pending__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-retry__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-retry__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-received__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "[data-pr-success] p:first-child"
+        },
+        "W017-success__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-success__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W018-denied__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "#error-title"
+        },
+        "W122-local__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main h1"
+        },
+        "W029-gate__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "section[aria-labelledby=company-data-title]"
+        },
+        "W029-denied__ar.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "#error-title"
+        }
+      },
+      "runs": [
+        {
+          "actor": "owner",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "actor": "viewer",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "W017": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Guest reporting denied",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Active fixture role",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Missing page context rejected without a report",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Invalid note receives focus",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Cancel leaves intake unchanged",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Reopen retains draft with optional diagnostics off",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Pending submit prevents duplicate intake",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Synthetic service failure preserves edits and consent for retry",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Receipt matches one scoped opt-out report",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "New report starts empty",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Consent adds diagnostic context only to the second report",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W017-validation__ar.png",
+          "W017-invalid__ar__1363x936.png",
+          "W017-invalid__ar__390x844.png",
+          "W017-pending__ar__1363x936.png",
+          "W017-pending__ar__390x844.png",
+          "W017-retry__ar__1363x936.png",
+          "W017-retry__ar__390x844.png",
+          "W017-received__ar.png",
+          "W017-success__ar__1363x936.png",
+          "W017-success__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W018": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Guest discard denied",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Assistant unavailable with no requests",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Missing token rejected",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Unknown token and repeat return no content",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 403",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Home returns without an assistant request",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W018-denied__ar.png"
+        ],
+        "exceptions": [
+          "Disabled AI. No issued form, beacon delivery or deletion of live memory tested."
+        ]
+      },
+      "W029": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Unconfirmed owner has no form and cannot export",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Incorrect confirmation rejected inline",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Back cancels and preserves the locked section",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "No unexpected requests, downloads or page exceptions",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Active fixture role",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Confirmed viewer cannot export",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 403",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Viewer denied the section and form",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "No unexpected requests, downloads or page exceptions",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W029-gate__ar.png",
+          "W029-denied__ar.png"
+        ],
+        "exceptions": [
+          "No confirmed owner export or archive delivery attempted."
+        ]
+      },
+      "W122": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Local or testing registration guard in source",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Local specimen rendered",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W122-local__ar.png"
+        ],
+        "exceptions": [
+          "Local server only. Nonlocal exclusion checked in source only. Specimen heading is English."
+        ]
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "frames": {
+        "W017-validation__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "[data-pr-error]"
+        },
+        "W017-invalid__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-invalid__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-pending__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-pending__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-retry__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-retry__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W017-received__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "[data-pr-success] p:first-child"
+        },
+        "W017-success__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "report dialog"
+        },
+        "W017-success__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "report dialog"
+        },
+        "W018-denied__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "#error-title"
+        },
+        "W122-local__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main h1"
+        },
+        "W029-gate__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "section[aria-labelledby=company-data-title]"
+        },
+        "W029-denied__en.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "#error-title"
+        }
+      },
+      "runs": [
+        {
+          "actor": "owner",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "actor": "viewer",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "W017": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Guest reporting denied",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Active fixture role",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Missing page context rejected without a report",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Invalid note receives focus",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Cancel leaves intake unchanged",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Reopen retains draft with optional diagnostics off",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Pending submit prevents duplicate intake",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Synthetic service failure preserves edits and consent for retry",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Receipt matches one scoped opt-out report",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 1363px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Bilingual report fits 390px",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "New report starts empty",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Consent adds diagnostic context only to the second report",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W017-validation__en.png",
+          "W017-invalid__en__1363x936.png",
+          "W017-invalid__en__390x844.png",
+          "W017-pending__en__1363x936.png",
+          "W017-pending__en__390x844.png",
+          "W017-retry__en__1363x936.png",
+          "W017-retry__en__390x844.png",
+          "W017-received__en.png",
+          "W017-success__en__1363x936.png",
+          "W017-success__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W018": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Guest discard denied",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Assistant unavailable with no requests",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Missing token rejected",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Unknown token and repeat return no content",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 403",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Home returns without an assistant request",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W018-denied__en.png"
+        ],
+        "exceptions": [
+          "Disabled AI. No issued form, beacon delivery or deletion of live memory tested."
+        ]
+      },
+      "W029": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Unconfirmed owner has no form and cannot export",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Incorrect confirmation rejected inline",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Back cancels and preserves the locked section",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "No unexpected requests, downloads or page exceptions",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Active fixture role",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Confirmed viewer cannot export",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Expected destination and HTTP 403",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "Viewer denied the section and form",
+            "ok": true
+          },
+          {
+            "stage": "viewer",
+            "check": "No unexpected requests, downloads or page exceptions",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W029-gate__en.png",
+          "W029-denied__en.png"
+        ],
+        "exceptions": [
+          "No confirmed owner export or archive delivery attempted."
+        ]
+      },
+      "W122": {
+        "status": "PARTIAL",
+        "assertions": [
+          {
+            "stage": "owner",
+            "check": "Local or testing registration guard in source",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Expected destination and HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Locale and direction",
+            "ok": true
+          },
+          {
+            "stage": "owner",
+            "check": "Local specimen rendered",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W122-local__en.png"
+        ],
+        "exceptions": [
+          "Local server only. Nonlocal exclusion checked in source only. Specimen heading is English."
+        ]
+      }
+    }
+  }
+}

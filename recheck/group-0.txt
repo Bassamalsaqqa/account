@@ -1,0 +1,4 @@
+com.example.InkJadeCheckoutVisualTest
+com.example.InkJadeFieldTest
+com.example.NativeVisualEvidenceTest
+com.example.NewSaleScreenDesignTest

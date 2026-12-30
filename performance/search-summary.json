@@ -1,0 +1,58 @@
+[
+  {
+    "lang": "ar",
+    "width": 390,
+    "variant": "baseline",
+    "n": 20,
+    "ms": {
+      "median": 291.0,
+      "p95": 294,
+      "range": [
+        288,
+        297
+      ]
+    }
+  },
+  {
+    "lang": "ar",
+    "width": 390,
+    "variant": "candidate",
+    "n": 20,
+    "ms": {
+      "median": 295.0,
+      "p95": 299,
+      "range": [
+        291,
+        304
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 1363,
+    "variant": "baseline",
+    "n": 20,
+    "ms": {
+      "median": 287.0,
+      "p95": 293,
+      "range": [
+        285,
+        314
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 1363,
+    "variant": "candidate",
+    "n": 20,
+    "ms": {
+      "median": 294.0,
+      "p95": 297,
+      "range": [
+        290,
+        298
+      ]
+    }
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "name": "quick-invoice",
+    "focus": true,
+    "linked": true,
+    "parent": 0,
+    "restored": true
+  },
+  {
+    "name": "quick-quotation",
+    "focus": true,
+    "linked": true,
+    "parent": 0,
+    "restored": true
+  },
+  {
+    "name": "quick-purchase",
+    "focus": true,
+    "linked": true,
+    "parent": 0,
+    "restored": true
+  },
+  {
+    "name": "W032",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W033",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W047",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W048",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W049",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W057",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W061",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W064",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W077",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W078",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W080",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W084",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W085",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W088",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W092",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W095",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W097-incoming",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W097-outgoing",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W101",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W106",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W107",
+    "status": 200,
+    "redirect": false
+  },
+  {
+    "name": "W111",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W112",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W113",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W114",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W116",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W117",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W118",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "name": "W119",
+    "status": 200,
+    "ok": true
+  }
+]

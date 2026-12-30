@@ -1,0 +1,97 @@
+{
+  "exact": 0,
+  "review": 6,
+  "unresolvedCaptureReports": 0,
+  "results": [
+    {
+      "name": "purchase__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 635828,
+      "total": 1275768,
+      "maxDelta": 251,
+      "bounds": [
+        24,
+        14,
+        1337,
+        935
+      ]
+    },
+    {
+      "name": "purchase__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 98182,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        26,
+        319,
+        711
+      ]
+    },
+    {
+      "name": "purchase__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 177705,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        26,
+        389,
+        833
+      ]
+    },
+    {
+      "name": "sale__en__1363x936.png",
+      "state": "changed",
+      "width": 1363,
+      "height": 936,
+      "changed": 525189,
+      "total": 1275768,
+      "maxDelta": 255,
+      "bounds": [
+        24,
+        14,
+        1337,
+        935
+      ]
+    },
+    {
+      "name": "sale__en__320x720.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 102066,
+      "total": 230400,
+      "maxDelta": 251,
+      "bounds": [
+        3,
+        26,
+        316,
+        711
+      ]
+    },
+    {
+      "name": "sale__en__390x844.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 161299,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        8,
+        26,
+        381,
+        833
+      ]
+    }
+  ]
+}

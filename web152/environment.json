@@ -1,0 +1,276 @@
+{
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "base": "6a5656ecc33d4a7855edc20b84f5c6808099fd7d",
+  "previous": "73e1c92a1529a2f28407be1f227629aebf56b8d6",
+  "approved": "b89953d4cd20d092be82bff18137e8424be02191",
+  "browser": "See hosted records by group",
+  "playwright": "1.62.1",
+  "os": "Linux",
+  "arch": "x86_64",
+  "dpr": 1,
+  "timeZone": "Asia/Hebron",
+  "locale": [
+    "ar-PS",
+    "en-GB"
+  ],
+  "mode": "light, reduced motion",
+  "roles": "Disposable release operator with transaction grants. Read-only scoped user in web-journeys.",
+  "fixture": "Synthetic, December 29, 2026. ST-301 to ST-303, base unit Piece, alternate Pack on ST-301. Purchases created with ILS. Stock seeded through posted receipt. Independent filtered session with INV-1048 through INV-1111.",
+  "build": "Production Vite, PHP 8.4.29, Laravel test checkout, isolated disposable MariaDB on loopback. No live endpoints.",
+  "comparison": "Exact RGBA. No tolerance, scaling, masking or substituted reference images.",
+  "hosted": {
+    "supplier": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "decision": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "register": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "payments": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "controls": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "checkout-flows": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "sheets": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "lifecycle": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "deeper": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "interactions": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "zoom": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "history": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "business": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "reports": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "paired": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "identity": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "gates": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "drawer": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "expense": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "operator": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "inventory": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "funds": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "quotation": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "statements": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "settings": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "insights": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "drafts": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639881017",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    },
+    "limits": {
+      "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+      "workflow": "https://github.com/Bassamalsaqqa/account/actions/runs/52639529039",
+      "node": "v24.22.3",
+      "php": "PHP 8.4.29 (cli) (built: Dec 15 2026 22:21:37) (NTS)",
+      "browser": "Google Chrome 158.0.8127.88 ",
+      "manifest": "228f666b11ba8afd58fbedd5865cc18cb1f2d43643913bab6b9a09ad48b605a4",
+      "matchesLocalManifest": true
+    }
+  },
+  "referenceBrowser": "Google Chrome 158.0.8127.88"
+}

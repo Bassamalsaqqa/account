@@ -1,0 +1,5211 @@
+{
+  "exact": 0,
+  "review": 551,
+  "unresolvedCaptureReports": 0,
+  "results": [
+    {
+      "name": "01_home_screen_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 1513767,
+      "total": 3013524,
+      "maxDelta": 255,
+      "bounds": [
+        48,
+        42,
+        1132,
+        2222
+      ]
+    },
+    {
+      "name": "02_populated_catalog_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2241860,
+      "total": 3013524,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2537
+      ]
+    },
+    {
+      "name": "03_cash_payment_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2705890,
+      "total": 3013524,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "03_cash_payment_en_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2711897,
+      "total": 3013524,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "04_people_customer_flow_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 1654712,
+      "total": 3013524,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "05_compact_catalog_360dp_font1_5_stress.png",
+      "state": "changed",
+      "width": 720,
+      "height": 1560,
+      "changed": 874714,
+      "total": 1123200,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        719,
+        1547
+      ]
+    },
+    {
+      "name": "06_home_screen_en_dark_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 3013524,
+      "total": 3013524,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "07_compact_catalog_360dp_font2_stress.png",
+      "state": "changed",
+      "width": 720,
+      "height": 1560,
+      "changed": 851668,
+      "total": 1123200,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        719,
+        1547
+      ]
+    },
+    {
+      "name": "08_app_shell_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2997746,
+      "total": 3013524,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "09_full_app_360dp_font2_stress.png",
+      "state": "changed",
+      "width": 720,
+      "height": 1560,
+      "changed": 903500,
+      "total": 1123200,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        719,
+        1547
+      ]
+    },
+    {
+      "name": "10_invoices_history_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 3012665,
+      "total": 3013524,
+      "maxDelta": 241,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "11_inventory_catalog_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2102684,
+      "total": 3013524,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "12_product_detail_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 1444088,
+      "total": 3013524,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2525
+      ]
+    },
+    {
+      "name": "13_people_hub_pager_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 1967069,
+      "total": 3013524,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "14_settings_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 1921076,
+      "total": 3013524,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "15_profile_ar_light_393dp.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 2206836,
+      "total": 3013524,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "16_full_app_home_360dp_font2_stress.png",
+      "state": "changed",
+      "width": 720,
+      "height": 1560,
+      "changed": 1108581,
+      "total": 1123200,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        719,
+        1559
+      ]
+    },
+    {
+      "name": "17_nav_360dp_font2_ar_stress.png",
+      "state": "changed",
+      "width": 720,
+      "height": 1560,
+      "changed": 1122960,
+      "total": 1123200,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        719,
+        1559
+      ]
+    },
+    {
+      "name": "18_nav_393dp_font1_5_en.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 3012984,
+      "total": 3013524,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "19_nav_393dp_font1_ar.png",
+      "state": "changed",
+      "width": 1179,
+      "height": 2556,
+      "changed": 3012984,
+      "total": 3013524,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        1178,
+        2555
+      ]
+    },
+    {
+      "name": "balances-ar-dark-360dp.png",
+      "state": "extra"
+    },
+    {
+      "name": "balances-ar-light-360dp.png",
+      "state": "extra"
+    },
+    {
+      "name": "balances-en-dark-360dp.png",
+      "state": "extra"
+    },
+    {
+      "name": "balances-en-light-360dp.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-dark-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-dark-320dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-dark-640dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-dark-640dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-light-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-light-320dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-light-640dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-ar-light-640dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-dark-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-dark-320dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-dark-640dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-dark-640dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-light-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-light-320dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-light-640dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "basket-en-light-640dp-200-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-catalog-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-catalog-product-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-expenses-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-purchases-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-purchases-active-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-ar-purchases-summary-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-catalog-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-catalog-product-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-expenses-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-purchases-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-purchases-active-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "directory-en-purchases-summary-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-ar-dark-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-ar-dark-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-ar-light-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-ar-light-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-en-dark-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-en-dark-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-en-light-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "fields-en-light-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-100-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-320dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-100-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 237,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-ar-dark-360dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-360dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-100-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-ar-dark-800dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-dark-800dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-100-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 263807,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-ar-light-360dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-360dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-100-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 956430,
+      "total": 1024000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-ar-light-800dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-ar-light-800dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-dialog-compact-200-cancel.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-dialog-compact-200-confirm.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-100-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-100-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        386
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-100-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 237,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-150-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-150-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        466
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-150-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-200-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 226,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-200-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        571
+      ]
+    },
+    {
+      "name": "jade-en-dark-360dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-360dp-200-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 288000,
+      "total": 288000,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-100-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-100-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        386
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-800dp-100-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-150-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-150-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        466
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-800dp-150-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-800dp-200-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-200-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        529
+      ]
+    },
+    {
+      "name": "jade-en-dark-800dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-800dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-dark-800dp-200-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 1024000,
+      "total": 1024000,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-320dp-100-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-100-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-100-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-150-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-150-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-150-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-large.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-partial.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-320dp-200-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-100-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 267088,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-100-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        386
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-100-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 265068,
+      "total": 288000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-150-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 253230,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-150-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        466
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-150-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 251496,
+      "total": 288000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-200-large.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 241760,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-200-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        360,
+        571
+      ]
+    },
+    {
+      "name": "jade-en-light-360dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-360dp-200-total.png",
+      "state": "changed",
+      "width": 360,
+      "height": 800,
+      "changed": 248217,
+      "total": 288000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        359,
+        799
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-100-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 941013,
+      "total": 1024000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-100-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        386
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-100-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-800dp-100-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 957688,
+      "total": 1024000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-150-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 989561,
+      "total": 1024000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-150-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        466
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-150-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-800dp-150-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 988312,
+      "total": 1024000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-200-busy.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-800dp-200-large.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 976116,
+      "total": 1024000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-200-partial.png",
+      "state": "size",
+      "expected": [
+        280,
+        271
+      ],
+      "actual": [
+        480,
+        529
+      ]
+    },
+    {
+      "name": "jade-en-light-800dp-200-resized.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-800dp-200-submitting.png",
+      "state": "extra"
+    },
+    {
+      "name": "jade-en-light-800dp-200-total.png",
+      "state": "changed",
+      "width": 800,
+      "height": 1280,
+      "changed": 973788,
+      "total": 1024000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        799,
+        1279
+      ]
+    },
+    {
+      "name": "nav-en-360dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-ar-dark-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-ar-dark-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-ar-light-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-ar-light-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-en-dark-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-en-dark-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-en-light-edit.png",
+      "state": "extra"
+    },
+    {
+      "name": "numeric-en-light-rest.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-240-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-270-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-320dp-200-96-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-ar-640dp-200-96-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-240-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-270-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-320dp-200-96-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-details.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-empty.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-header.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-line-total.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-name.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-pack.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-price.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-restored.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-review.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-selected.png",
+      "state": "extra"
+    },
+    {
+      "name": "pos-en-640dp-200-96-stepper.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-ar-390dp-cash.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-ar-390dp-restricted.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-ar-390dp-retry.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-ar-390dp-sales.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-en-390dp-cash.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-en-390dp-restricted.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-en-390dp-retry.png",
+      "state": "extra"
+    },
+    {
+      "name": "reports-en-390dp-sales.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-empty-inset-240.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-empty-inset-270.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-empty-inset-96.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-inset-240.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-inset-270.png",
+      "state": "extra"
+    },
+    {
+      "name": "sale-shell-inset-96.png",
+      "state": "extra"
+    },
+    {
+      "name": "shell-ar-dark-320dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-EXPENSES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230398,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-HOME.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-PEOPLE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-PURCHASES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 232,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-RECEIPT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-320dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-EXPENSES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329158,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-HOME.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-PEOPLE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 220,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-PURCHASES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-RECEIPT-expanded.png",
+      "state": "extra"
+    },
+    {
+      "name": "shell-ar-dark-390dp-RECEIPT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-390dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-EXPENSES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 575998,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-HOME.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-PEOPLE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 220,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-PURCHASES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-RECEIPT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-dark-960dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 135722,
+      "total": 230400,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 194497,
+      "total": 230400,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 148155,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 136936,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-EXPENSES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 121687,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 166832,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-HOME.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 229144,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230334,
+      "total": 230400,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 119338,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        709
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 173849,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        713
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-PEOPLE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 182685,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 160835,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 121959,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        709
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-PURCHASES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 149388,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-RECEIPT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 187829,
+      "total": 230400,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 162505,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 130698,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-320dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 162656,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 212615,
+      "total": 329160,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 296018,
+      "total": 329160,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 184512,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 204053,
+      "total": 329160,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-EXPENSES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 168349,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 255579,
+      "total": 329160,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-HOME.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 327879,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329092,
+      "total": 329160,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 204097,
+      "total": 329160,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        389,
+        833
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 229602,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        837
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-PEOPLE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 220369,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 234990,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 160901,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        833
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-PURCHASES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 219469,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-RECEIPT-expanded.png",
+      "state": "extra"
+    },
+    {
+      "name": "shell-ar-light-390dp-RECEIPT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 273539,
+      "total": 329160,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 264059,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 193101,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-390dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 242165,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 243425,
+      "total": 576000,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 499953,
+      "total": 576000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 338517,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 294936,
+      "total": 576000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-EXPENSES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 237214,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 405297,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-HOME.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 574506,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 575935,
+      "total": 576000,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 232909,
+      "total": 576000,
+      "maxDelta": 247,
+      "bounds": [
+        0,
+        0,
+        959,
+        589
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 319240,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-PEOPLE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 455324,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 447667,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 224341,
+      "total": 576000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        959,
+        589
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-PURCHASES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 338513,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-RECEIPT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 488463,
+      "total": 576000,
+      "maxDelta": 249,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 376556,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 283768,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-ar-light-960dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 332256,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-EXPENSES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 237,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-HOME.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-PEOPLE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 220,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-PURCHASES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-RECEIPT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-320dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230400,
+      "total": 230400,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-EXPENSES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 236,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-HOME.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-PEOPLE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 220,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-PURCHASES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 227,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-RECEIPT-expanded.png",
+      "state": "extra"
+    },
+    {
+      "name": "shell-en-dark-390dp-RECEIPT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-390dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329160,
+      "total": 329160,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-EXPENSES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-HOME.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 225,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 231,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-PEOPLE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 244,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 220,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-PURCHASES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-RECEIPT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 233,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 229,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-dark-960dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 576000,
+      "total": 576000,
+      "maxDelta": 221,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 129475,
+      "total": 230400,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 195728,
+      "total": 230400,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 150433,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 140194,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-EXPENSES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 128919,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 160498,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-HOME.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 229239,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 230326,
+      "total": 230400,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 122860,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        709
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 180755,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        713
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-PEOPLE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 182964,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 166465,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 123796,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        709
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-PURCHASES.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 149408,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-RECEIPT.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 188466,
+      "total": 230400,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 164968,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 125366,
+      "total": 230400,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-320dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 320,
+      "height": 720,
+      "changed": 156858,
+      "total": 230400,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        319,
+        719
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 208059,
+      "total": 329160,
+      "maxDelta": 245,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 297105,
+      "total": 329160,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 186983,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 203194,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-EXPENSES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 189537,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 255058,
+      "total": 329160,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-HOME.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 328001,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 329084,
+      "total": 329160,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 201656,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        833
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 234131,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        837
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-PEOPLE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 220946,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 244066,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 155668,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        833
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-PURCHASES.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 210435,
+      "total": 329160,
+      "maxDelta": 253,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-RECEIPT-expanded.png",
+      "state": "extra"
+    },
+    {
+      "name": "shell-en-light-390dp-RECEIPT.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 302068,
+      "total": 329160,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 263923,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 188970,
+      "total": 329160,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-390dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 390,
+      "height": 844,
+      "changed": 243279,
+      "total": 329160,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        389,
+        843
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-BUSINESS_SETTINGS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 244096,
+      "total": 576000,
+      "maxDelta": 243,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-CASH_PAYMENT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 501176,
+      "total": 576000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-CUSTOMERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 342017,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-CUSTOMER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 298823,
+      "total": 576000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-EXPENSES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 247411,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-FINANCIAL_REPORTS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 406473,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-HOME.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 574667,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-INVOICES_HISTORY.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 575927,
+      "total": 576000,
+      "maxDelta": 240,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-INVOICE_REVIEW.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 234796,
+      "total": 576000,
+      "maxDelta": 246,
+      "bounds": [
+        0,
+        0,
+        959,
+        589
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-NEW_SALE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 321775,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-PEOPLE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 455578,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-PRODUCTS_CATALOG.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 451041,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-PRODUCT_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 226330,
+      "total": 576000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        959,
+        589
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-PURCHASES.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 340248,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-RECEIPT.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 489151,
+      "total": 576000,
+      "maxDelta": 248,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-SUPPLIERS.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 379518,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-SUPPLIER_DETAIL.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 284943,
+      "total": 576000,
+      "maxDelta": 255,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "shell-en-light-960dp-USER_PROFILE.png",
+      "state": "changed",
+      "width": 960,
+      "height": 600,
+      "changed": 333369,
+      "total": 576000,
+      "maxDelta": 239,
+      "bounds": [
+        0,
+        0,
+        959,
+        599
+      ]
+    },
+    {
+      "name": "statement-ar-dark-320dp-100.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-ar-dark-320dp-150.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-ar-dark-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-ar-light-320dp-100.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-ar-light-320dp-150.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-ar-light-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-dark-320dp-100.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-dark-320dp-150.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-dark-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-light-320dp-100.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-light-320dp-150.png",
+      "state": "extra"
+    },
+    {
+      "name": "statement-en-light-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "supplier-ar-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "supplier-en-320dp-200.png",
+      "state": "extra"
+    },
+    {
+      "name": "tools-ar-320dp-open.png",
+      "state": "extra"
+    },
+    {
+      "name": "tools-ar-320dp-results.png",
+      "state": "extra"
+    },
+    {
+      "name": "tools-en-320dp-open.png",
+      "state": "extra"
+    },
+    {
+      "name": "tools-en-320dp-results.png",
+      "state": "extra"
+    }
+  ]
+}

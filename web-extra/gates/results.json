@@ -1,0 +1,289 @@
+{
+  "sha": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "checks": [
+    {
+      "lang": "ar",
+      "id": "W120",
+      "frames": [
+        "W120-expired__ar__1250x900.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W120",
+      "frames": [
+        "W120-revoked__ar__1250x900.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W121",
+      "frames": [
+        "W121-entry__ar__1250x900.png",
+        "W121-focus__ar__320x720.png",
+        "W121-opened__ar__320x720.png",
+        "W121-desktop__ar__1250x900.png"
+      ],
+      "rest": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(228, 237, 248)",
+        "label": 1,
+        "focus": false
+      },
+      "focus": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(21, 63, 112)",
+        "label": 1,
+        "focus": true
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W123",
+      "frames": [
+        "W123-entry__ar__1250x900.png",
+        "W123-focus__ar__320x720.png",
+        "W123-opened__ar__320x720.png",
+        "W123-desktop__ar__1250x900.png"
+      ],
+      "rest": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(228, 237, 248)",
+        "label": 1,
+        "focus": false
+      },
+      "focus": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(21, 63, 112)",
+        "label": 1,
+        "focus": true
+      },
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W052",
+      "frames": [
+        "W052-desktop__ar__1250x900.png",
+        "W052-phone__ar__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W053",
+      "frames": [
+        "W053-desktop__ar__1250x900.png",
+        "W053-phone__ar__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W073",
+      "frames": [
+        "W073-desktop__ar__1250x900.png",
+        "W073-phone__ar__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W023",
+      "frames": [
+        "W023-desktop__ar__1250x900.png",
+        "W023-phone__ar__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W069",
+      "frames": [
+        "W069-desktop__ar__1250x900.png",
+        "W069-phone__ar__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "ar",
+      "id": "W115",
+      "frames": [],
+      "bytes": 42899,
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W120",
+      "frames": [
+        "W120-expired__en__1250x900.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W120",
+      "frames": [
+        "W120-revoked__en__1250x900.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W121",
+      "frames": [
+        "W121-entry__en__1250x900.png",
+        "W121-focus__en__320x720.png",
+        "W121-opened__en__320x720.png",
+        "W121-desktop__en__1250x900.png"
+      ],
+      "rest": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(228, 237, 248)",
+        "label": 1,
+        "focus": false
+      },
+      "focus": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(21, 63, 112)",
+        "label": 1,
+        "focus": true
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W123",
+      "frames": [
+        "W123-entry__en__1250x900.png",
+        "W123-focus__en__320x720.png",
+        "W123-opened__en__320x720.png",
+        "W123-desktop__en__1250x900.png"
+      ],
+      "rest": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(228, 237, 248)",
+        "label": 1,
+        "focus": false
+      },
+      "focus": {
+        "borders": [
+          "0px",
+          "0px",
+          "0px",
+          "0px"
+        ],
+        "outline": "none",
+        "shadow": "none",
+        "fill": "rgb(21, 63, 112)",
+        "label": 1,
+        "focus": true
+      },
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W052",
+      "frames": [
+        "W052-desktop__en__1250x900.png",
+        "W052-phone__en__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W053",
+      "frames": [
+        "W053-desktop__en__1250x900.png",
+        "W053-phone__en__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W073",
+      "frames": [
+        "W073-desktop__en__1250x900.png",
+        "W073-phone__en__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W023",
+      "frames": [
+        "W023-desktop__en__1250x900.png",
+        "W023-phone__en__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W069",
+      "frames": [
+        "W069-desktop__en__1250x900.png",
+        "W069-phone__en__390x844.png"
+      ],
+      "pass": true
+    },
+    {
+      "lang": "en",
+      "id": "W115",
+      "frames": [],
+      "bytes": 42948,
+      "pass": true
+    }
+  ]
+}

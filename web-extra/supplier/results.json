@@ -1,0 +1,886 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "desktop": {
+    "width": 1250,
+    "height": 900
+  },
+  "phone": {
+    "width": 390,
+    "height": 844
+  },
+  "role": "Synthetic owner",
+  "colorScheme": "light",
+  "deviceScaleFactor": 1,
+  "locales": {
+    "ar": {
+      "J17": {
+        "status": "PASS",
+        "screenshots": [
+          "J17-two-suppliers__ar__1250x900.png",
+          "J17-product__ar__1250x900.png",
+          "J17-partial__ar__1250x900.png",
+          "J17-mobile-partial__ar__390x844.png",
+          "J17-reloaded__ar__1250x900.png"
+        ],
+        "lookup": {
+          "query": "الريان",
+          "matched": [
+            "RY-01",
+            "RY-02"
+          ],
+          "selected": "RY-02",
+          "supplier": "مستودع الريان"
+        },
+        "desktopCash": {
+          "textWidth": 92,
+          "available": 131
+        },
+        "mobileCash": {
+          "textWidth": 92,
+          "available": 150
+        },
+        "preview": {
+          "sku": "ST-308",
+          "quantity": "1",
+          "suggested": "68.00",
+          "paid": "30.50",
+          "due": "37.50",
+          "currency": "ILS"
+        },
+        "persisted": {
+          "bill": "IJ-J17-AR",
+          "vendor": "RY-02",
+          "sku": "ST-308",
+          "unitCost": "68.00",
+          "currency": "ILS",
+          "stats": {
+            "posted": 1,
+            "total": "68.000000",
+            "due": "37.500000",
+            "allocations": "1",
+            "payments": "1",
+            "allocated": "30.500000",
+            "paid": "30.500000",
+            "reversed": "0",
+            "batches": "2",
+            "lines": "1",
+            "movementMatches": "1",
+            "quantityDelta": "1.000000"
+          },
+          "delta": {
+            "purchases": 1,
+            "purchase_lines": 1,
+            "purchase_returns": 0,
+            "purchase_return_lines": 0,
+            "vendor_payments": 1,
+            "vendor_payment_allocations": 1,
+            "posting_batches": 2,
+            "stock_movements": 1,
+            "goods_receipt_notes": 0,
+            "goods_receipt_note_lines": 0
+          }
+        },
+        "alignment": [
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          }
+        ]
+      },
+      "J19": {
+        "status": "PASS",
+        "screenshots": [
+          "J19-staged-bill__ar__1250x900.png",
+          "J19-choose-source__ar__1250x900.png",
+          "J19-transit-limits__ar__1250x900.png",
+          "J19-transit-preview__ar__1250x900.png",
+          "J19-IJ-A-limits__ar__1250x900.png",
+          "J19-unavailable-lot__ar__1250x900.png",
+          "J19-IJ-A-preview__ar__1250x900.png",
+          "J19-IJ-B-limits__ar__1250x900.png",
+          "J19-IJ-B-preview__ar__1250x900.png",
+          "J19-mobile-preview__ar__390x844.png",
+          "J19-unchanged__ar__390x844.png"
+        ],
+        "receiptSetup": "Canonical Laravel staged bill and two goods receipt actions in the disposable seeder",
+        "before": {
+          "lines": [
+            [
+              "ST-308",
+              "12",
+              "68",
+              "816"
+            ],
+            [
+              "QA-LOT",
+              "10",
+              "15",
+              "150"
+            ]
+          ],
+          "receipts": {
+            "IJ-A": [
+              [
+                "ST-308",
+                "-",
+                "3"
+              ],
+              [
+                "QA-LOT",
+                "IJ-A",
+                "3"
+              ]
+            ],
+            "IJ-B": [
+              [
+                "ST-308",
+                "-",
+                "4"
+              ],
+              [
+                "QA-LOT",
+                "IJ-B",
+                "2"
+              ]
+            ]
+          },
+          "stock": [
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "physical",
+              "ST-308",
+              "-",
+              "-",
+              "8",
+              "8"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "transit",
+              "ST-308",
+              "-",
+              "-",
+              "5",
+              "5"
+            ]
+          ],
+          "totals": {
+            "purchases": 4,
+            "purchase_lines": 7,
+            "purchase_returns": 1,
+            "purchase_return_lines": 1,
+            "vendor_payments": 2,
+            "vendor_payment_allocations": 2,
+            "posting_batches": 15,
+            "stock_movements": 19,
+            "goods_receipt_notes": 2,
+            "goods_receipt_note_lines": 4
+          }
+        },
+        "alignment": [
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "right",
+            "delta": 0,
+            "below": true
+          }
+        ],
+        "interruptions": {
+          "reads": 2,
+          "events": [
+            {
+              "busy": true,
+              "blocked": false,
+              "recovering": false
+            },
+            {
+              "busy": true,
+              "blocked": false,
+              "recovering": false
+            },
+            {
+              "busy": true,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": true
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": true
+            },
+            {
+              "busy": false,
+              "blocked": false,
+              "recovering": false
+            }
+          ]
+        },
+        "sources": [
+          {
+            "source": "transit",
+            "available": {
+              "ST-308": "5",
+              "QA-LOT": "5",
+              "IJ-A": "2",
+              "IJ-B": "3"
+            },
+            "chosen": "ST-308",
+            "amounts": [
+              "966.00 ILS",
+              "340.00 ILS",
+              "626.00 ILS"
+            ]
+          },
+          {
+            "source": "GRN-2026-0001",
+            "available": {
+              "ST-308": "3",
+              "QA-LOT": "3",
+              "IJ-A": "3",
+              "IJ-B": "0"
+            },
+            "chosen": "IJ-A",
+            "amounts": [
+              "966.00 ILS",
+              "45.00 ILS",
+              "921.00 ILS"
+            ]
+          },
+          {
+            "source": "GRN-2026-0002",
+            "available": {
+              "ST-308": "4",
+              "QA-LOT": "2",
+              "IJ-A": "0",
+              "IJ-B": "2"
+            },
+            "chosen": "IJ-B",
+            "amounts": [
+              "966.00 ILS",
+              "30.00 ILS",
+              "936.00 ILS"
+            ]
+          }
+        ],
+        "wrongLotRejected": true,
+        "after": {
+          "lines": [
+            [
+              "ST-308",
+              "12",
+              "68",
+              "816"
+            ],
+            [
+              "QA-LOT",
+              "10",
+              "15",
+              "150"
+            ]
+          ],
+          "receipts": {
+            "IJ-A": [
+              [
+                "ST-308",
+                "-",
+                "3"
+              ],
+              [
+                "QA-LOT",
+                "IJ-A",
+                "3"
+              ]
+            ],
+            "IJ-B": [
+              [
+                "ST-308",
+                "-",
+                "4"
+              ],
+              [
+                "QA-LOT",
+                "IJ-B",
+                "2"
+              ]
+            ]
+          },
+          "stock": [
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "physical",
+              "ST-308",
+              "-",
+              "-",
+              "8",
+              "8"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "transit",
+              "ST-308",
+              "-",
+              "-",
+              "5",
+              "5"
+            ]
+          ],
+          "totals": {
+            "purchases": 4,
+            "purchase_lines": 7,
+            "purchase_returns": 1,
+            "purchase_return_lines": 1,
+            "vendor_payments": 2,
+            "vendor_payment_allocations": 2,
+            "posting_batches": 15,
+            "stock_movements": 19,
+            "goods_receipt_notes": 2,
+            "goods_receipt_note_lines": 4
+          }
+        },
+        "returnSaved": false,
+        "unchanged": true
+      },
+      "errors": []
+    },
+    "en": {
+      "J17": {
+        "status": "PASS",
+        "screenshots": [
+          "J17-two-suppliers__en__1250x900.png",
+          "J17-product__en__1250x900.png",
+          "J17-partial__en__1250x900.png",
+          "J17-mobile-partial__en__390x844.png",
+          "J17-reloaded__en__1250x900.png"
+        ],
+        "lookup": {
+          "query": "الريان",
+          "matched": [
+            "RY-01",
+            "RY-02"
+          ],
+          "selected": "RY-02",
+          "supplier": "Rayan Supplies"
+        },
+        "desktopCash": {
+          "textWidth": 74,
+          "available": 131
+        },
+        "mobileCash": {
+          "textWidth": 74,
+          "available": 150
+        },
+        "preview": {
+          "sku": "ST-308",
+          "quantity": "1",
+          "suggested": "68.00",
+          "paid": "30.50",
+          "due": "37.50",
+          "currency": "ILS"
+        },
+        "persisted": {
+          "bill": "IJ-J17-EN",
+          "vendor": "RY-02",
+          "sku": "ST-308",
+          "unitCost": "68.00",
+          "currency": "ILS",
+          "stats": {
+            "posted": 1,
+            "total": "68.000000",
+            "due": "37.500000",
+            "allocations": "1",
+            "payments": "1",
+            "allocated": "30.500000",
+            "paid": "30.500000",
+            "reversed": "0",
+            "batches": "2",
+            "lines": "1",
+            "movementMatches": "1",
+            "quantityDelta": "1.000000"
+          },
+          "delta": {
+            "purchases": 1,
+            "purchase_lines": 1,
+            "purchase_returns": 0,
+            "purchase_return_lines": 0,
+            "vendor_payments": 1,
+            "vendor_payment_allocations": 1,
+            "posting_batches": 2,
+            "stock_movements": 1,
+            "goods_receipt_notes": 0,
+            "goods_receipt_note_lines": 0
+          }
+        },
+        "alignment": [
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          }
+        ]
+      },
+      "J19": {
+        "status": "PASS",
+        "screenshots": [
+          "J19-staged-bill__en__1250x900.png",
+          "J19-choose-source__en__1250x900.png",
+          "J19-transit-limits__en__1250x900.png",
+          "J19-transit-preview__en__1250x900.png",
+          "J19-IJ-A-limits__en__1250x900.png",
+          "J19-unavailable-lot__en__1250x900.png",
+          "J19-IJ-A-preview__en__1250x900.png",
+          "J19-IJ-B-limits__en__1250x900.png",
+          "J19-IJ-B-preview__en__1250x900.png",
+          "J19-mobile-preview__en__390x844.png",
+          "J19-unchanged__en__390x844.png"
+        ],
+        "receiptSetup": "Canonical Laravel staged bill and two goods receipt actions in the disposable seeder",
+        "before": {
+          "lines": [
+            [
+              "ST-308",
+              "12",
+              "68",
+              "816"
+            ],
+            [
+              "QA-LOT",
+              "10",
+              "15",
+              "150"
+            ]
+          ],
+          "receipts": {
+            "IJ-A": [
+              [
+                "ST-308",
+                "-",
+                "3"
+              ],
+              [
+                "QA-LOT",
+                "IJ-A",
+                "3"
+              ]
+            ],
+            "IJ-B": [
+              [
+                "ST-308",
+                "-",
+                "4"
+              ],
+              [
+                "QA-LOT",
+                "IJ-B",
+                "2"
+              ]
+            ]
+          },
+          "stock": [
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "physical",
+              "ST-308",
+              "-",
+              "-",
+              "9",
+              "9"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "transit",
+              "ST-308",
+              "-",
+              "-",
+              "5",
+              "5"
+            ]
+          ],
+          "totals": {
+            "purchases": 5,
+            "purchase_lines": 8,
+            "purchase_returns": 1,
+            "purchase_return_lines": 1,
+            "vendor_payments": 3,
+            "vendor_payment_allocations": 3,
+            "posting_batches": 17,
+            "stock_movements": 20,
+            "goods_receipt_notes": 2,
+            "goods_receipt_note_lines": 4
+          }
+        },
+        "alignment": [
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          },
+          {
+            "side": "left",
+            "delta": 0,
+            "below": true
+          }
+        ],
+        "interruptions": {
+          "reads": 2,
+          "events": [
+            {
+              "busy": true,
+              "blocked": false,
+              "recovering": false
+            },
+            {
+              "busy": true,
+              "blocked": false,
+              "recovering": false
+            },
+            {
+              "busy": true,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": true
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": false
+            },
+            {
+              "busy": false,
+              "blocked": true,
+              "recovering": true
+            },
+            {
+              "busy": false,
+              "blocked": false,
+              "recovering": false
+            }
+          ]
+        },
+        "sources": [
+          {
+            "source": "transit",
+            "available": {
+              "ST-308": "5",
+              "QA-LOT": "5",
+              "IJ-A": "2",
+              "IJ-B": "3"
+            },
+            "chosen": "ST-308",
+            "amounts": [
+              "966.00 ILS",
+              "340.00 ILS",
+              "626.00 ILS"
+            ]
+          },
+          {
+            "source": "GRN-2026-0001",
+            "available": {
+              "ST-308": "3",
+              "QA-LOT": "3",
+              "IJ-A": "3",
+              "IJ-B": "0"
+            },
+            "chosen": "IJ-A",
+            "amounts": [
+              "966.00 ILS",
+              "45.00 ILS",
+              "921.00 ILS"
+            ]
+          },
+          {
+            "source": "GRN-2026-0002",
+            "available": {
+              "ST-308": "4",
+              "QA-LOT": "2",
+              "IJ-A": "0",
+              "IJ-B": "2"
+            },
+            "chosen": "IJ-B",
+            "amounts": [
+              "966.00 ILS",
+              "30.00 ILS",
+              "936.00 ILS"
+            ]
+          }
+        ],
+        "wrongLotRejected": true,
+        "after": {
+          "lines": [
+            [
+              "ST-308",
+              "12",
+              "68",
+              "816"
+            ],
+            [
+              "QA-LOT",
+              "10",
+              "15",
+              "150"
+            ]
+          ],
+          "receipts": {
+            "IJ-A": [
+              [
+                "ST-308",
+                "-",
+                "3"
+              ],
+              [
+                "QA-LOT",
+                "IJ-A",
+                "3"
+              ]
+            ],
+            "IJ-B": [
+              [
+                "ST-308",
+                "-",
+                "4"
+              ],
+              [
+                "QA-LOT",
+                "IJ-B",
+                "2"
+              ]
+            ]
+          },
+          "stock": [
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "physical",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "physical",
+              "ST-308",
+              "-",
+              "-",
+              "9",
+              "9"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-A",
+              "2027-12-29",
+              "2",
+              "5"
+            ],
+            [
+              "transit",
+              "QA-LOT",
+              "IJ-B",
+              "2028-12-29",
+              "3",
+              "5"
+            ],
+            [
+              "transit",
+              "ST-308",
+              "-",
+              "-",
+              "5",
+              "5"
+            ]
+          ],
+          "totals": {
+            "purchases": 5,
+            "purchase_lines": 8,
+            "purchase_returns": 1,
+            "purchase_return_lines": 1,
+            "vendor_payments": 3,
+            "vendor_payment_allocations": 3,
+            "posting_batches": 17,
+            "stock_movements": 20,
+            "goods_receipt_notes": 2,
+            "goods_receipt_note_lines": 4
+          }
+        },
+        "returnSaved": false,
+        "unchanged": true
+      },
+      "errors": []
+    }
+  }
+}

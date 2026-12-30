@@ -1,0 +1,151 @@
+{
+  "commit": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "actions": [
+    {
+      "lang": "ar",
+      "width": "390",
+      "escapeRestored": true,
+      "role": "dialog",
+      "count": 5,
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 452,
+      "bottom": 844,
+      "focus": true
+    },
+    {
+      "lang": "ar",
+      "width": "320",
+      "escapeRestored": true,
+      "role": "dialog",
+      "count": 5,
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 328,
+      "bottom": 720,
+      "focus": true
+    },
+    {
+      "lang": "ar",
+      "width": "1363",
+      "escapeRestored": true,
+      "role": "group",
+      "count": 5,
+      "colors": [
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 64.34375,
+      "bottom": 316.328125,
+      "focus": false
+    },
+    {
+      "lang": "en",
+      "width": "390",
+      "escapeRestored": true,
+      "role": "dialog",
+      "count": 5,
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 452,
+      "bottom": 844,
+      "focus": true
+    },
+    {
+      "lang": "en",
+      "width": "320",
+      "escapeRestored": true,
+      "role": "dialog",
+      "count": 5,
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 328,
+      "bottom": 720,
+      "focus": true
+    },
+    {
+      "lang": "en",
+      "width": "1363",
+      "escapeRestored": true,
+      "role": "group",
+      "count": 5,
+      "colors": [
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)",
+        "rgb(17, 37, 67)"
+      ],
+      "top": 64.34375,
+      "bottom": 316.328125,
+      "focus": false
+    }
+  ],
+  "validation": [
+    {
+      "name": "quick-invoice",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    },
+    {
+      "name": "quick-quotation",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    },
+    {
+      "name": "quick-purchase",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    },
+    {
+      "name": "quick-invoice",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    },
+    {
+      "name": "quick-quotation",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    },
+    {
+      "name": "quick-purchase",
+      "focus": true,
+      "linked": true,
+      "parent": 0,
+      "restored": true
+    }
+  ]
+}

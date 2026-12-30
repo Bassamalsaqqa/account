@@ -1,0 +1,2418 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "executedWithoutErrors": true,
+  "scope": "Synthetic web saved drafts and stale purchase review only",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "authFixturesApplied": true,
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "editor",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "reader",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "outside",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "W060-saved__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-saved-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-saved__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-validation-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-validation__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W076-saved__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W076-saved-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-saved__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-validation-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-validation__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "J13-before__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-refused__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-reopened__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W081-saved__ar__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-saved-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-saved__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-validation-viewport__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-validation__ar__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        }
+      },
+      "W060": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Return form opened",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Quantity change returned a successful preview",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Selected the posted invoice using the guarded form",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Source loss retains the original invoice and quantity with one form recovery action",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Failed refresh keeps source locked",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Review restores original inputs without replay",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Only explicit reselection clears the previous source",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "2",
+            "cap": "4"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "2",
+            "cap": "4"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W060-saved__ar__1363x936.png",
+          "W060-saved-viewport__ar__390x844.png",
+          "W060-saved__ar__390x844.png",
+          "W060-validation-viewport__ar__390x844.png",
+          "W060-validation__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W076": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "3",
+            "amount": "153.75"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Alt+N focuses the product search",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "3",
+            "amount": "153.75"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W076-saved__ar__1363x936.png",
+          "W076-saved-viewport__ar__390x844.png",
+          "W076-saved__ar__390x844.png",
+          "W076-validation-viewport__ar__390x844.png",
+          "W076-validation__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W081": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "3",
+            "cap": "14"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "3",
+            "cap": "14"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W081-saved__ar__1363x936.png",
+          "W081-saved-viewport__ar__390x844.png",
+          "W081-saved__ar__390x844.png",
+          "W081-validation-viewport__ar__390x844.png",
+          "W081-validation__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "J13": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "Original three-unit review totals 153.75 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Save revised quantity in editor",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Save revised quantity in editor",
+            "check": "One authorized draft edit persisted four units, 205.00 ILS and a new revision",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Other tab still displays the earlier review",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Stale confirmation refused with localized warning and revised total",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Explicit refresh shows the revised review",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "4",
+            "amount": "205.00"
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J13-before__ar__1363x936.png",
+          "J13-refused__ar__1363x936.png",
+          "J13-reopened__ar__1363x936.png"
+        ],
+        "exceptions": []
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "editor",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "reader",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "outside",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "W060-saved__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-saved-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-saved__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-validation-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W060-validation__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W076-saved__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W076-saved-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-saved__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-validation-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "W076-validation__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 15,
+          "fieldProblems": 0
+        },
+        "J13-before__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-refused__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0
+        },
+        "J13-reopened__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 17,
+          "fieldProblems": 0
+        },
+        "W081-saved__en__1363x936.png": {
+          "width": 1363,
+          "height": 936,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-saved-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-saved__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-validation-viewport__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "original viewport",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        },
+        "W081-validation__en__390x844.png": {
+          "width": 390,
+          "height": 844,
+          "region": "main#app-main",
+          "overflow": 0,
+          "fieldCount": 6,
+          "fieldProblems": 0
+        }
+      },
+      "W060": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Return form opened",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Quantity change returned a successful preview",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Selected the posted invoice using the guarded form",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Source loss retains the original invoice and quantity with one form recovery action",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Failed refresh keeps source locked",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Review restores original inputs without replay",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Only explicit reselection clears the previous source",
+            "ok": true
+          },
+          {
+            "stage": "Interrupted invoice replacement in populated new return",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "2",
+            "cap": "4"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "2",
+            "cap": "4"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W060-saved__en__1363x936.png",
+          "W060-saved-viewport__en__390x844.png",
+          "W060-saved__en__390x844.png",
+          "W060-validation-viewport__en__390x844.png",
+          "W060-validation__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W076": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "3",
+            "amount": "153.75"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Alt+N focuses the product search",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "3",
+            "amount": "153.75"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W076-saved__en__1363x936.png",
+          "W076-saved-viewport__en__390x844.png",
+          "W076-saved__en__390x844.png",
+          "W076-validation-viewport__en__390x844.png",
+          "W076-validation__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W081": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Register to saved draft",
+            "check": "Register returned HTTP 200",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Register row is a draft",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Register to saved draft",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "3",
+            "cap": "14"
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Labelled LTR quantity focused in a 48px field",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Tab reaches the increment button",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Shift+Tab restores quantity focus and selects the existing value",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Localized save and confirm buttons",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Save is reachable",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Confirm is reachable without activation",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Mobile action bar anchored",
+            "ok": true
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Saved quantity fits in the visible field",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Unfocused skip link remains outside the viewport",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "Last return line clears the action bar on scroll",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Saved values and keyboard",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Localized focusable summary plus one detailed field instruction",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "First invalid field focused with visible linked error clear of sticky actions",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Unsaved inputs retained",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Invalid draft save",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 390
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Discard applies to edits only",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Cancel keeps draft edits",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Back returns to same draft with Edit reachable",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Posted source and party retained with no source switch",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Stored date, reason and expanded notes",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Original item, prior returns, remaining capacity and saved quantity",
+            "ok": true,
+            "qty": "3",
+            "cap": "14"
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Exact before, return and after amounts in isolated LTR runs",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Back without saving",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Stock-only member",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Authenticated access denied",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Denied response contains no draft markers or editor",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Different company owner",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "W081-saved__en__1363x936.png",
+          "W081-saved-viewport__en__390x844.png",
+          "W081-saved__en__390x844.png",
+          "W081-validation-viewport__en__390x844.png",
+          "W081-validation__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "J13": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "Original three-unit review totals 153.75 ILS",
+            "ok": true
+          },
+          {
+            "stage": "Review the original purchase in another tab",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Save revised quantity in editor",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Save revised quantity in editor",
+            "check": "One authorized draft edit persisted four units, 205.00 ILS and a new revision",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Other tab still displays the earlier review",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Stale confirmation refused with localized warning and revised total",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Attempt stale confirmation once",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Explicit refresh shows the revised review",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Language and computed direction",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Localized edit heading",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Saved supplier, reference, dates, warehouse, notes, currency and opposite document language",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Single saved product, unit, description, quantity and exact purchase total",
+            "ok": true,
+            "qty": "4",
+            "amount": "205.00"
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "No horizontal page overflow",
+            "ok": true,
+            "width": 1363
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "Draft headers, lines, allocations, stock, sequences and posting counts unchanged",
+            "ok": true
+          },
+          {
+            "stage": "Refresh and review revised inputs",
+            "check": "No blocked requests or page errors",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "J13-before__en__1363x936.png",
+          "J13-refused__en__1363x936.png",
+          "J13-reopened__en__1363x936.png"
+        ],
+        "exceptions": []
+      }
+    }
+  },
+  "totals": {
+    "assertions": 366,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 0
+  }
+}

@@ -1,0 +1,434 @@
+[
+  {
+    "lang": "ar",
+    "width": 390,
+    "variant": "baseline",
+    "n": 20,
+    "ready": {
+      "median": 185.0,
+      "p95": 201,
+      "range": [
+        169,
+        237
+      ]
+    },
+    "requests": {
+      "median": 8.0,
+      "p95": 8,
+      "range": [
+        8,
+        8
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 629672.0,
+      "p95": 629672,
+      "range": [
+        629672,
+        629672
+      ]
+    },
+    "encoded": {
+      "median": 889931.0,
+      "p95": 889931,
+      "range": [
+        889931,
+        889931
+      ]
+    },
+    "decoded": {
+      "median": 889931.0,
+      "p95": 889931,
+      "range": [
+        889931,
+        889931
+      ]
+    }
+  },
+  {
+    "lang": "ar",
+    "width": 390,
+    "variant": "candidate",
+    "n": 20,
+    "ready": {
+      "median": 196.0,
+      "p95": 214,
+      "range": [
+        178,
+        259
+      ]
+    },
+    "requests": {
+      "median": 8.0,
+      "p95": 8,
+      "range": [
+        8,
+        8
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 674144.0,
+      "p95": 674144,
+      "range": [
+        674144,
+        674144
+      ]
+    },
+    "encoded": {
+      "median": 934403.0,
+      "p95": 934403,
+      "range": [
+        934403,
+        934403
+      ]
+    },
+    "decoded": {
+      "median": 934403.0,
+      "p95": 934403,
+      "range": [
+        934403,
+        934403
+      ]
+    }
+  },
+  {
+    "lang": "ar",
+    "width": 1363,
+    "variant": "baseline",
+    "n": 20,
+    "ready": {
+      "median": 179.0,
+      "p95": 196,
+      "range": [
+        170,
+        203
+      ]
+    },
+    "requests": {
+      "median": 9.0,
+      "p95": 9,
+      "range": [
+        9,
+        9
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 705908.0,
+      "p95": 705908,
+      "range": [
+        705908,
+        705908
+      ]
+    },
+    "encoded": {
+      "median": 965867.0,
+      "p95": 965867,
+      "range": [
+        965867,
+        965867
+      ]
+    },
+    "decoded": {
+      "median": 965867.0,
+      "p95": 965867,
+      "range": [
+        965867,
+        965867
+      ]
+    }
+  },
+  {
+    "lang": "ar",
+    "width": 1363,
+    "variant": "candidate",
+    "n": 20,
+    "ready": {
+      "median": 196.0,
+      "p95": 228,
+      "range": [
+        179,
+        300
+      ]
+    },
+    "requests": {
+      "median": 9.0,
+      "p95": 9,
+      "range": [
+        9,
+        9
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 750380.0,
+      "p95": 750380,
+      "range": [
+        750380,
+        750380
+      ]
+    },
+    "encoded": {
+      "median": 1010339.0,
+      "p95": 1010339,
+      "range": [
+        1010339,
+        1010339
+      ]
+    },
+    "decoded": {
+      "median": 1010339.0,
+      "p95": 1010339,
+      "range": [
+        1010339,
+        1010339
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 390,
+    "variant": "baseline",
+    "n": 20,
+    "ready": {
+      "median": 179.5,
+      "p95": 196,
+      "range": [
+        163,
+        204
+      ]
+    },
+    "requests": {
+      "median": 8.0,
+      "p95": 8,
+      "range": [
+        8,
+        8
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 624683.0,
+      "p95": 624683,
+      "range": [
+        624683,
+        624683
+      ]
+    },
+    "encoded": {
+      "median": 884942.0,
+      "p95": 884942,
+      "range": [
+        884942,
+        884942
+      ]
+    },
+    "decoded": {
+      "median": 884942.0,
+      "p95": 884942,
+      "range": [
+        884942,
+        884942
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 390,
+    "variant": "candidate",
+    "n": 20,
+    "ready": {
+      "median": 179.5,
+      "p95": 196,
+      "range": [
+        178,
+        196
+      ]
+    },
+    "requests": {
+      "median": 8.0,
+      "p95": 8,
+      "range": [
+        8,
+        8
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 669126.0,
+      "p95": 669126,
+      "range": [
+        669126,
+        669126
+      ]
+    },
+    "encoded": {
+      "median": 929385.0,
+      "p95": 929385,
+      "range": [
+        929385,
+        929385
+      ]
+    },
+    "decoded": {
+      "median": 929385.0,
+      "p95": 929385,
+      "range": [
+        929385,
+        929385
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 1363,
+    "variant": "baseline",
+    "n": 20,
+    "ready": {
+      "median": 189.5,
+      "p95": 210,
+      "range": [
+        172,
+        211
+      ]
+    },
+    "requests": {
+      "median": 9.0,
+      "p95": 9,
+      "range": [
+        9,
+        9
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 700919.0,
+      "p95": 700919,
+      "range": [
+        700919,
+        700919
+      ]
+    },
+    "encoded": {
+      "median": 960878.0,
+      "p95": 960878,
+      "range": [
+        960878,
+        960878
+      ]
+    },
+    "decoded": {
+      "median": 960878.0,
+      "p95": 960878,
+      "range": [
+        960878,
+        960878
+      ]
+    }
+  },
+  {
+    "lang": "en",
+    "width": 1363,
+    "variant": "candidate",
+    "n": 20,
+    "ready": {
+      "median": 197.0,
+      "p95": 210,
+      "range": [
+        176,
+        213
+      ]
+    },
+    "requests": {
+      "median": 9.0,
+      "p95": 9,
+      "range": [
+        9,
+        9
+      ]
+    },
+    "cache": {
+      "median": 1.0,
+      "p95": 1,
+      "range": [
+        1,
+        1
+      ]
+    },
+    "transfer": {
+      "median": 745362.0,
+      "p95": 745362,
+      "range": [
+        745362,
+        745362
+      ]
+    },
+    "encoded": {
+      "median": 1005321.0,
+      "p95": 1005321,
+      "range": [
+        1005321,
+        1005321
+      ]
+    },
+    "decoded": {
+      "median": 1005321.0,
+      "p95": 1005321,
+      "range": [
+        1005321,
+        1005321
+      ]
+    }
+  }
+]

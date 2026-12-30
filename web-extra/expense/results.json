@@ -1,0 +1,2877 @@
+{
+  "candidate": "bd5433dfba6b5625fcebe9fa4beaedd1afa8dfca",
+  "scope": "Web only — J27 expense correction & routes W099-W103",
+  "desktop": {
+    "width": 1363,
+    "height": 936
+  },
+  "mobile": {
+    "width": 390,
+    "height": 844
+  },
+  "sizes": [
+    {
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "theme": "light",
+  "deviceScaleFactor": 1,
+  "timezone": "Asia/Hebron",
+  "motion": "reduce",
+  "authFixturesApplied": true,
+  "safety": "Synthetic disposable ReleaseUi data only. No credentials, raw tokens, URLs, or local paths exported.",
+  "locales": {
+    "ar": {
+      "direction": "rtl",
+      "runs": [
+        {
+          "name": "Guest authorization gates",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Owner J27 invalid expense correction and post",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Restricted clerk denied expense routes and attachment",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Expense view-only clerk read and download boundaries",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Cross-company owner denied primary expense and attachment",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "expense-form__ar__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 38,
+          "dir": "rtl"
+        },
+        "expense-form__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "rtl"
+        },
+        "expense-form-error__ar__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 38,
+          "dir": "rtl"
+        },
+        "expense-form-error__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "rtl"
+        },
+        "expense-detail__ar__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "minActionHeight": 36,
+          "dir": "rtl"
+        },
+        "expense-detail__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "rtl"
+        },
+        "expense-index__ar__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "minActionHeight": 20,
+          "dir": "rtl"
+        },
+        "expense-index__ar__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "rtl"
+        }
+      },
+      "J27": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Create form uses server validation and collapses empty optional details",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default category selected",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default expense date set",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "No duplicated currency suffix on expense accounts",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank method selected and matching bank account populated",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank selection leaves unused optional details closed",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic vendor option located",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic PDF uploaded via Livewire",
+            "ok": true,
+            "uploadHttp": 200,
+            "finishHttp": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Temporary attachment stored in Livewire component state",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit rejected without leaving form",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-amount"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-description"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Validation moved focus to first invalid visible control",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit created zero DB records",
+            "ok": true,
+            "before": {
+              "expenses": 1,
+              "posting_batches": 12,
+              "posting_lines": 29,
+              "checks": 0
+            },
+            "afterInvalid": {
+              "expenses": 1,
+              "posting_batches": 12,
+              "posting_lines": 29,
+              "checks": 0
+            }
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "All entered fields and attachment retained after validation error",
+            "ok": true,
+            "amount": true,
+            "category": true,
+            "methodBank": true,
+            "account": true,
+            "date": true,
+            "currency": true,
+            "classification": true,
+            "detailsOpen": true,
+            "vendor": true,
+            "payee": true,
+            "notes": true,
+            "attachmentState": true,
+            "noAttachmentError": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Genuine post navigated to created expense detail",
+            "ok": true,
+            "secondClickDisabled": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Exactly one expense and one balanced posting batch created",
+            "ok": true,
+            "expensesDelta": 1,
+            "batchesDelta": 1,
+            "linesDelta": 2,
+            "descCount": 1
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted expense row and journal match corrected inputs",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted attachment path, MIME, name, and byte size match",
+            "ok": true,
+            "size": 103,
+            "mime": "application/pdf"
+          }
+        ],
+        "screenshots": [
+          "expense-form__ar__1363x936.png",
+          "expense-form__ar__390x844.png",
+          "expense-form-error__ar__1363x936.png",
+          "expense-form-error__ar__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Covers invalid submit, retention, synthetic PDF upload, single genuine bank expense post, reload persistence, and DB proof."
+        ]
+      },
+      "W099": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Expense index lists single row with number and amount",
+            "ok": true
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-index",
+            "width": 1363
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-index",
+            "width": 390
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk sees list without create or categories links",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "View-only clerk sees list without create or categories links",
+            "check": "View-only list hides manage actions",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "expense-index__ar__1363x936.png",
+          "expense-index__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W100": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Create form uses server validation and collapses empty optional details",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default category selected",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default expense date set",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "No duplicated currency suffix on expense accounts",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank method selected and matching bank account populated",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank selection leaves unused optional details closed",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic vendor option located",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic PDF uploaded via Livewire",
+            "ok": true,
+            "uploadHttp": 200,
+            "finishHttp": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Temporary attachment stored in Livewire component state",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit rejected without leaving form",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-amount"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-description"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Validation moved focus to first invalid visible control",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit created zero DB records",
+            "ok": true,
+            "before": {
+              "expenses": 1,
+              "posting_batches": 12,
+              "posting_lines": 29,
+              "checks": 0
+            },
+            "afterInvalid": {
+              "expenses": 1,
+              "posting_batches": 12,
+              "posting_lines": 29,
+              "checks": 0
+            }
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "All entered fields and attachment retained after validation error",
+            "ok": true,
+            "amount": true,
+            "category": true,
+            "methodBank": true,
+            "account": true,
+            "date": true,
+            "currency": true,
+            "classification": true,
+            "detailsOpen": true,
+            "vendor": true,
+            "payee": true,
+            "notes": true,
+            "attachmentState": true,
+            "noAttachmentError": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Genuine post navigated to created expense detail",
+            "ok": true,
+            "secondClickDisabled": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Exactly one expense and one balanced posting batch created",
+            "ok": true,
+            "expensesDelta": 1,
+            "batchesDelta": 1,
+            "linesDelta": 2,
+            "descCount": 1
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted expense row and journal match corrected inputs",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted attachment path, MIME, name, and byte size match",
+            "ok": true,
+            "size": 103,
+            "mime": "application/pdf"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [
+          "expense-form__ar__1363x936.png",
+          "expense-form__ar__390x844.png",
+          "expense-form-error__ar__1363x936.png",
+          "expense-form-error__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W101": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Expense detail displays all persisted fields and receipt link",
+            "ok": true
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-detail",
+            "width": 1363
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-detail",
+            "width": 390
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Expense detail displays all persisted fields and receipt link",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest sign-in exposes no expense content",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest attachment download redirects without exposing bytes",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk sees detail without reverse button",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "View-only clerk sees detail without reverse button",
+            "check": "View-only detail omits reversal control",
+            "ok": true
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 404
+          }
+        ],
+        "screenshots": [
+          "expense-detail__ar__1363x936.png",
+          "expense-detail__ar__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W102": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Owner expense categories page",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner expense categories page",
+            "check": "Categories page renders form and maintenance category",
+            "ok": true
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W103": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest attachment request denied without bytes",
+            "check": "Guest attachment redirects to login without Content-Disposition",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Attachment download authorized with exact bytes and nosniff",
+            "ok": true,
+            "http": 200,
+            "size": 103,
+            "byteMatch": true,
+            "nosniff": true
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest sign-in exposes no expense content",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest attachment download redirects without exposing bytes",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Restricted clerk attachment download forbidden",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "View-only clerk can download operating expense attachment",
+            "check": "Attachment download authorized with exact bytes and nosniff",
+            "ok": true,
+            "http": 200,
+            "size": 103,
+            "byteMatch": true,
+            "nosniff": true
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "ar"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign attachment",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "runs": [
+        {
+          "name": "Guest authorization gates",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Owner J27 invalid expense correction and post",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Restricted clerk denied expense routes and attachment",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Expense view-only clerk read and download boundaries",
+          "blocked": 0,
+          "runtimeErrors": 0
+        },
+        {
+          "name": "Cross-company owner denied primary expense and attachment",
+          "blocked": 0,
+          "runtimeErrors": 0
+        }
+      ],
+      "frames": {
+        "expense-form__en__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 38,
+          "dir": "ltr"
+        },
+        "expense-form__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "ltr"
+        },
+        "expense-form-error__en__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 38,
+          "dir": "ltr"
+        },
+        "expense-form-error__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 9,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "ltr"
+        },
+        "expense-detail__en__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "minActionHeight": 36,
+          "dir": "ltr"
+        },
+        "expense-detail__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 0,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "ltr"
+        },
+        "expense-index__en__1363x936.png": {
+          "region": "main#app-main",
+          "width": 1363,
+          "height": 936,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "minActionHeight": 20,
+          "dir": "ltr"
+        },
+        "expense-index__en__390x844.png": {
+          "region": "main#app-main",
+          "width": 390,
+          "height": 844,
+          "overflow": 0,
+          "fieldCount": 3,
+          "fieldProblems": 0,
+          "minActionHeight": 44,
+          "dir": "ltr"
+        }
+      },
+      "J27": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Create form uses server validation and collapses empty optional details",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default category selected",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default expense date set",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "No duplicated currency suffix on expense accounts",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank method selected and matching bank account populated",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank selection leaves unused optional details closed",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic vendor option located",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic PDF uploaded via Livewire",
+            "ok": true,
+            "uploadHttp": 200,
+            "finishHttp": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Temporary attachment stored in Livewire component state",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit rejected without leaving form",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-amount"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-description"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Validation moved focus to first invalid visible control",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit created zero DB records",
+            "ok": true,
+            "before": {
+              "expenses": 2,
+              "posting_batches": 13,
+              "posting_lines": 31,
+              "checks": 0
+            },
+            "afterInvalid": {
+              "expenses": 2,
+              "posting_batches": 13,
+              "posting_lines": 31,
+              "checks": 0
+            }
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "All entered fields and attachment retained after validation error",
+            "ok": true,
+            "amount": true,
+            "category": true,
+            "methodBank": true,
+            "account": true,
+            "date": true,
+            "currency": true,
+            "classification": true,
+            "detailsOpen": true,
+            "vendor": true,
+            "payee": true,
+            "notes": true,
+            "attachmentState": true,
+            "noAttachmentError": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Genuine post navigated to created expense detail",
+            "ok": true,
+            "secondClickDisabled": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Exactly one expense and one balanced posting batch created",
+            "ok": true,
+            "expensesDelta": 1,
+            "batchesDelta": 1,
+            "linesDelta": 2,
+            "descCount": 1
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted expense row and journal match corrected inputs",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted attachment path, MIME, name, and byte size match",
+            "ok": true,
+            "size": 103,
+            "mime": "application/pdf"
+          }
+        ],
+        "screenshots": [
+          "expense-form__en__1363x936.png",
+          "expense-form__en__390x844.png",
+          "expense-form-error__en__1363x936.png",
+          "expense-form-error__en__390x844.png"
+        ],
+        "exceptions": [
+          "Web only. Covers invalid submit, retention, synthetic PDF upload, single genuine bank expense post, reload persistence, and DB proof."
+        ]
+      },
+      "W099": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Expense index lists single row with number and amount",
+            "ok": true
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-index",
+            "width": 1363
+          },
+          {
+            "stage": "Expense index lists posted record without duplication",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-index",
+            "width": 390
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk sees list without create or categories links",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "View-only clerk sees list without create or categories links",
+            "check": "View-only list hides manage actions",
+            "ok": true
+          }
+        ],
+        "screenshots": [
+          "expense-index__en__1363x936.png",
+          "expense-index__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W100": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Create form uses server validation and collapses empty optional details",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default category selected",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Non-default expense date set",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "No duplicated currency suffix on expense accounts",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank method selected and matching bank account populated",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Bank selection leaves unused optional details closed",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic vendor option located",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Synthetic PDF uploaded via Livewire",
+            "ok": true,
+            "uploadHttp": 200,
+            "finishHttp": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Temporary attachment stored in Livewire component state",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit rejected without leaving form",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-amount"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Field error linked and localized",
+            "ok": true,
+            "field": "expense-description"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Validation moved focus to first invalid visible control",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Invalid submit created zero DB records",
+            "ok": true,
+            "before": {
+              "expenses": 2,
+              "posting_batches": 13,
+              "posting_lines": 31,
+              "checks": 0
+            },
+            "afterInvalid": {
+              "expenses": 2,
+              "posting_batches": 13,
+              "posting_lines": 31,
+              "checks": 0
+            }
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "All entered fields and attachment retained after validation error",
+            "ok": true,
+            "amount": true,
+            "category": true,
+            "methodBank": true,
+            "account": true,
+            "date": true,
+            "currency": true,
+            "classification": true,
+            "detailsOpen": true,
+            "vendor": true,
+            "payee": true,
+            "notes": true,
+            "attachmentState": true,
+            "noAttachmentError": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 1363
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-form-error",
+            "width": 390
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Genuine post navigated to created expense detail",
+            "ok": true,
+            "secondClickDisabled": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Exactly one expense and one balanced posting batch created",
+            "ok": true,
+            "expensesDelta": 1,
+            "batchesDelta": 1,
+            "linesDelta": 2,
+            "descCount": 1
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted expense row and journal match corrected inputs",
+            "ok": true
+          },
+          {
+            "stage": "Open expense creation form",
+            "check": "Persisted attachment path, MIME, name, and byte size match",
+            "ok": true,
+            "size": 103,
+            "mime": "application/pdf"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk cannot open create form",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [
+          "expense-form__en__1363x936.png",
+          "expense-form__en__390x844.png",
+          "expense-form-error__en__1363x936.png",
+          "expense-form-error__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W101": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Expense detail displays all persisted fields and receipt link",
+            "ok": true
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-detail",
+            "width": 1363
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Screenshot DOM passed safety filter",
+            "ok": true,
+            "scene": "expense-detail",
+            "width": 390
+          },
+          {
+            "stage": "Expense detail rendering and reload persistence",
+            "check": "Expense detail displays all persisted fields and receipt link",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest sign-in exposes no expense content",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest attachment download redirects without exposing bytes",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk sees detail without reverse button",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "View-only clerk sees detail without reverse button",
+            "check": "View-only detail omits reversal control",
+            "ok": true
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign expense",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 404
+          }
+        ],
+        "screenshots": [
+          "expense-detail__en__1363x936.png",
+          "expense-detail__en__390x844.png"
+        ],
+        "exceptions": []
+      },
+      "W102": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest redirect to sign-in",
+            "check": "Guest lands on sign-in without expense chrome",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Owner expense categories page",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner expense categories page",
+            "check": "Categories page renders form and maintenance category",
+            "ok": true
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk forbidden",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk cannot manage categories",
+            "check": "Localized safe error shell without diagnostics or leaked data",
+            "ok": true,
+            "http": 403
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      },
+      "W103": {
+        "status": "PASS",
+        "assertions": [
+          {
+            "stage": "Guest attachment request denied without bytes",
+            "check": "Guest attachment redirects to login without Content-Disposition",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Synthetic description not yet present",
+            "ok": true
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Owner J27 invalid expense correction and post",
+            "check": "Active company matches expected fixture",
+            "ok": true
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Attachment download authorized with exact bytes and nosniff",
+            "ok": true,
+            "http": 200,
+            "size": 103,
+            "byteMatch": true,
+            "nosniff": true
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Authorized attachment download and missing-file 404 checks",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest sign-in exposes no expense content",
+            "ok": true
+          },
+          {
+            "stage": "Guest denied newly posted expense and attachment",
+            "check": "Guest attachment download redirects without exposing bytes",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Restricted clerk denied expense routes and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Restricted clerk attachment download forbidden",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 403
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Expense view-only clerk read and download boundaries",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "View-only clerk can download operating expense attachment",
+            "check": "Attachment download authorized with exact bytes and nosniff",
+            "ok": true,
+            "http": 200,
+            "size": 103,
+            "byteMatch": true,
+            "nosniff": true
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Expected destination and HTTP status",
+            "ok": true,
+            "http": 200
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Native submit and destination",
+            "ok": true,
+            "http": 302
+          },
+          {
+            "stage": "Cross-company owner denied primary expense and attachment",
+            "check": "Page language and computed direction",
+            "ok": true,
+            "locale": "en"
+          },
+          {
+            "stage": "Cross-company owner gets 404 on foreign attachment",
+            "check": "Denied attachment response omits Content-Disposition and PDF bytes",
+            "ok": true,
+            "http": 404
+          }
+        ],
+        "screenshots": [],
+        "exceptions": []
+      }
+    }
+  },
+  "executedWithoutErrors": true,
+  "totals": {
+    "assertions": 406,
+    "failures": 0,
+    "unrun": 0,
+    "partial": 0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "aggregate": "Median across fresh JVM trials of each trial statistic (milliseconds)",
+  "trialsPerArm": 20,
+  "results": {
+    "base": {
+      "medianMs": 1.185,
+      "p95Ms": 1.8755
+    },
+    "android": {
+      "medianMs": 1.2805,
+      "p95Ms": 1.7085
+    }
+  }
+}
