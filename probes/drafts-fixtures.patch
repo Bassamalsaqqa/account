@@ -1,6 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -376,7 +376,74 @@
+@@ -376,7 +376,83 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -31,6 +31,15 @@
 +        ];
 +        // Independent records keep each stale review reproducible even if another locale fails.
 +        foreach (['ar' => 'en', 'en' => 'ar'] as $locale => $docLocale) {
++            $invoice = app(CreateSalesInvoiceDraftAction::class)->execute($company, $user, [
++                'customer_id' => $customer->id, 'warehouse_id' => $warehouse->id,
++                'issue_date' => $drafts['invoiceDate'], 'due_date' => $drafts['due'],
++                'currency_code' => 'ILS', 'exchange_rate' => '1', 'document_locale' => $docLocale,
++                'notes' => 'QA-W056-'.$locale,
++                'lines' => [['product_id' => $product->id, 'product_unit_id' => $productUnit->id,
++                    'item_description' => 'QA-OIL', 'quantity' => '3', 'unit_price' => '80.25']],
++            ]);
++            $drafts['W056'][$locale] = $invoice->public_id;
 +            $bill = app(CreatePurchaseDraftAction::class)->execute($company, $user, [
 +                'vendor_id' => $vendor->id, 'warehouse_id' => $warehouse->id, 'purchase_date' => $date,
 +                'due_date' => $drafts['due'], 'currency_code' => 'ILS', 'exchange_rate' => '1',
