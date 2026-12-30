@@ -799,11 +799,7 @@ export function searchableCombobox(config) {
         },
 
         closeOverlay({ restoreFocus = false, preserveQuery = false } = {}) {
-            ++generation;
-            if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
-            this.pendingDebounce = false;
-            this.searching = false;
-            this.loadingMore = false;
+            this.invalidateIntent();
             const wasSheet = this.overlayMode === 'sheet';
             this.open = false;
             if (!preserveQuery) {
@@ -901,9 +897,44 @@ export function searchableCombobox(config) {
                 const needsSelectedBrowse = displayingSelected && (this.lastSearchedQuery !== '' || this.items.length <= 1);
                 const queryChangedSinceLastSearch = this.lastSearchedQuery !== undefined && this.lastSearchedQuery !== effectiveBrowseQuery;
                 if (!this.items.length || needsSelectedBrowse || queryChangedSinceLastSearch || (this.query && this.query !== this.selectedLabel)) {
-                    this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
+                    if (this.onSelect === 'quickAddProduct' && !effectiveBrowseQuery
+                        && !this.items.length && this.lastSearchedQuery === undefined) {
+                        this.deferInitialBrowse();
+                    } else {
+                        this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
+                    }
                 }
             }
+        },
+
+        // Focus and input can arrive together. Wait briefly only for a fresh
+        // browse. Reopening after a search must discard old matches immediately.
+        deferInitialBrowse() {
+            const intent = this.invalidateIntent();
+            this.pendingDebounce = true;
+            const browse = () => {
+                if (!this.open || intent !== generation) return;
+                const wire = this.$wire;
+                const root = wire?.$el;
+                if (root?.dataset?.rowMutationBusy === 'true') {
+                    deferredSearch = new AbortController();
+                    root.addEventListener('document-row-mutation-settled', browse,
+                        { once: true, signal: deferredSearch.signal });
+                } else if (typeof window !== 'undefined' && window.isDocumentBusy?.(wire)) {
+                    // The row can unlock before the document queue finishes draining.
+                    const waiting = deferredSearch = new AbortController();
+                    window.addEventListener('document-operation-state', ({ detail }) => {
+                        if (detail.id !== wire.$id || detail.busy) return;
+                        waiting.abort();
+                        browse();
+                    }, { signal: waiting.signal });
+                } else {
+                    this.pendingDebounce = false;
+                    if (this.isBlocked()) this.closeOverlay();
+                    else this.performSearch(intent, '');
+                }
+            };
+            debounceTimer = setTimeout(browse, 32);
         },
 
         retrySearch() {
