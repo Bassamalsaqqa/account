@@ -8,7 +8,7 @@ import {
     updateVersion, verifyResult, version,
 } from './record-terms.js';
 
-export function recordControls(config, services, call, active, now) {
+export function recordControls(config, services, call, active, now, workspace) {
     let store, saved, review, replacement, timer, reviewedAt, verified, target;
     let opened;
     const storage = () => store ??= recordRecovery(config, services);
@@ -21,8 +21,9 @@ export function recordControls(config, services, call, active, now) {
     }
     const draftAction = action => draftEdit(action) ? action
         : action === 'sale.draft' ? 'sale.edit' : action === 'quotation.draft' ? 'quotation.edit' : '';
+    const form = ui => workspace() ? workspace().querySelector('.aw-record-form') : ui.$refs.recordFields;
     const focus = ui => ui.$nextTick?.(() => {
-        const target = ui.$root?.querySelector?.('.aw-records h2') ?? ui.$refs.recordTitle;
+        const target = (workspace() ?? ui.$root)?.querySelector?.('.aw-records h2') ?? ui.$refs.recordTitle;
         if (!target || target.isConnected === false) return;
         const pane = target.closest('.aw-records');
         if (pane) pane.scrollTop = 0;
@@ -114,14 +115,14 @@ export function recordControls(config, services, call, active, now) {
         recordParent: false, recordDate: '', recordProblem: '',
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
-            if (this.$refs.recordFields.querySelector('[data-record-field]:invalid') !== input) return;
+            if (form(this)?.querySelector('[data-record-field]:invalid') !== input) return;
             this.recordProblem = input.dataset.recordField;
             this.error = input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
             this.focusRecordField(input);
         },
         focusRecordField(field) {
             this.$nextTick?.(() => {
-                const input = field ?? this.$refs.recordFields?.querySelector('[data-record-field="' + this.recordProblem + '"]');
+                const input = field?.isConnected === false || !field ? form(this)?.querySelector('[data-record-field="' + this.recordProblem + '"]') : field;
                 input?.focus({ preventScroll: true });
                 input?.closest?.('label')?.scrollIntoView({ block: 'center' });
             });
@@ -221,7 +222,7 @@ export function recordControls(config, services, call, active, now) {
             await this.start();
             if (this.phase !== 'idle') return;
             this.$nextTick?.(() => {
-                const choices = this.$root?.querySelectorAll('[data-record-action]') ?? [];
+                const choices = (workspace() ?? this.$root)?.querySelectorAll('[data-record-action]') ?? [];
                 const usable = button => !button.disabled && this.recordActions.includes(button.dataset.recordAction);
                 const opener = [...choices].find(button => button.dataset.recordAction === action && usable(button));
                 const target = opener ?? [...choices].find(usable) ?? (this.canSend ? this.$refs.composer : this.$refs.result);

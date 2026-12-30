@@ -37,7 +37,7 @@ export function workspace(config, services = {}) {
     const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
-    let store, saved, command, activeLookup, parent, timer, viewport;
+    let store, saved, command, activeLookup, parent, timer, viewport, root;
     let cashCount = 0;
     let anchor, lastStatement = '', replacement;
     const endpoint = (verb, source) => source?.workflow_version === 1 ? 'workflows/' + verb : verb;
@@ -53,7 +53,7 @@ export function workspace(config, services = {}) {
     };
 
     return {
-        ...recordControls(config, services, call, active, now),
+        ...recordControls(config, services, call, active, now, () => root),
         ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
@@ -118,6 +118,9 @@ export function workspace(config, services = {}) {
         get isWide() { return (this.workAction && this.canReview) || this.hasReview || this.phase === 'committed'; },
 
         init() {
+            // Event handlers run on transient Alpine templates. Keep the
+            // owning element, then resolve the current target after rendering.
+            root = this.$el;
             viewport = () => {
                 const visual = window.visualViewport;
                 const height = visual?.height ?? window.innerHeight;
@@ -186,7 +189,7 @@ export function workspace(config, services = {}) {
         },
         focusResult() {
             this.$nextTick?.(() => {
-                const target = this.$refs.result;
+                const target = root ? root.querySelector('.aw-feedback') : this.$refs.result;
                 target?.focus({ preventScroll: true });
                 target?.scrollIntoView({ block: 'nearest' });
             });

@@ -946,6 +946,37 @@ test('shop time keeps expiry seconds and applies language and shop offset instea
     assert.match(create().shopTime(instant), /23:05:04.*UTC/);
 });
 
+test('record focus stays in the mounted workspace after form and review controls are removed', async () => {
+    const { ui, revise } = fixture();
+    const visits = [];
+    const element = name => ({ isConnected: true, closest() {}, scrollIntoView() {},
+        focus: () => visits.push(name === 'heading' ? ui.phase : name) });
+    const input = element('invalid');
+    const fields = { querySelector: () => input };
+    ui.$el = { querySelector: selector => ({
+        '.aw-records h2': element('heading'),
+        '.aw-record-form': fields,
+        '.aw-feedback': element('error'),
+    })[selector] };
+    ui.init();
+    // Alpine resolves magic properties from the event source. Once x-if or
+    // x-for has removed it, a fresh lookup no longer reaches the parent.
+    ui.$nextTick = callback => {
+        ui.$root = undefined;
+        ui.$refs = {};
+        callback();
+    };
+    await revise();
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.deepEqual(visits, ['recordEdit', 'recordReview', 'recordEdit', 'recordReview', 'recordSaved']);
+
+    ui.phase = 'recordEdit';
+    ui.recordProblem = 'name_ar';
+    ui.focusRecordField();
+    ui.focusResult();
+    assert.deepEqual(visits.slice(-2), ['invalid', 'error']);
+});
+
 test('focus resolves the current record heading when the old template has detached', async () => {
     const { ui } = fixture();
     await ui.start();
