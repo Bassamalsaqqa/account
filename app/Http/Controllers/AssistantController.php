@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Application\AI\Insights\TradeStatements;
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
@@ -42,6 +43,11 @@ final class AssistantController
             }
 
             return $response;
+        }
+        if (str_starts_with($action, 'statements/')) {
+            $card = app(TradeStatements::class)->handle($identity, substr($action, 11), $data);
+
+            return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
         }
         if (str_starts_with($action, 'profiles/')) {
             return response()->json(app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request));

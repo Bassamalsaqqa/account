@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Operations;
 
+use App\Application\AI\AssistantReportPlan;
+use App\Application\AI\Insights\StatementPolicy;
 use App\Application\AI\Records\InventoryDirectories;
 use App\Application\AI\Records\MasterRecordForm;
 use App\Application\AI\Records\PartyEdits;
@@ -19,6 +21,8 @@ use App\Application\AI\Records\TradeOpeningForm;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Mobile\Contract\Exceptions\CanonicalSerializationException;
+use DateTimeImmutable;
+use DateTimeZone;
 use InvalidArgumentException;
 use JsonException;
 use stdClass;
@@ -39,6 +43,28 @@ final class AssistantWire
         self::check(is_int($message['protocol_version'] ?? null));
         if ($message['protocol_version'] !== 1) {
             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+        }
+
+        if (str_starts_with($action, 'statements/')) {
+            self::check(is_int($message['statement_version'] ?? null));
+            if ($message['statement_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $fields = match ($action) {
+                'statements/capabilities' => [],
+                'statements/read' => ['request_key', 'metric', 'party_code', 'party_id', 'page', 'currency', 'from', 'to'],
+                default => throw new AssistantFault(404, 'NOT_FOUND'),
+            };
+            self::fields($message, ['protocol_version', 'statement_version', ...$fields]);
+            if ($action === 'statements/read') {
+                self::check($message['page'] === 1 || $message['party_id'] !== null);
+                $utc = new DateTimeZone('UTC');
+                $start = new DateTimeImmutable($message['from'], $utc);
+                $end = new DateTimeImmutable($message['to'], $utc);
+                self::check($start <= $end && $start->diff($end)->days < AssistantReportPlan::MAX_INCLUSIVE_DAYS);
+            }
+
+            return $message;
         }
 
         $parent = ['operation_ref', 'review_ref', 'revision'];
@@ -215,7 +241,13 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'statement_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'metric' => in_array($value, StatementPolicy::KEYS, true),
+                'party_code' => StatementPolicy::reference($value, 64),
+                'party_id' => $value === null || (is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value)),
+                'page' => is_int($value) && $value >= 1 && $value <= 10000,
+                'currency' => is_string($value) && preg_match('/\A[A-Z]{3}\z/', $value),
+                'from', 'to' => StockCorrectionForm::validDate($value),
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

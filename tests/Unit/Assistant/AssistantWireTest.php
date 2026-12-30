@@ -145,6 +145,26 @@ final class AssistantWireTest extends TestCase
         }
     }
 
+    public function test_statement_requests_require_exact_identity_and_dates_and_do_not_change_existing_reads(): void
+    {
+        $examples = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/statements/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($examples as $verb => $pairs) {
+            foreach ($pairs as $pair) {
+                $wire = json_encode($pair['request'], JSON_THROW_ON_ERROR);
+                self::assertEquals($pair['request'], AssistantWire::parse('statements/'.$verb, $wire));
+                $this->reject('profiles/ask', $wire);
+            }
+        }
+
+        $read = $examples['read'][0]['request'];
+        foreach ([['statement_version' => 2], ['metric' => 'sales.summary'], ['party_code' => "A\u{061C}"],
+            ['party_code' => ' 001'], ['party_code' => '001 '], ['currency' => 'ils'], ['party_id' => 1],
+            ['party_id' => '123'], ['page' => '1'], ['page' => 2, 'party_id' => null], ['page' => 10001],
+            ['from' => '2024-02-30'], ['to' => '2023-12-31'], ['to' => '2025-01-01'], ['other' => true]] as $change) {
+            $this->reject('statements/read', json_encode($change + $read, JSON_THROW_ON_ERROR));
+        }
+    }
+
     private function reject(string $action, string $raw): void
     {
         try {

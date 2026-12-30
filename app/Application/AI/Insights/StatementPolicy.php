@@ -20,6 +20,12 @@ final class StatementPolicy
                 ->whereNotNull('legacy_cutover_at')->when($lock, fn ($query) => $query->sharedLock())->first(['id']) !== null;
     }
 
+    public static function reference(mixed $value, int $limit): bool
+    {
+        return is_string($value) && $value !== '' && mb_strlen($value) <= $limit
+            && ! preg_match('/\A\s|\s\z|[\x00-\x1f\x7f-\x{009f}\x{061c}\x{200e}\x{200f}\x{2028}-\x{202e}\x{2066}-\x{2069}\x{feff}]/u', $value);
+    }
+
     /** @return list<string> */
     public static function selection(mixed $questions): array
     {

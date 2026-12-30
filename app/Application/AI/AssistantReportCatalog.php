@@ -145,7 +145,7 @@ final class AssistantReportCatalog
         return $permitted;
     }
 
-    private function validAllowlist(mixed $allowed): bool
+    public function validAllowlist(mixed $allowed): bool
     {
         return is_array($allowed) && array_is_list($allowed)
             && count($allowed) <= count(self::KEYS)
