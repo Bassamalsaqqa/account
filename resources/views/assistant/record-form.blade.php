@@ -1,5 +1,25 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
+        <template x-if="isReturn()">
+            <div>
+                <p x-show="!recordParent">{{ $r['return_hint'] }}</p>
+                <p x-show="recordParent">{{ $r['return_correct'] }}</p>
+                <div class="aw-fields">
+                    @foreach (['invoice_number', 'sku'] as $key)
+                        <label>{{ $r[$key] }}
+                            <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off"
+                                spellcheck="false" x-bind:readonly="recordParent" />
+                        </label>
+                    @endforeach
+                    <label>{{ $r['return_quantity'] }}
+                        <x-assistant.record-input field="quantity" required dir="ltr" inputmode="decimal" class="tabular-nums" />
+                    </label>
+                    <label>{{ $r['return_reason'] }}
+                        <x-assistant.record-input field="reason" required dir="auto" />
+                    </label>
+                </div>
+            </div>
+        </template>
         <template x-if="isOpening()">
             <div>
                 <p>{{ $r['opening_effect'] }}</p>

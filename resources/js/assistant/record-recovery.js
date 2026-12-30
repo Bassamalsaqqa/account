@@ -1,3 +1,4 @@
+import { returnVersion } from './record-returns.js';
 import { openingVersion } from './record-openings.js';
 import { correctionVersion, stockOpeningVersion } from './record-corrections.js';
 import { inventoryVersion } from './record-inventory.js';
@@ -23,6 +24,7 @@ export function recordRecovery(config, services) {
         ['receiving', services.receivingStore, [receivingVersion]],
         ['posting', services.postingStore, [postingVersion]],
         ['stock_openings', services.stockOpeningStore, [stockOpeningVersion]],
+        ['returns', services.returnStore, [returnVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
             ? recoveryStore(config.key, localStorage, 'assistant.web.' + name + '.v1') : null),
@@ -39,8 +41,8 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     async function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version'];
-        const entityProof = data.opening_version === 1 || data.inventory_version === 1
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version', 'return_version'];
+        const entityProof = data.return_version === 1 || data.opening_version === 1 || data.inventory_version === 1
             || data.correction_version === 1 || data.stock_opening_version === 1;
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
@@ -59,7 +61,7 @@ export function recordRecovery(config, services) {
                 check(Array.isArray(data.entity_digests) && data.entity_digests.length === (data.opening_version ? 3 : data.inventory_version ? 8 : 7)
                     && data.entity_digests.every(hash => valid(hash, 'Digest')), 'DENIED_WITHOUT_DATA');
             }
-            if (data.opening_version || data.stock_opening_version) {
+            if (data.return_version || data.opening_version || data.stock_opening_version) {
                 const { review_digest, entity_digests } = data;
                 check(entity_digests[0] === await digest({ review_digest, id: config.company })
                     && entity_digests[1] === await digest({ review_digest, id: config.actor }), 'DENIED_WITHOUT_DATA');

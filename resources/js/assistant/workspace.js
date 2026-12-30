@@ -13,7 +13,7 @@ const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PR
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
     'record_product_change', 'record_manual_price', 'credit_unavailable', 'receiving_unavailable', 'record_draft_unavailable', 'record_change',
     'purchase_reference', 'quote_number', 'directory_code', 'directory_change', 'record_fields', 'record_date',
-    'opening_amount', 'opening_date', 'opening_due', 'statement_unavailable']);
+    'return_reason', 'return_reference', 'return_unavailable', 'opening_amount', 'opening_date', 'opening_due', 'statement_unavailable']);
 
 function shopClock(locale, timezone) {
     const options = {

@@ -79,6 +79,31 @@
                         <p x-show="review.correction_version">{{ $r['correction_effect'] }}</p>
                     </div>
                 </template>
+                <template x-if="review.return_version">
+                    <div>
+                        <div class="aw-between">{{ $r['invoice_number'] }} <bdi dir="ltr" x-text="review.terms.invoice.number"></bdi></div>
+                        <div class="aw-between">{{ $r['issue_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.invoice.date"></bdi></div>
+                        <div class="aw-between">{{ $r['quote_customer'] }} <bdi x-text="review.terms.customer.label"></bdi></div>
+                        <div class="aw-between">{{ $r['return_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.return_date"></bdi></div>
+                        <div class="aw-between">{{ $r['sku'] }} <bdi x-text="review.terms.form.sku"></bdi></div>
+                        <div class="aw-between">{{ $r['product'] }} <bdi x-text="review.terms.product.label"></bdi></div>
+                        <div class="aw-between">{{ $r['return_reason'] }} <bdi x-text="review.terms.form.reason"></bdi></div>
+                        @foreach (['sold', 'returned', 'return_quantity', 'remaining'] as $key)
+                            <div class="aw-between">{{ $r[$key] }}
+                                <span><bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.{{ $key === 'return_quantity' ? 'form.quantity' : $key }})"></bdi>
+                                    <bdi x-text="review.terms.unit_label"></bdi></span>
+                            </div>
+                        @endforeach
+                        <div class="aw-between">{{ $r['return_warehouse'] }} <strong><bdi x-text="review.terms.warehouse.label"></bdi></strong></div>
+                        <div class="aw-between">{{ $r['return_base'] }} <bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.quantity_base)"></bdi></div>
+                        @foreach (['subtotal', 'discount', 'tax', 'total', 'outstanding_before', 'outstanding_after'] as $key)
+                            <div class="aw-between">{{ $r[$key === 'tax' ? 'tax_amount' : $key] }}
+                                <bdi dir="ltr" class="tabular-nums" x-text="review.terms.{{ $key }} + ' ILS'"></bdi>
+                            </div>
+                        @endforeach
+                        <p><strong>{{ $r['return_effect'] }}</strong></p>
+                    </div>
+                </template>
                 <template x-if="review.opening_version">
                     <div>
                         <div class="aw-between">{{ $r['resolved'] }} <strong><bdi class="break-all" x-text="review.terms.party.label"></bdi></strong></div>
@@ -131,7 +156,7 @@
                         @endforeach
                     </div>
                 </template>
-                <template x-if="!review.receiving_version && !review.posting_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version">
+                <template x-if="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version">
                     <div>
                         @foreach (['name_ar', 'name_en', 'code', 'phone', 'sku', 'barcode', 'unit_code', 'sale_price', 'currency'] as $key)
                             <template x-if="review.terms.{{ $key }} != null">
@@ -300,12 +325,13 @@
                 <p x-show="review.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="review.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="review.amendment_version">{{ $r['amendment_effect'] }}</p>
-                <p x-show="!review.receiving_version && !review.posting_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.quote_version && !isPurchase()">{{ $r['effect'] }}</p>
+                <p x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.quote_version && !isPurchase()">{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref, $event)">
                         <span x-show="review.receiving_version">{{ $r['receive_confirm'] }}</span>
                         <span x-show="review.posting_version">{{ $r['credit_confirm'] }}</span>
-                        <span x-show="!review.receiving_version && !review.posting_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !isDraftEdit() && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
+                        <span x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !isDraftEdit() && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
+                        <span x-show="review.return_version">{{ $r['return_confirm'] }}</span>
                         <span x-show="review.opening_version" x-text="labels.approveOpening[review.action]"></span>
                         <span x-show="review.inventory_version">{{ $r['transfer'] }}</span>
                         <span x-show="review.stock_opening_version">{{ $r['stock_opening_confirm'] }}</span>
@@ -321,6 +347,7 @@
         </template>
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
+                <p x-show="recordCard.return_version" x-text="stockLabel('recordSaved')"></p>
                 <template x-if="recordCard.opening_version">
                     <div>
                         <p x-text="stockLabel('recordSaved')"></p>
@@ -349,7 +376,7 @@
                 <p x-show="recordCard.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="recordCard.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="recordCard.amendment_version">{{ $r['amendment_saved'] }}</p>
-                <p x-show="!recordCard.receiving_version && !recordCard.posting_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version">{{ $r['effect'] }}</p>
+                <p x-show="!recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version">{{ $r['effect'] }}</p>
                 <p x-show="recordCard.receiving_version">{{ $r['receive_receipt'] }}</p>
                 <p x-show="recordCard.posting_version">{{ $r['credit_receipt'] }}</p>
                 <div class="aw-between" x-show="!recordCard.receiving_version && !recordCard.posting_version">{{ $r['status'] }} <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
@@ -376,10 +403,11 @@
                 <span x-show="isInventory()">{{ $r['check_transfer'] }}</span>
                 <span x-show="isStockOpening()">{{ $r['check_stock_opening'] }}</span>
                 <span x-show="isCorrection()">{{ $r['check_correction'] }}</span>
+                <span x-show="isReturn()">{{ $r['check_return'] }}</span>
                 <span x-show="isOpening()">{{ $r['check_opening'] }}</span>
                 <span x-show="isReceiving()">{{ $r['receive_check'] }}</span>
                 <span x-show="isPosting()">{{ $r['credit_check'] }}</span>
-                <span x-show="!isReceiving() && !isPosting() && !isOpening() && !isInventory() && !isCorrection() && !isStockOpening()">{{ $r['check'] }}</span>
+                <span x-show="!isReceiving() && !isPosting() && !isReturn() && !isOpening() && !isInventory() && !isCorrection() && !isStockOpening()">{{ $r['check'] }}</span>
             </x-primary-button>
             <x-primary-button type="button" x-show="phase === 'recordInterrupted'" @click="retryRecord()" x-bind:disabled="!!busy">{{ $r['retry'] }}</x-primary-button>
             <x-secondary-button type="button" x-show="phase === 'recordInterrupted'" @click="leaveRecordEdit()" x-bind:disabled="!!busy">{{ $r['leave_edit'] }}</x-secondary-button>

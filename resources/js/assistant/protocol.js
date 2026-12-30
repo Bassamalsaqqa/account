@@ -5,6 +5,7 @@ import extension from '../../../contracts/assistant/profiles/v1/profiles.json' w
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
 import amendments from '../../../contracts/assistant/amendments/v1/amendments.json' with { type: 'json' };
 import drafts from '../../../contracts/assistant/drafts/v1/drafts.json' with { type: 'json' };
+import returns from '../../../contracts/assistant/returns/v1/returns.json' with { type: 'json' };
 import openings from '../../../contracts/assistant/openings/v1/openings.json' with { type: 'json' };
 import stockOpenings from '../../../contracts/assistant/stock_openings/v1/stock_openings.json' with { type: 'json' };
 import corrections from '../../../contracts/assistant/corrections/v1/corrections.json' with { type: 'json' };
@@ -17,8 +18,8 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings };
-const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings];
+const extensions = { statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
+const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
 const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
@@ -111,6 +112,8 @@ function distinctIds(value) {
 
 export const validStatement = (value, name) => valid(value, statements.$defs[name], statements.$defs);
 
+export const validReturnText = (value, limit) => valid(value, limit === 100 ? returns.$defs.Reference100 : returns.$defs.Text200)
+    && value.normalize('NFC') === value && !/[\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(value);
 export const validOpeningCode = value => valid(value, openings.$defs.PartyCode);
 export const openingActions = openings.$defs.Action.enum;
 export const correctionActions = corrections.$defs.Action.enum;
@@ -119,7 +122,8 @@ export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule],
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.stock_opening_version === 1 ? stockOpenings
+    const definitions = (value?.return_version === 1 ? returns
+        : value?.stock_opening_version === 1 ? stockOpenings
         : value?.receiving_version === 1 ? receiving : value?.posting_version === 1 ? posting : value?.opening_version === 1 ? openings : value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
         : value?.inventory_version === 1 ? inventory : value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
         : value?.directory_version === 1 ? directories : value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
