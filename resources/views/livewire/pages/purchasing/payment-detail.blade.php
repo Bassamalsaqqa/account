@@ -62,7 +62,7 @@
                     <x-document-actions route-name="pdf.vendor-payment" :parameters="['publicId' => $payment->public_id]" :permissions="['purchasing.document.pdf']" />
                 @endif
 
-                <a href="{{ route('vendor-payments.index') }}"
+                <a href="{{ $registerBack }}"
                    class="touch-action px-3 py-1.5 rounded-control bg-surface-soft text-text-secondary hover:text-text-primary text-sm font-bold transition-colors">
                     {{ __('purchasing.back') }}
                 </a>

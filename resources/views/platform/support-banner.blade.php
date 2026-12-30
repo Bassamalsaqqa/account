@@ -3,6 +3,7 @@
     $supportCompany = app(\App\Support\Tenancy\CompanyContext::class)->company();
 @endphp
 <aside role="region" aria-label="{{ __('support.title') }}" class="mb-4 rounded-card border border-warning bg-surface p-4">
+    <x-native-submit-status />
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0 wrap-anywhere">
             <h2 class="flex flex-wrap items-center gap-2 font-bold">

@@ -29,6 +29,7 @@
     @livewireStyles
 </head>
 <body class="platform-admin bg-canvas text-text-primary antialiased font-arabic selection:bg-primary-100 selection:text-primary min-h-screen flex flex-col">
+    <x-native-submit-status />
     <a href="#platform-main" class="app-skip-link">{{ __('platform.skip_to_main') }}</a>
 
     @php

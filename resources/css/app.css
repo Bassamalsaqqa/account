@@ -755,7 +755,7 @@ input[type='radio']:focus {
 .scanner-field:has(> input:hover) { background: var(--ij-field-hover); }
 .scanner-field:has(> input:focus) {
     background: var(--ij-field-focus);
-    & > div > button svg, & > svg, & .animate-spin { color: var(--ij-field-focus-icon); }
+    & > div > button svg, & > svg, & > [role="status"], & .animate-spin { color: var(--ij-field-focus-icon); }
 }
 .scanner-field > div > button:focus-visible { outline-offset: -3px; }
 .scanner-field > div > button:has(svg):hover { background: var(--ij-field-hover); }
@@ -858,6 +858,7 @@ input[type='radio']:focus {
 }
 .global-search-trigger svg,
 .scanner-field > svg,
+.scanner-field > [role="status"],
 .scanner-field > div > button svg,
 .scanner-field .animate-spin,
 .field-actions :is(button, button:hover, button svg) { color: var(--ij-field-icon); }
@@ -1128,5 +1129,38 @@ input[type='radio']:focus {
     .app-topbar :is(.app-quick-add-trigger, .mobile-search-trigger, [aria-controls="account-options"]) {
         width: 44px;
         padding-inline: 0;
+    }
+}
+
+/* Keep the native button label and focus visible until navigation completes. */
+button.native-submit-pending {
+    cursor: progress;
+    position: relative;
+    &::after {
+        content: "";
+        position: absolute;
+        inset-inline: 15%;
+        bottom: 4px;
+        height: 3px;
+        background: currentColor;
+        border-radius: 2px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    button.native-submit-pending::after {
+        animation: native-progress .8s ease-in-out infinite alternate;
+    }
+}
+@keyframes native-progress { from { transform: scaleX(.25); } }
+
+/* Leave the action in flow when a short viewport needs the full editing area. */
+@media (width < 64rem) and (height >= 32rem) {
+    .platform-provision :is(input, select) { scroll-margin-block: 5rem calc(5rem + env(safe-area-inset-bottom)); }
+    .platform-provision-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        padding-block: .5rem max(.5rem, env(safe-area-inset-bottom));
+        background: var(--color-surface);
     }
 }

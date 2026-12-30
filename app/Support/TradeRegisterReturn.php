@@ -10,16 +10,31 @@ final class TradeRegisterReturn
 {
     public static function sales(string $id): string
     {
-        return self::target('invoices.index', 'customer', $id);
+        return self::target('invoices.index', $id, ['customer'], ['draft', 'posted', 'void', 'outstanding']);
     }
 
     public static function purchases(string $id): string
     {
-        return self::target('purchases.index', 'vendor', $id);
+        return self::target('purchases.index', $id, ['vendor'], ['draft', 'posted', 'void']);
     }
 
-    /** Rebuild a named local route. Never redirect to a supplied address or forward unknown parameters. */
-    private static function target(string $route, string $party, string $id): string
+    public static function receipts(string $id): string
+    {
+        return self::target('payments.index', $id, ['customer', 'account']);
+    }
+
+    public static function vendorPayments(string $id): string
+    {
+        return self::target('vendor-payments.index', $id, ['vendor', 'account']);
+    }
+
+    /**
+     * Rebuild a named local route. Never redirect to a supplied address or forward unknown parameters.
+     *
+     * @param  list<string>  $filterIds
+     * @param  list<string>  $states
+     */
+    private static function target(string $route, string $id, array $filterIds, array $states = []): string
     {
         $list = route($route);
         $previous = (string) request()->headers->get('referer');
@@ -32,14 +47,10 @@ final class TradeRegisterReturn
         if (is_string($query['q'] ?? null)) {
             $filters['q'] = $query['q'];
         }
-        $states = ['draft', 'posted', 'void'];
-        if ($party === 'customer') {
-            $states[] = 'outstanding';
-        }
         if (in_array($query['status'] ?? null, $states, true)) {
             $filters['status'] = $query['status'];
         }
-        foreach ([$party, 'per_page', 'page'] as $key) {
+        foreach ([...$filterIds, 'per_page', 'page'] as $key) {
             $value = $query[$key] ?? null;
             if (! is_string($value) || ! ctype_digit($value) || (int) $value < 1) {
                 continue;

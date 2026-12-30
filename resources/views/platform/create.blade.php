@@ -44,11 +44,12 @@
 
     <form method="POST"
           action="{{ route('platform.companies.store') }}"
-          class="rounded-card bg-surface p-4 sm:p-5"
+          class="platform-provision rounded-card bg-surface p-4 sm:p-5"
           x-data="{ review: false, saving: false, summary: {}, dirty: false }"
           @input="dirty = true"
           @change="dirty = true"
-          @submit="saving = true"
+          @native-submit-restored="saving = false"
+          @submit="if (!review || saving) { $event.preventDefault() } else { saving = true }"
           @beforeunload.window="if (dirty && !saving) { $event.preventDefault(); $event.returnValue = '' }">
         @csrf
         <input type="hidden" name="request_key" value="{{ is_string(old('request_key')) ? old('request_key') : $requestKey }}">
@@ -114,7 +115,7 @@
                 </div>
             </fieldset>
 
-            <div class="pt-4 border-t border-border/70 flex items-center justify-end">
+            <div class="platform-provision-actions flex items-center justify-end pt-4">
                 <button type="button"
                         class="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover transition-colors cursor-pointer"
                         @click="if ($el.form.reportValidity()) { summary = Object.fromEntries(['name_ar', 'name_en', 'base_currency_code', 'default_locale', 'timezone', 'owner_name', 'owner_email'].map(field => [field, $refs[field].value])); review = true; $nextTick(() => requestAnimationFrame(() => $refs.reviewHeading.focus())) }">
@@ -148,7 +149,7 @@
                 </dl>
             </div>
 
-            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <div class="platform-provision-actions flex flex-wrap items-center justify-end gap-3 pt-2">
                 <button type="button"
                         class="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface px-5 text-sm font-semibold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer"
                         @click="review = false; $nextTick(() => requestAnimationFrame(() => $refs.name_ar.focus()))"
