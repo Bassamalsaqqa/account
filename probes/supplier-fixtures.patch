@@ -1,0 +1,90 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,7 +376,87 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        // J17/J19 belong to the disposable ReleaseUi seeder only. No web feature switches.
++        $db = \Illuminate\Support\Facades\DB::connection();
++        \Tests\Support\DisposableMariaDbSchema::assertPrimarySchema($db->getDatabaseName());
++        if ($db->getConfig('host') !== '127.0.0.1' || (string) $db->getConfig('port') !== '3342'
++            || $db->getDatabaseName() !== getenv('DB_DATABASE') || ! app()->environment('testing')
++            || $company->base_currency_code !== 'ILS' || $warehouse->is_transit || ! $warehouse->active) {
++            throw new \RuntimeException('Supplier QA requires the disposable release session.');
++        }
++        $sample = json_decode(file_get_contents(base_path('../fixture.json')), true, flags: JSON_THROW_ON_ERROR);
++        $bagSpec = collect($sample['products'])->where('code', 'ST-308')->sole();
++        if ($sample['kind'] !== 'synthetic presentation fixtures only'
++            || $sample['suppliers'][1] !== ['مستودع الريان', 'Rayan Supplies']
++            || $bagSpec['buy'] !== '68.00' || $bagSpec['sale'] !== '95.00') {
++            throw new \RuntimeException('Unexpected supplier fixture.');
++        }
++        foreach (['RY-01', 'RY-02'] as $code) {
++            $rayan = $vendorService->save($company, $user, [
++                'code' => $code, 'name_ar' => $sample['suppliers'][1][0], 'name_en' => $sample['suppliers'][1][1],
++                'default_currency_code' => 'ILS',
++            ]);
++        }
++        $stock = ['base_unit_id' => $pieceUnit->id, 'product_type' => Product::TYPE_STOCK, 'track_stock' => true];
++        $bag = $catalogService->createProduct($company, $stock + [
++            'sku' => 'ST-308', 'track_expiry' => false, 'name_ar' => $bagSpec['ar'], 'name_en' => $bagSpec['en'],
++            'default_purchase_cost_base' => $bagSpec['buy'], 'default_sale_price_base' => $bagSpec['sale'],
++        ], $user->id);
++        $ink = $catalogService->createProduct($company, $stock + [
++            'sku' => 'QA-LOT', 'track_expiry' => true, 'name_ar' => 'حبر تجريبي', 'name_en' => 'Test ink',
++        ], $user->id);
++
++        // Staged bills and goods receipts require native admission. Use the same canonical
++        // actions as the staged return feature tests. Discard the secret and revoke immediately.
++        $device = \App\Models\MobileDevice::create([
++            'device_id' => (string) \Illuminate\Support\Str::uuid(), 'device_name' => 'Disposable receipt fixture',
++            'user_id' => $user->id,
++        ]);
++        $grant = \App\Models\MobileAccessToken::create([
++            'token_hash' => hash('sha256', random_bytes(32)), 'device_id' => $device->device_id,
++            'user_id' => $user->id, 'company_id' => $company->id,
++            'password_epoch' => $user->fresh()->mobilePasswordEpoch(), 'expires_at' => now()->addMinutes(2),
++        ]);
++        try {
++            $expiry = ['IJ-A' => now()->addYear()->toDateString(), 'IJ-B' => now()->addYears(2)->toDateString()];
++            $bill = app(\App\Actions\Purchasing\RecordStagedPurchaseBillAction::class)->execute(
++                $company, $user, $rayan->public_id, 'IJ-J19-SPLIT', [
++                    ['product_id' => $bag->public_id, 'quantity' => '12', 'unit_cost' => '68.00'],
++                    ['product_id' => $ink->public_id, 'quantity' => '10', 'unit_cost' => '15.00', 'lots' => [
++                        ['lot_number' => 'IJ-A', 'quantity' => '5', 'expiry_date' => $expiry['IJ-A']],
++                        ['lot_number' => 'IJ-B', 'quantity' => '5', 'expiry_date' => $expiry['IJ-B']],
++                    ]],
++                ], (string) \Illuminate\Support\Str::uuid(), mobileToken: $grant, mobileDevice: $device,
++            );
++            $staged = Purchase::where('company_id', $company->id)->where('public_id', $bill['snapshot']['id'])->sole();
++            $bagLine = $staged->lines()->where('product_id', $bag->id)->sole();
++            $inkLine = $staged->lines()->where('product_id', $ink->id)->sole();
++            $notes = [];
++            foreach ([['IJ-A', '3', '3'], ['IJ-B', '4', '2']] as [$lot, $bags, $inks]) {
++                $command = new \App\Domain\Purchasing\DTO\RecordGoodsReceiptCommand(
++                    $company->id, $staged->id, $warehouse->id, $staged->purchase_date->toDateString(), [
++                        new \App\Domain\Purchasing\DTO\GoodsReceiptLineCommand(
++                            $bagLine->id, $bagLine->public_id, \Brick\Math\BigDecimal::of($bags)),
++                        new \App\Domain\Purchasing\DTO\GoodsReceiptLineCommand(
++                            $inkLine->id, $inkLine->public_id, \Brick\Math\BigDecimal::of($inks), $lot, $expiry[$lot]),
++                    ], (string) \Illuminate\Support\Str::uuid(), $user->id,
++                );
++                $note = app(\App\Actions\Purchasing\RecordPurchaseGoodsReceiptAction::class)->execute(
++                    $company, $staged, $user, $command, $grant, $device,
++                );
++                $notes[$lot] = ['key' => $note->public_id, 'number' => $note->grn_number];
++            }
++        } finally {
++            $grant->revoke();
++        }
++        $supplierQa = [
++            'vendor' => $rayan->id, 'vendorKey' => $rayan->public_id, 'unit' => $bagLine->product_unit_id,
++            'cash' => $cashAccount->id, 'warehouse' => $warehouse->id, 'staged' => $staged->public_id,
++            'notes' => $notes, 'expiry' => $expiry,
++        ];
++
+         return [
++            'supplier_qa' => $supplierQa,
+             'user_email' => $email,
+             'customer' => ['public_id' => $customer->public_id],
+             'product' => ['public_id' => $product->public_id],

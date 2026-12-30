@@ -1,0 +1,588 @@
+{
+  "kind": "synthetic presentation fixtures only",
+  "businessDate": "2026-12-29",
+  "dueDate": "2027-01-05",
+  "currency": "ILS",
+  "customers": [
+    [
+      "مكتبة الندى",
+      "Al Nada Books"
+    ],
+    [
+      "أحمد سليم",
+      "Ahmad Salim"
+    ],
+    [
+      "شركة الأفق",
+      "Horizon Co."
+    ],
+    [
+      "قرطاسية البيان",
+      "Al Bayan Stationery"
+    ],
+    [
+      "ريم خالد",
+      "Reem Khaled"
+    ],
+    [
+      "مكتبة الزيتونة",
+      "Olive Bookshop"
+    ],
+    [
+      "متجر الساحة",
+      "Al Saha Store"
+    ],
+    [
+      "مدرسة الروابي",
+      "Rawabi School"
+    ]
+  ],
+  "suppliers": [
+    [
+      "شركة الورّاق",
+      "Al Warraq Co."
+    ],
+    [
+      "مستودع الريان",
+      "Rayan Supplies"
+    ],
+    [
+      "مصنع الشرق للورق",
+      "East Paper Mill"
+    ]
+  ],
+  "products": [
+    {
+      "code": "ST-301",
+      "ar": "ورق تصوير A4",
+      "en": "A4 copy paper",
+      "sale": "25.00",
+      "buy": "19.20",
+      "available": "84"
+    },
+    {
+      "code": "ST-302",
+      "ar": "دفتر جامعي",
+      "en": "College notebook",
+      "sale": "12.00",
+      "buy": "8.50",
+      "available": "145"
+    },
+    {
+      "code": "ST-303",
+      "ar": "علبة أقلام حبر زرقاء للمدارس والجامعات من المجموعة ذات الاسم الطويل جداً ST-303",
+      "en": "Box of blue ballpoint pens for schools and universities with an unusually long name ST-303",
+      "sale": "18.00",
+      "buy": "12.50",
+      "available": "29"
+    },
+    {
+      "code": "ST-304",
+      "ar": "ملف بلاستيك",
+      "en": "Document folder",
+      "sale": "3.50",
+      "buy": "2.25",
+      "available": "7"
+    },
+    {
+      "code": "ST-305",
+      "ar": "حبر طابعة أسود",
+      "en": "Black printer ink",
+      "sale": "80.00",
+      "buy": "62.00",
+      "available": "14"
+    },
+    {
+      "code": "ST-306",
+      "ar": "آلة حاسبة",
+      "en": "Calculator",
+      "sale": "45.00",
+      "buy": "35.00",
+      "available": "18"
+    },
+    {
+      "code": "ST-307",
+      "ar": "علبة ألوان",
+      "en": "Colour pencil set",
+      "sale": "16.00",
+      "buy": "10.00",
+      "available": "8"
+    },
+    {
+      "code": "ST-308",
+      "ar": "حقيبة مدرسية",
+      "en": "School bag",
+      "sale": "95.00",
+      "buy": "68.00",
+      "available": "21"
+    }
+  ],
+  "accounts": [
+    {
+      "kind": "cash",
+      "ar": "الصندوق النقدي",
+      "en": "Cash drawer",
+      "shown": "3240.00"
+    },
+    {
+      "kind": "bank",
+      "ar": "الحساب البنكي",
+      "en": "Bank account",
+      "shown": "12435.67"
+    },
+    {
+      "kind": "card",
+      "ar": "شيكات برسم التحصيل",
+      "en": "Cheques held",
+      "shown": "1800.00"
+    }
+  ],
+  "expenses": [
+    {
+      "ar": "مستلزمات تغليف",
+      "en": "Packaging",
+      "total": "75.00"
+    },
+    {
+      "ar": "أجرة توصيل",
+      "en": "Delivery",
+      "total": "45.00"
+    }
+  ],
+  "documents": [
+    {
+      "ref": "INV-1048",
+      "kind": "sale",
+      "party": [
+        "مكتبة الندى",
+        "Al Nada Books"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "24",
+          "unit": "25.00"
+        },
+        {
+          "code": "ST-302",
+          "qty": "15",
+          "unit": "12.00"
+        },
+        {
+          "code": "ST-303",
+          "qty": "10",
+          "unit": "18.00"
+        },
+        {
+          "code": "ST-305",
+          "qty": "4",
+          "unit": "80.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "1280.00",
+      "paid": "800.00",
+      "remaining": "480.00"
+    },
+    {
+      "ref": "INV-1047",
+      "kind": "sale",
+      "party": [
+        "أحمد سليم",
+        "Ahmad Salim"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-305",
+          "qty": "4",
+          "unit": "80.00"
+        },
+        {
+          "code": "ST-308",
+          "qty": "2",
+          "unit": "95.00"
+        },
+        {
+          "code": "ST-306",
+          "qty": "4",
+          "unit": "45.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "690.00",
+      "paid": "690.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "INV-1046",
+      "kind": "sale",
+      "party": [
+        "شركة الأفق",
+        "Horizon Co."
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-304",
+          "qty": "7",
+          "unit": "3.50"
+        },
+        {
+          "code": "ST-301",
+          "qty": "12",
+          "unit": "25.00"
+        },
+        {
+          "code": "ST-303",
+          "qty": "6",
+          "unit": "18.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "432.50",
+      "paid": "0.00",
+      "remaining": "432.50"
+    },
+    {
+      "ref": "INV-1045",
+      "kind": "sale",
+      "party": [
+        "قرطاسية البيان",
+        "Al Bayan Stationery"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-302",
+          "qty": "30",
+          "unit": "12.00"
+        },
+        {
+          "code": "ST-306",
+          "qty": "12",
+          "unit": "45.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "900.00",
+      "paid": "900.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "INV-1044",
+      "kind": "sale",
+      "party": [
+        "ريم خالد",
+        "Reem Khaled"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-308",
+          "qty": "6",
+          "unit": "95.00"
+        },
+        {
+          "code": "ST-304",
+          "qty": "11",
+          "unit": "3.50"
+        }
+      ],
+      "discount": "0.00",
+      "total": "608.50",
+      "paid": "500.00",
+      "remaining": "108.50"
+    },
+    {
+      "ref": "INV-1043",
+      "kind": "sale",
+      "party": [
+        "مكتبة الزيتونة",
+        "Olive Bookshop"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "48",
+          "unit": "25.00"
+        },
+        {
+          "code": "ST-302",
+          "qty": "10",
+          "unit": "12.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "1320.00",
+      "paid": "1320.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "INV-1042",
+      "kind": "sale",
+      "party": [
+        "متجر الساحة",
+        "Al Saha Store"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-308",
+          "qty": "4",
+          "unit": "95.00"
+        },
+        {
+          "code": "ST-307",
+          "qty": "5",
+          "unit": "16.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "460.00",
+      "paid": "460.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "INV-1041",
+      "kind": "sale",
+      "party": [
+        "مدرسة الروابي",
+        "Rawabi School"
+      ],
+      "date": "2026-12-27",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "120",
+          "unit": "25.00"
+        },
+        {
+          "code": "ST-302",
+          "qty": "40",
+          "unit": "12.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "3480.00",
+      "paid": "0.00",
+      "remaining": "3480.00"
+    },
+    {
+      "ref": "INV-1040",
+      "kind": "sale",
+      "party": [
+        "شركة الأفق",
+        "Horizon Co."
+      ],
+      "date": "2026-12-25",
+      "items": [
+        {
+          "code": "ST-305",
+          "qty": "8",
+          "unit": "80.00"
+        },
+        {
+          "code": "ST-304",
+          "qty": "4",
+          "unit": "3.50"
+        }
+      ],
+      "discount": "0.00",
+      "total": "654.00",
+      "paid": "654.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "INV-1039",
+      "kind": "sale",
+      "party": [
+        "ريم خالد",
+        "Reem Khaled"
+      ],
+      "date": "2026-12-21",
+      "items": [
+        {
+          "code": "ST-308",
+          "qty": "8",
+          "unit": "95.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "760.00",
+      "paid": "760.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "PO-327",
+      "kind": "buy",
+      "party": [
+        "شركة الورّاق",
+        "Al Warraq Co."
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "50",
+          "unit": "19.20"
+        },
+        {
+          "code": "ST-303",
+          "qty": "25",
+          "unit": "12.50"
+        }
+      ],
+      "discount": "0.00",
+      "total": "1272.50",
+      "paid": "700.00",
+      "remaining": "572.50"
+    },
+    {
+      "ref": "PO-326",
+      "kind": "buy",
+      "party": [
+        "مستودع الريان",
+        "Rayan Supplies"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-308",
+          "qty": "12",
+          "unit": "68.00"
+        }
+      ],
+      "discount": "0.00",
+      "total": "816.00",
+      "paid": "816.00",
+      "remaining": "0.00"
+    },
+    {
+      "ref": "PO-325",
+      "kind": "buy",
+      "party": [
+        "مصنع الشرق للورق",
+        "East Paper Mill"
+      ],
+      "date": "2026-12-23",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "20",
+          "unit": "19.20"
+        },
+        {
+          "code": "ST-304",
+          "qty": "200",
+          "unit": "2.25"
+        }
+      ],
+      "discount": "0.00",
+      "total": "834.00",
+      "paid": "0.00",
+      "remaining": "834.00"
+    }
+  ],
+  "drafts": [
+    {
+      "ref": "INV-example",
+      "kind": "sale",
+      "party": [
+        "مكتبة الندى",
+        "Al Nada Books"
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "4",
+          "unit": "25.00"
+        },
+        {
+          "code": "ST-302",
+          "qty": "3",
+          "unit": "12.00"
+        },
+        {
+          "code": "ST-303",
+          "qty": "2",
+          "unit": "18.00"
+        }
+      ],
+      "discount": "2.00",
+      "total": "170.00",
+      "paid": "100.00",
+      "remaining": "70.00"
+    },
+    {
+      "ref": "PO-example",
+      "kind": "buy",
+      "party": [
+        "شركة الورّاق",
+        "Al Warraq Co."
+      ],
+      "date": "2026-12-29",
+      "items": [
+        {
+          "code": "ST-301",
+          "qty": "4",
+          "unit": "19.20"
+        },
+        {
+          "code": "ST-302",
+          "qty": "3",
+          "unit": "8.50"
+        },
+        {
+          "code": "ST-303",
+          "qty": "2",
+          "unit": "12.50"
+        }
+      ],
+      "discount": "2.00",
+      "total": "125.30",
+      "paid": "100.00",
+      "remaining": "25.30"
+    }
+  ],
+  "nativeNoDiscountExample": {
+    "ref": "INV-native",
+    "kind": "sale",
+    "party": [
+      "مكتبة الندى",
+      "Al Nada Books"
+    ],
+    "date": "2026-12-29",
+    "items": [
+      {
+        "code": "ST-301",
+        "qty": "4",
+        "unit": "25.00"
+      },
+      {
+        "code": "ST-302",
+        "qty": "3",
+        "unit": "12.00"
+      },
+      {
+        "code": "ST-303",
+        "qty": "2",
+        "unit": "18.00"
+      }
+    ],
+    "discount": "0.00",
+    "total": "172.00",
+    "paid": "100.00",
+    "remaining": "72.00"
+  },
+  "expected": {
+    "salesToday": "5691.00",
+    "purchasesToday": "2088.50",
+    "receivableAllDates": "4501.00",
+    "existingCollection": "100.00",
+    "existingBalanceAfter": "380.00"
+  }
+}
