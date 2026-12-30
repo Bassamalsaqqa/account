@@ -38,7 +38,19 @@ tbody tr:has(a[href]):hover,
     .row-action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .row-action:is(:hover, :focus-visible) .row-action-tooltip { opacity: 1; visibility: visible; }
     :is(.business-app #app-main, .platform-admin #platform-main) .data-table td:not(.table-actions) .touch-action {
-        display: inline; min-height: 0; min-width: 0; padding: 0; border: 0; background: transparent;
+        min-height: 36px;
+        min-width: 36px;
+    }
+    /* Keep the full link focusable without centering names or losing text-overflow on long labels. */
+    .data-table td:not(.table-actions) a.touch-action {
+        display: inline-block;
+        max-width: 100%;
+        padding: 0;
+        vertical-align: middle;
+        align-content: center;
+    }
+    .data-table td:not(.table-actions) a.touch-action:not(.truncate, .whitespace-nowrap) {
+        white-space: normal;
     }
 }
 .data-table {
