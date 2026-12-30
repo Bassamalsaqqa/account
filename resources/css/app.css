@@ -243,6 +243,23 @@ body {
     &::selection { background: var(--ij-text-selection); color: var(--ij-on-text-selection); }
     @media (forced-colors: none) {
         &:focus { outline: none; }
+        /* Inset the disclosure at the reading end without replacing the native picker. */
+        &:is(select):not([multiple], [size]) {
+            padding-inline-end: 1.75rem;
+            --picker-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23365576' fill='none' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            --picker-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23F0F6FF' fill='none' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            appearance: none;
+            background-image: var(--picker-ink);
+            background-size: 1rem;
+            background-repeat: no-repeat;
+            background-position: right .5rem center;
+            &:dir(rtl) { background-position: left .5rem center; }
+            &:focus { background-image: var(--picker-light); }
+            @media (prefers-contrast: more) {
+                &:not(:focus, :disabled, [aria-invalid="true"]) { background-image: var(--picker-light); }
+                &:focus { background-image: var(--picker-ink); }
+            }
+        }
         /* Keep the browser's calendar and clock legible against the field fill. */
         &:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
             &:focus { color-scheme: dark; }
@@ -719,8 +736,10 @@ input[type='radio']:focus {
 }
 
 @media (min-height: 26rem) {
+    :root:has(.expense-actions) { scroll-padding-bottom: calc(var(--mobile-nav-height) + 5rem); }
     .dialog-shell > div:has(.payment-dialog-actions) { scroll-padding-bottom: 6rem; }
     .payment-dialog-actions, .expense-actions {
+        box-shadow: 0 -1px var(--color-border);
         position: sticky;
         z-index: 2;
         bottom: 0;

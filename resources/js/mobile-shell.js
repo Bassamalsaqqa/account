@@ -161,12 +161,21 @@ export function quickAddMenu(browser = window, page = document) {
             return this.$el ? this.$el.hasAttribute('open') : false;
         },
         close(returnFocus = true) {
-            if (this.isOpen()) {
-                this.$el.removeAttribute('open');
-                if (returnFocus) {
-                    this.$refs.trigger?.focus?.();
-                }
+            if (!this.isOpen()) return;
+            const wasSheet = this.sheet;
+            this.sheet = false;
+            this.$el.removeAttribute('open');
+            if (!returnFocus) return;
+            if (!wasSheet) {
+                this.$refs.trigger?.focus();
+                return;
             }
+            // Alpine must release the sheet's focus trap before the trigger can receive focus.
+            this.$nextTick(() => {
+                if (!this.isOpen() && (page.activeElement === page.body || this.$el.contains(page.activeElement))) {
+                    this.$refs.trigger?.focus({preventScroll: true});
+                }
+            });
         },
         handleKeydown(event) {
             if (event.key === 'Escape' && this.isOpen()) {

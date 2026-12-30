@@ -1,4 +1,6 @@
 @php
+    // Payroll posting requires the source and all allocations to use one currency.
+    $payrollCurrency = in_array($kind, ['advance', 'salary', 'salary_payment'], true) ? ($rows[0]['currency_code'] ?? null) : null;
     $moneyFields = ['amount', 'net_payable', 'allocated_amount', 'payment_currency_amount', 'allocated_base'];
 @endphp
 <div class="divide-y divide-border border-y border-border">
@@ -38,13 +40,15 @@
         <dl @class([
             'gap-x-5 gap-y-2 py-2 text-sm',
             'grid grid-cols-2' => $loop->first,
-            'md:grid-cols-4' => $loop->first && $kind !== 'vendor',
+            'md:grid-cols-3 md:grid-rows-2 md:grid-flow-col' => $loop->first && $kind === 'transfer' && count($fields) === 6,
+            'md:grid-cols-4' => $loop->first && !in_array($kind, ['vendor', 'transfer'], true),
             'md:grid-cols-5' => $loop->first && $kind === 'vendor',
             'flex flex-wrap' => !$loop->first,
         ])>
             @foreach($fields as $field => $value)
                 @php
                     $label = match ($field) {
+                        'allocated_amount' => __($payrollCurrency ? 'standalone.fields.payroll_applied' : 'standalone.fields.allocated_amount'),
                         'account' => $row['record'],
                         'opening_reference' => __('accounting.opening_balance'),
                         'amount' => ($row['record'] ?? null) === __('standalone.credit')
@@ -58,16 +62,19 @@
                         default => __('standalone.fields.'.$field),
                     };
                     $display = match ($field) {
-                        'status' => __('standalone.status.'.$value),
+                        'status', 'allocation_status' => __('standalone.status.'.$value),
                         default => in_array($field, $moneyFields, true)
                             ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($value)
                             : $value,
                     };
+                    if ($field === 'allocated_amount' && $payrollCurrency) {
+                        $display .= ' '.$payrollCurrency;
+                    }
                 @endphp
                 <div class="min-w-0 grow basis-28 wrap-anywhere">
                     <dt class="text-text-secondary">{{ $label }}</dt>
                     <dd class="font-semibold text-text-primary">
-                        <bdi dir="{{ in_array($field, ['account', 'status', 'is_reversed'], true) ? 'auto' : 'ltr' }}" class="tabular-nums">{{ $display }}</bdi>
+                        <bdi dir="{{ in_array($field, ['account', 'status', 'allocation_status', 'is_reversed'], true) ? 'auto' : 'ltr' }}" class="tabular-nums">{{ $display }}</bdi>
                     </dd>
                 </div>
             @endforeach

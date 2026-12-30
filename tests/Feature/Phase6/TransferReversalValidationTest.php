@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\PermissionRegistrar;
 
 class TransferReversalValidationTest extends Phase6TestCase
 {
@@ -76,6 +77,21 @@ class TransferReversalValidationTest extends Phase6TestCase
         $this->assertSame('reversal', $reversal->source_type);
         $this->assertSame($transfer->posting_batch_id, $reversal->reversal_of_id);
         app(MoneyTransferHistory::class)->validate($transfer);
+    }
+
+    public function test_transfer_reversal_reason_is_only_visible_with_current_reversal_permission(): void
+    {
+        $transfer = $this->transfer();
+        $reason = 'Confidential correction <account>';
+        app(ReverseMoneyTransferAction::class)->execute($transfer, $this->owner, reason: $reason);
+        $page = Livewire::test(TransferDetail::class, ['publicId' => $transfer->public_id])
+            ->assertSee(__('check_transfer.reversal_reason'))->assertSee($reason)
+            ->assertDontSeeHtml('<account>');
+
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('money.transfer.reverse');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $page->call('$refresh')->assertSee($transfer->transfer_number)->assertSee(__('check_transfer.reversal_date'))
+            ->assertDontSee(__('check_transfer.reversal_reason'))->assertDontSee('Confidential correction');
     }
 
     public function test_501_character_reason_has_field_error_and_zero_financial_effects(): void
