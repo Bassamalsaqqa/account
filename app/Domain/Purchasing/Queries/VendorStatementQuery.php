@@ -6,6 +6,7 @@ namespace App\Domain\Purchasing\Queries;
 
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
 use App\Domain\Money\Queries\CrossCurrencySettlementQuery;
+use App\Domain\Money\Queries\StatementEntryOrder;
 use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
 use App\Models\OpeningTradeItem;
@@ -122,7 +123,7 @@ class VendorStatementQuery
             ->where('status', Purchase::STATUS_POSTED)
             ->get();
 
-        $payments = VendorPayment::query()->with('reversalPostingBatch')
+        $payments = VendorPayment::query()->with(['postingBatch:id,company_id,posted_at', 'reversalPostingBatch'])
             ->where('company_id', $companyId)
             ->where('vendor_id', $vendor->id)
             ->whereNotNull('posting_batch_id')
@@ -154,7 +155,8 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $item->amount_currency), // In AP, payable is credit
-                'created_at' => $item->created_at,
+                'created_at' => $item->postingBatch?->posted_at ?? $item->created_at,
+                'batch' => $item->posting_batch_id,
             ];
 
             if ($item->hasCanonicalReversal()) {
@@ -173,6 +175,7 @@ class VendorStatementQuery
                         'debit' => BigDecimal::of((string) $item->amount_currency),
                         'credit' => BigDecimal::zero(),
                         'created_at' => $item->reversed_at,
+                        'batch' => $item->reversal_posting_batch_id,
                     ];
                 }
             }
@@ -192,7 +195,8 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $pur->grand_total_currency),
-                'created_at' => $pur->created_at,
+                'created_at' => $pur->posted_at ?? $pur->created_at,
+                'batch' => $pur->posting_batch_id ?? 0,
             ];
         }
 
@@ -210,7 +214,8 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $ret->grand_total_currency),
                 'credit' => BigDecimal::zero(),
-                'created_at' => $ret->created_at,
+                'created_at' => $ret->posted_at ?? $ret->created_at,
+                'batch' => $ret->posting_batch_id ?? PHP_INT_MAX,
             ];
         }
 
@@ -230,7 +235,8 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $pay->amount),
                 'credit' => BigDecimal::zero(),
-                'created_at' => $pay->created_at,
+                'created_at' => $pay->postingBatch?->posted_at ?? $pay->created_at,
+                'batch' => $pay->posting_batch_id,
             ];
 
             // If reversed, record reversal credit on the reversal date
@@ -253,6 +259,7 @@ class VendorStatementQuery
                     'debit' => BigDecimal::zero(),
                     'credit' => BigDecimal::of((string) $pay->amount),
                     'created_at' => $pay->reversed_at,
+                    'batch' => $pay->reversal_posting_batch_id,
                 ];
             }
         }
@@ -264,23 +271,11 @@ class VendorStatementQuery
                 'reference' => $leg['number'], 'description' => __('money.currency_allocation'), 'currency' => $leg['currency'],
                 'debit' => $effect->isNegative() ? $effect->abs() : BigDecimal::zero(),
                 'credit' => $effect->isPositive() ? $effect : BigDecimal::zero(),
-                'created_at' => $leg['created_at'], 'invoice' => null];
+                'created_at' => $leg['created_at'], 'batch' => $leg['batch'], 'position' => $leg['position'], 'invoice' => null];
         }
 
-        // Sort all rows deterministically: date ASC, created_at ASC, id ASC
-        usort($rawRows, function (array $a, array $b): int {
-            $cmp = strcmp($a['date'], $b['date']);
-            if ($cmp !== 0) {
-                return $cmp;
-            }
-
-            $createdCmp = strcmp((string) $a['created_at'], (string) $b['created_at']);
-            if ($createdCmp !== 0) {
-                return $createdCmp;
-            }
-
-            return $a['id'] <=> $b['id'];
-        });
+        // A batchless zero-value receipt precedes a tied return, without inventing a journal.
+        usort($rawRows, StatementEntryOrder::compare(...));
 
         $resultCurrencies = [];
 

@@ -169,11 +169,12 @@ abstract class Phase5ETestCase extends TestCase
         return app(PostPurchaseAction::class)->execute($purchase, $this->owner);
     }
 
-    protected function createAndPostReturn(Purchase $purchase, array $changes = []): PurchaseReturn
+    protected function createReturnDraft(Purchase $purchase, array $changes = []): PurchaseReturn
     {
         $purchase->loadMissing('lines');
         $firstLine = $purchase->lines->first();
-        $return = app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->owner, array_replace_recursive([
+
+        return app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->owner, array_replace_recursive([
             'purchase_id' => $purchase->id,
             'return_date' => '2026-10-02',
             'reason' => 'Defective goods',
@@ -184,8 +185,11 @@ abstract class Phase5ETestCase extends TestCase
                 ],
             ],
         ], $changes));
+    }
 
-        return app(PostPurchaseReturnAction::class)->execute($return, $this->owner);
+    protected function createAndPostReturn(Purchase $purchase, array $changes = []): PurchaseReturn
+    {
+        return app(PostPurchaseReturnAction::class)->execute($this->createReturnDraft($purchase, $changes), $this->owner);
     }
 
     protected function customActor(array $permissions, string $roleName = 'CustomRole'): User

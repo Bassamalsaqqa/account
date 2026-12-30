@@ -18,6 +18,7 @@ use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Domain\Sales\Queries\CustomerBalanceQuery;
 use App\Domain\Sales\Queries\CustomerStatementQuery;
 use App\Models\LedgerAccount;
+use App\Models\PostingBatch;
 use App\Services\Money\MoneyReconciliationService;
 use App\Services\Money\MoneyTransferHistory;
 use App\Services\Purchasing\PayablesReconciliationService;
@@ -71,6 +72,11 @@ class CrossCurrencyConvergenceTest extends Phase6TestCase
         $data = [($vendor ? 'vendor_id' : 'customer_id') => $party->id, 'money_account_id' => $this->ilsCashAccount->id,
             'payment_method' => 'cash', 'payment_date' => '2026-10-03', 'amount' => $paid, 'exchange_rate' => '1', 'idempotency_key' => 'dual-settle',
             'allocations' => [[($vendor ? 'purchase_id' : 'sales_invoice_id') => $document->id, 'allocated_amount' => '100', 'payment_currency_amount' => $paid]]];
+        // Simulate the clock ticking between journal insertion and payment finalization.
+        $this->freezeTime();
+        PostingBatch::created(function (): void {
+            $this->travel(1)->second();
+        });
         $payment = app($vendor ? PostVendorPaymentAction::class : PostCustomerPaymentAction::class)->execute($this->company, $this->owner, $data);
         $this->assertSame($delta, $payment->allocations->sole()->realized_fx_gain_loss_base);
         $this->assertSame(1, $payment->postingBatch->lines()->where('ledger_account_id', LedgerAccount::where('system_key', $fxAccount)->sole()->id)->count());
@@ -81,6 +87,10 @@ class CrossCurrencyConvergenceTest extends Phase6TestCase
         $statement = $vendor ? app(VendorStatementQuery::class)->execute($party, null, '2026-10-03') : app(CustomerStatementQuery::class)->execute($party, null, '2026-10-03');
         $this->assertTrue(BigDecimal::of($statement['currencies']['USD']['closing_balance'])->isZero());
         $this->assertTrue(BigDecimal::of($statement['currencies']['ILS']['closing_balance'])->isZero());
+        if ($vendor) {
+            $this->assertTrue($payment->posted_at->gt($payment->postingBatch->posted_at));
+        }
+        $this->assertSame(['-'.$paid.'.00', '0.00'], array_column($statement['currencies']['ILS']['entries'], 'balance'));
         $vendor ? app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05')
             : app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05');
         $past = $vendor ? app(VendorStatementQuery::class)->execute($party, null, '2026-10-04') : app(CustomerStatementQuery::class)->execute($party, null, '2026-10-04');
@@ -94,6 +104,70 @@ class CrossCurrencyConvergenceTest extends Phase6TestCase
     public static function advances(): array
     {
         return [['vendor'], ['customer']];
+    }
+
+    #[DataProvider('advances')]
+    public function test_later_reversal_cannot_reorder_same_second_applications_without_fx_journals(string $domain): void
+    {
+        $this->freezeTime();
+        $vendor = $domain === 'vendor';
+        $document = $vendor ? $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50']) : $this->invoice();
+        $party = $vendor ? $this->vendor : $document->customer;
+        $post = app($vendor ? PostVendorPaymentAction::class : PostCustomerPaymentAction::class);
+        $apply = app($vendor ? ApplyVendorPaymentCreditAction::class : ApplyCustomerPaymentCreditAction::class);
+        $query = app($vendor ? VendorStatementQuery::class : CustomerStatementQuery::class);
+
+        foreach ([['40', '140'], ['60', '210']] as [$amount, $paid]) {
+            $payment = $post->execute($this->company, $this->owner, [
+                ($vendor ? 'vendor_id' : 'customer_id') => $party->id,
+                'money_account_id' => $this->ilsCashAccount->id, 'payment_method' => 'cash',
+                'payment_date' => '2026-10-02', 'amount' => $paid, 'exchange_rate' => '1', 'idempotency_key' => 'advance-'.$paid,
+            ]);
+            $event = $apply->execute($payment, $this->owner, [
+                'application_date' => '2026-10-03', 'idempotency_key' => 'apply-'.$paid, 'allocations' => [
+                    [($vendor ? 'purchase_id' : 'sales_invoice_id') => $document->id, 'allocated_amount' => $amount, 'payment_currency_amount' => $paid],
+                ],
+            ]);
+            $this->assertNull($event->posting_batch_id);
+        }
+
+        $before = $query->execute($party, null, '2026-10-03')['currencies'];
+        $this->assertSame(['100.00', '60.00', '0.00'], array_column($before['USD']['entries'], 'balance'));
+        $vendor ? app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05')
+            : app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05');
+        $past = $query->execute($party, null, '2026-10-03')['currencies'];
+        foreach (['USD', 'ILS'] as $currency) {
+            $this->assertSame($before[$currency]['entries'], $past[$currency]['entries']);
+        }
+        $this->assertSame('60.00', $query->execute($party, null, '2026-10-05')['currencies']['USD']['closing_balance']);
+    }
+
+    #[DataProvider('advances')]
+    public function test_reversing_one_advance_restores_the_latest_application_first_without_fx_journals(string $domain): void
+    {
+        $this->freezeTime();
+        $vendor = $domain === 'vendor';
+        $document = $vendor ? $this->createAndPostPurchase(['currency_code' => 'USD', 'exchange_rate' => '3.50']) : $this->invoice();
+        $party = $vendor ? $this->vendor : $document->customer;
+        $payment = app($vendor ? PostVendorPaymentAction::class : PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            ($vendor ? 'vendor_id' : 'customer_id') => $party->id,
+            'money_account_id' => $this->ilsCashAccount->id, 'payment_method' => 'cash',
+            'payment_date' => '2026-10-02', 'amount' => '350', 'exchange_rate' => '1', 'idempotency_key' => 'advance',
+        ]);
+        $apply = app($vendor ? ApplyVendorPaymentCreditAction::class : ApplyCustomerPaymentCreditAction::class);
+        foreach ([['40', '140'], ['60', '210']] as [$amount, $paid]) {
+            $event = $apply->execute($payment, $this->owner, [
+                'application_date' => '2026-10-03', 'idempotency_key' => 'apply-'.$paid, 'allocations' => [
+                    [($vendor ? 'purchase_id' : 'sales_invoice_id') => $document->id, 'allocated_amount' => $amount, 'payment_currency_amount' => $paid],
+                ],
+            ]);
+            $this->assertNull($event->posting_batch_id);
+        }
+        $vendor ? app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-04')
+            : app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-04');
+        $statement = app($vendor ? VendorStatementQuery::class : CustomerStatementQuery::class)->execute($party, null, '2026-10-04');
+        $this->assertSame(['100.00', '60.00', '0.00', '60.00', '100.00'], array_column($statement['currencies']['USD']['entries'], 'balance'));
+        $this->assertSame('0.00', $statement['currencies']['ILS']['closing_balance']);
     }
 
     #[DataProvider('advances')]

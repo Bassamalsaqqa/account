@@ -28,6 +28,11 @@
         .preview-table table.data-table th, .preview-table table.data-table td { padding: 6px 4px; }
         .preview-table table.data-table td:first-child { min-width: 5em; }
     }
+    /* Keep statement edges and receipt amounts inside the printable area. */
+    @page { margin: 8mm; }
+    @media print and (max-width: 30rem) {
+        @page { margin: 3mm; }
+    }
     @media print {
         .preview-table { display: contents; }
         .header-banner, .header-banner td, .header-banner span, table.data-table th { color: #112543 !important; background: #e2eaf4 !important; }

@@ -81,8 +81,8 @@ return [
 
     // Receipt Specific
     'invoice' => 'Invoice',
-    'invoice_principal' => 'Invoice Principal',
-    'payment_applied' => 'Payment Applied',
+    'invoice_principal' => 'Applied to balance',
+    'payment_applied' => 'From payment',
     'settlement_base_value' => 'Settlement Value (Base)',
     'later_applications_private' => 'Later Applications (Private Record)',
 

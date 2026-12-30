@@ -78,9 +78,9 @@ return [
 
     // Payment & Allocations Specific
     'invoice' => 'Purchase Bill',
-    'purchase_principal' => 'Bill Principal',
+    'purchase_principal' => 'Applied to balance',
     'payment_amount' => 'Payment Amount',
-    'payment_applied' => 'Payment Applied',
+    'payment_applied' => 'From payment',
     'settlement_base_value' => 'Settlement Value (Base)',
     'later_applications_appendix' => 'Later Applications Appendix (Private Record)',
     'application_date' => 'Application Date',

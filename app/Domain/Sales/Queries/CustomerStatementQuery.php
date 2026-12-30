@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Sales\Queries;
 
 use App\Domain\Money\Queries\CrossCurrencySettlementQuery;
+use App\Domain\Money\Queries\StatementEntryOrder;
 use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
 use App\Models\Customer;
@@ -88,13 +89,11 @@ class CustomerStatementQuery
         $companyId = $customer->company_id;
 
         // Historical lifecycle follows financial business dates, not today's status.
-        // Keep each source in ID order. The stable chronological sort below retains this
-        // order and the original source precedence when timestamps tie across pages.
-        $invoices = $this->documentsAtCutoff(SalesInvoice::query()->orderBy('id')
+        $invoices = $this->documentsAtCutoff(SalesInvoice::query()
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id), $toDate);
 
-        $returns = $this->documentsAtCutoff(SalesReturn::query()->orderBy('id')
+        $returns = $this->documentsAtCutoff(SalesReturn::query()
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id)
             ->with(['salesInvoice' => fn ($q) => $q->where('company_id', $companyId)->select(['id', 'company_id', 'invoice_number'])]), $toDate);
@@ -102,7 +101,7 @@ class CustomerStatementQuery
         $payments = CustomerPayment::query()
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id)
-            ->orderBy('id')->with('reversalPostingBatch')
+            ->with(['postingBatch:id,company_id,posted_at', 'reversalPostingBatch'])
             ->get();
 
         $openingItems = OpeningTradeItem::query()
@@ -110,7 +109,7 @@ class CustomerStatementQuery
             ->where('customer_id', $customer->id)
             ->where('side', OpeningTradeItem::SIDE_CUSTOMER)
             ->whereNotNull('posting_batch_id')
-            ->orderBy('id')->with(['postingBatch', 'reversalPostingBatch'])
+            ->with(['postingBatch', 'reversalPostingBatch'])
             ->when($toDate !== null, fn ($q) => $q->where('opening_date', '<=', $toDate))
             ->get();
 
@@ -134,7 +133,9 @@ class CustomerStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $item->amount_currency),
                 'credit' => BigDecimal::zero(),
-                'created_at' => $item->created_at,
+                'created_at' => $item->postingBatch?->posted_at ?? $item->created_at,
+                'id' => (int) $item->id,
+                'batch' => $item->posting_batch_id,
                 'invoice' => null,
             ];
 
@@ -153,6 +154,8 @@ class CustomerStatementQuery
                         'debit' => BigDecimal::zero(),
                         'credit' => BigDecimal::of((string) $item->amount_currency),
                         'created_at' => $item->reversed_at,
+                        'id' => (int) $item->id,
+                        'batch' => $item->reversal_posting_batch_id,
                         'invoice' => null,
                     ];
                 }
@@ -172,7 +175,9 @@ class CustomerStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $inv->grand_total_currency),
                 'credit' => BigDecimal::zero(),
-                'created_at' => $inv->created_at,
+                'created_at' => $inv->posted_at ?? $inv->created_at,
+                'id' => (int) $inv->id,
+                'batch' => $inv->posting_batch_id ?? 0,
                 'invoice' => $inv,
             ];
         }
@@ -190,7 +195,9 @@ class CustomerStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $ret->grand_total_currency),
-                'created_at' => $ret->created_at,
+                'created_at' => $ret->posted_at ?? $ret->created_at,
+                'id' => (int) $ret->id,
+                'batch' => $ret->posting_batch_id ?? PHP_INT_MAX,
                 'invoice' => null,
             ];
         }
@@ -209,7 +216,9 @@ class CustomerStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $pay->amount),
-                'created_at' => $pay->created_at,
+                'created_at' => $pay->postingBatch?->posted_at ?? $pay->created_at,
+                'id' => (int) $pay->id,
+                'batch' => $pay->posting_batch_id,
                 'invoice' => null,
             ];
 
@@ -226,12 +235,13 @@ class CustomerStatementQuery
                     'debit' => BigDecimal::of((string) $pay->amount),
                     'credit' => BigDecimal::zero(),
                     'created_at' => $pay->reversed_at,
+                    'id' => (int) $pay->id,
+                    'batch' => $pay->reversal_posting_batch_id,
                     'invoice' => null,
                 ];
             }
         }
 
-        // Sort all rows chronologically: date ASC, created_at ASC
         foreach (app(CrossCurrencySettlementQuery::class)->legs((int) $companyId, [(int) $customer->id], 'customer') as $leg) {
             $currencies[$leg['currency']] = true;
             $effect = BigDecimal::of($leg['amount']);
@@ -239,17 +249,11 @@ class CustomerStatementQuery
                 'reference' => $leg['number'], 'description' => __('money.currency_allocation'), 'currency' => $leg['currency'],
                 'debit' => $effect->isPositive() ? $effect : BigDecimal::zero(),
                 'credit' => $effect->isNegative() ? $effect->abs() : BigDecimal::zero(),
-                'created_at' => $leg['created_at'], 'invoice' => null];
+                'created_at' => $leg['created_at'], 'batch' => $leg['batch'], 'position' => $leg['position'], 'invoice' => null];
         }
 
-        usort($rawRows, function ($a, $b) {
-            $cmp = strcmp($a['date'], $b['date']);
-            if ($cmp !== 0) {
-                return $cmp;
-            }
-
-            return strcmp((string) $a['created_at'], (string) $b['created_at']);
-        });
+        // A batchless zero-value receipt precedes a tied return, without inventing a journal.
+        usort($rawRows, StatementEntryOrder::compare(...));
 
         $precomputedAging = $this->precomputeDefaultAging(
             $customer,

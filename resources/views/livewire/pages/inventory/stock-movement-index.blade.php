@@ -46,11 +46,15 @@
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:col-span-2">
             <label for="stock-movements-from-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
                 {{ __('inventory.date_from') }}
-                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums"
+                              :aria-invalid="$dateErrors->has('fromDate') ? 'true' : null"
+                              :aria-describedby="$dateErrors->has('fromDate') ? 'movement-date-error' : null" />
             </label>
             <label for="stock-movements-to-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
                 {{ __('inventory.date_to') }}
-                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums"
+                              :aria-invalid="$dateErrors->has('toDate') ? 'true' : null"
+                              :aria-describedby="$dateErrors->has('toDate') ? 'movement-date-error' : null" />
             </label>
         </div>
     </x-refinement-filters>
@@ -155,10 +159,14 @@
                     </details>
                 </li>
             @empty
-                <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
+                @if ($dateErrors->isNotEmpty())
+                    <li class="p-4 text-sm font-semibold text-danger"><p id="movement-date-error" role="alert">{{ __('stock_workflow.movement_dates') }}</p></li>
+                @else
+                    <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
+                @endif
             @endforelse
         </ul>
-        @if ($movements->count() > 0 || $movements->currentPage() > 1)
+        @if ($dateErrors->isEmpty() && ($movements->count() > 0 || $movements->currentPage() > 1))
             <div class="border-t border-border p-3">
                 <x-table-pagination :paginator="$movements" />
             </div>
