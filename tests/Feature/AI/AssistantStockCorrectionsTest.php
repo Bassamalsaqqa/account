@@ -289,7 +289,8 @@ final class AssistantStockCorrectionsTest extends TestCase
 
     public function test_stray_suffixed_evidence_prevents_a_new_write(): void
     {
-        $event = $this->event($this->reviewCorrection('stock.damage')->assertOk()->json());
+        $review = $this->reviewCorrection('stock.damage')->assertOk()->json();
+        $event = $this->event($review);
         $key = 'assistant-record:'.$event['request_key'];
         foreach (['stock_movements' => ':inv:3', 'inventory_operations' => ':inv', 'posting_batches' => ':gl'] as $table => $suffix) {
             $row = DB::table($table)->firstOrFail();
@@ -299,13 +300,63 @@ final class AssistantStockCorrectionsTest extends TestCase
             DB::table($table)->where('id', $row->id)->update(['idempotency_key' => $row->idempotency_key]);
         }
         $this->assertDatabaseCount('assistant_delivery_intents', 0);
+        DB::table('posting_batches')->where('id', $row->id)->update(['idempotency_key' => $key.':gl']);
+        $this->correction('cancel', ['request_key' => (string) Str::uuid()]
+            + Arr::only($review, ['operation_ref', 'review_ref', 'revision']))->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'unknown')->assertJsonMissingPath('record');
+        DB::table('posting_batches')->where('id', $row->id)->update(['idempotency_key' => $row->idempotency_key]);
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'cancelled');
+    }
+
+    public function test_contradictory_root_keys_and_inbound_reversals_block_both_forms_of_receipt_recovery(): void
+    {
+        $event = $this->postCorrection('stock.damage');
+        $key = 'assistant-record:'.$event['request_key'];
+        foreach (['stock_movements' => ':inv', 'inventory_operations' => ':inv', 'posting_batches' => ':gl'] as $table => $suffix) {
+            $rows = DB::table($table)->where('company_id', $this->company->id);
+            $original = (clone $rows)->where('idempotency_key', $key.$suffix)->sole();
+            $other = (clone $rows)->where('id', '<>', $original->id)->firstOrFail();
+            $conflicts = ['idempotency_key' => $key];
+            if ($table !== 'inventory_operations') {
+                $conflicts['reversal_of_id'] = $original->id;
+            }
+            foreach ($conflicts as $field => $value) {
+                DB::table($table)->where('id', $other->id)->update([$field => $value]);
+                $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+                $this->correction('confirm', $event)->assertStatus(503)->assertJsonMissingPath('record');
+                DB::table($table)->where('id', $other->id)->update([$field => $other->{$field}]);
+                $this->lookup($event)->assertOk()->assertJsonPath('state', 'saved');
+            }
+        }
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
     }
 
     public function test_failed_delivery_rolls_back_stock_and_accounting_then_allows_exact_retry(): void
     {
-        $event = $this->event($this->reviewCorrection('stock.increase_priced', ['unit_cost_base' => '1.25'])->assertOk()->json());
-        $tables = ['inventory_balances', 'inventory_cost_states', 'stock_movements', 'inventory_operations', 'posting_batches', 'posting_lines'];
-        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderBy('id')->get()->toJson(), $tables);
+        $this->assertDeliveryRollback(['unit_cost_base' => '1.25']);
+    }
+
+    public function test_failed_delivery_rolls_back_new_lot_and_exact_retry_creates_one_lot(): void
+    {
+        $unit = $this->products[1]->base_unit_id;
+        $product = Product::create(['company_id' => $this->company->id, 'sku' => 'NEW-LOT', 'name_ar' => 'صنف',
+            'name_en' => 'Tracked', 'product_type' => 'stock', 'base_unit_id' => $unit, 'track_stock' => true,
+            'track_expiry' => true, 'active' => true, 'created_by' => $this->owner->id]);
+        ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $product->id,
+            'unit_id' => $unit, 'is_base' => true, 'conversion_to_base' => '1']);
+        $this->assertDeliveryRollback(['unit_cost_base' => '1.25', 'product' => 'NEW-LOT', 'lot_number' => 'TEST-01',
+            'expiry_date' => now($this->company->timezone)->addMonth()->toDateString()]);
+        self::assertSame(1, DB::table('inventory_lots')->where('product_id', $product->id)->count());
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+    }
+
+    /** @param array<string,string> $form */
+    private function assertDeliveryRollback(array $form): void
+    {
+        $event = $this->event($this->reviewCorrection('stock.increase_priced', $form)->assertOk()->json());
+        $tables = ['inventory_balances', 'inventory_cost_states', 'inventory_lots', 'inventory_lot_balances',
+            'stock_movements', 'inventory_operations', 'posting_batches', 'posting_lines', 'assistant_delivery_intents'];
+        $snapshot = static fn () => array_map(static fn ($table) => DB::table($table)->orderBy($table === 'assistant_delivery_intents' ? 'operation_ref' : 'id')->get()->toJson(), $tables);
         $before = $snapshot();
         $intercept = true;
         DB::listen(static function ($query) use (&$intercept): void {

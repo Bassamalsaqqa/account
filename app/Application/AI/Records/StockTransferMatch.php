@@ -20,19 +20,17 @@ final class StockTransferMatch
      */
     public static function verify(StockTransferCommand $command, array $terms, array $record): void
     {
-        $operation = InventoryOperation::where('company_id', $command->companyId)
-            ->where('idempotency_key', $command->idempotencyKey)->lockForUpdate()->first();
-        if (! $operation || $operation->idempotency_key !== $command->idempotencyKey
+        $operation = StockEvidence::operation($command->companyId, $command->idempotencyKey);
+        if ($operation->idempotency_key !== $command->idempotencyKey
             || $operation->operation_type !== InventoryOperation::TYPE_TRANSFER || $operation->line_count !== 1
             || $operation->created_by !== $command->createdBy
             || $operation->request_hash !== app(InventoryMovementService::class)->computeTransferRequestHash($command)) {
             throw AssistantFault::unavailable();
         }
-        $pair = StockMovement::where('company_id', $command->companyId)->where('inventory_operation_id', $operation->id)
-            ->orderBy('id')->limit(3)->lockForUpdate()->get();
-        if ($pair->count() !== 2) {
+        if (StockEvidence::journals($command->companyId, $command->idempotencyKey)->isNotEmpty()) {
             throw AssistantFault::unavailable();
         }
+        $pair = StockEvidence::movements($operation, $command->idempotencyKey, 2);
         [$out, $in] = $pair->all();
         $line = $command->lines[0];
         $quantity = $line->quantity->toBigDecimal()->multipliedBy($terms['conversion_to_base'])->toScale(6);

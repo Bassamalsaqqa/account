@@ -94,7 +94,7 @@ return [
     'records' => [
         'warehouse_code' => 'Warehouse code',
         'correction_hint' => 'Use exact codes. Enter a lot number only for expiry-tracked items.',
-        'average_hint' => 'Requires stock on hand. The current weighted average cost applies.',
+        'average_hint' => 'Stock must be available in at least one warehouse. The weighted average cost across all warehouses applies.',
         'dispose_hint' => 'Enter the number of a lot that expired before today.',
         'new_expiry' => 'Expiry date for a new lot only',
         'base_cost' => 'Cost per base unit (ILS)',

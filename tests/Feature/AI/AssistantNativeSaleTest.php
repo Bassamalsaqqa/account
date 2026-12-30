@@ -101,6 +101,51 @@ final class AssistantNativeSaleTest extends TestCase
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
     }
 
+    public function test_bearer_stock_correction_rechecks_revocation_before_approval_and_recovery(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            config(['assistant_platform.records_enabled' => true, 'assistant_platform.inventory_enabled' => true,
+                'assistant_platform.corrections_enabled' => true]);
+            $version = ['protocol_version' => 1, 'correction_version' => 1];
+            $prepare = fn () => $this->api('corrections/prepare', $version + ['action' => 'stock.damage',
+                'request_key' => (string) Str::uuid(), 'form' => [
+                    'product' => 'ST-302', 'warehouse' => $this->warehouse->code, 'expiry_date' => null,
+                    'unit_code' => 'test-notebook', 'quantity' => '2', 'lot_number' => null,
+                    'reason' => 'Dropped carton', 'unit_cost_base' => null,
+                ]])->assertOk()->json();
+            $approval = static function (array $card) use ($version): array {
+                $event = $version + Arr::only($card, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref'])
+                    + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+
+                return $event + ['payload_digest' => Json::computeDigest($event)];
+            };
+            $before = DB::table('stock_movements')->count();
+            $obsolete = $approval($prepare());
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('corrections/confirm', $obsolete)->assertUnauthorized()->assertJsonMissingPath('record');
+            $this->signIn();
+            $this->api('corrections/confirm', $obsolete)->assertConflict();
+            $this->assertDatabaseCount('stock_movements', $before);
+            $event = $approval($prepare());
+            $receipt = $this->api('corrections/confirm', $event)->assertOk()
+                ->assertHeader('X-Assistant-Record-Status', 'posted')->assertJsonMissingPath('terms')->json();
+            $lookup = $version + Arr::only($event, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']);
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('corrections/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertUnauthorized();
+            $this->signIn();
+            config(['assistant_platform.corrections_enabled' => false, 'assistant_platform.inventory_enabled' => false]);
+            $this->api('corrections/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()
+                ->assertHeader('X-Assistant-Record-Status', 'posted')->assertExactJson($receipt);
+            $this->assertDatabaseCount('stock_movements', $before + 1);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_bearer_record_approval_is_scoped_idempotent_and_recoverable_while_disabled(): void
     {
         $this->enterIsolatedDisposableSchema();

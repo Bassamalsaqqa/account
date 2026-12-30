@@ -41,7 +41,19 @@ if (isset($input['confirm'])) {
         }
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true]);
     }
-    $path = $draftEdit ? '/api/assistant/v1/drafts/confirm' : '/api/assistant/v1/confirm';
+    $correction = is_array($confirm) && array_key_exists('correction_version', $confirm);
+    if ($correction) {
+        if ($draftEdit || $confirm['correction_version'] !== 1) {
+            throw new RuntimeException('Expected correction confirmation protocol version 1.');
+        }
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.inventory_enabled' => true,
+            'assistant_platform.corrections_enabled' => true]);
+    }
+    $path = match (true) {
+        $draftEdit => '/api/assistant/v1/drafts/confirm',
+        $correction => '/api/assistant/v1/corrections/confirm',
+        default => '/api/assistant/v1/confirm',
+    };
     $body = json_encode($confirm, JSON_THROW_ON_ERROR);
     $request = Request::create('https://localhost'.$path, 'POST', [], $input['cookies'], [], [
         'HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json', 'CONTENT_LENGTH' => strlen($body),
@@ -54,7 +66,7 @@ if (isset($input['confirm'])) {
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
     echo $response->getStatusCode().':'.hash('sha256', $response->getContent())
-        .($draftEdit ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
+        .(($draftEdit || $correction) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
 } else {
     $company = Company::findOrFail($input['company']);
     $actor = User::findOrFail($input['actor']);

@@ -21,9 +21,7 @@ use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLot;
 use App\Models\InventoryLotBalance;
-use App\Models\InventoryOperation;
 use App\Models\LedgerAccount;
-use App\Models\PostingBatch;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\StockMovement;
@@ -223,18 +221,6 @@ final class StockCorrections implements StockRecord
             || ($sameLot && ($before['lot'] !== $after['lot'] || ($sameWarehouse && $before['lot_balance'] !== $after['lot_balance'])))) {
             throw AssistantFault::stale();
         }
-    }
-
-    public static function hasEvidence(int $company, string $key): bool
-    {
-        foreach ([InventoryOperation::class, StockMovement::class, PostingBatch::class] as $model) {
-            if ($model::where('company_id', $company)->where(fn ($query) => $query->where('idempotency_key', $key)
-                ->orWhere('idempotency_key', 'like', $key.':%'))->lockForUpdate()->first()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

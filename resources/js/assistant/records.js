@@ -322,7 +322,9 @@ export function recordControls(config, services, call, active, now, workspace) {
                     if (relevant && error.message === 'STOPPED' && error.status === 503) {
                         // Lost edits still need an exact retry. A suspended review can
                         // be withdrawn without restoring any of its fields to the page.
-                        if (suspended && suspended.phase !== 'recordReview') throw Error('UNAVAILABLE');
+                        if (suspended && (!review || replacement || suspended.phase === 'recordInterrupted')) {
+                            throw Error('UNAVAILABLE');
+                        }
                         suspended = null;
                         this.pauseRecord();
                         return 'paused';

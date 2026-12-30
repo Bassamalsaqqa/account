@@ -23,14 +23,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use Tests\Support\AssistantPlatformFixture;
-use Tests\Support\AssistantSaleFixture;
+use Tests\Support\AssistantWebFixture;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
 use Tests\Support\StrictBarrier;
 use Tests\TestCase;
 
 final class AssistantConcurrencyTest extends TestCase
 {
-    use AssistantSaleFixture;
+    use AssistantWebFixture;
     use EnforcesDisposableDatabaseOwnership;
 
     protected function setUp(): void
@@ -205,6 +205,42 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
         self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
         self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    public function test_identical_stock_correction_approvals_return_one_posted_movement_and_journal(): void
+    {
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.inventory_enabled' => true,
+            'assistant_platform.corrections_enabled' => true]);
+        $version = ['protocol_version' => 1, 'correction_version' => 1];
+        $review = $this->api('corrections/prepare', $version + ['action' => 'stock.damage',
+            'request_key' => (string) Str::uuid(), 'form' => [
+                'product' => 'ST-302', 'warehouse' => $this->warehouse->code, 'expiry_date' => null,
+                'unit_code' => 'test-notebook', 'quantity' => '2', 'lot_number' => null,
+                'reason' => 'Damaged carton', 'unit_cost_base' => null,
+            ]])->assertOk()->json();
+        $confirm = $version + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref'])
+            + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+        $confirm['payload_digest'] = Json::computeDigest($confirm);
+        $job = ['confirm' => $confirm, 'csrf' => $this->token, 'cookies' => $this->prepareCookiesForRequest(),
+            'workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, '')];
+        $batches = DB::table('posting_batches')->count();
+        $movements = DB::table('stock_movements')->count();
+        $results = $this->race('companies', $this->company->id, [$job, $job]);
+        $status = $this->api('corrections/status', $version + ['lookup_id' => (string) Str::uuid()]
+            + Arr::only($confirm, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']))
+            ->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')->assertJsonPath('state', 'saved');
+        $expected = '200:'.hash('sha256', $status->getContent()).':posted';
+        self::assertSame([$expected, $expected], $results);
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        $this->assertDatabaseCount('stock_movements', $movements + 1);
+        $this->assertDatabaseCount('posting_batches', $batches + 1);
+        $movement = DB::table('stock_movements')->where('public_id', $status->json('record.id'))->sole();
+        self::assertSame('-2.000000', $movement->quantity_delta_base);
+        self::assertSame('-8.000000', $movement->value_delta_base);
+        $batch = DB::table('posting_batches')->where('idempotency_key', 'assistant-record:'.$confirm['request_key'].':gl')->sole();
+        self::assertSame($movement->id, $batch->source_id);
+        self::assertSame(2, DB::table('posting_lines')->where('posting_batch_id', $batch->id)->count());
     }
 
     public function test_concurrent_draft_edit_approvals_commit_one_successor_and_mark_other_stale(): void

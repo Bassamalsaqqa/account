@@ -238,7 +238,8 @@ final class AssistantStockTransfersTest extends TestCase
 
     public function test_stray_movement_evidence_cannot_authorize_a_retry(): void
     {
-        $event = $this->event($this->reviewTransfer()->assertOk()->json());
+        $review = $this->reviewTransfer()->assertOk()->json();
+        $event = $this->event($review);
         $this->lookup($event)->assertOk()->assertJsonPath('state', 'known_absent');
         // Simulate a damaged import inside this rolled back, synthetic fixture.
         $movement = DB::table('stock_movements')->where('company_id', $this->company->id)->firstOrFail();
@@ -246,6 +247,9 @@ final class AssistantStockTransfersTest extends TestCase
             ->update(['idempotency_key' => 'assistant-record:'.$event['request_key'].':out']);
         $this->lookup($event)->assertOk()->assertJsonPath('state', 'unknown');
         $this->sendInventory('confirm', $event)->assertConflict()->assertJsonMissingPath('record');
+        $this->sendInventory('cancel', ['request_key' => (string) Str::uuid()]
+            + Arr::only($review, ['operation_ref', 'review_ref', 'revision']))->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->lookup($event)->assertOk()->assertJsonPath('state', 'unknown');
         $this->assertDatabaseCount('assistant_delivery_intents', 0);
     }
 

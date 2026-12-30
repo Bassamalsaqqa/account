@@ -441,8 +441,8 @@ final readonly class RecordWorkflows
     public function otherEvidence(AssistantIdentity $who, array $input): bool
     {
         return $this->operations->otherEvidence($who, $input)
-            || (isset($input['correction_version']) && StockCorrections::hasEvidence($who->company->id, self::key($input['request_key'])))
-            || (isset($input['inventory_version']) && StockTransfers::hasEvidence($who->company->id, self::key($input['request_key'])));
+            || ((isset($input['correction_version']) || isset($input['inventory_version']))
+                && StockEvidence::exists($who->company->id, self::key($input['request_key'])));
     }
 
     /** @param array<string,mixed> $input
@@ -458,12 +458,15 @@ final readonly class RecordWorkflows
         $version = RecordProfile::of($input)->version();
         $result = $version + $identity + ['kind' => 'record_status', 'company_id' => $who->company->public_id,
             'checked_at' => now('UTC')->toIso8601ZuluString()];
+        // Withdrawal retires the review. It cannot disprove a conflicting posting.
+        if ($this->otherEvidence($who, $input)
+            || DB::table('assistant_operation_requests')->where($who->ids())->where('request_key', $input['request_key'])->lockForUpdate()->first()) {
+            return $result + ['state' => 'unknown'];
+        }
         if ($row->state === 'cancelled' && $row->request_key === null) {
             return $result + ['state' => 'cancelled'];
         }
-        if ($row->state === 'awaiting_confirmation' && ! $row->request_key
-            && ! DB::table('assistant_operation_requests')->where($who->ids())->where('request_key', $input['request_key'])->lockForUpdate()->first()
-            && ! $this->otherEvidence($who, $input)) {
+        if ($row->state === 'awaiting_confirmation' && ! $row->request_key) {
             $saved = $this->unpack($row, true);
             $base = $version + Arr::except($identity, ['payload_digest']);
             foreach ($saved['retired'] as $proof) {

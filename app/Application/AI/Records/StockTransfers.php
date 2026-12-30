@@ -21,10 +21,8 @@ use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLot;
 use App\Models\InventoryLotBalance;
-use App\Models\InventoryOperation;
 use App\Models\Product;
 use App\Models\ProductUnit;
-use App\Models\StockMovement;
 use App\Models\Unit;
 use App\Models\Warehouse;
 use App\Services\Inventory\InventoryMovementService;
@@ -173,13 +171,6 @@ final class StockTransfers implements StockRecord
         }
 
         return ['action' => $action, 'terms' => $terms, 'private' => ['company' => $company->id] + compact('ids', 'versions', 'after')];
-    }
-
-    public static function hasEvidence(int $company, string $key): bool
-    {
-        return InventoryOperation::where('company_id', $company)->where('idempotency_key', $key)->lockForUpdate()->first() !== null
-            || StockMovement::where('company_id', $company)->whereIn('idempotency_key', [$key, $key.':out', $key.':in'])
-                ->lockForUpdate()->first() !== null;
     }
 
     /**

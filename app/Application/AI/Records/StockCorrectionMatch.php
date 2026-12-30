@@ -40,23 +40,17 @@ final class StockCorrectionMatch
         $command = new StockMovementCommand($company, $type, $terms['movement_date'], [$line],
             $action === 'stock.dispose' ? 'expiry_disposal' : 'stock_adjustment', $company, $key.':inv',
             $who->actor->id, reason: $form['reason']);
-        $operations = InventoryOperation::where('company_id', $company)->where('idempotency_key', 'like', $key.':%')
-            ->limit(2)->lockForUpdate()->get();
-        $operation = $operations->first();
-        if (! $operation || $operations->count() !== 1 || $operation->idempotency_key !== $command->idempotencyKey
+        $operation = StockEvidence::operation($company, $key);
+        if ($operation->idempotency_key !== $command->idempotencyKey
             || $operation->operation_type !== InventoryOperation::TYPE_MOVEMENT || $operation->line_count !== 1
             || $operation->created_by !== $command->createdBy
             || $operation->request_hash !== app(InventoryMovementService::class)->computeMovementRequestHash($command)) {
             throw AssistantFault::unavailable();
         }
-        $movements = StockMovement::where('company_id', $company)
-            ->where(fn ($query) => $query->where('inventory_operation_id', $operation->id)->orWhere('idempotency_key', 'like', $key.':%'))
-            ->limit(2)->lockForUpdate()->get();
-        $row = $movements->first();
+        $row = StockEvidence::movements($operation, $key, 1)->firstOrFail();
         $quantity = $line->quantity->toBigDecimal()->multipliedBy($terms['conversion_to_base'])->toScale(6);
         $delta = $type === StockMovement::TYPE_ADJUSTMENT_INCREASE ? $quantity : $quantity->negated();
-        if (! $row || $movements->count() !== 1 || $row->public_id !== $id || $row->inventory_operation_id !== $operation->id
-            || $row->idempotency_key !== $command->idempotencyKey || $row->movement_type !== $type
+        if ($row->public_id !== $id || $row->idempotency_key !== $command->idempotencyKey || $row->movement_type !== $type
             || $row->created_by !== $command->createdBy || $row->getRawOriginal('movement_date') !== $command->movementDate
             || $row->source_type !== $command->sourceType || $row->source_id !== $company || $row->source_line_id !== null
             || $row->reversal_of_id !== null || $row->reason !== $command->reason || $row->product_id !== $product
@@ -87,10 +81,7 @@ final class StockCorrectionMatch
     private static function journal(StockMovement $row, string $key): void
     {
         $value = BigDecimal::of($row->value_delta_base)->abs();
-        $batches = PostingBatch::where('company_id', $row->company_id)
-            ->where(fn ($query) => $query->where('idempotency_key', 'like', $key.':%')
-                ->orWhere(['source_type' => $row->source_type, 'source_id' => $row->id]))
-            ->limit(2)->lockForUpdate()->get();
+        $batches = StockEvidence::journals($row->company_id, $key, $row);
         if ($value->isZero() && $batches->isEmpty()) {
             return;
         }
@@ -98,6 +89,7 @@ final class StockCorrectionMatch
         if ($value->isZero() || ! $batch || $batches->count() !== 1 || $batch->idempotency_key !== $key.':gl'
             || ! $batch->isPosted() || $batch->posted_at === null || $batch->posted_by !== $row->created_by
             || $batch->reversal_of_id !== null || $batch->reversed_by_batch_id !== null
+            || PostingBatch::where('company_id', $row->company_id)->where('reversal_of_id', $batch->id)->lockForUpdate()->first()
             || $batch->source_type !== $row->source_type || $batch->source_id !== $row->id
             || $batch->getRawOriginal('posting_date') !== $row->getRawOriginal('movement_date')
             || $batch->transaction_currency_code !== 'ILS' || $batch->base_currency_code !== 'ILS'
