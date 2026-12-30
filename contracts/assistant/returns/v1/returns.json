@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Assistant sales returns v1",
+  "title": "Assistant sales and purchase returns v1",
   "$defs": {
     "Reference100": {
       "type": "string",
@@ -29,7 +29,8 @@
     "Action": {
       "type": "string",
       "enum": [
-        "sale.return"
+        "sale.return",
+        "purchase.return"
       ]
     },
     "ReturnNamedRecord": {
@@ -68,7 +69,27 @@
         }
       }
     },
-    "ReturnForm": {
+    "SourcePurchase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "date"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "number": {
+          "$ref": "#/$defs/Reference100"
+        },
+        "date": {
+          "$ref": "../../v1/openapi.json#/components/schemas/BusinessDate"
+        }
+      }
+    },
+    "SaleReturnForm": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -92,7 +113,41 @@
         }
       }
     },
-    "ReturnTerms": {
+    "PurchaseReturnForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purchase_number",
+        "sku",
+        "quantity",
+        "reason"
+      ],
+      "properties": {
+        "purchase_number": {
+          "$ref": "#/$defs/Reference100"
+        },
+        "sku": {
+          "$ref": "#/$defs/Reference100"
+        },
+        "quantity": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Quantity"
+        },
+        "reason": {
+          "$ref": "#/$defs/Text200"
+        }
+      }
+    },
+    "ReturnForm": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SaleReturnForm"
+        },
+        {
+          "$ref": "#/$defs/PurchaseReturnForm"
+        }
+      ]
+    },
+    "SaleReturnTerms": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -119,7 +174,7 @@
       ],
       "properties": {
         "form": {
-          "$ref": "#/$defs/ReturnForm"
+          "$ref": "#/$defs/SaleReturnForm"
         },
         "invoice": {
           "$ref": "#/$defs/SourceInvoice"
@@ -181,6 +236,106 @@
           "$ref": "../../v1/openapi.json#/components/schemas/Money"
         }
       }
+    },
+    "PurchaseReturnTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "purchase",
+        "vendor",
+        "product",
+        "warehouse",
+        "unit_label",
+        "line_id",
+        "return_date",
+        "currency",
+        "disposition",
+        "purchased",
+        "returned",
+        "remaining",
+        "quantity_base",
+        "subtotal",
+        "discount",
+        "tax",
+        "total",
+        "outstanding_before",
+        "outstanding_after"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/PurchaseReturnForm"
+        },
+        "purchase": {
+          "$ref": "#/$defs/SourcePurchase"
+        },
+        "vendor": {
+          "$ref": "#/$defs/ReturnNamedRecord"
+        },
+        "product": {
+          "$ref": "#/$defs/ReturnNamedRecord"
+        },
+        "warehouse": {
+          "$ref": "#/$defs/ReturnNamedRecord"
+        },
+        "unit_label": {
+          "$ref": "#/$defs/Text200"
+        },
+        "line_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "return_date": {
+          "$ref": "../../v1/openapi.json#/components/schemas/BusinessDate"
+        },
+        "currency": {
+          "type": "string",
+          "const": "ILS"
+        },
+        "disposition": {
+          "type": "string",
+          "const": "supplier_return"
+        },
+        "purchased": {
+          "$ref": "#/$defs/PositiveQuantity6"
+        },
+        "returned": {
+          "$ref": "#/$defs/NonNegativeQuantity6"
+        },
+        "remaining": {
+          "$ref": "#/$defs/NonNegativeQuantity6"
+        },
+        "quantity_base": {
+          "$ref": "#/$defs/PositiveQuantity6"
+        },
+        "subtotal": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "discount": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "tax": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "total": {
+          "$ref": "#/$defs/PositiveMoney"
+        },
+        "outstanding_before": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "outstanding_after": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        }
+      }
+    },
+    "ReturnTerms": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SaleReturnTerms"
+        },
+        {
+          "$ref": "#/$defs/PurchaseReturnTerms"
+        }
+      ]
     },
     "ReturnRecord": {
       "type": "object",
@@ -250,7 +405,7 @@
           "items": {
             "$ref": "#/$defs/Action"
           },
-          "maxItems": 1,
+          "maxItems": 2,
           "uniqueItems": true
         }
       }
@@ -283,7 +438,53 @@
         "form": {
           "$ref": "#/$defs/ReturnForm"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "sale.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "form": {
+                "$ref": "#/$defs/SaleReturnForm"
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "purchase.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "form": {
+                "$ref": "#/$defs/PurchaseReturnForm"
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        }
+      ]
     },
     "ReviseRequest": {
       "type": "object",
@@ -327,7 +528,53 @@
         "form": {
           "$ref": "#/$defs/ReturnForm"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "sale.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "form": {
+                "$ref": "#/$defs/SaleReturnForm"
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "purchase.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "form": {
+                "$ref": "#/$defs/PurchaseReturnForm"
+              }
+            },
+            "required": [
+              "form"
+            ]
+          }
+        }
+      ]
     },
     "Review": {
       "type": "object",
@@ -395,7 +642,53 @@
         "terms": {
           "$ref": "#/$defs/ReturnTerms"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "sale.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "$ref": "#/$defs/SaleReturnTerms"
+              }
+            },
+            "required": [
+              "terms"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "purchase.return"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "terms": {
+                "$ref": "#/$defs/PurchaseReturnTerms"
+              }
+            },
+            "required": [
+              "terms"
+            ]
+          }
+        }
+      ]
     },
     "ConfirmRequest": {
       "type": "object",
