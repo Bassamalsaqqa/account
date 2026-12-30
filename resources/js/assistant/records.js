@@ -135,6 +135,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                     throw Error(action === receivingAction ? 'receiving_unavailable' : 'credit_unavailable');
                 }
                 if (active(token) && error.message === 'STALE_REVIEW') {
+                    replacement = acknowledgement = null;
                     ui.recordStatus = 'unverified';
                     throw Error('record_draft_unavailable');
                 }

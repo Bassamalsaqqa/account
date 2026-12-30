@@ -65,8 +65,8 @@ async function fixture(index = 0, { credit, legacy, denied, reopen, status = 'dr
                 reopen?.(card);
                 return reply(card);
             }
-            if (path === 'receiving/prepare' && services.reject) throw services.reject;
             const family = credit ? 'posting/' : 'receiving/';
+            if (path === family + 'prepare' && services.reject) throw services.reject;
             if (path === family + 'capabilities') return reply(contracts.capabilities[denied ? 1 : 0].response);
             if (path === family + 'prepare' && services.losePrepare) {
                 services.losePrepare = false;
@@ -127,6 +127,25 @@ for (const [i, { response }] of examples.prepare.entries()) {
 }
 
 for (const credit of [false, true]) {
+    test('expired prepare refused by the server blocks any subsequent approval ' + (credit ? 'credit' : 'receiving'), async () => {
+        const { ui, services, review, calls, receipt } = await fixture(0, { credit });
+        const prepare = () => credit ? ui.reviewCredit() : ui.receiveGoods(click());
+        services.losePrepare = true;
+        await prepare();
+        const original = structuredClone(calls.at(-1));
+        services.reject = Object.assign(Error('STALE_REVIEW'), { status: 409 });
+        await prepare();
+        assert.deepEqual(calls.at(-1), original);
+        assert.deepEqual(ui.recordCard, receipt);
+        assert.equal(ui.recordStatus, 'unverified');
+        assert.equal(ui.error, 'record_draft_unavailable');
+        assert.equal(ui.reopenAction(), '');
+        const count = calls.length;
+        await prepare();
+        await ui.saveRecord(review.review_ref, click());
+        assert.equal(calls.length, count);
+    });
+
     test('lost prepare replays exactly and expired withdrawal cannot revive ' + (credit ? 'credit' : 'receiving'), async () => {
         const { ui, services, review, calls, receipt } = await fixture(0, { credit });
         const prepare = () => credit ? ui.reviewCredit() : ui.receiveGoods(click());
