@@ -14,8 +14,11 @@ use App\Actions\Purchasing\UpdatePurchaseDraftAction;
 use App\Domain\Accounting\Exceptions\ImmutableRecordException;
 use App\Livewire\Pages\Expenses\ExpenseCategoryIndex;
 use App\Livewire\Pages\Expenses\ExpenseDetail;
+use App\Livewire\Pages\Expenses\ExpenseForm;
 use App\Models\Expense;
+use App\Models\ExpenseCategory;
 use App\Models\LandedCostAllocation;
+use App\Models\LedgerAccount;
 use App\Models\PostingBatch;
 use App\Models\Product;
 use App\Models\Purchase;
@@ -231,6 +234,44 @@ class Phase7FinalBoundaryTest extends Phase7TestCase
     public function test_expense_category_page_only_offers_active_operating_children(): void
     {
         Livewire::test(ExpenseCategoryIndex::class)->assertSuccessful()->assertViewHas('accounts', fn ($accounts) => $accounts->isNotEmpty() && $accounts->every(fn ($a) => ! $a->is_control && $a->active && $a->normal_balance === 'debit'));
+    }
+
+    public function test_expense_routing_requires_a_choice_and_does_not_reuse_the_last_category_ledger(): void
+    {
+        Livewire::test(ExpenseForm::class)
+            ->assertSet('categoryId', null)
+            ->call('save')->assertHasErrors(['categoryId' => 'required']);
+
+        $ledger = $this->operatingCategory->ledger_account_id;
+        Livewire::test(ExpenseCategoryIndex::class)
+            ->assertSet('ledgerAccountId', null)
+            ->set('code', 'lighting')->set('nameAr', 'إنارة')
+            ->call('createCategory')->assertHasErrors(['ledgerAccountId' => 'required'])
+            ->assertSet('code', 'lighting')
+            ->set('ledgerAccountId', $ledger)
+            ->call('createCategory')->assertHasNoErrors()
+            ->assertSet('ledgerAccountId', null);
+
+        $this->assertDatabaseHas('expense_categories', [
+            'company_id' => $this->company->id, 'code' => 'lighting', 'ledger_account_id' => $ledger,
+        ]);
+    }
+
+    public function test_only_one_eligible_expense_choice_can_be_suggested(): void
+    {
+        $ledger = $this->operatingCategory->ledger_account_id;
+        $parent = LedgerAccount::findOrFail($ledger)->parent_id;
+        LedgerAccount::where('company_id', $this->company->id)
+            ->where('parent_id', $parent)->where('id', '!=', $ledger)->update(['active' => false]);
+        ExpenseCategory::where('company_id', $this->company->id)
+            ->where('id', '!=', $this->operatingCategory->id)->update(['active' => false]);
+
+        Livewire::test(ExpenseCategoryIndex::class)->assertSet('ledgerAccountId', $ledger);
+        Livewire::test(ExpenseForm::class)->assertSet('categoryId', $this->operatingCategory->id);
+
+        LedgerAccount::where('company_id', $this->company->id)->whereKey($parent)->update(['active' => false]);
+        Livewire::test(ExpenseCategoryIndex::class)->assertSet('ledgerAccountId', null)
+            ->assertViewHas('accounts', fn ($accounts) => $accounts->isEmpty());
     }
 
     public function test_attachment_path_cannot_cross_company_or_escape_private_folder(): void

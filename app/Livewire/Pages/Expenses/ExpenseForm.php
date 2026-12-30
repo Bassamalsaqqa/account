@@ -86,14 +86,9 @@ class ExpenseForm extends Component
         $this->dueDate = Carbon::now($company->timezone)->toDateString();
         $this->requestKey = (string) Str::uuid();
 
-        // Default to first active category
-        $firstCat = ExpenseCategory::where('company_id', $this->pageCompanyId)
-            ->where('active', true)
-            ->orderBy('id')
-            ->first();
-        if ($firstCat !== null) {
-            $this->categoryId = $firstCat->id;
-        }
+        $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)
+            ->where('active', true)->limit(2)->pluck('id');
+        $this->categoryId = $categories->count() === 1 ? $categories->first() : null;
 
         $this->moneyAccountId = $this->settlementAccounts()->value('id');
     }
