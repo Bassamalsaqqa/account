@@ -243,6 +243,23 @@ body {
     &::selection { background: var(--ij-text-selection); color: var(--ij-on-text-selection); }
     @media (forced-colors: none) {
         &:focus { outline: none; }
+        /* Inset the disclosure at the reading end without replacing the native picker. */
+        &:is(select):not([multiple], [size]) {
+            padding-inline-end: 1.75rem;
+            --picker-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23365576' fill='none' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            --picker-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23F0F6FF' fill='none' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            appearance: none;
+            background-image: var(--picker-ink);
+            background-size: 1rem;
+            background-repeat: no-repeat;
+            background-position: right .5rem center;
+            &:dir(rtl) { background-position: left .5rem center; }
+            &:focus { background-image: var(--picker-light); }
+            @media (prefers-contrast: more) {
+                &:not(:focus, :disabled, [aria-invalid="true"]) { background-image: var(--picker-light); }
+                &:focus { background-image: var(--picker-ink); }
+            }
+        }
         /* Keep the browser's calendar and clock legible against the field fill. */
         &:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
             &:focus { color-scheme: dark; }
@@ -511,6 +528,15 @@ input[type='radio']:focus {
 
 @media (width < 64rem), (pointer: coarse) {
     :is(.business-app #app-main, .platform-admin #platform-main, .guest-app) :is(button:not(.assistant-icon-button), .touch-action, .app-button, .home-action) { min-height: 44px; }
+    .platform-admin #platform-main :is(a, select, textarea, input:not([type='checkbox'], [type='radio'])) {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .platform-admin #platform-main a:not(.flex, .grid, .block, .hidden) {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+    }
     .guest-app :is(a, label:has(input[type='checkbox'])) { display: inline-flex; align-items: center; min-height: 44px; }
     .app-quick-add-trigger, [data-entry-form] summary,
     :is(.business-app #app-main, .platform-admin #platform-main) :is(details > summary, label:has(input:is([type='checkbox'], [type='radio']))) { min-height: 44px; }
@@ -710,8 +736,10 @@ input[type='radio']:focus {
 }
 
 @media (min-height: 26rem) {
+    :root:has(.expense-actions) { scroll-padding-bottom: calc(var(--mobile-nav-height) + 5rem); }
     .dialog-shell > div:has(.payment-dialog-actions) { scroll-padding-bottom: 6rem; }
     .payment-dialog-actions, .expense-actions {
+        box-shadow: 0 -1px var(--color-border);
         position: sticky;
         z-index: 2;
         bottom: 0;
@@ -811,17 +839,17 @@ input[type='radio']:focus {
         grid-template-columns: repeat(12,minmax(0,1fr));
         align-items: end;
         & > * { min-width: 0; grid-column: 1 / -1; }
-        & > :has(> #settlement-method) { grid-column: span 5; }
-        & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
-        & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
-                 > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
+        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
+        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
         /* Bank names include the currency. Give both controls their own row so
            similar account names remain distinguishable before posting. */
         &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
             > #settlement-method, > #settlement-account,
             > #purchase-settlement-payment_method, > #purchase-settlement-money_account_id
         ) { grid-column: 1 / -1; }
-        & select, & input[type="date"] { padding-inline: .375rem; }
+        & select { padding-inline-start: .375rem; }
+        & input[type="date"] { padding-inline: .375rem; }
     }
 }
 @media (width >= 857px) {
@@ -872,6 +900,8 @@ input[type='radio']:focus {
 
 /* The available cart width varies with the navigation rail and the summary. */
 .trade-party {
+    --party-label-height: 44px;
+    @media (min-width: 64rem) and (pointer: fine) { --party-label-height: 36px; }
     container-type: inline-size;
     display: grid;
     column-gap: .875rem;
@@ -884,6 +914,27 @@ input[type='radio']:focus {
     .trade-party { grid-template-columns: minmax(0, 1fr) minmax(19rem, 48%); }
     .trade-party > :first-child { grid-column: 1; }
     .trade-party > .trade-dates { grid-area: 1 / 2; }
+}
+/* Let the name use the whole field, preserving the keyboard order of the picker and action. */
+div:has(> .party-picker > .party-create-button) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(60%);
+    align-items: center;
+    align-content: start;
+    & > :first-child { margin: 0; }
+    & .party-picker { display: contents; }
+    & .party-picker > div { grid-area: 2 / 1 / auto / -1; }
+    & .party-create-button { grid-area: 1 / 2; min-height: var(--party-label-height, 44px); padding-block: .25rem; }
+    & > [role="alert"] { grid-column: 1 / -1; }
+}
+@container (min-width: 37rem) {
+    #app-main .trade-party:has(.party-create-button) .trade-date-fields label {
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+        min-height: var(--party-label-height);
+        margin: 0;
+    }
 }
 .trade-date-summary { display: none; }
 @container (width < 37rem) {
@@ -999,8 +1050,8 @@ input[type='radio']:focus {
     .invoice-line:not(:has(.line-tax, details[open])) {
         /* Share part of the price column with the unit in the row above.
            This keeps the stepper and amount widths independent of the label. */
-        grid-template-columns: 136px minmax(3.75rem,1fr) 1.25rem minmax(6rem,1.45fr);
-        gap: .125rem .375rem;
+        grid-template-columns: 136px minmax(3.5rem,1fr) 2.25rem minmax(6rem,1.45fr);
+        gap: .125rem .25rem;
         & :is(.line-product, .line-unit, .line-price) { grid-column: span 2; }
         /* Keep the unit in reading order. Let long names and errors take their own line. */
         & .line-unit:has(select) {
@@ -1008,13 +1059,15 @@ input[type='radio']:focus {
             align-items: center;
             flex-wrap: wrap;
             column-gap: .25rem;
+            & > :is(span, label):first-child { flex-basis: 2.5rem; }
             & select {
                 flex: 1 1 auto;
                 width: auto;
                 min-width: 5rem;
                 max-width: 100%;
                 field-sizing: content;
-                padding-inline: .375rem;
+                /* Leave the shared disclosure inset intact when the field wraps. */
+                padding-inline-start: .25rem;
             }
             & [role] { flex-basis: 100%; }
         }
@@ -1064,10 +1117,11 @@ input[type='radio']:focus {
         overflow: hidden;
         clip-path: inset(50%);
     }
+    .trade-headings > :first-child { padding-inline-start: .5rem; }
     .trade-headings > :last-child { padding-inline-end: 2.75rem; }
     .invoice-line .line-total { min-height: 48px; align-items: center; }
     .invoice-line .line-total output { padding-block: .75rem; }
-    .invoice-line .line-unit select { padding-inline: .25rem; }
+    .invoice-line .line-unit select { padding-inline-start: .25rem; }
     .invoice-line .line-product bdi[dir="ltr"] { display: block; }
 
     .document-entry-lines:has(.line-tax) {
@@ -1134,6 +1188,7 @@ input[type='radio']:focus {
         & .trade-cart > fieldset > .trade-party { margin-bottom: .5rem; }
         & .trade-panel { --panel-space: .5rem; }
         & .trade-panel [data-document-row], & .trade-headings { padding-block: .25rem; }
+        & .trade-headings { line-height: 1.25; }
         & .line-total { min-height: 2.375rem; }
         & .trade-summary-body { padding: .5rem; }
         & .document-total { padding: .5rem .75rem; }

@@ -9,18 +9,24 @@
                            :placeholder="__('refinement_lists.find_receipt')" :aria-label="__('refinement_lists.find_receipt')" />
         </x-slot:search>
 
-        <select aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+        <div class="grid min-w-0 gap-1">
+            <label for="receipts-customer" class="text-sm font-semibold">{{ __('sales.invoice_customer') }}</label>
+            <select id="receipts-customer" aria-label="{{ __('sales.select_customer') }}" wire:model.live="customerFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('sales.select_customer') }}</option>
                 @foreach ($customers as $c)
                     <option value="{{ $c->id }}">{{ $c->displayName() }}</option>
                 @endforeach
             </select>
-        <select aria-label="{{ __('sales.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+        </div>
+        <div class="grid min-w-0 gap-1">
+            <label for="receipts-account" class="text-sm font-semibold">{{ __('sales.money_account') }}</label>
+            <select id="receipts-account" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('sales.select_money_account') }}</option>
                 @foreach ($accounts as $acc)
                     <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>
                 @endforeach
             </select>
+        </div>
     </x-refinement-filters>
 
     <!-- Payments Table -->

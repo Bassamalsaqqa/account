@@ -11,7 +11,7 @@ const expression = template.match(/x-data="([\s\S]*?)"\n/)[1];
 test('shared warehouse summary survives remounts and follows the selection before a commit', () => {
     const defaults = readFileSync(new URL('../../resources/views/components/trade-defaults.blade.php', import.meta.url), 'utf8');
     const label = new vm.Script(defaults.match(/x-text="([^"]+)"/)[1]);
-    const state = { $wire: { warehouse_id: 1 }, $el: { textContent: 'Store' }, $refs: {} };
+    const state = { $wire: { warehouse_id: 1 }, $el: { dataset: {warehouse: '1', label: 'Store'}, textContent: 'Store' }, $refs: {} };
     assert.equal(label.runInNewContext(state), 'Store');
     state.$refs.location = {
         selectedIndex: 0,
@@ -20,6 +20,9 @@ test('shared warehouse summary survives remounts and follows the selection befor
     assert.equal(label.runInNewContext(state), 'Store');
     state.$wire.warehouse_id = '2';
     assert.equal(label.runInNewContext(state), 'المخزن');
+    state.$el.textContent = 'المخزن';
+    state.$wire.warehouse_id = '3';
+    assert.equal(label.runInNewContext(state), '');
     state.$wire.warehouse_id = null;
     assert.equal(label.runInNewContext(state), '');
 });

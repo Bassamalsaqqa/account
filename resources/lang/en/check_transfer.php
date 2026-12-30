@@ -14,6 +14,7 @@ return [
     'transfer' => 'Transfer',
     'record_transfer' => 'Record transfer',
     'recorded' => 'Transfer recorded.',
+    'reversal_reason' => 'Reversal reason',
     'reversal_date' => 'Reversed on',
     'need_accounts' => 'You need two active accounts to transfer money.',
     'reselect_account' => 'Choose an available account and check its currency.',

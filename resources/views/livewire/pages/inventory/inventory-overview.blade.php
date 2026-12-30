@@ -22,7 +22,8 @@
             @endif
         </div>
     </div>
-    <x-refinement-filters :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
+    <x-refinement-filters reset-focus="inventory-stock-search" filter-targets="search,selectedWarehouseId,stockFilter"
+                          :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
         <x-slot:search>
             <x-list-search id="inventory-stock-search" :label="__('inventory.search_products_placeholder')" />
         </x-slot:search>
@@ -38,7 +39,6 @@
             <option value="low_stock">{{ __('inventory.low_stock_metric') }}</option>
             <option value="out_of_stock">{{ __('inventory.out_of_stock') }}</option>
         </x-select-input>
-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
     </x-refinement-filters>
 
     <x-card padding="p-0">

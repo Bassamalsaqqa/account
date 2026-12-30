@@ -9,18 +9,24 @@
                            :placeholder="__('refinement_lists.find_supplier_payment')" :aria-label="__('refinement_lists.find_supplier_payment')" />
         </x-slot:search>
 
-        <select aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+        <div class="grid min-w-0 gap-1">
+            <label for="supplier-payments-vendor" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
+            <select id="supplier-payments-vendor" aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_vendor') }}</option>
                 @foreach ($vendors as $v)
                     <option value="{{ $v->id }}">{{ $v->displayName() }}</option>
                 @endforeach
             </select>
-        <select aria-label="{{ __('purchasing.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
+        </div>
+        <div class="grid min-w-0 gap-1">
+            <label for="supplier-payments-account" class="text-sm font-semibold">{{ __('purchasing.money_account') }}</label>
+            <select id="supplier-payments-account" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_money_account') }}</option>
                 @foreach ($accounts as $acc)
                     <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>
                 @endforeach
             </select>
+        </div>
     </x-refinement-filters>
 
     <!-- Payments Table -->

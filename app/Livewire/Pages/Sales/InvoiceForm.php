@@ -1140,25 +1140,6 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
-        // Strict exact-string validation for economic values to reject raw floats/scientific notation
-        foreach ($this->lines as $idx => $line) {
-            if (! is_string($line['quantity'])) {
-                $this->addError("lines.{$idx}.quantity", __('commands.exact_string_required'));
-
-                return null;
-            }
-            if (! is_string($line['unit_price'])) {
-                $this->addError("lines.{$idx}.unit_price", __('commands.exact_string_required'));
-
-                return null;
-            }
-            if (! is_string($line['discount_value'])) {
-                $this->addError("lines.{$idx}.discount_value", __('commands.exact_string_required'));
-
-                return null;
-            }
-        }
-
         if (! $this->salesLineAmountsAreExact()) {
             $this->invalidatePreviewTotals();
 

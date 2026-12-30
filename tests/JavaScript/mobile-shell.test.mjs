@@ -192,7 +192,10 @@ test('mobileShell: closes mobile drawer on livewire:navigating and cleans up lis
 test('quickAddMenu: opens, closes with focus return, dismisses on escape and navigation, and cleans up listeners', () => {
     let navigatingListener = null;
     let popstateListener = null;
+    const insideMenu = {};
     const fakeDoc = {
+        body: {},
+        activeElement: insideMenu,
         addEventListener: (event, handler) => {
             if (event === 'livewire:navigating') navigatingListener = handler;
         },
@@ -214,6 +217,7 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     const triggerEl = { focus: () => { focused = true; } };
     let hasOpenAttr = true;
     const detailsEl = {
+        contains: element => element === insideMenu,
         hasAttribute: (attr) => attr === 'open' && hasOpenAttr,
         removeAttribute: (attr) => { if (attr === 'open') hasOpenAttr = false; },
         setAttribute: (attr) => { if (attr === 'open') hasOpenAttr = true; },
@@ -222,6 +226,8 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     const menu = quickAddMenu(fakeBrowser, fakeDoc);
     menu.$el = detailsEl;
     menu.$refs = { trigger: triggerEl };
+    let releaseTrap;
+    menu.$nextTick = callback => { releaseTrap = callback; };
 
     let cleanupCallback = null;
     menu.$cleanup = (fn) => { cleanupCallback = fn; };
@@ -239,11 +245,25 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     let stopped = false;
     menu.handleKeydown({ key: 'Escape', preventDefault: () => { prevented = true; }, stopPropagation: () => { stopped = true; } });
     assert.equal(menu.isOpen(), false);
+    assert.equal(menu.sheet, false);
+    assert.equal(focused, false);
+    releaseTrap();
     menu.syncSheet();
     assert.equal(menu.sheet, false);
     assert.equal(prevented, true);
     assert.equal(stopped, true);
     assert.equal(focused, true);
+
+    // Wait for the trap to release, then respect focus if the user has already moved elsewhere.
+    for (const target of [fakeDoc.body, {}]) {
+        hasOpenAttr = true;
+        focused = false;
+        menu.syncSheet();
+        menu.close();
+        fakeDoc.activeElement = target;
+        releaseTrap();
+        assert.equal(focused, target === fakeDoc.body);
+    }
 
     // Reopen and test navigation dismissal (does not steal focus)
     hasOpenAttr = true;

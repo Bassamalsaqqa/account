@@ -27,6 +27,23 @@ class ReversalReviewRowsTest extends TestCase
         }
     }
 
+    public function test_payroll_allocation_identifies_its_own_status_and_exact_amount_in_the_source_currency(): void
+    {
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $rows = [
+                ['payment_number' => 'PMT-1', 'amount' => '180', 'currency_code' => 'USD'],
+                ['salary_number' => 'SAL-9', 'status' => 'posted', 'net_payable' => '200', 'currency_code' => 'USD',
+                    'allocated_amount' => '53.987654', 'allocation_status' => 'reversed', 'allocation_reversed_at' => '2026-10-03'],
+            ];
+            $this->view('partials.reversal-review-rows', ['kind' => 'salary_payment', 'rows' => $rows, 'blocked' => false])
+                ->assertSeeInOrder(['SAL-9', __('standalone.status.posted'), __('standalone.fields.payroll_applied'),
+                    '53.987654 USD', __('standalone.fields.allocation_status'), __('standalone.status.reversed'),
+                    __('standalone.fields.allocation_reversed_at'), '2026-10-03'])
+                ->assertDontSee('standalone.');
+        }
+    }
+
     public function test_transfer_pairs_each_original_and_inverse_in_its_own_currency(): void
     {
         foreach (['ar', 'en'] as $locale) {

@@ -66,7 +66,7 @@
                 <x-form-attention id="home-period-error" />
             @enderror
 
-            <div x-cloak x-show="$wire.editingDates" x-trap.inert.noscroll="$wire.editingDates"
+            <div id="home-dates" x-ref="dates" x-cloak x-show="$wire.editingDates" x-trap.inert.noscroll="$wire.editingDates"
                  @keydown.escape.stop="if ($refs.toggle) $wire.editingDates = false"
                  @click.self="if ($refs.toggle) $wire.editingDates = false"
                  class="dialog-shell fixed inset-0 z-[80] flex items-center justify-center"
@@ -88,12 +88,13 @@
                                     aria-pressed="{{ $preset === $choice ? 'true' : 'false' }}"
                                     class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-start font-semibold hover:bg-surface-soft">
                                 {{ __('dashboard.'.$choice) }}
-                                <x-icon :name="$preset === $choice ? 'check-circle' : 'chevron'" class="size-5" aria-hidden="true" />
+                                <x-icon :name="$preset === $choice ? 'check-circle' : 'chevron'"
+                                        :class="$preset === $choice ? 'size-5' : 'size-5 ltr:rotate-180'" aria-hidden="true" />
                             </button>
                         @endforeach
                     </div>
                     <h3 class="text-sm font-semibold">{{ __('dashboard.custom_dates') }}</h3>
-                    <form id="home-dates" x-ref="dates" wire:submit="applyPeriod"
+                    <form wire:submit="applyPeriod"
                           class="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
                           aria-label="{{ __('dashboard.custom_dates') }}">
                         @foreach (['from', 'to'] as $field)

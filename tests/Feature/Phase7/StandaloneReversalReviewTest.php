@@ -13,6 +13,7 @@ use App\Livewire\Pages\Money\TransferDetail;
 use App\Livewire\Pages\Payroll\EmployeeDetail;
 use App\Livewire\Pages\Sales\PaymentDetail;
 use Livewire\Livewire;
+use Spatie\Permission\PermissionRegistrar;
 
 class StandaloneReversalReviewTest extends Phase7TestCase
 {
@@ -66,7 +67,8 @@ class StandaloneReversalReviewTest extends Phase7TestCase
             'idempotency_key' => 'partial-salary',
         ]);
         $page->call('$refresh')->assertSet('reversalReview.blocked', true)
-            ->assertSee(__('standalone.blocked'))->assertDontSee(__('standalone.fields.salary_decrease'))
+            ->assertSee(__('payroll.cannot_reverse_entry_has_payments'))->assertDontSee(__('standalone.fields.salary_decrease'))
+            ->assertSee(__('standalone.fields.payroll_applied'))->assertSee('25.00 USD')
             ->assertDontSeeHtml('wire:submit="confirmReversalReview"')
             ->call('confirmReversalReview')->assertHasErrors('review');
         $this->assertSame('posted', $entry->fresh()->status);
@@ -76,8 +78,10 @@ class StandaloneReversalReviewTest extends Phase7TestCase
         $this->assertSame([$entry->salary_number], array_column($rows, 'salary_number'));
         $this->assertSame([$payment->payment_number], array_column($rows, 'payment_number'));
         $this->assertCount(1, array_column($rows, 'allocated_amount'));
+        $this->assertSame('active', collect($rows)->firstWhere('payment_number', $payment->payment_number)['allocation_status']);
 
-        $page->call('openReversalReview', 'salary_payment', $payment->id);
+        $page->call('openReversalReview', 'salary_payment', $payment->id)
+            ->assertSee(__('standalone.fields.allocation_status'))->assertSee('25.00 USD');
         $rows = $page->get('reversalReview.rows');
         $this->assertSame([$payment->payment_number], array_column($rows, 'payment_number'));
         $this->assertSame([$entry->salary_number], array_column($rows, 'salary_number'));
@@ -151,5 +155,17 @@ class StandaloneReversalReviewTest extends Phase7TestCase
         $page->call('openReversalReview', 'advance', $advance->id)->assertSet('reversalReview.blocked', false)
             ->set('reversalReason', 'Correct advance')->call('confirmReversalReview')->assertHasNoErrors();
         $this->assertSame('reversed', $advance->fresh()->status);
+
+        $page->call('openReversalReview', 'advance', $advance->id)
+            ->assertSee($entry->salary_number)->assertSee(__('standalone.fields.allocation_reversed_at'));
+        $linked = collect($page->get('reversalReview.rows'))->firstWhere('salary_number', $entry->salary_number);
+        $this->assertSame((string) $entry->fresh()->reversed_at, $linked['reversed_at']);
+        $this->assertSame((string) $entry->advanceAllocations()->sole()->reversed_at, $linked['allocation_reversed_at']);
+
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('payroll.salary.view');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $page->call('$refresh')->assertSee($advance->advance_number)->assertDontSee($entry->salary_number);
+        $this->assertSame([], array_column($page->get('reversalReview.rows'), 'salary_number'));
+        $this->assertStringNotContainsString($entry->salary_number, json_encode($page->snapshot, JSON_THROW_ON_ERROR));
     }
 }

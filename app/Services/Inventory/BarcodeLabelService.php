@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Mpdf\Barcode;
-use Mpdf\Mpdf;
 
 class BarcodeLabelService
 {
@@ -470,18 +469,7 @@ class BarcodeLabelPdfRenderer extends PdfRendererService
         File::makeDirectory($tempDir, 0755, true);
 
         try {
-            $mpdf = new Mpdf([
-                'mode' => 'utf-8',
-                'format' => 'A4',
-                'default_font' => 'dejavusans',
-                'margin_left' => 0,
-                'margin_right' => 0,
-                'margin_top' => 0,
-                'margin_bottom' => 0,
-                'autoScriptToLang' => true,
-                'autoLangToFont' => true,
-                'tempDir' => $tempDir,
-            ]);
+            $mpdf = $this->createPdf($tempDir, horizontalMargin: 0, verticalMargin: 0);
 
             $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $direction = $isRtl ? 'rtl' : 'ltr';

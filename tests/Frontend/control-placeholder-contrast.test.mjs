@@ -58,11 +58,16 @@ test('increased contrast applies to search hint, action icons and whole-fill foc
 });
 
 test('standalone document gates use shared focus fills without merchant scripts or competing field styles', () => {
+    const field = readFileSync(new URL('../../resources/views/components/public-password-field.blade.php', import.meta.url), 'utf8');
+    assert.match(field, /<x-text-input\s[^>]*type="password"[^>]*required/);
+    assert.match(field, /role="alert"[^>]*id="password-error"/);
+    assert.match(field, /field\.setAttribute\('aria-describedby', error\.id\)/);
     for (const file of ['sales/share-landing', 'catalogs/public']) {
         const markup = readFileSync(new URL(`../../resources/views/${file}.blade.php`, import.meta.url), 'utf8');
         assert.match(markup, /@vite\(\['resources\/css\/app\.css'\]\)/);
-        assert.doesNotMatch(markup, /resources\/js\/app\.js|@livewireScripts/);
-        assert.match(markup, /<x-text-input\s[^>]*type="password"/);
-        assert.doesNotMatch(markup, /\binput\b[^{<>]*\{[^}]*\b(?:border|outline|box-shadow)\s*:/);
+        assert.doesNotMatch(markup + field, /resources\/js\/app\.js|@livewireScripts/);
+        assert.match(markup, /<x-public-password-field\s/);
+        assert.doesNotMatch(markup, /<(?:x-text-)?input\s[^>]*type="password"/);
+        assert.doesNotMatch(markup + field, /\binput\b[^{<>]*\{[^}]*\b(?:border|outline|box-shadow)\s*:/);
     }
 });

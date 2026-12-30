@@ -31,7 +31,7 @@
                                 @foreach (['from', 'to'] as $side)
                                     <div class="min-w-0">
                                         <div class="text-sm font-medium text-text-secondary">
-                                            {{ __('money.'.$side.'_account') }}
+                                            {{ __('money.'.$side.'_account') }} <span aria-hidden="true">·</span>
                                             @include('livewire.pages.money.check-transfer-account-name', ['snapshot' => $transfer->{$side.'_account_snapshot'} ?? null])
                                         </div>
                                         <span class="sr-only">{{ __('money.'.$side.'_amount') }}</span>

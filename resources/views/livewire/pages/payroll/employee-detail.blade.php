@@ -117,7 +117,7 @@
                                     <div class="flex items-center gap-2">
                                         <bdi dir="ltr" class="font-mono tabular-nums">{{ $adv->advance_number }}</bdi>
                                         <span class="lg:hidden inline-flex px-2 py-0.5 rounded text-xs font-semibold shrink-0 {{ $adv->status === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                            {{ __('expenses.'.$adv->status) }}
+                                            {{ __('standalone.status.'.$adv->status) }}
                                         </span>
                                     </div>
                                     <div class="lg:hidden font-normal text-xs text-text-secondary mt-0.5">
@@ -138,7 +138,7 @@
                                 </td>
                                 <td class="td-secondary px-4 py-3" data-label="{{ __('payroll.status') }}">
                                     <span class="inline-flex px-2 py-0.5 rounded text-sm font-semibold {{ $adv->status === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                        {{ __('expenses.'.$adv->status) }}
+                                        {{ __('standalone.status.'.$adv->status) }}
                                     </span>
                                 </td>
                                 @if($canManageAdvances || $canViewChecks)
@@ -197,7 +197,7 @@
                                     <div class="flex items-center gap-2">
                                         <bdi dir="ltr" class="font-mono tabular-nums">{{ $ent->salary_number }}</bdi>
                                         <span class="lg:hidden inline-flex px-2 py-0.5 rounded text-xs font-semibold shrink-0 {{ $ent->status === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                            {{ __('expenses.'.$ent->status) }}
+                                            {{ __('standalone.status.'.$ent->status) }}
                                         </span>
                                     </div>
                                     <div class="lg:hidden font-normal text-xs text-text-secondary mt-0.5" dir="ltr">
@@ -222,7 +222,7 @@
                                 </td>
                                 <td class="td-secondary px-4 py-3" data-label="{{ __('payroll.status') }}">
                                     <span class="inline-flex px-2 py-0.5 rounded text-sm font-semibold {{ $ent->status === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                        {{ __('expenses.'.$ent->status) }}
+                                        {{ __('standalone.status.'.$ent->status) }}
                                     </span>
                                 </td>
                                 @if($canReverseSalary)
@@ -284,7 +284,7 @@
                                 <th class="px-4 py-3 text-start">{{ __('payroll.statement_type') }}</th>
                                 <th class="px-4 py-3 text-start">{{ __('payroll.statement_ref') }}</th>
                                 <th class="px-4 py-3 text-start">{{ __('payroll.statement_details') }}</th>
-                                <th class="px-4 py-3 text-start">{{ __('payroll.amount') }}</th>
+                                <th class="px-4 py-3 text-end">{{ __('payroll.amount') }}</th>
                                 <th class="px-4 py-3 text-start">{{ __('payroll.status') }}</th>
                             </tr>
                         </thead>
@@ -305,7 +305,7 @@
                                         <div class="flex items-center gap-2">
                                             <bdi dir="ltr" class="font-mono font-semibold truncate">{{ $evt['number'] }}</bdi>
                                             <span class="lg:hidden inline-flex px-2 py-0.5 rounded text-xs font-semibold shrink-0 {{ $evt['status'] === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                                {{ __('expenses.'.$evt['status']) }}
+                                                {{ __('standalone.status.'.$evt['status']) }}
                                             </span>
                                         </div>
                                         <div class="lg:hidden font-normal text-xs text-text-secondary mt-0.5">
@@ -328,7 +328,7 @@
                                     </td>
                                     <td class="table-actions px-4 py-3">
                                         <span class="inline-flex px-2 py-0.5 rounded text-sm font-semibold {{ $evt['status'] === 'posted' ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                            {{ __('expenses.'.$evt['status']) }}
+                                            {{ __('standalone.status.'.$evt['status']) }}
                                         </span>
                                         @if(isset($evt['check']))
                                             <a href="{{ route('money.checks.show', $evt['check']['public_id']) }}" class="touch-action inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">

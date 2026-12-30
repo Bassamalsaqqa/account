@@ -89,7 +89,7 @@
                     @include('livewire.ai.partials.turn-values', ['values' => $summary->ordered($answer['report_key'], $answer['comparison']['totals'] ?? [])])
                 </section>
             @endif
-            <a class="inline-flex min-h-11 items-center text-primary underline" href="{{ $answer['source_url'] }}" target="_blank" rel="noopener noreferrer">{{ ($answer['scope']['basis'] ?? null) === 'current_invoice' ? __('assistant_invoice.open_invoice') : __('assistant_v2.view_full_report') }}</a>
+            <a class="inline-flex min-h-11 items-center text-primary underline" href="{{ $answer['source_url'] }}" target="_blank" rel="noopener noreferrer">{{ ($answer['scope']['basis'] ?? null) === 'current_invoice' ? __('assistant_invoice.open_invoice') : __('assistant_v2.view_full_report') }} <span class="sr-only">{{ __('assistant_v2.opens_in_new_tab') }}</span></a>
         </article>
     @endforeach
     @if ($isBriefing ?? false)

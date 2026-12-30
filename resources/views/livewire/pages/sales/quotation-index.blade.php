@@ -22,13 +22,16 @@
                 @endforeach
             </select>
         </x-slot:statuses>
-        <select id="quotations-customer" aria-label="{{ __('quotation.customer') }}" wire:model.live="customerFilter"
-                class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control bg-surface px-3">
-            <option value="">{{ __('quotation.all_customers') }}</option>
-            @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>
-            @endforeach
-        </select>
+        <div class="grid min-w-0 gap-1">
+            <label for="quotations-customer" class="text-sm font-semibold">{{ __('quotation.customer') }}</label>
+            <select id="quotations-customer" aria-label="{{ __('quotation.customer') }}" wire:model.live="customerFilter"
+                    class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control bg-surface px-3">
+                <option value="">{{ __('quotation.all_customers') }}</option>
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>
+                @endforeach
+            </select>
+        </div>
     </x-refinement-filters>
 
     <div class="overflow-hidden rounded-card bg-surface">

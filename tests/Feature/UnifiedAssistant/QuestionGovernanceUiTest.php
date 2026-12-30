@@ -224,6 +224,8 @@ class QuestionGovernanceUiTest extends TestCase
             ->call('prepare')
             ->assertSet('error', null)
             ->assertSet('reportResult.report_key', 'sales.summary')
+            ->assertSee(__('reports.options.period'))
+            ->assertDontSee('assistant_v2.preset_')
             ->assertSee(__('assistant_v2.view_full_report'));
     }
 

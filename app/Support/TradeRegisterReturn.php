@@ -10,7 +10,7 @@ final class TradeRegisterReturn
 {
     public static function sales(string $id): string
     {
-        return self::target('invoices.index', $id, ['customer'], ['draft', 'posted', 'void', 'outstanding']);
+        return self::target('invoices.index', $id, ['customer'], ['draft', 'posted', 'void', 'outstanding', 'partial']);
     }
 
     public static function purchases(string $id): string
@@ -49,6 +49,10 @@ final class TradeRegisterReturn
         }
         if (in_array($query['status'] ?? null, $states, true)) {
             $filters['status'] = $query['status'];
+        }
+        if ($route === 'invoices.index' && is_string($query['date'] ?? null)
+            && validator(['date' => $query['date']], ['date' => 'required|date_format:Y-m-d'])->passes()) {
+            $filters['date'] = $query['date'];
         }
         foreach ([...$filterIds, 'per_page', 'page'] as $key) {
             $value = $query[$key] ?? null;

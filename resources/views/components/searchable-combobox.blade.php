@@ -20,7 +20,7 @@
 
 @php
     // Match the entry controls' responsive baseline. The shared field CSS sets the 3rem design minimum.
-    $inputClasses = 'w-full min-h-[44px] rounded-control px-3 text-base lg:text-sm touch-manipulation';
+    $inputClasses = 'w-full min-h-[44px] rounded-control px-3 text-base lg:text-sm touch-manipulation [&:not(:focus)]:text-ellipsis';
     $id = $id ?? 'combobox-' . \Illuminate\Support\Str::random(8);
     $rowKey = is_string($rowKey) && $rowKey !== '' ? $rowKey : null;
     $placeholder = $placeholder ?? __('search.search_placeholder');
@@ -97,6 +97,7 @@
             :aria-invalid="hasError ? 'true' : null"
             :aria-describedby="hasError ? '{{ $id }}-error' : null"
             x-model="query"
+            :title="isSelected ? selectedLabel : null"
             @input="handleInput($event)"
             @focus="handleFocus()"
             @click="handleTriggerClick()"

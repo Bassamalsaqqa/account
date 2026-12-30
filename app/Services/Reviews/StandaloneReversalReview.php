@@ -154,7 +154,17 @@ final class StandaloneReversalReview
                         };
                         // Allocation back-references belong in the stale check, but the first row already shows the source.
                         if (! $linked->is($record) && auth()->user()->hasPermissionTo($read)) {
-                            $rows[] = $this->row($linked);
+                            if (in_array($link, ['salaryEntry', 'salaryPayment', 'employeeAdvance'], true)) {
+                                // Keep each allocation beside its authorized document and distinguish both statuses.
+                                $allocation = $rows[$allocationRow];
+                                $rows[$allocationRow] = $this->row($linked) + array_filter([
+                                    'allocated_amount' => $allocation['allocated_amount'],
+                                    'allocation_status' => $allocation['status'],
+                                    'allocation_reversed_at' => $allocation['reversed_at'] ?? null,
+                                ], static fn (?string $value): bool => $value !== null);
+                            } else {
+                                $rows[] = $this->row($linked);
+                            }
                         }
                     }
                 }
