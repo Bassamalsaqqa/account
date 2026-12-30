@@ -180,3 +180,38 @@ test('recovered purchase opens the latest edit, retries only a revision and chec
     assert.equal(recovered.recordForm, null);
     assert.equal(recovered.recordCard, null);
 });
+
+test('Back after a superseded purchase preparation keeps the receipt without restoring edit eligibility', async () => {
+    const opened = edits.open[0].response;
+    const original = { ...purchases.confirm[0].response, operation_ref: opened.source.operation_ref,
+        record: { id: opened.source.id, number: null } };
+    let pending = { ...original, dispatched: time, action_digest: await actionDigest(original) };
+    const calls = [];
+    const ui = workspace({ ...config, recordRoutes: { 'purchase.draft': '/purchases/RECORD_ID' } }, {
+        elapsed: () => 0, store: { read: async () => null },
+        purchaseStore: { read: async () => pending, forget: async () => { pending = null; } },
+        send: async path => {
+            calls.push(path);
+            if (path === 'purchases/status') return reply(original);
+            if (path === 'amendments/capabilities') return reply(edits.capabilities[0].response);
+            if (path === 'amendments/open') return reply(opened);
+            throw Object.assign(Error('STALE_REVIEW'), { status: 409 });
+        },
+    });
+    await ui.start();
+    await ui.checkRecord();
+    await ui.openDraft();
+    ui.recordForm = structuredClone(edits.prepare[0].request.form.proposed);
+    await ui.prepareRecord();
+    assert.equal(ui.phase, 'recordStale');
+    assert.equal(ui.canEditRecord(), false);
+    ui.editRecord();
+    await ui.prepareRecord();
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordSaved');
+    assert.equal(ui.recordStatus, 'unverified');
+    assert.equal(ui.savedRecordUrl(), '/purchases/' + original.record.id);
+    assert.equal(ui.reopenAction(), '');
+    await ui.openDraft();
+    assert.deepEqual(calls, ['purchases/status', 'amendments/capabilities', 'amendments/open', 'amendments/prepare']);
+});

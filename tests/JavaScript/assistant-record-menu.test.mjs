@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import updates from '../../contracts/assistant/updates/v1/examples.json' with { type: 'json' };
+import { workspace } from '../../resources/js/assistant/workspace.js';
 import { recordControls } from '../../resources/js/assistant/records.js';
 import { post } from '../../resources/js/assistant/protocol.js';
 
@@ -116,3 +118,76 @@ test('only verified denials preserve independent access and failed menus are nev
         assert.equal(calls.length, 1);
     }
 });
+
+for (const interrupted of [false, true]) {
+    test('grouped discovery protects ' + (interrupted ? 'an interrupted revision' : 'a populated form') + ' until reauthorized', async () => {
+        for (const outcome of ['granted', 'revoked', 'forbidden', 'session', 'scope']) {
+            let discovery = menu;
+            const writes = [];
+            const ui = workspace({ enabled: true, records: true, updates: true, recordMenu: true,
+                company: base.company.id, actor: base.actor.id }, {
+                elapsed: () => 0, store: { read: async () => null },
+                send: async (path, body) => {
+                    if (path === 'capabilities') return result(sale.enabled);
+                    if (path === 'records/menu') {
+                        if (discovery instanceof Error) throw discovery;
+                        return result(discovery);
+                    }
+                    writes.push({ path, body });
+                    if (path === 'records/prepare') return result(records.prepare[0].response);
+                    if (path === 'records/revise' && writes.length === 2) throw Error('UNAVAILABLE');
+                    return result(records.revise[0].response);
+                },
+            });
+            await ui.start();
+            ui.chooseRecord('customer.create');
+            ui.recordForm = structuredClone(records.prepare[0].request.form);
+            if (interrupted) {
+                await ui.prepareRecord();
+                ui.editRecord();
+                ui.recordForm = structuredClone(records.revise[0].request.form);
+                await ui.prepareRecord();
+            }
+            const phase = interrupted ? 'recordInterrupted' : 'recordEdit';
+            assert.equal(ui.phase, phase, ui.error);
+            ui.detach = () => {};
+            ui.close();
+            discovery = Object.assign(Error('UNAVAILABLE'), { status: 503 });
+            for (let attempt = 0; attempt < 2; attempt++) {
+                await ui.start();
+                assert.equal(ui.phase, 'unavailable');
+                assert.equal(ui.recordForm, null);
+                assert.equal(ui.recordCard, null);
+                assert.deepEqual(ui.recordActions, []);
+                await ui.prepareRecord();
+                await ui.retryRecord();
+                await ui.cancelRecord();
+                await ui.saveRecord(records.prepare[0].response.review_ref);
+            }
+            discovery = menu;
+            if (outcome === 'revoked') discovery = { ...menu, cards: [{ ...base, actions: [] }, edits] };
+            if (outcome === 'forbidden' || outcome === 'session') {
+                discovery = Object.assign(Error('DENIED_WITHOUT_DATA'), { status: outcome === 'session' ? 401 : 403 });
+            }
+            if (outcome === 'scope') ui.invalidate();
+            await ui.start();
+            assert.equal(writes.length, interrupted ? 2 : 0);
+            if (outcome !== 'granted') {
+                if (outcome !== 'scope') assert.equal(ui.phase, 'blocked');
+                discovery = menu;
+                await ui.start();
+                assert.equal(ui.phase, 'idle');
+                assert.equal(ui.recordForm, null);
+                await ui.retryRecord();
+                assert.equal(writes.length, interrupted ? 2 : 0);
+            } else {
+                assert.equal(ui.phase, phase);
+                if (interrupted) {
+                    await ui.retryRecord();
+                    assert.deepEqual(writes[2], writes[1]);
+                    assert.equal(ui.phase, 'recordReview', ui.error);
+                } else assert.deepEqual(ui.recordForm, records.prepare[0].request.form);
+            }
+        }
+    });
+}

@@ -11,7 +11,7 @@ import {
 
 export function recordControls(config, services, call, active, now, workspace) {
     let store, saved, review, replacement, timer, reviewedAt, verified, target;
-    let opened;
+    let opened, suspended;
     const inventoryEnabled = () => config.enabled === true && config.records === true && config.inventory === true;
     const amendmentsEnabled = () => config.enabled === true && config.records === true
         && config.purchases === true && config.amendments === true;
@@ -69,6 +69,11 @@ export function recordControls(config, services, call, active, now, workspace) {
             await checkRecordReview(result, config, request, review, replay, opened);
             nextTarget = await targetProof(result.card);
         } catch (error) {
+            if (active(token) && !result && !review && opened && error.message === 'STALE_REVIEW') {
+                // The receipt still identifies the document, but no longer proves edit eligibility.
+                opened = replacement = ui.recordForm = null;
+                ui.phase = 'recordStale';
+            }
             if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
                 'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
                 // The server may already have replaced the parent. Only replay the identical edit.
@@ -202,11 +207,23 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         resetRecords() {
             clearTimeout(timer);
-            opened = saved = review = replacement = reviewedAt = verified = target = null;
+            suspended = opened = saved = review = replacement = reviewedAt = verified = target = null;
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
             this.inventoryAttempt = this.recordParent = false;
+        },
+        suspendRecord() {
+            if (suspended) return true;
+            if (!['recordEdit', 'recordReview', 'recordStale', 'recordInterrupted'].includes(this.phase)) return false;
+            clearTimeout(timer);
+            const { phase, recordAction, recordForm, recordCard, recordParent, recordProblem } = this;
+            suspended = { phase, recordAction, recordForm, recordCard, recordParent, recordProblem };
+            this.recordAction = this.recordProblem = this.recordDate = '';
+            this.recordParent = false;
+            this.recordForm = this.recordCard = null;
+            this.phase = 'unavailable';
+            return true;
         },
         pauseRecord() {
             clearTimeout(timer);
@@ -270,6 +287,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         async loadRecords(token) {
             this.recordActions = [];
+            const action = suspended?.recordAction ?? this.recordAction;
             const types = [version];
             if (config.updates === true) types.push(updateVersion);
             if (config.drafts === true) types.push(draftVersion);
@@ -292,16 +310,24 @@ export function recordControls(config, services, call, active, now, workspace) {
                     found = true;
                 } catch (error) {
                     if (!active(token)) return;
-                    if (this.inRecords && batch.includes(profile({ action: this.recordAction }))
-                        && error.message === 'STOPPED' && error.status === 503) {
+                    const relevant = action && batch.includes(profile({ action }));
+                    if (relevant && error.message === 'STOPPED' && error.status === 503) {
+                        if (suspended) throw Error('UNAVAILABLE');
                         this.pauseRecord();
                         return 'paused';
                     }
                     if (error.message === 'DENIED_WITHOUT_DATA' && error.status === 403) continue;
+                    if (relevant) throw error;
                     if (error.message === 'STOPPED' && error.status === 503) continue;
                     if (['NOT_FOUND', 'UNAVAILABLE'].includes(error.message)) continue;
                     if (batch.length > 1 || ['UNVERIFIED', 'DENIED_WITHOUT_DATA'].includes(error.message)) throw error;
                 }
+            }
+            if (suspended) {
+                check(this.recordActions.includes(action), 'DENIED_WITHOUT_DATA');
+                Object.assign(this, suspended);
+                suspended = null;
+                expire(this);
             }
             if (this.phase === 'recordReview' && staleOn(this.recordDate)) {
                 clearTimeout(timer);
@@ -329,7 +355,8 @@ export function recordControls(config, services, call, active, now, workspace) {
         isQuoteStatus() { return quoteAction(this.recordAction); },
         isPurchase() { return purchaseAction(this.recordAction); },
         canEditRecord() {
-            return this.recordAction !== 'purchase.edit' || opened?.terms.purchase_date === this.recordDate;
+            return (!this.isDraftEdit() || !!opened)
+                && (this.recordAction !== 'purchase.edit' || opened.terms.purchase_date === this.recordDate);
         },
         isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
@@ -488,12 +515,13 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (!parent) {
                 // Recovered receipts may have discovered only draft editing. Back
                 // returns to the receipt and its pending-attempt navigation.
-                const receipt = opened && verified;
+                const receipt = verified;
+                const status = opened ? 'draft' : 'unverified';
                 opened = this.recordForm = replacement = null;
                 if (receipt) {
                     this.error = this.recordAction = this.recordProblem = '';
                     this.recordCard = structuredClone(receipt);
-                    this.recordStatus = 'draft';
+                    this.recordStatus = status;
                     this.phase = 'recordSaved';
                     focus(this);
                     return;

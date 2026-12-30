@@ -241,7 +241,10 @@ export function workspace(config, services = {}) {
                         && ['STALE_REVIEW', 'CANNOT_PREPARE'].includes(code);
                     if (!refused) this.phase = 'pending';
                 } else if (name === 'capabilities') {
-                    this.resetRecords();
+                    // Missing discovery is not a revocation. Keep unfinished work
+                    // out of the view until the exact action is granted again.
+                    this.recordActions = [];
+                    if (!['UNAVAILABLE', 'RATE_LIMITED'].includes(code) || !this.suspendRecord()) this.resetRecords();
                     this.resetProfiles();
                     this.actions = this.workActions = [];
                     if (this.workAction) this.message = '';
