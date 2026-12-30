@@ -143,6 +143,19 @@ final class AssistantPayrollRecordsTest extends TestCase
         $this->lookup($pay)->assertStatus(503)->assertJsonMissingPath('record');
     }
 
+    public function test_future_dated_canonical_reversal_is_immediately_recoverable_without_allowing_early_reuse(): void
+    {
+        $this->payroll('confirm', $this->event($this->review('salary.entry')->assertOk()->json()))->assertOk();
+        $event = $this->event($this->review('salary.payment')->assertOk()->json());
+        $receipt = $this->payroll('confirm', $event)->assertOk()->json();
+        $this->context();
+        $tomorrow = now($this->company->timezone)->addDay()->toDateString();
+        app(ReverseSalaryPaymentAction::class)->execute(SalaryPayment::query()->sole(), $this->owner, 'Correction', $tomorrow);
+        $this->lookup($event)->assertOk()->assertExactJson($receipt)->assertHeader('X-Assistant-Record-Status', 'reversed');
+        $this->review('salary.payment')->assertStatus(503)->assertJsonMissingPath('review_ref');
+        $this->assertDatabaseCount('salary_payments', 1);
+    }
+
     public function test_historical_reversal_and_stopped_recovery_still_require_read_grants(): void
     {
         $this->payroll('confirm', $this->event($this->review('salary.entry')->assertOk()->json()))->assertOk();

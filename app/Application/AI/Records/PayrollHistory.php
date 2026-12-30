@@ -48,21 +48,21 @@ final class PayrollHistory
         return $found;
     }
 
-    public static function validate(EmployeeAdvance|SalaryEntry|SalaryPayment $item, string $today): void
+    public static function validate(EmployeeAdvance|SalaryEntry|SalaryPayment $item, ?string $cutoff): void
     {
-        $inverse = self::document($item, $today);
+        $inverse = self::document($item, $cutoff);
         if ($inverse && ! $item instanceof SalaryPayment) {
-            self::allocations($item, $today, $inverse);
+            self::allocations($item, $cutoff, $inverse);
         }
     }
 
     /** Phase7 reconstructs the original request, journals, exact book relief and inverse lines. */
-    private static function document(EmployeeAdvance|SalaryEntry|SalaryPayment $item, string $today): ?PostingBatch
+    private static function document(EmployeeAdvance|SalaryEntry|SalaryPayment $item, ?string $cutoff): ?PostingBatch
     {
         try {
             app(Phase7History::class)->validate($item);
             $original = $item->postingBatch()->lockForUpdate()->firstOrFail();
-            if ($original->status !== $item->status || $original->getRawOriginal('posting_date') > $today
+            if ($original->status !== $item->status || ($cutoff !== null && $original->getRawOriginal('posting_date') > $cutoff)
                 || $original->reversed_by_batch_id !== $item->reversal_posting_batch_id) {
                 throw AssistantFault::unavailable();
             }
@@ -74,7 +74,7 @@ final class PayrollHistory
             $inverse = $inverses->first();
             if ($item->status === 'posted' ? $inverses->isNotEmpty()
                 : (! $inverse || $inverses->count() !== 1 || $inverse->id !== $item->reversal_posting_batch_id
-                    || $inverse->id <= $original->id || $inverse->idempotency_key !== $key || $inverse->getRawOriginal('posting_date') > $today)) {
+                    || $inverse->id <= $original->id || $inverse->idempotency_key !== $key || ($cutoff !== null && $inverse->getRawOriginal('posting_date') > $cutoff))) {
                 throw AssistantFault::unavailable();
             }
 
@@ -90,7 +90,7 @@ final class PayrollHistory
      *
      * @return list<array{SalaryAdvanceAllocation|SalaryPaymentAllocation,SalaryEntry|SalaryPayment}>
      */
-    private static function allocations(EmployeeAdvance|SalaryEntry $target, string $today, ?PostingBatch $inverse, ?int $before = null): array
+    private static function allocations(EmployeeAdvance|SalaryEntry $target, ?string $cutoff, ?PostingBatch $inverse, ?int $before = null): array
     {
         $advance = $target instanceof EmployeeAdvance;
         $relation = $advance ? 'salaryEntry' : 'salaryPayment';
@@ -108,13 +108,13 @@ final class PayrollHistory
             if (! $prior && ! $inverse) {
                 continue;
             }
-            $release = self::document($parent, $today);
+            $release = self::document($parent, $cutoff);
             if ($inverse && (! $release || $row->status !== 'reversed' || $row->reversed_at === null
                 || $release->id >= $inverse->id || $release->getRawOriginal('posting_date') > $inverse->getRawOriginal('posting_date'))) {
                 throw AssistantFault::unavailable();
             }
             if ($release && $parent instanceof SalaryEntry) {
-                self::allocations($parent, $today, $release);
+                self::allocations($parent, $cutoff, $release);
             }
             if ($prior) {
                 $history[] = [$row, $parent];
@@ -145,10 +145,12 @@ final class PayrollHistory
             || $target->getRawOriginal($advance ? 'advance_date' : 'recognition_date') > $today) {
             throw new InvalidArgumentException;
         }
-        $inverse = self::document($target, $today);
+        // New work cannot reuse a future release. Receipts follow the canonical batch sequence.
+        $cutoff = $before === null ? $today : null;
+        $inverse = self::document($target, $cutoff);
         $balance = BigDecimal::of($target instanceof EmployeeAdvance ? $target->amount : $target->net_payable);
         $versions = [];
-        foreach (self::allocations($target, $today, $inverse, $before) as [$row, $parent]) {
+        foreach (self::allocations($target, $cutoff, $inverse, $before) as [$row, $parent]) {
             $versions[] = [self::version($row), self::version($parent)];
             if ($parent->reversal_posting_batch_id === null || ($before !== null && $parent->reversal_posting_batch_id > $before)) {
                 $balance = $balance->minus($row->allocated_amount);
@@ -182,7 +184,10 @@ final class PayrollHistory
             || self::evidence($company, $key) !== [$action => [$item->id]] || StockEvidence::exists($company, $key)) {
             throw AssistantFault::unavailable();
         }
-        self::validate($item, $today);
+        if ($terms['date'] > $today) {
+            throw AssistantFault::unavailable();
+        }
+        self::validate($item, null);
         $employee = self::exact(Employee::withTrashed()->where('company_id', $company)->select(['id', 'company_id', 'public_id']),
             'public_id', $terms['employee']['id']);
         $snapshot = $item->employee_snapshot;
@@ -190,7 +195,7 @@ final class PayrollHistory
             || ($snapshot['code'] ?? null) !== $form['employee_code']) {
             throw AssistantFault::unavailable();
         }
-        [$advance, $salary, $source] = self::selection($employee, $form, $today, $item->posting_batch_id);
+        [$advance, $salary, $source] = self::selection($employee, $form, $terms['date'], $item->posting_batch_id);
         if ($source !== null && $source['reversal'] !== null
             && ($item->reversal_posting_batch_id === null || $item->reversal_posting_batch_id >= $source['reversal'])) {
             throw AssistantFault::unavailable();
