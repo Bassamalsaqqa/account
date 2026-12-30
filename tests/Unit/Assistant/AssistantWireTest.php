@@ -165,6 +165,24 @@ final class AssistantWireTest extends TestCase
         }
     }
 
+    public function test_return_requests_require_an_original_document_and_a_distinct_posting_profile(): void
+    {
+        $examples = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/returns/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($examples as $verb => $pairs) {
+            foreach ($pairs as $pair) {
+                $wire = json_encode($pair['request'], JSON_THROW_ON_ERROR);
+                self::assertEquals($pair['request'], AssistantWire::parse('returns/'.$verb, $wire));
+                $this->reject('openings/'.$verb, $wire);
+            }
+        }
+
+        $request = $examples['prepare'][0]['request'];
+        foreach ([['quantity' => '0'], ['quantity' => '1.0000001'], ['invoice_number' => ''], ['sku' => ' PAD'],
+            ['reason' => ''], ['refund' => true], ['warehouse_id' => 1], ['disposition' => 'damage']] as $change) {
+            $this->reject('returns/prepare', json_encode(['form' => $change + $request['form']] + $request, JSON_THROW_ON_ERROR));
+        }
+    }
+
     private function reject(string $action, string $raw): void
     {
         try {

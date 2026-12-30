@@ -14,6 +14,7 @@ use App\Application\AI\Records\PurchaseDraftForm;
 use App\Application\AI\Records\QuotationConversion;
 use App\Application\AI\Records\QuotationStatus;
 use App\Application\AI\Records\RecordProfile;
+use App\Application\AI\Records\SaleReturnForm;
 use App\Application\AI\Records\SalesDraftForm;
 use App\Application\AI\Records\StockCorrectionForm;
 use App\Application\AI\Records\StockTransferForm;
@@ -142,6 +143,7 @@ final class AssistantWire
                         'purchase.draft' => PurchaseDraftForm::normalize($message['form']),
                         'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', 'stock.opening' => StockCorrectionForm::normalize($message['action'], $message['form']),
                         'customer.opening', 'vendor.opening' => TradeOpeningForm::normalize($message['action'], $message['form']),
+                        'sale.return' => SaleReturnForm::normalize($message['form']),
                         'stock.transfer' => StockTransferForm::normalize($message['form']),
                         'product.edit' => ProductEdits::normalize($message['action'], $message['form']),
                         'customer.edit', 'vendor.edit' => PartyEdits::normalize($message['action'], $message['form']),
@@ -241,7 +243,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'statement_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'statement_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
                 'metric' => in_array($value, StatementPolicy::KEYS, true),
                 'party_code' => StatementPolicy::reference($value, 64),
                 'party_id' => $value === null || (is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value)),

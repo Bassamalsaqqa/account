@@ -99,6 +99,18 @@ final class AssistantRecordMenuTest extends TestCase
             ->assertJsonPath('cards.2.actions', ['stock.increase', 'stock.decrease', 'stock.damage', 'stock.dispose']);
     }
 
+    public function test_return_discovery_requires_current_posting_and_view_grants(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'returns']];
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['sale.return']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.return.post');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', []);
+        config(['assistant_platform.returns_enabled' => false]);
+        $this->api('returns/capabilities', RecordProfile::Returns->version())->assertNotFound();
+    }
+
     public function test_openings_require_separate_current_party_and_accounting_authority(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'openings']];
