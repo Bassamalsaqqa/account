@@ -336,6 +336,7 @@ return [
         ],
         'error' => [
             'record_name' => 'Enter at least one name.',
+            'record_required' => 'Complete this field.',
             'record_date' => 'Choose today or a later date.',
             'record_fields' => 'Check the required fields, dates and codes.',
             'cash_error' => 'For a partial payment, enter more than zero and less than the invoice total.',

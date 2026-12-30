@@ -1,4 +1,4 @@
-<form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
+<form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
         <template x-if="!recordForm.lines">
             <div>

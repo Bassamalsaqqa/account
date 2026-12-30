@@ -309,6 +309,12 @@ export function workspace(config, services = {}) {
                     this.focusResult();
                     return;
                 }
+                if (!config.enabled || !config.records || !this.storageReady) {
+                    // Discovery will not run. A prior review cannot outlive its
+                    // access check just because an unrelated read remains available.
+                    this.resetRecords();
+                    if (this.inRecords) this.phase = 'idle';
+                }
                 if ((config.profiles || config.privacy) && ['idle', 'blocked', 'unavailable'].includes(this.phase)) {
                     try {
                         await this.loadProfiles(token);
@@ -325,8 +331,8 @@ export function workspace(config, services = {}) {
                 }
                 await this.negotiate(token);
                 if (config.records === true && this.storageReady && active(token)) {
-                    await this.loadRecords(token);
-                    if (!active(token)) return;
+                    const result = await this.loadRecords(token);
+                    if (!active(token) || result === 'paused') return;
                     if (this.recordAction && !this.recordActions.includes(this.recordAction)) throw Error('DENIED_WITHOUT_DATA');
                 }
                 if (config.workflows === true && this.storageReady && active(token)) {

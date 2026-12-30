@@ -589,3 +589,137 @@ test('record defaults use the enabled shop language and prevent stale document d
     assert.equal(ui.recordProblem, 'expiry_date');
     assert.equal(calls.length, 2);
 });
+
+test('reopening with inaccessible recovery storage removes an unverified product review', async () => {
+    const { ui, prepare, services, replies } = fixture(2);
+    await prepare();
+    ui.detach = () => {};
+    ui.close();
+    services.store.read = async () => { throw new Error('storage'); };
+    replies['records/capabilities'].actions = [];
+    await ui.start();
+    assert.equal(ui.storageReady, false);
+    assert.equal(ui.recordCard, null);
+    assert.equal(ui.recordForm, null);
+    assert.deepEqual(ui.recordActions, []);
+    assert.ok(!ui.inRecords);
+});
+
+test('after an interrupted edit, temporary errors cannot revive the superseded parent', async () => {
+    const { ui, calls, replies, revise } = fixture(3);
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    const exact = structuredClone(calls.at(-1).body);
+    for (const reason of ['RATE_LIMITED', 'STOPPED', 'UNAVAILABLE']) {
+        replies['records/revise'] = Error(reason);
+        await ui.retryRecord();
+        assert.equal(ui.phase, 'recordInterrupted', reason);
+        assert.equal(ui.recordCard, null);
+        assert.equal(ui.recordForm, null);
+        await ui.cancelRecord();
+        assert.deepEqual(calls.at(-1).body, exact);
+    }
+    replies['records/revise'] = card('revise', 3);
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordReview');
+    assert.equal(ui.recordCard.revision, 2);
+    assert.deepEqual(calls.at(-1).body, exact);
+    assert.equal(calls.filter(c => c.path === 'records/cancel').length, 0);
+});
+
+test('an interrupted revision reopens with an exact replay even after its input date passed', async () => {
+    const { ui, calls, replies, services, prepare } = fixture(3);
+    await prepare();
+    ui.editRecord();
+    ui.recordForm = structuredClone(examples.revise[3].request.form);
+    ui.recordForm.expiry_date = shopDate;
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await ui.prepareRecord();
+    const exact = structuredClone(calls.at(-1).body);
+    ui.detach = () => {};
+    ui.close();
+    services.shopDate = '2026-12-30';
+    await ui.start();
+    const next = card('revise', 3);
+    next.terms.form.expiry_date = shopDate;
+    next.review_digest = await digest({ action: next.action, terms: next.terms });
+    replies['records/revise'] = next;
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordStale');
+    assert.equal(ui.recordCard.revision, 2);
+    assert.deepEqual(calls.at(-1).body, exact);
+});
+
+test('a verified service pause during closure leaves only cancellation against the exact review', async () => {
+    const { ui, prepare, calls, replies } = fixture();
+    await prepare();
+    const parent = refs(ui.recordCard);
+    ui.detach = () => {};
+    ui.close();
+    replies['records/capabilities'] = Object.assign(Error('STOPPED'), { status: 503 });
+    await ui.start();
+    assert.equal(ui.phase, 'recordPaused');
+    assert.equal(ui.recordCard, null);
+    assert.equal(ui.recordForm, null);
+    replies['records/cancel'] = { ...card('cancel'), ...parent };
+    await ui.cancelRecord();
+    assert.equal(ui.phase, 'recordCancelled');
+    assert.deepEqual(refs(calls.at(-1).body), parent);
+});
+
+test('browser constraints show the localized inline message for the first failing input only', async () => {
+    const { ui } = fixture(2);
+    await ui.start();
+    ui.chooseRecord('product.create');
+    let focused = '';
+    const first = { dataset: { recordField: 'sku' }, type: 'text', validity: { valueMissing: true },
+        focus: () => { focused = 'sku'; } };
+    const second = { dataset: { recordField: 'unit_code' }, type: 'text', validity: { valueMissing: true } };
+    ui.$nextTick = task => task();
+    ui.$refs = { recordFields: { querySelector: () => first } };
+    ui.invalidRecordField(first);
+    ui.invalidRecordField(second);
+    assert.equal(ui.error, 'record_required');
+    assert.equal(ui.recordProblem, 'sku');
+    assert.equal(focused, 'sku');
+    ui.clearRecordProblem('sku');
+    assert.equal(ui.error, '');
+    first.dataset.recordField = 'expiry_date';
+    first.type = 'date';
+    ui.invalidRecordField(first);
+    assert.equal(ui.error, 'record_date');
+});
+
+test('an interrupted edit waits for renewed access when reopening during a pause', async () => {
+    const { ui, replies, revise, calls } = fixture();
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    const original = structuredClone(calls.at(-1).body);
+    ui.detach = () => {};
+    ui.close();
+    replies['records/capabilities'] = Object.assign(Error('STOPPED'), { status: 503 });
+    await ui.start();
+    assert.equal(ui.phase, 'recordInterrupted');
+    replies['records/revise'] = card('revise');
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordInterrupted');
+    assert.equal(calls.filter(c => c.path === 'records/revise').length, 1);
+    replies['records/capabilities'] = card('capabilities');
+    await ui.retryRecord();
+    assert.deepEqual(calls.at(-1).body, original);
+    assert.equal(ui.phase, 'recordReview');
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(ui.phase, 'recordSaved');
+});
+
+test('a review from yesterday is stale on reopen even within its five minute lifetime', async () => {
+    const { ui, services, prepare, calls } = fixture(4);
+    await prepare();
+    ui.detach = () => {};
+    ui.close();
+    services.shopDate = '2026-12-30';
+    await ui.start();
+    assert.equal(ui.phase, 'recordStale');
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(calls.filter(c => c.path === 'records/confirm').length, 0);
+});

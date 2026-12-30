@@ -26,6 +26,31 @@ export function recordControls(config, services, call, active, now) {
         timer = setTimeout(() => expire(ui), Math.min(delay, 2147483647));
         timer.unref?.();
     }
+    async function submitReview(ui, token, request, replay) {
+        let result;
+        try {
+            result = await call(token, review ? 'records/revise' : 'records/prepare', request);
+            await checkRecordReview(result, config, request, review, replay);
+        } catch (error) {
+            if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
+                'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
+                // The server may already have replaced the parent. Only replay the identical edit.
+                ui.phase = 'recordInterrupted';
+                ui.recordCard = ui.recordForm = null;
+            }
+            throw error;
+        }
+        if (!active(token)) return;
+        replacement = null;
+        reviewedAt = result.time;
+        ui.recordDate = result.shopDate;
+        ui.recordParent = true;
+        ui.recordForm = request.form;
+        review = ui.recordCard = Object.freeze(result.card);
+        ui.phase = review.terms.lines && review.terms.issue_date !== result.shopDate ? 'recordStale' : 'recordReview';
+        expire(ui);
+        focus(ui);
+    }
     async function finish(ui, token, result) {
         const status = result ? await verifyResult(result, saved ?? review) : null;
         if (!active(token)) return;
@@ -51,6 +76,13 @@ export function recordControls(config, services, call, active, now) {
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
         recordParent: false, recordDate: '', recordProblem: '',
+        invalidRecordField(input) {
+            // Native constraints fire once per invalid control, before submit.
+            if (this.$refs.recordFields.querySelector('[data-record-field]:invalid') !== input) return;
+            this.recordProblem = input.dataset.recordField;
+            this.error = input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
+            this.$nextTick(() => input.focus());
+        },
         clearRecordProblem(field) {
             if (field === this.recordProblem || (this.recordProblem === 'name_ar' && field === 'name_en')) {
                 this.error = this.recordProblem = '';
@@ -75,6 +107,7 @@ export function recordControls(config, services, call, active, now) {
         },
         pauseRecord() {
             clearTimeout(timer);
+            if (this.phase === 'recordInterrupted') return;
             this.recordActions = [];
             this.recordAction = '';
             this.recordCard = this.recordForm = replacement = null;
@@ -112,6 +145,10 @@ export function recordControls(config, services, call, active, now) {
             try {
                 result = await call(token, 'records/capabilities', version);
             } catch (error) {
+                if (active(token) && this.inRecords && error.message === 'STOPPED' && error.status === 503) {
+                    this.pauseRecord();
+                    return 'paused';
+                }
                 // Absence of this optional route never grants authority or disables ordinary sales.
                 if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
                 return;
@@ -122,6 +159,11 @@ export function recordControls(config, services, call, active, now) {
             checkScope(result.card, config);
             this.recordDate = result.shopDate;
             this.recordActions = result.card.actions;
+            if (this.phase === 'recordReview' && review?.terms.lines && review.terms.issue_date !== result.shopDate) {
+                clearTimeout(timer);
+                this.phase = 'recordStale';
+            }
+            return 'verified';
         },
         chooseRecord(action) {
             if (this.busy || this.phase !== 'idle' || !this.recordActions.includes(action) || this.workAction
@@ -153,9 +195,17 @@ export function recordControls(config, services, call, active, now) {
         },
         retryRecord() {
             if (this.busy || this.phase !== 'recordInterrupted' || !replacement || !review) return;
-            this.phase = 'recordEdit';
-            this.recordForm = replacement.request.form;
-            return this.prepareRecord();
+            // A parent may already be superseded. Do not rebuild, redate or edit
+            // this request, including when a second attempt is rate limited.
+            return this.run('recordPrepare', async token => {
+                if (!this.recordActions.includes(this.recordAction)) {
+                    const state = await this.loadRecords(token);
+                    if (!active(token) || state === 'paused') return;
+                    check(state === 'verified', 'UNAVAILABLE');
+                    check(this.recordActions.includes(this.recordAction), 'DENIED_WITHOUT_DATA');
+                }
+                return submitReview(this, token, replacement.request, true);
+            });
         },
         prepareRecord() {
             const action = this.recordAction;
@@ -175,29 +225,7 @@ export function recordControls(config, services, call, active, now) {
                 const replay = replacement?.fingerprint === fingerprint;
                 if (replay) request.request_key = replacement.request.request_key;
                 replacement = { fingerprint, request };
-                let result;
-                try {
-                    result = await call(token, review ? 'records/revise' : 'records/prepare', request);
-                    await checkRecordReview(result, config, request, review, replay);
-                } catch (error) {
-                    if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
-                        'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
-                        // The server may already have replaced the parent. Only replay the identical edit.
-                        this.phase = 'recordInterrupted';
-                        this.recordCard = this.recordForm = null;
-                    }
-                    throw error;
-                }
-                if (!active(token)) return;
-                replacement = null;
-                reviewedAt = result.time;
-                this.recordDate = result.shopDate;
-                this.recordParent = true;
-                this.recordForm = request.form;
-                review = this.recordCard = Object.freeze(result.card);
-                this.phase = review.terms.lines && review.terms.issue_date !== result.shopDate ? 'recordStale' : 'recordReview';
-                expire(this);
-                focus(this);
+                return submitReview(this, token, request, replay);
             });
         },
         saveRecord(ref) {
