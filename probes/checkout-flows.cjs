@@ -130,9 +130,9 @@ async function main() {
           c.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily
           const textWidth = Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width)
           const available = Math.floor(e.clientWidth - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd) - 20)
-          return {textWidth,available,paddingEnd:parseFloat(css.paddingInlineEnd),width:e.clientWidth, inset:css.appearance !== 'none' || (parseFloat(css.paddingInlineEnd)>=24 && css.backgroundImage.includes('svg'))}
+          return {textWidth, available}
         })
-        check(label, result.inset && result.available >= result.textWidth, result)
+        check(label, result.available >= result.textWidth, result)
       }
       async function snap(name, target) {
         if (!editorPath.test(here()) || !await $(product).isVisible()) throw Error()

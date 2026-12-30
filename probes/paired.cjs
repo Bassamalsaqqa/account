@@ -53,7 +53,7 @@ for(const [width,height] of [[1363,936],[390,844]]){
     return {firstByte:n.responseStart,complete:n.responseEnd,dom:n.domContentLoadedEventEnd,load:n.loadEventEnd}
   })
   const html=await r.body()
-  const details={lang,width,variant,trial,cold,ready:metrics.ready,nav,htmlBytes:html.length,htmlGzip:gzipSync(html,{level:6}).length}
+  const details={lang,width,variant,trial,cold,ready:metrics.ready,resources:metrics.resources,nav,htmlBytes:html.length,htmlGzip:gzipSync(html,{level:6}).length}
   if (!!await p.locator('.trade-defaults').count() !== (variant==='candidate')) throw Error('unexpected layout for '+variant)
   if(metrics.locale!==lang)throw Error('wrong locale')
   if(trial>=0)console.log('TRIAL',JSON.stringify({lang,width,variant,trial,cold,...metrics}))

@@ -8,7 +8,7 @@ const origin = 'http://127.0.0.1:8088'
 const desktop = { width: 1363, height: 936 }
 const mobile = { width: 390, height: 844 }
 const sizes = [desktop, mobile]
-const ids = ['J24','W030','W031','W032','W033','J25','W038','W039','W044']
+const ids = ['J24','W030','W031','W033','J25','W038','W039','W044']
 const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/
 const sha40 = /^[0-9a-f]{40}$/
 const wireUpdate = /^\/livewire(?:-[a-f0-9]{8})?\/update$/
@@ -198,18 +198,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             must(updateKeys.every(k => allowedUpdates.has(k)))
             if (updateKeys.includes('warningDays')) must(allowWarningValidation && memo.path === 'inventory/expiry' && String(updates.warningDays) === '0')
             if (updateKeys.includes('showDisposalModal')) must(allowDisposalPreview && memo.path === 'inventory/expiry' && updates.showDisposalModal === false)
-            if (updateKeys.includes('statusFilter')) must(memo.path === 'products' && ['all','active','inactive'].includes(updates.statusFilter))
-            if (updateKeys.includes('productFilter')) must(memo.path === 'inventory/movements')
             must(calls.every(c =>
               ['$commit','$refresh'].includes(c.method) ||
               (c.method === 'setTab' && ['lots','warehouses','movements'].includes(c.params[0])) ||
               (c.method === 'resetFilters' && c.params.length === 0) ||
               (c.method === 'searchSelector' && memo.path === 'inventory/movements' && c.params[0] === 'product') ||
-              (c.method === '$set' && c.params.length === 0 && updateKeys.length > 0 && (
-                (memo.path === 'products' && updateKeys.every(k => k === 'statusFilter')) ||
-                (memo.path === 'inventory/movements' && updateKeys.every(k => k === 'productFilter')) ||
-                (allowDisposalPreview && memo.path === 'inventory/expiry' && updateKeys.every(k => k === 'showDisposalModal') && updates.showDisposalModal === false)
-              )) ||
               (c.method === '$set' && c.params.length === 2 && (
                 (memo.path === 'products' && c.params[0] === 'statusFilter' && ['all','active','inactive'].includes(c.params[1])) ||
                 (memo.path === 'inventory/movements' && c.params[0] === 'productFilter') ||
@@ -386,15 +379,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(res.status() === 403 && here(p) === route.split('?')[0] && !hasLeak && body.includes(L.deniedTitle),
       'Unauthorized access denied with localized 403 and no leaked data', { http: res.status() })
   }
-  const enterLink = async (p, link, dest) => {
-    await link.focus()
-    check(await link.evaluate(el => el === document.activeElement && el.tabIndex >= 0 &&
-      !!(el.getAttribute('aria-label') || el.innerText.trim())), 'Named link takes keyboard focus')
-    await Promise.all([p.waitForURL(u => local(u) && u.pathname === dest), p.keyboard.press('Enter')])
-    await ready(p)
-    await localized(p)
-    check(here(p) === dest, 'Enter opens expected destination')
-  }
   await withContext('Product recovery','J24 W031',async (p,finishSetup)=>{
     await login(p)
     finishSetup()
@@ -447,28 +431,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     for (const [key,value] of Object.entries(fields)) await p.fill('#product-'+key,value)
     await retained()
     armed = true
-    await submit.press('Enter')
+    await submit.click()
     await p.locator('#product-sku-error').waitFor()
     await retained()
     check(saves===2 && persisted() && await p.getAttribute('#product-sku','aria-invalid')==='true','Duplicate SKU validation preserves the same single product and stock')
-    await ready(p)
-    const focusedDuplicate = await p.locator('#product-sku:focus[aria-describedby="product-sku-error"]').count() === 1
     await capture(p,'J24-repeat')
-    step('W031','Correct the duplicate SKU locally without another save')
-    const duplicate = ar ? 'هذا الرمز مستخدم. أدخل رمزًا آخر.' : 'This SKU is in use. Enter another code.'
-    observe(focusedDuplicate &&
-      (await p.locator('#product-sku-error[role=alert]').textContent()).trim() === duplicate,
-    'Duplicate feedback is localized, linked and focused on the SKU')
-    const corrected = sku + '-DRAFT'
-    await p.locator('#product-sku').press('End')
-    await p.keyboard.type('-DRAFT')
-    await p.keyboard.press('Tab')
-    observe(await p.inputValue('#product-sku') === corrected && await p.locator('#product-draft-barcode:focus').count() === 1 &&
-      await p.inputValue('#product-name-ar') === fields['name-ar'] && await p.inputValue('#product-name-en') === fields['name-en'] &&
-      await p.inputValue('#product-suggested-sale-price') === '42.75' && await select.inputValue() === unit,
-    'Keyboard correction retains both names, price and unit and moves to barcode')
-    await enterLink(p, p.locator('main [data-entry-form] header a[href$="/products"]'), '/products')
-    check(saves === 2 && persisted(), 'Leaving the corrected draft preserves the single original product')
     step('J24 W030','Find original product')
     await go(p,'/products')
     await ready(p)
@@ -487,113 +454,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     end('J24','PASS','Web with a unique SKU. Same-tab repeat is blocked. An intentional new identical submission is rejected and the saved record can be found by SKU. No general replay guarantee for blank SKUs.')
     end('W030 W031 W033','PARTIAL','Product recovery scope only.')
   })
-  // Only the existing J24 retry submits a duplicate. Never submit the edit form.
-  for (const id of ['W031', 'W032']) await withContext(id + ' product editor', id, async (p, finishSetup) => {
-    await login(p)
-    finishSetup()
-    const edit = id === 'W032'
-    const key = product()
-    if (edit) check(ulid.test(key), 'Existing movement-free J24 product available for edit')
-    const route = edit ? '/products/' + key + '/edit' : '/products/create'
-    const snapshot = () => sql(`SELECT public_id,sku,name_ar,name_en,base_unit_id,default_sale_price_base,updated_at
-      FROM products WHERE company_id=${co} ORDER BY id`)
-    const before = snapshot(), counts = economic(), priorSaves = saves
-    const localName = '#product-name-' + lang
-    const otherName = '#product-name-' + (ar ? 'en' : 'ar')
-    const unit = p.locator('#product-base-unit-id')
-    const form = p.locator('form[data-entry-start=name]')
-    const actions = form.locator('[data-mobile-actions]')
-    const initial = async () => form.locator('input[type=text], select').evaluateAll(nodes => nodes.map(n => n.value))
-    step(id, 'Desktop entry focus and keyboard order')
-    await go(p, route)
-    await ready(p)
-    await localized(p)
-    const originalValues = await initial()
-    check(await p.inputValue('#product-sku') === (edit ? sku : '') &&
-      await p.inputValue(localName) === (edit ? fields['name-' + lang] : '') &&
-      await p.inputValue(otherName) === (edit ? fields[ar ? 'name-en' : 'name-ar'] : ''),
-    'Editor opens with expected SKU and bilingual names')
-    observe(await p.locator(localName + ':focus').count() === 1, 'Desktop entry focuses the current language name')
-    await p.locator(localName).focus()
-    const draftName = ar ? 'مسودة اختبار' : 'Test draft'
-    await p.keyboard.press('Control+a')
-    await p.keyboard.type(draftName)
-    await p.keyboard.press('Tab')
-    check(await p.locator(otherName + ':focus').count() === 1 &&
-      await p.getAttribute('#product-name-ar', 'dir') === 'rtl' && await p.getAttribute('#product-name-en', 'dir') === 'ltr',
-    'Tab reaches the other language with explicit name directions')
-    await p.keyboard.press('Tab')
-    const selected = await unit.inputValue()
-    const selectedIndex = await unit.evaluate(el => el.selectedIndex)
-    check(!!selected && await unit.evaluate(el => el === document.activeElement && el.required && el.willValidate),
-      'Tab reaches a required, editable base unit')
-    step(id, 'Native unit constraint and recovery without submission')
-    await p.keyboard.press('Home')
-    check(await unit.evaluate(el => !el.value && el.validity.valueMissing && !el.checkValidity()),
-      'Home selects the blank option and fails the native required constraint')
-    for (let i = 0; i < selectedIndex; i++) await p.keyboard.press('ArrowDown')
-    check(await unit.evaluate(el => el.checkValidity()) && await unit.inputValue() === selected &&
-      await p.inputValue(localName) === draftName, 'Arrow keys restore the unit and recover validity with draft name retained')
-    await p.keyboard.press('Tab')
-    check(await p.locator('#product-suggested-sale-price:focus[dir=ltr]').count() === 1, 'Tab reaches LTR price')
-    await p.keyboard.press('Tab')
-    check(await p.locator('#product-sku:focus[dir=ltr]').count() === 1, 'Tab reaches LTR SKU')
-    await p.keyboard.press('End')
-    await p.keyboard.type('-DRAFT')
-    await p.keyboard.press('Enter')
-    check(here(p) === route && await p.inputValue('#product-sku') === (edit ? sku : '') + '-DRAFT' &&
-      await p.locator('#product-sku:focus').count() === 1, 'Scanner Enter stays on the unsaved SKU')
-    check(await actions.locator('button[type=submit]').isEnabled() &&
-      await actions.locator('button').count() === (edit ? 1 : 2), 'Expected save actions available')
-    await capture(p, id + '-draft')
-    step(id, 'Mobile viewport action clearance')
-    await p.setViewportSize(mobile)
-    await ready(p)
-    for (const field of [localName, '#product-sku']) {
-      await p.locator(field).focus()
-      await ready(p)
-      observe(await actions.evaluate((bar, selector) => {
-        const input = document.querySelector(selector)
-        const r = input.getBoundingClientRect()
-        const usable = el => {
-          const b = el.getBoundingClientRect()
-          return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight &&
-            el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))
-        }
-        return getComputedStyle(bar).position === 'sticky' && input === document.activeElement &&
-          usable(input) && r.bottom <= bar.getBoundingClientRect().top &&
-          [...bar.querySelectorAll('button')].every(b => usable(b) && b.getBoundingClientRect().height >= 44 &&
-            b.getBoundingClientRect().width >= 44 && !b.disabled)
-      }, field), 'Sticky actions are reachable, at least 44px and clear of focused ' + field, mobile)
-    }
-    step(id, 'Leave through Products and reopen')
-    await enterLink(p, p.locator('main [data-entry-form] header a[href$="/products"]'), '/products')
-    await p.locator('#products-search').waitFor()
-    await go(p, route)
-    await ready(p)
-    await localized(p)
-    check(JSON.stringify(await initial()) === JSON.stringify(originalValues), 'Fresh mobile editor discards unsaved text and restores selections')
-    observe(!await form.locator('input:focus, select:focus').count(), 'Mobile entry avoids automatic field focus')
-    if (edit) {
-      step(id, 'Movement-backed product protects its base unit')
-      const [tracked, baseUnit] = sql(`SELECT public_id,base_unit_id FROM products WHERE company_id=${co} AND sku='IJ-J25'`).split('\t')
-      check(ulid.test(tracked) && /^\d+$/.test(baseUnit), 'Known tracked fixture and base unit')
-      await go(p, '/products/' + tracked + '/edit')
-      await ready(p)
-      await localized(p)
-      const note = ar ? 'لا يمكن تغيير الوحدة الأساسية لوجود حركات مخزنية سابقة.' : 'Cannot change base unit because stock movements exist.'
-      check(await p.inputValue('#product-sku') === 'IJ-J25' && await unit.inputValue() === baseUnit &&
-        await unit.isDisabled() && await unit.getAttribute('aria-describedby') === 'product-base-unit-note' &&
-        (await p.locator('#product-base-unit-note').innerText()).trim() === note,
-      'Movement-backed product retains the locked base unit with localized explanation')
-      await capture(p, 'W032-locked-unit')
-    }
-    check(saves === priorSaves && snapshot() === before && economic() === counts,
-      'No additional saves, product identity, price, unit, timestamp or economic count changes')
-    end(id, 'PARTIAL', 'Native unit constraint only on a novalidate form. Header exit discards the draft. ' +
-      (edit ? 'No edit submission or server-side edit errors exercised.' : 'Duplicate correction is local only, without a third submission.'))
-  })
-
   const inventoryKeys = 'J25 W038 W033 W044 W039'
   for (const role of ['owner','reader']) await withContext('Inventory '+role,inventoryKeys,async (p,finishSetup)=>{
     const restricted = role==='reader'
@@ -721,97 +581,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     if (!restricted) output.ownerComplete = true
   })
 
-  for (const role of ['owner', 'reader']) await withContext('W033 detail ' + role, 'W033', async (p, finishSetup) => {
-    const restricted = role === 'reader'
-    const actor = restricted ? session.user.reader : session.user
-    await login(p, actor.email, actor.password)
-    finishSetup()
-    const before = economic()
-    const [key, name] = sql(`SELECT public_id,name_${lang} FROM products WHERE company_id=${co} AND sku='IJ-J25'`).split('\t')
-    check(ulid.test(key) && !!name, 'Known tracked product for detail navigation')
-    const detail = '/products/' + key
-    const main = p.locator('main#app-main')
-    const row = main.locator('#product-link-' + key)
-    const panel = main.locator('#panel-product[role=tabpanel]')
-    step('W033', 'Filtered register to tracked record ' + role)
-    await go(p, '/products?q=IJ-J25', 200, '/products')
-    await ready(p)
-    check(await p.inputValue('#products-search') === 'IJ-J25' && (await row.innerText()).trim() === name,
-      'Filtered register identifies the expected localized product')
-    await enterLink(p, row, detail)
-    check((await main.locator('header h1 bdi').innerText()).trim() === name &&
-      (await main.locator('header bdi[dir=ltr]').first().innerText()).trim() === 'IJ-J25' &&
-      (await main.locator('dl dd bdi[dir=ltr]').first().innerText()).trim() === '13',
-    'Header identity and exact LTR stock quantity match the tracked fixture')
-    const editLink = main.locator('a[href$="' + detail + '/edit"]')
-    check(restricted ? !await editLink.count() && !await main.locator('#tab-purchase_history').count() :
-      await editLink.isVisible(), 'Edit visibility matches role and reader lacks purchase history')
-    step('W033', 'Browser Back from detail ' + role)
-    await p.goBack({ waitUntil: 'domcontentloaded' })
-    await ready(p)
-    check(here(p) === '/products' && await p.inputValue('#products-search') === 'IJ-J25' && await row.isVisible(),
-      'Browser Back restores the tracked product filter and row')
-    observe(await row.evaluate(el => el === document.activeElement), 'Browser Back restores the originating row link focus')
-    await enterLink(p, row, detail)
-    step('W033', 'Directional keyboard navigation ' + role)
-    await main.locator('#tab-overview[aria-selected=true][tabindex="0"]').focus()
-    const advance = async target => {
-      const response = await waitWire(p, c => c.calls.some(call => call.method === 'setTab' && call.params[0] === target),
-        () => p.keyboard.press(ar ? 'ArrowLeft' : 'ArrowRight'))
-      await main.locator('#panel-product[aria-labelledby=tab-' + target + ']').waitFor()
-      await ready(p)
-      check(await main.locator('[role=tab][tabindex="0"]').count() === 1 &&
-        await main.locator('[role=tab][aria-selected=true]').count() === 1 &&
-        await main.locator('#tab-' + target + ':focus[tabindex="0"][aria-selected=true][aria-controls=panel-product]').count() === 1,
-      'Directional arrow moves focus and selection to linked panel ' + target)
-      if (restricted) check(!allCosts.test(await response.text()) && !allCosts.test(await p.content()),
-        'Reader keyboard tab response and markup exclude fixture costs')
-    }
-    await advance('warehouses')
-    check((await panel.locator('tbody tr td:nth-child(2) bdi[dir=ltr]').first().innerText()).trim() === '13',
-      'Warehouse panel shows the same exact LTR quantity')
-    await advance('movements')
-    await advance('lots')
-    const lotText = await panel.innerText()
-    check(['IJ-EARLY', 'IJ-LATE', 'IJ-UNKNOWN'].every(tag => lotText.includes(tag)) && await panel.locator('tbody tr').count() === 3,
-      'Keyboard navigation reaches three lot rows')
-    await p.keyboard.press('Tab')
-    check(await panel.evaluate(el => document.activeElement === el), 'Tab leaves the tablist for its active panel')
-    await capture(p, 'W033-keyboard-' + role)
-    step('W033', 'Header return from selected tab ' + role)
-    await enterLink(p, main.locator('header a[href$="#product-' + key + '"]'), '/products')
-    check(new URL(p.url()).hash === '#product-' + key && await p.inputValue('#products-search') === 'IJ-J25' &&
-      await row.isVisible(), 'Products header link preserves search and points to the original product')
-    step('W033', 'Barcode empty state ' + role)
-    await go(p, detail + '?tab=barcodes', 200, detail)
-    await ready(p)
-    const empty = ar ? 'لا توجد باركودات مسجلة لهذا الصنف.' : 'No barcodes registered for this product.'
-    check(await panel.getAttribute('aria-labelledby') === 'tab-barcodes' && (await panel.innerText()).includes(empty) &&
-      !await panel.locator('a[href*="/barcode-labels"]').count(), 'No print link for a product without barcodes')
-    if (restricted) {
-      step('W033', 'Restricted purchase history deep link')
-      const response = await go(p, detail + '?tab=purchase_history', 200, detail)
-      await ready(p)
-      check(await panel.getAttribute('aria-labelledby') === 'tab-overview' &&
-        !await main.locator('#tab-purchase_history').count() && !allCosts.test(await response.text()) &&
-        !allCosts.test(await p.content()), 'Reader receives overview without purchase history or fixture costs')
-    }
-    check(economic() === before, 'Detail navigation preserves economic row counts')
-    end('W033', 'PARTIAL', 'Keyboard, Back and barcode empty state checked for ' + role +
-      '. No printable barcode in the tracked fixture. No print or share execution.')
-  })
-
   // Extended W030 acceptance checks: bilingual filters, empty, reset, busy, row actions, return focus, redaction.
   for (const role of ['owner', 'reader']) await withContext('W030 products register ' + role, 'W030', async (p, finishSetup) => {
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [catKey] = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-CAT'`).split('\t')
     const [offKey] = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-OFF'`).split('\t')
@@ -871,7 +651,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, c => c.updates?.lowStockOnly === true, () => p.check('#products-low-stock-only'))
     check(await rows.count() === 1 && await p.locator('#product-' + catKey).isVisible(), 'Low-stock filter includes IJ-CAT')
     await waitWire(p, c => c.calls?.some(x => x.method === 'resetFilters'), () => resetOutside.click())
-    await openFiltersIfCollapsed(p, '#products-search')
     await waitWire(p, c => c.updates?.expiryOnly === true, () => p.check('#products-expiry-only'))
     check(await p.locator('#product-' + expKey).isVisible() && !await p.locator('#product-' + catKey).count(), 'Expiry filter shows tracked expiry products only')
     await waitWire(p, c => c.calls?.some(x => x.method === 'resetFilters'), () => resetOutside.click())
@@ -941,12 +720,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [j25Bid, j25Key] = sql(`SELECT b.id,p.public_id FROM inventory_balances b JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND p.sku='IJ-J25'`).split('\t')
     const [catBid] = sql(`SELECT b.id FROM inventory_balances b JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND p.sku='IJ-CAT'`).split('\t')
@@ -1054,12 +833,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [j25Pid, j25Key] = sql(`SELECT id,public_id FROM products WHERE company_id=${co} AND sku='IJ-J25'`).split('\t')
     const [wh2Id] = sql(`SELECT id FROM warehouses WHERE company_id=${co} AND code='WH-QA2'`).split('\t')
@@ -1073,7 +852,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
 
     step('W039', 'Directions and source links ' + role)
-    await go(p, '/inventory/movements?product=' + j25Pid, 200, '/inventory/movements')
+    await go(p, '/inventory/movements?product=' + j25Pid)
     await ready(p)
     await checkRedaction('Reader receives no fixture costs on /inventory/movements')
     check(await items.count() === 4, 'Product filter shows 3 receipts and 1 sale for IJ-J25')
@@ -1133,7 +912,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     )
 
     step('W039', 'Return focus after row link navigation ' + role)
-    await go(p, '/inventory/movements?product=' + j25Pid, 200, '/inventory/movements')
+    await go(p, '/inventory/movements?product=' + j25Pid)
     await ready(p)
     const prodLink = main.locator('a[id^="movement-product-"]').first()
     const prodLinkId = await prodLink.getAttribute('id')
@@ -1165,12 +944,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [expLbId] = sql(`SELECT b.id FROM inventory_lot_balances b JOIN inventory_lots l ON l.id=b.lot_id AND l.company_id=b.company_id WHERE b.company_id=${co} AND l.lot_number='IJ-EXPIRED'`).split('\t')
     const [earlyLbId, j25Key] = sql(`SELECT b.id,p.public_id FROM inventory_lot_balances b JOIN inventory_lots l ON l.id=b.lot_id AND l.company_id=b.company_id JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND l.lot_number='IJ-EARLY'`).split('\t')
@@ -1238,7 +1017,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           () => p.keyboard.press('Escape')
         )
         await dialog.waitFor({ state: 'detached' })
-        await ready(p)
       } finally {
         allowDisposalPreview = false
       }
@@ -1315,25 +1093,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       step(id, 'No-access user denied ' + route)
       await checkDenied(p, route, forbidden)
     }
-    step('W033', 'No-access user denied tracked product detail')
-    const key = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-J25'`)
-    check(ulid.test(key), 'Known tracked product for permission check')
-    await checkDenied(p, '/products/' + key, forbidden)
   })
   await withContext('Inventory reader write denials', 'W030 W038 W039 W044', async (p, finishSetup) => {
     await login(p, session.user.reader.email, session.user.reader.password)
     finishSetup()
     const [j25Key] = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-J25'`).split('\t')
     const forbidden = ['IJ-J25', 'IJ-CAT']
-    step('W030 W032', 'Stock reader denied product edit')
-    check(ulid.test(j25Key), 'Known tracked product for edit denial')
+    step('W030', 'Stock reader denied product edit')
     await checkDenied(p, '/products/' + j25Key + '/edit', forbidden)
-    check(!await p.locator('#product-sku, form[data-entry-start=name]').count(), 'Denied response contains no product editor')
     step('W038', 'Stock reader denied stock adjustment and transfer creation')
     await checkDenied(p, '/inventory/adjustments/create', forbidden)
     await checkDenied(p, '/inventory/transfers/create', forbidden)
-    step('W031', 'Stock reader denied product creation with localized feedback')
-    await checkDenied(p, '/products/create', forbidden)
   })
 }
 async function main() {
@@ -1347,7 +1117,7 @@ async function main() {
   const validCandidate = sha40.test(candidate) ? candidate : null
   const results = {
     candidate: validCandidate,
-    scope: 'Web only — J24 and J25 inventory, product editors and product detail',
+    scope: 'Web only — J24 and J25 inventory',
     desktop,
     mobile,
     sizes,

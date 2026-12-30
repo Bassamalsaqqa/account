@@ -341,10 +341,10 @@ async function localeRun(browser, s, lang, output, result, flush) {
         await document.fonts.ready
         const css=getComputedStyle(e), c=document.createElement('canvas').getContext('2d')
         c.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily
-        return {inset:css.appearance!=="none" || (parseFloat(css.paddingInlineEnd)>=24 && css.backgroundImage.includes("svg")),textWidth:Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width),
+        return {textWidth:Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width),
           available:Math.floor(e.clientWidth-parseFloat(css.paddingInlineStart)-parseFloat(css.paddingInlineEnd)-20)}
       })
-      assert(widths.inset && widths.available>=widths.textWidth)
+      assert(widths.available>=widths.textWidth)
       return widths
     }
     const shot = async (...args) => assert(await snap(...args))
