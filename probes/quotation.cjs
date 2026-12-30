@@ -121,7 +121,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   async function withContext(label, keys, fn) {
     step(keys, label)
     let blocked = 0, firstBlocked = null
-    let runtimeErrors = 0
+    let runtimeErrors = 0, errorDetail = null
     let ctx
     let p
     try {
@@ -242,7 +242,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         runtimeErrors++
         const cause = e.message.replace(/\b[a-zA-Z0-9_-]{16,}\b/g,'…').replace(/[^a-zA-Z :.$'()_-]/g, '?').slice(0,116)
         const frames = Array.from((e.stack || '').matchAll(/([a-zA-Z-]+(?:-[\w-]{8})?\.js):([0-9]+):([0-9]+)/g),x=>x[0]).slice(0,3)
-        console.log('QUOTATION_ERROR', stage, e.name, cause, frames.join(' '))
+        errorDetail ??= {stage, kind: e.name, description: secretScan.test(cause) ? 'filtered' : cause, frames}
       })
       await fn(p, () => { setup = false })
       session.verifyServer()
@@ -260,7 +260,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       console.log(`WARNING ${lang} ${stage.replace(/\s+/g, '_')} line=${line ?? 0}`)
     } finally {
       if (ctx) await ctx.close().catch(() => {})
-      output.runs.push({ name: label, blocked, runtimeErrors, firstBlocked })
+      output.runs.push({ name: label, blocked, runtimeErrors, firstBlocked, errorDetail })
       flush()
     }
   }
