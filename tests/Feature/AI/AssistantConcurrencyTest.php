@@ -7,7 +7,9 @@ namespace Tests\Feature\AI;
 use App\Application\AI\Platform\AssistantBudget;
 use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
 use App\Application\Reporting\Queries\MoneyBalanceReportQuery;
+use App\Models\Purchase;
 use App\Models\SalesInvoice;
+use App\Models\Vendor;
 use App\Services\Accounting\AccountingReconciliationService;
 use App\Services\Accounting\Phase7ReconciliationService;
 use App\Services\Inventory\InventoryReconciliationService;
@@ -21,6 +23,7 @@ use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\Process;
 use Tests\Support\AssistantInvoiceApproval;
 use Tests\Support\AssistantPlatformFixture;
@@ -246,6 +249,98 @@ final class AssistantConcurrencyTest extends TestCase
         } else {
             $this->lookup($issue)->assertOk()->assertJsonPath('state', 'known_absent');
         }
+    }
+
+    #[TestWith(['replay'])]
+    #[TestWith(['edit'])]
+    public function test_unpaid_purchase_receiving_races_a_replay_or_edit_of_the_same_draft(string $contender): void
+    {
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.purchases_enabled' => true,
+            'assistant_platform.amendments_enabled' => true, 'assistant_platform.receiving_enabled' => true]);
+        Vendor::create(['company_id' => $this->company->id, 'name_en' => 'Paper', 'name_ar' => 'Paper',
+            'status' => 'active', 'created_by' => $this->owner->id]);
+        $form = ['vendor' => 'Paper', 'vendor_invoice_number' => '00023', 'warehouse' => null,
+            'document_locale' => 'en', 'due_date' => null, 'lines' => [
+                ['product' => 'ST-301', 'unit_code' => null, 'quantity' => '2', 'unit_cost' => '1.02', 'tax_code' => null],
+            ]];
+        $create = $this->review('purchases', 'purchase.draft', $form)->assertOk()->json();
+        $draft = $this->api('purchases/confirm', $this->event($create, 'purchases'))->assertOk()->json();
+        $source = ['source' => $draft['operation_ref']];
+        $review = $this->review('receiving', 'purchase.receive_unpaid', $source + ['received_in_full' => true])
+            ->assertOk()->assertJsonPath('terms.settlement', 'unpaid')->assertJsonPath('terms.amount_due', '2.04')->json();
+        $receive = $this->event($review, 'receiving');
+        $other = $receive;
+        if ($contender === 'edit') {
+            $form['lines'][0]['quantity'] = '3';
+            $edit = $this->review('amendments', 'purchase.edit', $source + ['proposed' => $form])->assertOk()->json();
+            $other = $this->event($edit, 'amendments');
+        }
+
+        $job = ['csrf' => $this->token, 'cookies' => $this->prepareCookiesForRequest(),
+            'workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, '')];
+        $before = $this->draftEffectsSnapshot();
+        $movements = DB::table('stock_movements')->count();
+        $batches = DB::table('posting_batches')->count();
+        $results = $this->race('companies', $this->company->id,
+            ['receive' => $job + ['confirm' => $receive], $contender => $job + ['confirm' => $other]]);
+        $posted = str_starts_with($results['receive'], '200:');
+        if ($contender === 'replay') {
+            self::assertTrue($posted);
+            self::assertSame($results['receive'], $results['replay']);
+        } else {
+            self::assertStringStartsWith('409:', $results[$posted ? 'edit' : 'receive']);
+            $loser = $posted ? $other : $receive;
+            $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $loser['request_key']]);
+            $this->lookup($loser, $posted ? 'amendments' : 'receiving')->assertOk()->assertJsonPath('state', 'known_absent');
+        }
+        $winner = $posted ? $receive : $other;
+        $status = $posted ? 'posted' : 'draft';
+        $saved = $this->lookup($winner, $posted ? 'receiving' : 'amendments')->assertOk()
+            ->assertHeader('X-Assistant-Record-Status', $status)->assertJsonPath('record.id', $draft['record']['id']);
+        self::assertSame('200:'.hash('sha256', $saved->getContent()).':'.$status, $results[$posted ? 'receive' : 'edit']);
+        $successor = DB::table('assistant_operations')->where('draft_source_ref', $draft['operation_ref'])->sole();
+        self::assertSame($winner['operation_ref'], $successor->operation_ref);
+        self::assertSame('committed', $successor->state);
+        $this->assertDatabaseHas('assistant_delivery_intents', ['operation_ref' => $winner['operation_ref'], 'channel' => 'web']);
+        $this->assertDatabaseCount('vendor_payments', 0);
+        $this->assertDatabaseCount('vendor_payment_allocations', 0);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $purchase = Purchase::sole();
+        self::assertSame($draft['record']['id'], $purchase->public_id);
+        self::assertSame($status, $purchase->status);
+        self::assertSame($saved->json('record.number'), $purchase->purchase_number);
+        self::assertTrue(BigDecimal::of($purchase->grand_total_currency)->isEqualTo($posted ? '2.04' : '3.06'));
+        $commands = DB::table('command_receipts')->where('action', 'purchasing.purchase.immediate_settlement');
+        if (! $posted) {
+            self::assertNull($purchase->purchase_number);
+            self::assertNull($purchase->posting_batch_id);
+            self::assertFalse($commands->exists());
+            self::assertSame($before, $this->draftEffectsSnapshot());
+
+            return;
+        }
+
+        self::assertNotEmpty($purchase->purchase_number);
+        self::assertNotNull($purchase->posting_batch_id);
+        $this->assertDatabaseHas('document_sequences', ['company_id' => $this->company->id,
+            'document_type' => 'purchase', 'year' => $purchase->purchase_date->year, 'next_number' => 2]);
+        self::assertSame('assistant-record:'.$receive['request_key'], $commands->sole()->idempotency_key);
+        self::assertTrue($purchase->calculateOutstanding()->isEqualTo('2.04'));
+        $this->assertDatabaseCount('stock_movements', $movements + 1);
+        $this->assertDatabaseCount('posting_batches', $batches + 1);
+        $this->assertDatabaseHas('stock_movements', ['source_type' => 'purchase', 'source_id' => $purchase->id,
+            'warehouse_id' => $this->warehouse->id, 'product_id' => $this->products[0]->id,
+            'quantity_delta_base' => '2', 'value_delta_base' => '2.04']);
+        $accounts = DB::table('ledger_accounts')->where('company_id', $this->company->id)
+            ->whereNotNull('system_key')->pluck('id', 'system_key');
+        $this->assertJournal($purchase->posting_batch_id, [
+            $accounts['inventory'] => ['2.04', '0'], $accounts['accounts_payable'] => ['0', '2.04'],
+        ]);
+        self::assertTrue(app(InventoryReconciliationService::class)->auditCompany($this->company)->isHealthy);
+        self::assertTrue(app(AccountingReconciliationService::class)->reconcile($this->company)->isHealthy);
+        self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
     }
 
     public function test_identical_stock_correction_approvals_return_one_posted_movement_and_journal(): void

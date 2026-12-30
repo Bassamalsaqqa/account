@@ -12,7 +12,10 @@ use Illuminate\Testing\TestResponse;
 /** Use the same human approval sequence through the session and device transports. */
 trait AssistantInvoiceApproval
 {
-    private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'posting' => 'posting_version'];
+    private const VERSION = [
+        'records' => 'record_version', 'drafts' => 'draft_version', 'posting' => 'posting_version',
+        'purchases' => 'purchase_version', 'amendments' => 'amendment_version', 'receiving' => 'receiving_version',
+    ];
 
     /** @param array<string,mixed> $form */
     private function review(string $profile, string $action, array $form): TestResponse
@@ -51,9 +54,9 @@ trait AssistantInvoiceApproval
     }
 
     /** @param array<string,mixed> $event */
-    private function lookup(array $event): TestResponse
+    private function lookup(array $event, string $profile = 'posting'): TestResponse
     {
-        return $this->api('posting/status', ['posting_version' => 1, 'lookup_id' => (string) Str::uuid()]
+        return $this->api($profile.'/status', [self::VERSION[$profile] => 1, 'lookup_id' => (string) Str::uuid()]
             + Arr::only($event, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']));
     }
 }

@@ -57,7 +57,19 @@ if (isset($input['confirm'])) {
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
             'assistant_platform.posting_enabled' => true]);
     }
+    $receiving = is_array($confirm) && array_key_exists('receiving_version', $confirm);
+    $amendment = is_array($confirm) && array_key_exists('amendment_version', $confirm);
+    if ($receiving || $amendment) {
+        if ($posting || $draftEdit || $correction || ($receiving && $amendment)
+            || $confirm[$receiving ? 'receiving_version' : 'amendment_version'] !== 1) {
+            throw new RuntimeException('Expected one purchase confirmation protocol version 1.');
+        }
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.purchases_enabled' => true,
+            'assistant_platform.amendments_enabled' => true, 'assistant_platform.receiving_enabled' => true]);
+    }
     $path = match (true) {
+        $receiving => '/api/assistant/v1/receiving/confirm',
+        $amendment => '/api/assistant/v1/amendments/confirm',
         $posting => '/api/assistant/v1/posting/confirm',
         $draftEdit => '/api/assistant/v1/drafts/confirm',
         $correction => '/api/assistant/v1/corrections/confirm',
@@ -75,7 +87,7 @@ if (isset($input['confirm'])) {
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
     echo $response->getStatusCode().':'.hash('sha256', $response->getContent())
-        .(($draftEdit || $correction || $posting) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
+        .(($draftEdit || $correction || $posting || $receiving || $amendment) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
 } else {
     $company = Company::findOrFail($input['company']);
     $actor = User::findOrFail($input['actor']);
