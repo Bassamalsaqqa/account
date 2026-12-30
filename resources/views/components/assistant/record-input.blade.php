@@ -1,8 +1,8 @@
-@props(['field', 'line' => false])
+@props(['field', 'line' => false, 'change' => false])
 
 @php
     $path = $line ? "i + '-{$field}'" : "'{$field}'";
-    $model = ($line ? 'line.' : 'recordForm.').$field;
+    $model = ($line ? 'line.' : ($change ? 'recordForm.changes.' : 'recordForm.')).$field;
 @endphp
 
 <x-text-input {{ $attributes }}

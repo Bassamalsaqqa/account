@@ -92,6 +92,18 @@ return [
     'unallocated' => 'On account without an invoice',
     'document' => 'Document number',
     'records' => [
+        'quotation_number' => 'Quotation number',
+        'accepted_quote' => 'Use an accepted quotation. Leave the warehouse blank for the shop default.',
+        'quotation' => 'Quoted price',
+        'source_date' => 'Quotation date',
+        'convert_effect' => 'Saving marks the quotation as converted and links an unnumbered invoice draft.',
+        'convert' => 'Convert to draft',
+        'party' => 'Exact name or code',
+        'before' => 'Current',
+        'after' => 'After saving',
+        'contact_effect' => 'This updates the contact. Issued documents keep their original details.',
+        'change_hint' => 'Fill in only what you want to change. Blank fields keep their current values.',
+        'keep' => 'Keep current language',
         'name_ar' => 'Arabic name',
         'name_en' => 'English name',
         'names' => 'Enter a name in Arabic, English or both.',
@@ -162,6 +174,9 @@ return [
     ],
     'dynamic' => [
         'openRecord' => [
+            'quotation.convert' => 'Open sales invoice',
+            'customer.edit' => 'Open customer',
+            'vendor.edit' => 'Open supplier',
             'customer.create' => 'Open customer',
             'vendor.create' => 'Open supplier',
             'product.create' => 'Open product',
@@ -169,6 +184,9 @@ return [
             'sale.draft' => 'Open sales invoice',
         ],
         'records' => [
+            'quotation.convert' => 'Convert quotation',
+            'customer.edit' => 'Edit customer',
+            'vendor.edit' => 'Edit supplier',
             'customer.create' => 'New customer',
             'vendor.create' => 'New supplier',
             'product.create' => 'New product',
@@ -336,6 +354,7 @@ return [
             'cash_received' => 'Change cash received',
         ],
         'error' => [
+            'record_change' => 'Enter a new name, phone number or language.',
             'record_name' => 'Enter at least one name.',
             'record_required' => 'Complete this field.',
             'record_date' => 'Choose today or a later date.',

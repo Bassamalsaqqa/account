@@ -1,8 +1,12 @@
 @php
     $workspace['locale'] = app()->getLocale();
     $company = app(\App\Support\Tenancy\CompanyContext::class)->company();
+    $workspace['timezone'] = $company->timezone;
     $workspace['recordLocales'] = $workspace['records'] && $workspace['enabled'] && $company->isLanguageEnabled('en') ? ['ar', 'en'] : ['ar'];
     $workspace['recordRoutes'] = [
+        'customer.edit' => route('customers.show', 'RECORD_ID', false),
+        'vendor.edit' => route('vendors.show', 'RECORD_ID', false),
+        'quotation.convert' => route('invoices.show', 'RECORD_ID', false),
         'customer.create' => route('customers.show', 'RECORD_ID', false),
         'vendor.create' => route('vendors.show', 'RECORD_ID', false),
         'product.create' => route('products.show', 'RECORD_ID', false),
@@ -11,7 +15,7 @@
     ];
     $workspace['labels'] = __('assistant_workspace.dynamic');
     $workspace['labels']['recordValues'] = array_intersect_key(__('assistant_workspace.records'), array_flip([
-        'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'inclusive', 'exclusive',
+        'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'quotation', 'inclusive', 'exclusive',
     ]));
     $workspace['labels']['state'] += array_intersect_key(__('assistant_workspace.records'), array_flip([
         'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled',

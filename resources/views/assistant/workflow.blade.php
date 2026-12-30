@@ -44,12 +44,12 @@
                     </div>
                 </template>
             </dl>
-            <p class="aw-row" x-show="canReview">{{ __('assistant_workspace.expires') }} <bdi dir="ltr" x-text="work.expires_at"></bdi></p>
+            <p class="aw-row" x-show="canReview">{{ __('assistant_workspace.expires') }} <time :datetime="work.expires_at"><bdi x-text="shopTime(work.expires_at)"></bdi></time></p>
             <template x-if="work.document">
                 <div class="aw-receipt">
                     <strong x-show="documentStatus === 'reversed'" role="status">{{ __('assistant_workspace.later_reversed') }}</strong>
                     <h3>{{ __('assistant_workspace.document') }} <bdi dir="ltr" x-text="work.document.number"></bdi></h3>
-                    <bdi dir="ltr" x-text="work.posted_at"></bdi>
+                    <time :datetime="work.posted_at"><bdi x-text="shopTime(work.posted_at)"></bdi></time>
                 </div>
             </template>
         </div>

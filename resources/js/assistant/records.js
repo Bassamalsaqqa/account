@@ -3,15 +3,15 @@ import { recoveryStore } from './recovery.js';
 import { references } from './sale.js';
 import {
     actionDigest, blankLine, checkClock, checkRecordReview, checkScope, emptyForm, event,
-    matches, mutation, recordRequest, verifyResult, version,
+    endpoint, matches, mutation, profile, recordRequest, targetProof, updateVersion, verifyResult, version,
 } from './record-terms.js';
 
 export function recordControls(config, services, call, active, now) {
-    let store, saved, review, replacement, timer, reviewedAt, verified;
+    let store, saved, review, replacement, timer, reviewedAt, verified, target;
     const storage = () => store ??= services.recordStore ?? (config.key
         ? recoveryStore(config.key, localStorage, 'assistant.web.records.v1') : null);
     const focus = ui => ui.$nextTick?.(() => {
-        const target = ui.$refs.recordTitle;
+        const target = ui.$root?.querySelector?.('.aw-records h2') ?? ui.$refs.recordTitle;
         if (!target || target.isConnected === false) return;
         const pane = target.closest('.aw-records');
         if (pane) pane.scrollTop = 0;
@@ -30,10 +30,11 @@ export function recordControls(config, services, call, active, now) {
         timer.unref?.();
     }
     async function submitReview(ui, token, request, replay) {
-        let result;
+        let result, nextTarget;
         try {
-            result = await call(token, review ? 'records/revise' : 'records/prepare', request);
+            result = await call(token, endpoint(request, review ? 'revise' : 'prepare'), request);
             await checkRecordReview(result, config, request, review, replay);
+            nextTarget = await targetProof(result.card);
         } catch (error) {
             if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
                 'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
@@ -46,9 +47,12 @@ export function recordControls(config, services, call, active, now) {
         if (!active(token)) return;
         replacement = null;
         reviewedAt = result.time;
+        target = nextTarget;
         ui.recordDate = result.shopDate;
         ui.recordParent = true;
-        ui.recordForm = request.form;
+        ui.recordForm = request.form.changes
+            ? { party: request.form.party, changes: { ...emptyForm(request.action).changes, ...request.form.changes } }
+            : request.form;
         review = ui.recordCard = Object.freeze(result.card);
         ui.phase = review.terms.lines && review.terms.issue_date !== result.shopDate ? 'recordStale' : 'recordReview';
         expire(ui);
@@ -62,7 +66,7 @@ export function recordControls(config, services, call, active, now) {
         verified = result ? { id: result.card.record.id, action: result.card.action } : null;
         ui.recordStatus = status;
         ui.phase = result ? 'recordSaved' : 'recordCancelled';
-        review = ui.recordForm = replacement = null;
+        review = ui.recordForm = replacement = target = null;
         const attempt = saved;
         saved = null;
         if (attempt) {
@@ -109,7 +113,7 @@ export function recordControls(config, services, call, active, now) {
         },
         resetRecords() {
             clearTimeout(timer);
-            saved = review = replacement = reviewedAt = verified = null;
+            saved = review = replacement = reviewedAt = verified = target = null;
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
@@ -126,7 +130,7 @@ export function recordControls(config, services, call, active, now) {
                 return;
             }
             const { action, company, action_ref, review_digest } = review;
-            review = { ...references(review), action, company: { id: company.id }, action_ref, review_digest };
+            review = { ...profile(review), ...target, ...references(review), action, company: { id: company.id }, action_ref, review_digest };
             this.phase = 'recordPaused';
         },
         retainRecordAttempt() {
@@ -163,7 +167,10 @@ export function recordControls(config, services, call, active, now) {
             const page = store.browse ? await store.browse(saved, direction) : { saved: saved ?? await store.read() };
             if (!active(token)) return true;
             if (!page.saved && !page.damaged) return false;
-            if (page.saved) check(page.saved.company_id === config.company && page.saved.record_version === 1, 'DENIED_WITHOUT_DATA');
+            if (page.saved) check(page.saved.company_id === config.company
+                && ((page.saved.record_version === 1 && !Object.hasOwn(page.saved, 'update_version'))
+                    || (page.saved.update_version === 1 && !Object.hasOwn(page.saved, 'record_version')
+                        && /^sha256:[0-9a-f]{64}$/.test(page.saved.target_digest))), 'DENIED_WITHOUT_DATA');
             await this.showAttempts(token, page, true);
             if (!active(token)) return true;
             this.resetRecords();
@@ -191,11 +198,32 @@ export function recordControls(config, services, call, active, now) {
             }
             if (!active(token)) return;
             checkClock(result);
-            check(validRecord(result.card, 'Capabilities'));
+            check(validRecord(result.card, 'Capabilities') && matches(result.card, version));
             checkScope(result.card, config);
             this.recordDate = result.shopDate;
             this.recordActions = result.card.actions;
-            if (this.phase === 'recordReview' && review?.terms.lines && review.terms.issue_date !== result.shopDate) {
+            if (config.updates === true) {
+                let extra;
+                try {
+                    extra = await call(token, 'updates/capabilities', updateVersion);
+                } catch (error) {
+                    if (!active(token)) return;
+                    if (this.inRecords && error.message === 'STOPPED' && error.status === 503) {
+                        this.pauseRecord();
+                        return 'paused';
+                    }
+                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+                }
+                if (!active(token)) return;
+                if (extra) {
+                    checkClock(extra);
+                    check(validRecord(extra.card, 'Capabilities') && matches(extra.card, updateVersion));
+                    checkScope(extra.card, config);
+                    this.recordDate = extra.shopDate;
+                    this.recordActions = [...this.recordActions, ...extra.card.actions];
+                }
+            }
+            if (this.phase === 'recordReview' && review?.terms.lines && review.terms.issue_date !== this.recordDate) {
                 clearTimeout(timer);
                 this.phase = 'recordStale';
             }
@@ -271,14 +299,14 @@ export function recordControls(config, services, call, active, now) {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
                 check(validRecord(review, 'Review') && await digest({ action, terms }) === review_digest);
-                const command = { ...mutation(), ...references(review), client_event_id: crypto.randomUUID(), action_ref, review_digest };
+                const command = { ...mutation(review), ...references(review), client_event_id: crypto.randomUUID(), action_ref, review_digest };
                 command.payload_digest = await digest(command);
                 check(validRecord(command, 'ConfirmRequest'));
                 const action_digest = await actionDigest(review);
                 if (!active(token)) return;
                 const dispatched = now();
                 if (expires_at <= dispatched) return expire(this);
-                const proof = { ...version, ...references(review), ...event(command), review_digest,
+                const proof = { ...profile(review), ...target, ...references(review), ...event(command), review_digest,
                     action_digest, company_id: config.company, expires_at, dispatched };
                 try {
                     const page = await store.save(proof);
@@ -297,7 +325,7 @@ export function recordControls(config, services, call, active, now) {
                 review = this.recordCard = this.recordForm = null;
                 this.recordAction = '';
                 this.phase = 'recordPending';
-                const result = await call(token, 'records/confirm', command);
+                const result = await call(token, endpoint(command, 'confirm'), command);
                 checkClock(result, dispatched);
                 await finish(this, token, result);
             });
@@ -305,13 +333,13 @@ export function recordControls(config, services, call, active, now) {
         checkRecord() {
             if (this.busy || !saved || this.phase !== 'recordPending') return;
             return this.run('recordCheck', async token => {
-                const request = { ...version, ...event(saved), lookup_id: crypto.randomUUID() };
+                const request = { ...profile(saved), ...event(saved), lookup_id: crypto.randomUUID() };
                 check(validRecord(request, 'StatusRequest') && request.lookup_id !== saved.review_ref);
-                const result = await call(token, 'records/status', request);
+                const result = await call(token, endpoint(saved, 'status'), request);
                 checkClock(result, saved.dispatched);
                 const { card, started, time } = result;
                 if (card.kind === 'record_result') return finish(this, token, result);
-                check(matches(card, event(saved)) && card.company_id === config.company
+                check(matches(card, profile(saved)) && matches(card, event(saved)) && card.company_id === config.company
                     && started <= card.checked_at && card.checked_at <= time);
                 if (validRecord(card, 'ProvenAbsence')) {
                     check(matches(card, references(saved)) && card.lookup_id === request.lookup_id
@@ -336,10 +364,10 @@ export function recordControls(config, services, call, active, now) {
             clearTimeout(timer);
             this.phase = saved ? 'recordPending' : this.phase === 'recordPaused' ? 'recordPaused' : 'recordStale';
             return this.run('recordCancel', async token => {
-                const result = await call(token, 'records/cancel', { ...mutation(), ...references(parent) });
+                const result = await call(token, endpoint(parent, 'cancel'), { ...mutation(parent), ...references(parent) });
                 checkClock(result, parent.dispatched ?? reviewedAt);
                 if (result.card.kind === 'record_result') return finish(this, token, result);
-                check(validRecord(result.card, 'Cancelled') && matches(result.card, references(parent)));
+                check(validRecord(result.card, 'Cancelled') && matches(result.card, profile(parent)) && matches(result.card, references(parent)));
                 await finish(this, token, null);
             });
         },

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import examples from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
+import updates from '../../contracts/assistant/updates/v1/examples.json' with { type: 'json' };
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
 import { recoveryStore } from '../../resources/js/assistant/recovery.js';
@@ -821,4 +822,138 @@ test('leaving an interrupted edit returns focus only to a still authorized choic
         assert.equal(ui.phase, 'idle');
         assert.equal(focus.at(-1), permitted ? 'customer.create' : 'composer');
     }
+});
+
+function updateFixture(i = 0) {
+    const f = fixture();
+    f.config.updates = true;
+    const answer = (verb, n = i) => structuredClone(updates[verb][n].response);
+    f.replies['updates/capabilities'] = answer('capabilities', i < 3 ? 0 : 1);
+    f.replies['updates/prepare'] = answer('prepare');
+    f.replies['updates/revise'] = answer('revise');
+    f.replies['updates/confirm'] = body => ({ ...answer('confirm'), ...event(body) });
+    const edit = async verb => {
+        const input = updates[verb][i].request;
+        if (verb === 'prepare') {
+            await f.ui.start();
+            f.ui.chooseRecord(input.action);
+        } else f.ui.editRecord();
+        f.ui.recordForm = structuredClone(input.form);
+        await f.ui.prepareRecord();
+    };
+    return { ...f, answer, edit };
+}
+
+test('updates use a separate closed profile and cannot borrow record approvals', async () => {
+    for (const [verb, pairs] of Object.entries(updates)) {
+        for (const { request, response: card } of pairs) {
+            const path = 'updates/' + verb;
+            const result = await post(path, request, 'csrf', async url => {
+                assert.equal(url, '/api/assistant/v1/' + path);
+                return response(card);
+            });
+            assert.deepEqual(result.card, card);
+            assert.equal(result.recordStatus, 'changed');
+            await assert.rejects(post('records/' + verb, request, 'csrf', assert.fail), /INVALID_REQUEST/);
+            await assert.rejects(post(path, { ...request, record_version: 1 }, 'csrf', assert.fail), /INVALID_REQUEST/);
+        }
+    }
+    const { request } = updates.prepare[1];
+    for (const changes of [{}, { phone: null }, { credit_limit: '1' }, { preferred_locale: 'es' }]) {
+        await assert.rejects(post('updates/prepare', { ...request, form: { ...request.form, changes } }, 'csrf', assert.fail), /INVALID_REQUEST/);
+    }
+});
+
+test('each reviewed update can be edited and recovered separately from new record creation during suspension', async () => {
+    for (const i of updates.prepare.keys()) {
+        const f = updateFixture(i);
+        const { config, ui, edit, calls, replies, answer } = f;
+        await edit('prepare');
+        assert.equal(ui.phase, 'recordReview');
+        await edit('revise');
+        assert.equal(ui.phase, 'recordReview');
+        const { action, review_ref, terms } = ui.recordCard;
+        replies['updates/confirm'] = Error('UNAVAILABLE');
+        await ui.saveRecord(review_ref);
+        assert.equal(ui.phase, 'recordPending');
+        const proof = f.proof();
+        assert.equal(proof.update_version, 1);
+        assert.match(proof.target_digest, /^sha256:[0-9a-f]{64}$/);
+        for (const field of ['action_ref', 'action', 'terms', 'record', 'form', 'phone', 'name_en', 'record_version']) assert.ok(!(field in proof));
+        assert.ok(!JSON.stringify(proof).includes((terms.source ?? terms.party).id));
+        assert.equal(await digest({ action, terms }), proof.review_digest);
+        config.enabled = config.records = config.updates = false;
+        const restored = f.create();
+        await restored.start();
+        assert.equal(restored.phase, 'recordPending');
+        const receipt = { ...answer('confirm'), ...event(proof) };
+        replies['updates/status'] = { ...receipt, record: { ...receipt.record, id: terms.source?.id ?? config.actor } };
+        await restored.checkRecord();
+        assert.equal(restored.phase, 'recordPending');
+        assert.deepEqual(f.proof(), proof);
+        replies['updates/status'] = receipt;
+        await restored.checkRecord();
+        assert.equal(restored.phase, 'recordSaved');
+        assert.equal(restored.recordStatus, 'changed');
+        assert.equal(calls.filter(x => x.path.endsWith('/confirm')).length, 1);
+        assert.equal(f.proof(), null);
+    }
+});
+
+test('a rehashed edit cannot substitute a party or amend an unrequested field or a quoted amount', async () => {
+    for (const i of [0, 1, 2]) {
+        const { ui, edit, replies } = updateFixture(i);
+        await edit('prepare');
+        assert.equal(ui.phase, 'recordReview');
+        const revised = replies['updates/revise'];
+        const { terms, action } = revised;
+        if (i === 0) terms.lines[0].quantity = '3';
+        if (i === 1) terms.after.preferred_locale = 'en';
+        if (i === 2) terms.party.id = sale.enabled.actor.id;
+        revised.review_digest = await digest({ action, terms });
+        await edit('revise');
+        assert.equal(ui.phase, 'recordInterrupted');
+        assert.equal(ui.recordCard, null);
+    }
+});
+
+test('unavailable updates leave established record creation available', async () => {
+    const f = updateFixture();
+    f.replies['updates/capabilities'] = Error('NOT_FOUND');
+    await f.ui.start();
+    assert.deepEqual(f.ui.recordActions, card('capabilities').actions);
+    f.ui.chooseRecord('quotation.convert');
+    assert.equal(f.ui.phase, 'idle');
+    f.ui.chooseRecord('quotation.draft');
+    assert.equal(f.ui.phase, 'recordEdit');
+});
+
+test('shop time keeps expiry seconds and applies language and shop offset instead of the device zone', () => {
+    const { config, create } = fixture();
+    const instant = '2026-12-29T23:05:04Z';
+    config.timezone = 'Asia/Amman';
+    for (const locale of ['en', 'ar']) {
+        config.locale = locale;
+        const ui = create();
+        const label = ui.shopTime(instant);
+        assert.match(label, /30/);
+        assert.match(label, /02:05:04/);
+        assert.match(label, locale === 'ar' ? /[\u0600-\u06ff]/u : /Dec/);
+        assert.equal(ui.shopTime(undefined), '');
+    }
+    config.timezone = 'Invalid/Zone';
+    config.locale = 'en';
+    assert.match(create().shopTime(instant), /23:05:04.*UTC/);
+});
+
+test('focus resolves the current record heading when the old template has detached', async () => {
+    const { ui } = fixture();
+    await ui.start();
+    const focus = [];
+    const current = { isConnected: true, closest: () => null, scrollIntoView() {}, focus: () => focus.push('current') };
+    ui.$nextTick = fn => fn();
+    ui.$refs = { recordTitle: { isConnected: false, focus: () => focus.push('retired') } };
+    ui.$root = { querySelector: () => current };
+    ui.chooseRecord('customer.create');
+    assert.deepEqual(focus, ['current']);
 });

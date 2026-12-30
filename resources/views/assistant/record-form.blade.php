@@ -1,6 +1,45 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
-        <template x-if="!recordForm.lines">
+        <template x-if="recordAction === 'quotation.convert'">
+            <div>
+                <p>{{ $r['accepted_quote'] }}</p>
+                <div class="aw-fields">
+                    <label>{{ $r['quotation_number'] }}
+                        <x-assistant.record-input field="quotation_number" required maxlength="64" dir="ltr" x-bind:readonly="recordParent" />
+                    </label>
+                    <label>{{ $r['warehouse'] }} <small>({{ $r['optional'] }})</small>
+                        <x-assistant.record-input field="warehouse" maxlength="200" dir="auto" />
+                    </label>
+                </div>
+            </div>
+        </template>
+        <template x-if="recordForm.changes">
+            <div>
+                <label>{{ $r['party'] }}
+                    <x-assistant.record-input field="party" required maxlength="200" dir="auto" x-bind:readonly="recordParent" />
+                </label>
+                <p>{{ $r['change_hint'] }}</p>
+                <div class="aw-fields">
+                    @foreach (['ar', 'en'] as $language)
+                        <label>{{ $r['name_'.$language] }}
+                            <x-assistant.record-input field="name_{{ $language }}" :change="true" maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}" />
+                        </label>
+                    @endforeach
+                    <label>{{ $r['phone'] }}
+                        <x-assistant.record-input field="phone" :change="true" dir="ltr" type="tel" maxlength="64" />
+                    </label>
+                    <label>{{ $r['preferred_locale'] }}
+                        <x-select-input x-model="recordForm.changes.preferred_locale" @change="clearRecordProblem(recordProblem)">
+                            <option value="">{{ $r['keep'] }}</option>
+                            @foreach ($workspace['recordLocales'] as $locale)
+                                <option value="{{ $locale }}">{{ $r[$locale] }}</option>
+                            @endforeach
+                        </x-select-input>
+                    </label>
+                </div>
+            </div>
+        </template>
+        <template x-if="recordAction.endsWith('.create')">
             <div>
                 <p>{{ $r['names'] }}</p>
                 <div class="aw-fields">

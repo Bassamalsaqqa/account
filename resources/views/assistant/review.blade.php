@@ -91,7 +91,7 @@
                 <div class="aw-receipt">
                     <h3 x-show="!paymentReversed"><x-icon name="check-circle" aria-hidden="true" /> {{ __('assistant_workspace.issued') }}</h3>
                     <strong id="aw-payment-reversed" x-show="paymentReversed" role="status">{{ __('assistant_workspace.payment_reversed') }}</strong>
-                    <bdi dir="ltr" x-text="card.posted_at"></bdi>
+                    <time :datetime="card.posted_at"><bdi x-text="shopTime(card.posted_at)"></bdi></time>
                     <div class="aw-between">
                         <span>{{ __('assistant_workspace.invoice') }}</span>
                         <bdi dir="ltr" x-text="card.invoice_number"></bdi>

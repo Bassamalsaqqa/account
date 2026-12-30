@@ -17,7 +17,7 @@
                                 <div>
                                     <strong x-text="labels.pending[item.state]"></strong>
                                     <span x-text="labels.channel[item.channel]"></span>
-                                    <small>{{ __('assistant_workspace.expires') }} <bdi dir="ltr" x-text="item.expires_at"></bdi></small>
+                                    <small>{{ __('assistant_workspace.expires') }} <time :datetime="item.expires_at"><bdi x-text="shopTime(item.expires_at)"></bdi></time></small>
                                 </div>
                                 <x-secondary-button x-show="supports('handoff') && supports('resume') && actions.includes('sale.cash.partial')"
                                     x-bind:disabled="!canResume" @click="resumeHere(item)">

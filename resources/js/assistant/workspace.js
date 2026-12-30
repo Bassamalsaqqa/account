@@ -9,9 +9,23 @@ import { evidence, lookup, observe, originalSaleReceipt, originalWorkReceipt, re
 const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() });
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
-    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name', 'record_fields', 'record_date']);
+    'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name', 'record_change', 'record_fields', 'record_date']);
+
+function shopClock(locale, timezone) {
+    const options = {
+        calendar: 'gregory', numberingSystem: 'latn', year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short',
+    };
+    try {
+        return new Intl.DateTimeFormat(locale, { ...options, timeZone: timezone || 'UTC' });
+    } catch {
+        // Browsers with older timezone data can still show the exact UTC instant.
+        return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+    }
+}
 
 export function workspace(config, services = {}) {
+    let clock;
     const csrf = () => document.querySelector('meta[name=csrf-token]').content;
     const scopedFetch = (url, options) => {
         check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
@@ -42,6 +56,11 @@ export function workspace(config, services = {}) {
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
+        shopTime(instant) {
+            if (!valid(instant, 'Instant')) return '';
+            clock ??= shopClock(config.locale === 'ar' ? 'ar' : 'en', config.timezone);
+            return clock.format(new Date(instant));
+        },
         workActions: [], workAction: '',
         attemptCount: 0, attemptPosition: 0,
         get feedbackError() {

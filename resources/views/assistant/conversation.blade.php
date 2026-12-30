@@ -114,7 +114,7 @@
             <template x-if="!busy && absentSale">
                 <span>
                     {{ __('assistant_workspace.dynamic.change.total') }} <bdi dir="ltr" x-text="absentSale.total + ' ' + absentSale.currency"></bdi>
-                    · {{ __('assistant_workspace.attempted_at') }} <bdi dir="ltr" x-text="absentSale.dispatched"></bdi>
+                    · {{ __('assistant_workspace.attempted_at') }} <time :datetime="absentSale.dispatched"><bdi x-text="shopTime(absentSale.dispatched)"></bdi></time>
                 </span>
             </template>
             <span x-show="notice" x-text="labels.notice[notice]"></span>

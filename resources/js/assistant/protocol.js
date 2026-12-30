@@ -1,9 +1,11 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
+import updates from '../../../contracts/assistant/updates/v1/updates.json' with { type: 'json' };
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records };
+const extensions = { profiles: extension, workflows, records, updates };
+const isRecord = profile => profile === records || profile === updates;
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -26,6 +28,7 @@ export function valid(value, rule, definitions = extension.$defs) {
         return value !== null && typeof value === 'object' && !Array.isArray(value)
             && (!rule.anyOf || rule.anyOf.some(branch => Object.entries(branch.properties)
                 .every(([key, field]) => valid(value[key], field, definitions))))
+            && (!rule.minProperties || Object.keys(value).length >= rule.minProperties)
             && rule.required.every(key => Object.hasOwn(value, key))
             && Object.keys(value).every(key => Object.hasOwn(rule.properties, key) && valid(value[key], rule.properties[key], definitions));
     case 'array':
@@ -60,8 +63,10 @@ function distinctIds(value) {
     return new Set(ids).size === ids.length;
 }
 
-export const validRecord = (value, rule) => valid(value, records.$defs[rule], records.$defs)
-    && distinctIds(value);
+export function validRecord(value, rule) {
+    const definitions = (value?.update_version === 1 ? updates : records).$defs;
+    return valid(value, definitions[rule], definitions) && distinctIds(value);
+}
 
 export const validWorkflow = (value, rule) => valid(value, workflows.$defs[rule], workflows.$defs)
     && distinctIds(value);
@@ -122,7 +127,7 @@ export async function post(action, request, csrf, send = fetch) {
     const operations = contract?.['x-operations'];
     const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
     const body = JSON.stringify(request);
-    check(csrf && (optional || operation) && ((contract !== workflows && contract !== records) || distinctIds(request)) && encoder.encode(body).length <= 65536
+    check(csrf && (optional || operation) && ((contract !== workflows && !isRecord(contract)) || distinctIds(request)) && encoder.encode(body).length <= 65536
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const result = await exchange(send, path, csrf, body, { 'Content-Type': 'application/json' });
@@ -130,10 +135,10 @@ export async function post(action, request, csrf, send = fetch) {
     const rule = optional
         ? (result.status === 200 ? optional.response : schemas['Error' + result.status])
         : expected && schema(responses[refName(expected)]);
-    check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && contract !== records) || distinctIds(result.card)));
+    check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
-    if (contract === records) {
+    if (isRecord(contract)) {
         check(valid(shopDate, 'BusinessDate'));
         return { card, started, time, shopDate, recordStatus: result.recordStatus };
     }
