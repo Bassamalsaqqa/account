@@ -142,9 +142,18 @@ export function recordControls(config, services, call, active, now) {
             if (this.busy || saved || this.phase !== 'recordInterrupted' || !replacement) return;
             // Only a revision was requested. Drop the local edit without
             // claiming that either review was cancelled on the server.
+            const action = this.recordAction;
             this.resetRecords();
             this.phase = 'idle';
             await this.start();
+            if (this.phase !== 'idle') return;
+            this.$nextTick?.(() => {
+                const choices = this.$root?.querySelectorAll('[data-record-action]') ?? [];
+                const usable = button => !button.disabled && this.recordActions.includes(button.dataset.recordAction);
+                const opener = [...choices].find(button => button.dataset.recordAction === action && usable(button));
+                const target = opener ?? [...choices].find(usable) ?? (this.canSend ? this.$refs.composer : this.$refs.result);
+                target?.focus();
+            });
         },
         async recordCount() {
             return await storage()?.count?.() ?? 0;

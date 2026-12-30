@@ -805,3 +805,20 @@ test('a record field correction is announced once, while a server error stays vi
     ui.error = 'CANNOT_PREPARE';
     assert.equal(ui.feedbackError, 'CANNOT_PREPARE');
 });
+
+test('leaving an interrupted edit returns focus only to a still authorized choice', async () => {
+    for (const permitted of [true, false]) {
+        const { ui, replies, revise } = fixture();
+        replies['records/revise'] = Error('UNAVAILABLE');
+        await revise();
+        const focus = [];
+        ui.$nextTick = fn => fn();
+        ui.$refs = { composer: { focus: () => focus.push('composer') } };
+        const opener = { dataset: { recordAction: 'customer.create' }, focus: () => focus.push('customer.create') };
+        ui.$root = { querySelectorAll: () => [opener] };
+        if (!permitted) replies['records/capabilities'] = { ...card('capabilities'), actions: [] };
+        await ui.leaveRecordEdit();
+        assert.equal(ui.phase, 'idle');
+        assert.equal(focus.at(-1), permitted ? 'customer.create' : 'composer');
+    }
+});
