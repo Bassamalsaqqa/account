@@ -1,0 +1,274 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
+import catalog from '../../contracts/assistant/catalog/v1/examples.json' with { type: 'json' };
+import drafts from '../../contracts/assistant/drafts/v1/examples.json' with { type: 'json' };
+import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
+import { digest, post, validRecord } from '../../resources/js/assistant/protocol.js';
+import { checkRecordReview, recordRequest, targetProof, verifyResult } from '../../resources/js/assistant/record-terms.js';
+import { recordRecovery } from '../../resources/js/assistant/record-recovery.js';
+import { recoveryStore } from '../../resources/js/assistant/recovery.js';
+import { workspace } from '../../resources/js/assistant/workspace.js';
+
+const time = '2026-12-29T09:02:00Z';
+const result = card => ({ card, started: time, time, shopDate: time.slice(0, 10), recordStatus: 'draft' });
+const scope = { company: sale.enabled.company.id, actor: sale.enabled.actor.id };
+
+test('stock changes require an exact SKU and nonempty, bounded changes', () => {
+    const edit = (changes, sku = 'A-1') => recordRequest('product.edit', { sku, changes });
+    const request = edit({ name_en: '', sale_price: '0' });
+    assert.equal(request.catalog_version, 1);
+    assert.deepEqual(request.form, { sku: 'A-1', changes: { sale_price: '0.00' } });
+    for (const changes of [{}, { name_ar: ' ' }, { sale_price: '100000000000000.00' }, { phone: '123' }]) {
+        assert.throws(() => edit(changes));
+    }
+    assert.throws(() => edit({ name_en: 'New' }, ' A-1'));
+});
+
+for (const [i, { request, response }] of drafts.prepare.entries()) {
+    test(request.action + ' binds the exact source and rejects remapped or inconsistent terms', async () => {
+        const source = drafts.open[i].response;
+        assert.ok(validRecord(source, 'OpenResponse'));
+        const check = card => checkRecordReview(result(card), scope, request, null, false, source);
+        await check(response);
+        for (const mutate of [
+            terms => { terms.source.id = scope.actor; },
+            terms => { terms.before.total = '0.00'; },
+            terms => { terms.after.customer.id = scope.actor; },
+            terms => { terms.after.lines[0].product.id = scope.actor; },
+        ]) {
+            const card = structuredClone(response);
+            mutate(card.terms);
+            card.review_digest = await digest({ action: card.action, terms: card.terms });
+            await assert.rejects(check(card));
+        }
+        const receipt = drafts.confirm[i].response;
+        const proof = await targetProof(response);
+        const parent = { ...receipt, ...proof, dispatched: time,
+            action_digest: await digest({ action: receipt.action, review_digest: receipt.review_digest }) };
+        assert.equal(await verifyResult(result(receipt), parent), 'draft');
+        await assert.rejects(verifyResult(result({ ...receipt, record: { ...receipt.record, id: scope.actor } }), parent));
+    });
+
+    test(request.action + ' recovered receipt reopens only through the latest operation', async () => {
+        const receipt = drafts.confirm[i].response;
+        const proof = { ...await targetProof(response), dispatched: time,
+            action_digest: await digest({ action: receipt.action, review_digest: receipt.review_digest }) };
+        for (const key of ['protocol_version', 'draft_version', 'operation_ref', 'review_ref', 'revision',
+            'company_id', 'request_key', 'client_event_id', 'payload_digest', 'review_digest']) proof[key] = receipt[key];
+        const opened = structuredClone(drafts.open[i].response);
+        opened.source.operation_ref = receipt.operation_ref;
+        opened.terms = drafts.revise[i].response.terms.after;
+        const calls = [];
+        const ui = workspace({ ...scope, enabled: true, records: true, drafts: true, canChangePrice: true }, {
+            store: { read: async () => null }, recordStore: { read: async () => null },
+            draftStore: { read: async () => proof, forget: async () => 0 },
+            send: async (path, body) => {
+                calls.push([path, body]);
+                return result({ 'drafts/status': receipt, 'drafts/capabilities': drafts.capabilities[0].response,
+                    'drafts/open': opened }[path]);
+            },
+        });
+        await ui.start();
+        await ui.checkRecord();
+        assert.equal(ui.phase, 'recordSaved');
+        await ui.openDraft();
+        assert.equal(ui.phase, 'recordEdit');
+        assert.deepEqual(calls.at(-1), ['drafts/open', { ...drafts.open[i].request, source: receipt.operation_ref }]);
+        assert.deepEqual(ui.recordForm, opened.terms.form);
+    });
+}
+
+test('only the pinned draft and catalog operations and disjoint references travel on the wire', async () => {
+    for (const [family, examples] of Object.entries({ drafts, catalog })) {
+        for (const [verb, pairs] of Object.entries(examples)) {
+            for (const { request, response } of pairs) {
+                const reply = await post(family + '/' + verb, request, 'csrf', async () => Response.json(response, {
+                    headers: { 'Cache-Control': 'no-store', 'X-Assistant-Time': time,
+                        'X-Assistant-Started-At': time, 'X-Assistant-Shop-Date': time.slice(0, 10) },
+                }));
+                assert.deepEqual(reply.card, response);
+            }
+        }
+    }
+    const { request } = drafts.prepare[0];
+    await assert.rejects(post('drafts/prepare', { ...request, request_key: request.form.source }, 'csrf', assert.fail), /INVALID_REQUEST/);
+    await assert.rejects(post('drafts/open', { ...drafts.open[0].request, request_key: request.request_key }, 'csrf', assert.fail), /INVALID_REQUEST/);
+    await assert.rejects(post('catalog/prepare', request, 'csrf', assert.fail), /INVALID_REQUEST/);
+});
+
+const memory = () => ({
+    read() { return this.pending; },
+    save(data) { this.pending = structuredClone(data); },
+    forget() { this.pending = null; },
+});
+const event = ({ request_key, client_event_id, payload_digest }) => ({ request_key, client_event_id, payload_digest });
+
+test('catalog revision, lost save, restricted lookup and target binding survive unavailable sibling profiles', async () => {
+    const config = { ...scope, enabled: true, records: true, drafts: true, catalog: true };
+    let receipt;
+    const calls = [];
+    const services = {
+        store: memory(), recordStore: memory(), catalogStore: memory(),
+        send: async (path, body) => {
+            calls.push(path);
+            if (path === 'capabilities') return result(sale.enabled);
+            if (!path.startsWith('catalog/')) throw Error('NOT_FOUND');
+            const verb = path.split('/')[1];
+            if (verb === 'confirm') {
+                receipt = { ...catalog.confirm[0].response, ...event(body) };
+                throw Error('UNAVAILABLE');
+            }
+            const card = verb === 'status' ? receipt : catalog[verb][0].response;
+            const stamp = '2026-12-30T09:02:00Z';
+            return { card, started: stamp, time: stamp, shopDate: stamp.slice(0, 10), recordStatus: 'active' };
+        },
+    };
+    const ui = workspace(config, services);
+    await ui.start();
+    ui.chooseRecord('product.edit');
+    for (const verb of ['prepare', 'revise']) {
+        if (verb === 'revise') ui.editRecord();
+        ui.recordForm = structuredClone(catalog[verb][0].request.form);
+        await ui.prepareRecord();
+        assert.equal(ui.phase, 'recordReview', ui.error);
+    }
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(ui.phase, 'recordPending');
+    assert.equal(services.recordStore.pending, undefined);
+    for (const key of ['action_ref', 'form', 'terms', 'sku', 'action']) assert.ok(!(key in services.catalogStore.pending));
+    const restored = workspace({ ...config, enabled: false, records: false, catalog: false }, services);
+    await restored.start();
+    const original = receipt;
+    receipt = { ...receipt, record: { ...receipt.record, number: '105' } };
+    await restored.checkRecord();
+    assert.equal(restored.phase, 'recordPending');
+    receipt = original;
+    await restored.checkRecord();
+    assert.equal(restored.phase, 'recordSaved');
+    assert.equal(restored.recordStatus, 'active');
+    assert.equal(calls.filter(path => path === 'catalog/confirm').length, 1);
+});
+
+test('a sale draft can be edited twice only from the latest receipt, without manual price substitution', async () => {
+    const config = { ...scope, enabled: true, records: true, drafts: true, canChangePrice: false };
+    let current = structuredClone(drafts.open[0].response);
+    let review, original, proof, manual = false;
+    const sources = [];
+    const services = {
+        store: memory(), recordStore: memory(), draftStore: memory(),
+        send: async (path, body) => {
+            if (path === 'capabilities') return result(sale.enabled);
+            if (path === 'records/capabilities') return result(records.capabilities[0].response);
+            if (path === 'drafts/capabilities') return result(drafts.capabilities[0].response);
+            if (path === 'records/status') return result(original);
+            if (path === 'drafts/open') {
+                sources.push(body.source);
+                if (body.source !== current.source.operation_ref) throw Object.assign(Error('STALE_REVIEW'), { status: 409 });
+                const opened = structuredClone(current);
+                if (manual) {
+                    opened.terms.form.lines[0].unit_price = opened.terms.lines[0].unit_price;
+                    opened.terms.lines[0].basis = 'manual';
+                }
+                return result(opened);
+            }
+            if (path.endsWith('/prepare')) {
+                const create = path === 'records/prepare';
+                review = structuredClone(create ? records.prepare[4].response : drafts.prepare[0].response);
+                review.operation_ref = create ? current.source.operation_ref : crypto.randomUUID();
+                review.review_ref = crypto.randomUUID();
+                if (create) review.terms = current.terms;
+                else {
+                    review.terms.source = current.source;
+                    review.terms.before = current.terms;
+                    review.terms.after = structuredClone(current.terms);
+                    review.terms.after.form = body.form.proposed;
+                }
+                review.review_digest = await digest({ action: review.action, terms: review.terms });
+                return result(review);
+            }
+            if (path.endsWith('/confirm')) {
+                const receipt = structuredClone(path === 'records/confirm' ? records.confirm[4].response : drafts.confirm[0].response);
+                Object.assign(receipt, event(body), { operation_ref: body.operation_ref, review_ref: body.review_ref,
+                    revision: body.revision, review_digest: body.review_digest, record: { id: current.source.id, number: null } });
+                if (path === 'records/confirm') {
+                    original = receipt;
+                    proof = services.recordStore.pending;
+                }
+                current = { ...current, source: { ...current.source, operation_ref: body.operation_ref },
+                    terms: review.terms.after ?? review.terms };
+                return result(receipt);
+            }
+            throw Error('unexpected path');
+        },
+    };
+    const ui = workspace(config, services);
+    await ui.start();
+    ui.chooseRecord('sale.edit');
+    assert.equal(ui.phase, 'idle');
+    ui.chooseRecord('sale.draft');
+    ui.recordForm = structuredClone(current.terms.form);
+    const save = async () => {
+        await ui.prepareRecord();
+        assert.equal(ui.phase, 'recordReview', ui.error);
+        await ui.saveRecord(ui.recordCard.review_ref);
+        assert.equal(ui.phase, 'recordSaved', ui.error);
+    };
+    await save();
+    const initial = current.source.operation_ref;
+    manual = true;
+    await ui.openDraft();
+    assert.equal(ui.error, 'record_manual_price');
+    assert.equal(ui.recordForm, null);
+    manual = false;
+    for (const due of ['2027-01-10', '2027-01-12']) {
+        const latest = current.source.operation_ref;
+        await ui.openDraft();
+        assert.equal(ui.phase, 'recordEdit', ui.error);
+        assert.equal(sources.at(-1), latest);
+        assert.deepEqual(ui.recordForm, current.terms.form);
+        ui.recordForm.due_date = due;
+        await save();
+        assert.notEqual(current.source.operation_ref, latest);
+    }
+    // A second tab saw the receipt before the first tab saved either change.
+    services.recordStore.pending = proof;
+    const stale = workspace(config, services);
+    await stale.start();
+    await stale.checkRecord();
+    await stale.openDraft();
+    assert.equal(sources.at(-1), initial);
+    assert.equal(stale.error, 'STALE_REVIEW');
+    assert.equal(stale.phase, 'recordSaved');
+    assert.equal(stale.reopenAction(), '');
+    assert.equal(stale.recordForm, null);
+});
+
+test('encrypted attempts remain reachable across damaged entries, profiles and disabled discovery', async () => {
+    const data = new Map();
+    const browser = {
+        get length() { return data.size; },
+        key: i => [...data.keys()][i],
+        getItem: key => data.get(key),
+        setItem: (key, value) => data.set(key, value),
+        removeItem: key => data.delete(key),
+    };
+    const store = name => recoveryStore(btoa('a'.repeat(32)), browser, 'assistant.web.' + name + '.v1');
+    const services = { recordStore: store('records'), draftStore: store('drafts'), catalogStore: store('catalog') };
+    const recovery = recordRecovery(scope, services);
+    for (const key of ['record_version', 'draft_version', 'draft_version', 'catalog_version']) {
+        await recovery.save({ [key]: 1, company_id: scope.company, client_event_id: crypto.randomUUID(),
+            target_digest: await digest('test') });
+    }
+    for (const key of data.keys()) if (key.startsWith('assistant.web.drafts.')) data.set(key, 'broken');
+    const restored = recordRecovery(scope, services);
+    let page = await restored.browse(null, 0);
+    assert.equal(page.count, 4);
+    for (const position of [2, 3, 4, 3, 2, 1]) {
+        page = await restored.browse(page.saved, position > page.position ? 1 : -1);
+        assert.equal(page.position, position);
+        if ([2, 3].includes(position)) assert.ok(page.damaged);
+        else assert.equal(position === 1 ? page.saved.record_version : page.saved.catalog_version, 1);
+    }
+    assert.equal(data.size, 4);
+});

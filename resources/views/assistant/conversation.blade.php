@@ -33,9 +33,9 @@
                     </template>
                 </div>
             </template>
-            <template x-if="!preview && phase === 'idle' && recordActions.length && !workAction">
+            <template x-if="!preview && phase === 'idle' && newRecordActions().length && !workAction">
                 <div class="aw-actions aw-record-choices">
-                    <template x-for="action in recordActions" :key="action">
+                    <template x-for="action in newRecordActions()" :key="action">
                         <x-secondary-button @click="chooseRecord(action)" x-bind:data-record-action="action"
                             x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
                             <span x-text="labels.records[action]"></span>

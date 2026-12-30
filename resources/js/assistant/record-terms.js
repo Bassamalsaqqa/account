@@ -5,13 +5,25 @@ export const version = { protocol_version: 1, record_version: 1 };
 export const updateVersion = { protocol_version: 1, update_version: 1 };
 export const partyEdit = action => ['customer.edit', 'vendor.edit'].includes(action);
 const update = action => action === 'quotation.convert' || partyEdit(action);
-export const profile = parent => parent.update_version === 1 || update(parent.action) ? updateVersion : version;
-export const endpoint = (parent, verb) => (profile(parent) === updateVersion ? 'updates/' : 'records/') + verb;
+export const draftVersion = { protocol_version: 1, draft_version: 1 };
+export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
+export const draftEdit = action => ['sale.edit', 'quotation.edit'].includes(action);
+export function profile(parent) {
+    if (parent.draft_version === 1 || draftEdit(parent.action)) return draftVersion;
+    if (parent.catalog_version === 1 || parent.action === 'product.edit') return catalogVersion;
+    return parent.update_version === 1 || update(parent.action) ? updateVersion : version;
+}
+export function endpoint(parent, verb) {
+    const type = profile(parent);
+    return (type === draftVersion ? 'drafts/' : type === catalogVersion ? 'catalog/'
+        : type === updateVersion ? 'updates/' : 'records/') + verb;
+}
 export const mutation = parent => ({ ...profile(parent), request_key: crypto.randomUUID() });
 export const blankLine = () => ({ product: '', quantity: '', unit_code: '', unit_price: '', tax_code: '' });
 
 export function emptyForm(action, locale) {
     if (action === 'quotation.convert') return { quotation_number: '', warehouse: '' };
+    if (action === 'product.edit') return { sku: '', changes: { name_ar: '', name_en: '', sale_price: '' } };
     if (partyEdit(action)) return { party: '', changes: { name_ar: '', name_en: '', phone: '', preferred_locale: '' } };
     if (action.endsWith('.draft')) {
         const dates = action === 'sale.draft' ? { warehouse: '', due_date: '' } : { expiry_date: '' };
@@ -53,12 +65,14 @@ function normalize(form, date, row) {
     }));
 }
 
-export function recordRequest(action, fields, previous, date) {
+export function recordRequest(action, fields, previous, date, source) {
+    if (action === 'product.edit') requireField(fields.sku === fields.sku?.trim(), 'sku');
     const form = normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (!form.lines && !update(action)) requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (!form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
     if (action === 'product.create') requireField(form.unit_code, 'unit_code');
-    const body = { ...mutation({ action }), action, form, ...(previous ? references(previous) : {}) };
+    const body = { ...mutation({ action }), action,
+        form: draftEdit(action) ? { source, proposed: form } : form, ...(previous ? references(previous) : {}) };
     check(validRecord(body, previous ? 'ReviseRequest' : 'PrepareRequest'), 'record_fields');
     return body;
 }
@@ -103,6 +117,10 @@ export function checkScope(card, config) {
 // A revised amount or date must not silently select another account or item.
 // Compare by the entered selector so removing or reordering lines is safe.
 async function checkSelections(before, after) {
+    if (before.product) {
+        for (const key of ['product', 'before', 'currency', 'sku', 'unit_code']) check(await digest(before[key]) === await digest(after[key]));
+        return;
+    }
     if (before.party) {
         for (const key of ['party', 'before', 'currency', 'code']) check(await digest(before[key]) === await digest(after[key]));
         return;
@@ -122,6 +140,9 @@ async function checkSelections(before, after) {
     }
     for (const [i, line] of after.form.lines.entries()) {
         for (const [j, prior] of before.form.lines.entries()) {
+            if (prior.tax_code && prior.tax_code === line.tax_code) {
+                check(matches(before.lines[j].tax, after.lines[i].tax));
+            }
             if (prior.product === line.product) check(before.lines[j].product.id === after.lines[i].product.id);
             if (prior.unit_code === line.unit_code && (line.unit_code || prior.product === line.product)) {
                 check(before.lines[j].unit.id === after.lines[i].unit.id);
@@ -130,7 +151,16 @@ async function checkSelections(before, after) {
     }
 }
 
-export async function checkRecordReview(result, config, request, previous, replay = false) {
+export function checkDraftSource(result, config, request, receipt) {
+    checkClock(result, receipt.saved_at);
+    const { card, shopDate } = result;
+    check(validRecord(card, 'OpenResponse') && card.company_id === config.company && card.action === request.action
+        && card.source.operation_ref === request.source && card.source.id === receipt.record.id
+        && card.source.number === receipt.record.number);
+    checkAmounts(card.terms, shopDate);
+}
+
+export async function checkRecordReview(result, config, request, previous, replay = false, opened) {
     const { card, shopDate, time } = result;
     checkClock(result);
     check(validRecord(card, 'Review') && matches(card, profile(request)));
@@ -143,14 +173,36 @@ export async function checkRecordReview(result, config, request, previous, repla
         check(previous.action === action && card.operation_ref === previous.operation_ref
             && card.revision === previous.revision + 1 && card.review_ref !== previous.review_ref
             && card.action_ref !== previous.action_ref);
-        await checkSelections(previous.terms, terms);
+        if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after);
+        else await checkSelections(previous.terms, terms);
     } else check(card.revision === 1);
-    const echoed = terms.form ?? terms;
+    if (draftEdit(action)) {
+        const { before, after, source } = terms;
+        check(opened && source.operation_ref !== request.request_key
+            && (!config.recordLocales || config.recordLocales.includes(after.form.document_locale))
+            && await digest(source) === await digest(opened.source)
+            && await digest(before) === await digest(opened.terms)
+            && await digest(before) !== await digest(after)
+            && before.customer.id === after.customer.id
+            && (action !== 'sale.edit' || before.form.document_locale === after.form.document_locale));
+        const date = previous && replay && before.issue_date < shopDate ? before.issue_date : shopDate;
+        checkAmounts(before, date);
+        checkAmounts(after, date);
+        await checkSelections(before, after);
+    }
+    const echoed = draftEdit(action) ? { source: terms.source.operation_ref, proposed: terms.after.form } : terms.form ?? terms;
     const submitted = Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
     check(await digest(submitted) === await digest(request.form));
-    if (terms.party) {
+    if (terms.product) {
+        check(terms.sku === terms.form.sku && terms.sku.trim() === terms.sku);
+        for (const name of ['name_ar', 'name_en']) {
+            const value = terms.form.changes[name];
+            if (value !== undefined) check(value.trim() === value && value.length > 0);
+        }
+    }
+    if (terms.party || terms.product) {
         const after = { ...terms.before, ...terms.form.changes };
-        check(terms.party.label === (terms.before.name_ar ?? terms.before.name_en)
+        check((terms.party ?? terms.product).label === (terms.before.name_ar ?? terms.before.name_en)
             && await digest(after) === await digest(terms.after) && await digest(after) !== await digest(terms.before));
     }
     if (terms.lines) {
@@ -169,6 +221,8 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
 export async function targetProof({ terms }) {
+    if (terms.product) return { target_digest: await digest({ id: terms.product.id, number: terms.sku }) };
+    if (terms.after?.lines) return { target_digest: await digest({ id: terms.source.id, number: terms.source.number }) };
     if (terms.party) return { target_digest: await digest({ id: terms.party.id, number: terms.code }) };
     if (terms.source) return { target_digest: await digest({ id: terms.source.id }) };
     return {};
@@ -179,9 +233,9 @@ export async function verifyResult(result, parent) {
     check(validRecord(card, 'Result') && matches(card, profile(parent)) && matches(card, references(parent))
         && card.review_digest === parent.review_digest && card.saved_at <= time
         && (card.action !== 'quotation.draft' || card.record.number !== null));
-    if (card.update_version) {
+    if (card.update_version || card.draft_version || card.catalog_version) {
         const target = parent.target_digest ?? (await targetProof(parent)).target_digest;
-        check(target && (partyEdit(card.action) ? target === await digest(card.record)
+        check(target && (card.action !== 'quotation.convert' ? target === await digest(card.record)
             : card.record.number === null && target !== await digest({ id: card.record.id })));
     }
     if (parent.dispatched) {
@@ -196,7 +250,7 @@ export async function verifyResult(result, parent) {
     if (card.action === 'quotation.convert') {
         return ['draft', 'posted', 'cancelled', 'changed'].includes(recordStatus) ? recordStatus : 'unverified';
     }
-    const statuses = card.action.endsWith('.draft')
+    const statuses = draftEdit(card.action) || card.action.endsWith('.draft')
         ? ['draft', 'changed', 'converted', 'posted', 'cancelled', 'expired', 'accepted', 'rejected', 'sent']
         : ['active', 'changed', 'inactive'];
     return statuses.includes(recordStatus) ? recordStatus : 'unverified';

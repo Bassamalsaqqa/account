@@ -15,9 +15,16 @@
         </template>
         <template x-if="recordForm.changes">
             <div>
-                <label>{{ $r['party'] }}
-                    <x-assistant.record-input field="party" required maxlength="200" dir="auto" x-bind:readonly="recordParent" />
-                </label>
+                <template x-if="recordAction === 'product.edit'">
+                    <label>{{ $r['sku'] }}
+                        <x-assistant.record-input field="sku" required maxlength="64" dir="ltr" x-bind:readonly="recordParent" />
+                    </label>
+                </template>
+                <template x-if="recordAction !== 'product.edit'">
+                    <label>{{ $r['party'] }}
+                        <x-assistant.record-input field="party" required maxlength="200" dir="auto" x-bind:readonly="recordParent" />
+                    </label>
+                </template>
                 <p>{{ $r['change_hint'] }}</p>
                 <div class="aw-fields">
                     @foreach (['ar', 'en'] as $language)
@@ -25,17 +32,26 @@
                             <x-assistant.record-input field="name_{{ $language }}" :change="true" maxlength="200" dir="{{ $language === 'ar' ? 'rtl' : 'ltr' }}" />
                         </label>
                     @endforeach
-                    <label>{{ $r['phone'] }}
-                        <x-assistant.record-input field="phone" :change="true" dir="ltr" type="tel" maxlength="64" />
-                    </label>
-                    <label>{{ $r['preferred_locale'] }}
-                        <x-select-input x-model="recordForm.changes.preferred_locale" @change="clearRecordProblem(recordProblem)">
-                            <option value="">{{ $r['keep'] }}</option>
-                            @foreach ($workspace['recordLocales'] as $locale)
-                                <option value="{{ $locale }}">{{ $r[$locale] }}</option>
-                            @endforeach
-                        </x-select-input>
-                    </label>
+                    <template x-if="recordAction === 'product.edit'">
+                        <label>{{ $r['sale_price'] }}
+                            <x-assistant.record-input field="sale_price" :change="true" dir="ltr" maxlength="17" inputmode="decimal" />
+                        </label>
+                    </template>
+                    <template x-if="recordAction !== 'product.edit'">
+                        <label>{{ $r['phone'] }}
+                            <x-assistant.record-input field="phone" :change="true" dir="ltr" type="tel" maxlength="64" />
+                        </label>
+                    </template>
+                    <template x-if="recordAction !== 'product.edit'">
+                        <label>{{ $r['preferred_locale'] }}
+                            <x-select-input x-model="recordForm.changes.preferred_locale" @change="clearRecordProblem(recordProblem)">
+                                <option value="">{{ $r['keep'] }}</option>
+                                @foreach ($workspace['recordLocales'] as $locale)
+                                    <option value="{{ $locale }}">{{ $r[$locale] }}</option>
+                                @endforeach
+                            </x-select-input>
+                        </label>
+                    </template>
                 </div>
             </div>
         </template>
@@ -92,16 +108,16 @@
                 <p>{{ $r['issue_date'] }} <bdi dir="ltr" x-text="recordDate"></bdi></p>
                 <div class="aw-fields">
                     <label>{{ $r['customer'] }}
-                        <x-assistant.record-input field="customer" required maxlength="200" dir="auto" />
+                        <x-assistant.record-input field="customer" x-bind:readonly="isDraftEdit()" required maxlength="200" dir="auto" />
                     </label>
                     <label>{{ $r['document_locale'] }}
-                        <x-select-input x-model="recordForm.document_locale">
+                        <x-select-input x-model="recordForm.document_locale" x-bind:disabled="recordAction === 'sale.edit'">
                             @foreach ($workspace['recordLocales'] as $locale)
                                 <option value="{{ $locale }}">{{ $r[$locale] }}</option>
                             @endforeach
                         </x-select-input>
                     </label>
-                    <template x-if="recordAction === 'sale.draft'">
+                    <template x-if="recordAction === 'sale.draft' || recordAction === 'sale.edit'">
                         <label>{{ $r['warehouse'] }} <small>({{ $r['optional'] }})</small>
                             <x-assistant.record-input field="warehouse" maxlength="200" dir="auto" />
                         </label>

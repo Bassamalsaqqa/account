@@ -1,11 +1,13 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
+import drafts from '../../../contracts/assistant/drafts/v1/drafts.json' with { type: 'json' };
+import catalog from '../../../contracts/assistant/catalog/v1/catalog.json' with { type: 'json' };
 import updates from '../../../contracts/assistant/updates/v1/updates.json' with { type: 'json' };
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates };
-const isRecord = profile => profile === records || profile === updates;
+const extensions = { profiles: extension, workflows, records, updates, drafts, catalog };
+const isRecord = profile => [records, updates, drafts, catalog].includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -60,12 +62,17 @@ export function valid(value, rule, definitions = extension.$defs) {
 function distinctIds(value) {
     const ids = ['operation_ref', 'request_key', 'client_event_id', 'lookup_id', 'review_ref']
         .filter(key => Object.hasOwn(value, key)).map(key => value[key]);
+    if (value.draft_version === 1) {
+        const source = value.form?.source ?? value.terms?.source?.operation_ref;
+        if (source) ids.push(source);
+    }
     return new Set(ids).size === ids.length;
 }
 
 export function validRecord(value, rule) {
-    const definitions = (value?.update_version === 1 ? updates : records).$defs;
-    return valid(value, definitions[rule], definitions) && distinctIds(value);
+    const definitions = (value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
+        : value?.update_version === 1 ? updates : records).$defs;
+    return !!definitions[rule] && valid(value, definitions[rule], definitions) && distinctIds(value);
 }
 
 export const validWorkflow = (value, rule) => valid(value, workflows.$defs[rule], workflows.$defs)

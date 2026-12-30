@@ -9,12 +9,13 @@
             <div class="aw-record-details">
                 <p><bdi x-text="review.company.label"></bdi> · <bdi x-text="review.actor.label"></bdi></p>
                 <p>{{ __('assistant_workspace.expires') }} <time :datetime="review.expires_at"><bdi x-text="shopTime(review.expires_at)"></bdi></time></p>
-                <template x-if="review.terms.party">
+                <template x-if="review.terms.party || review.terms.product">
                     <div>
-                        <div class="aw-between">{{ $r['resolved'] }} <strong><bdi x-text="review.terms.party.label"></bdi></strong></div>
-                        <p>{{ $r['contact_effect'] }}</p>
-                        @foreach (['name_ar', 'name_en', 'phone', 'preferred_locale'] as $key)
-                            <div>
+                        <div class="aw-between">{{ $r['resolved'] }} <strong><bdi x-text="(review.terms.party ?? review.terms.product).label"></bdi></strong></div>
+                        <p x-show="review.terms.party">{{ $r['contact_effect'] }}</p>
+                        <p x-show="review.terms.product">{{ $r['product_effect'] }}</p>
+                        @foreach (['name_ar', 'name_en', 'phone', 'preferred_locale', 'sale_price'] as $key)
+                            <div x-show="'{{ $key }}' in review.terms.before">
                                 <strong>{{ $r[$key] }}</strong>
                                 @foreach (['before', 'after'] as $when)
                                     <div class="aw-between">
@@ -22,7 +23,7 @@
                                         @if ($key === 'preferred_locale')
                                             <bdi x-text="labels.recordValues[review.terms.{{ $when }}.preferred_locale] ?? labels.recordValues.none"></bdi>
                                         @else
-                                            <bdi dir="{{ $key === 'phone' ? 'ltr' : 'auto' }}" x-text="review.terms.{{ $when }}.{{ $key }} ?? labels.recordValues.none"></bdi>
+                                            <bdi dir="{{ in_array($key, ['phone', 'sale_price'], true) ? 'ltr' : 'auto' }}" x-text="review.terms.{{ $when }}.{{ $key }} ?? labels.recordValues.none"></bdi>
                                         @endif
                                     </div>
                                 @endforeach
@@ -54,40 +55,49 @@
                         </template>
                     </div>
                 </template>
-                <template x-if="review.terms.lines">
+                <template x-if="review.draft_version">
                     <div>
-                        <template x-if="review.terms.source">
+                        <div class="aw-between">{{ $r['source_draft'] }}
+                            <bdi dir="ltr" x-text="review.terms.source.number ?? review.terms.source.id"></bdi>
+                        </div>
+                        <p>{{ $r['draft_effect'] }}</p>
+                    </div>
+                </template>
+                <template x-for="(snapshot, side) in (review.draft_version ? [review.terms.before, review.terms.after] : review.terms.lines ? [review.terms] : [])" :key="side">
+                    <div>
+                        <h3 x-show="review.draft_version" x-text="side === 0 ? labels.recordValues.before : labels.recordValues.after"></h3>
+                        <template x-if="snapshot.source">
                             <div>
-                                <div class="aw-between">{{ $r['quotation_number'] }} <bdi dir="ltr" x-text="review.terms.form.quotation_number"></bdi></div>
-                                <div class="aw-between">{{ $r['source_date'] }} <bdi dir="ltr" x-text="review.terms.source.issue_date"></bdi></div>
-                                <div class="aw-between">{{ $r['expiry_date'] }} <bdi dir="ltr" x-text="review.terms.source.expiry_date ?? labels.recordValues.none"></bdi></div>
-                                <div class="aw-between">{{ $r['due_date'] }} <bdi dir="ltr" x-text="review.terms.due_date"></bdi></div>
+                                <div class="aw-between">{{ $r['quotation_number'] }} <bdi dir="ltr" x-text="snapshot.form.quotation_number"></bdi></div>
+                                <div class="aw-between">{{ $r['source_date'] }} <bdi dir="ltr" x-text="snapshot.source.issue_date"></bdi></div>
+                                <div class="aw-between">{{ $r['expiry_date'] }} <bdi dir="ltr" x-text="snapshot.source.expiry_date ?? labels.recordValues.none"></bdi></div>
+                                <div class="aw-between">{{ $r['due_date'] }} <bdi dir="ltr" x-text="snapshot.due_date"></bdi></div>
                             </div>
                         </template>
                         @foreach (['customer', 'warehouse'] as $key)
-                            <template x-if="review.terms.{{ $key }}">
+                            <template x-if="snapshot.{{ $key }}">
                                 <div class="aw-between">
-                                    <span>{{ $r[$key] }} <bdi x-text="review.terms.form.{{ $key }} ?? (review.terms.source && '{{ $key }}' === 'customer' ? '' : labels.recordValues.automatic)"></bdi></span>
-                                    <span>{{ $r['resolved'] }} <strong><bdi x-text="review.terms.{{ $key }}.label"></bdi></strong></span>
+                                    <span>{{ $r[$key] }} <bdi x-text="snapshot.form.{{ $key }} ?? (snapshot.source && '{{ $key }}' === 'customer' ? '' : labels.recordValues.automatic)"></bdi></span>
+                                    <span>{{ $r['resolved'] }} <strong><bdi x-text="snapshot.{{ $key }}.label"></bdi></strong></span>
                                 </div>
                             </template>
                         @endforeach
-                        <div class="aw-between">{{ $r['document_locale'] }} <bdi x-text="labels.recordValues[review.terms.document_locale ?? review.terms.form.document_locale]"></bdi></div>
-                        <div class="aw-between">{{ $r['issue_date'] }} <bdi dir="ltr" x-text="review.terms.issue_date"></bdi></div>
+                        <div class="aw-between">{{ $r['document_locale'] }} <bdi x-text="labels.recordValues[snapshot.document_locale ?? snapshot.form.document_locale]"></bdi></div>
+                        <div class="aw-between">{{ $r['issue_date'] }} <bdi dir="ltr" x-text="snapshot.issue_date"></bdi></div>
                         @foreach (['expiry_date', 'due_date'] as $key)
-                            <template x-if="'{{ $key }}' in review.terms.form">
-                                <div class="aw-between">{{ $r[$key] }} <bdi dir="ltr" x-text="review.terms.form.{{ $key }} ?? labels.recordValues.none"></bdi></div>
+                            <template x-if="'{{ $key }}' in snapshot.form">
+                                <div class="aw-between">{{ $r[$key] }} <bdi dir="ltr" x-text="snapshot.form.{{ $key }} ?? labels.recordValues.none"></bdi></div>
                             </template>
                         @endforeach
                         <ol class="aw-items">
-                            <template x-for="(line, i) in review.terms.lines" :key="i">
+                            <template x-for="(line, i) in snapshot.lines" :key="i">
                                 <li>
                                     <div class="aw-between">
-                                        <span>{{ $r['product'] }} <bdi x-text="review.terms.form.lines?.[i].product ?? ''"></bdi></span>
+                                        <span>{{ $r['product'] }} <bdi x-text="snapshot.form.lines?.[i].product ?? ''"></bdi></span>
                                         <span>{{ $r['resolved'] }} <strong><bdi x-text="line.product.label"></bdi></strong></span>
                                     </div>
                                     <div class="aw-between">
-                                        <span>{{ $r['unit'] }} <bdi x-text="review.terms.form.lines?.[i].unit_code ?? (review.terms.source ? '' : labels.recordValues.automatic)"></bdi></span>
+                                        <span>{{ $r['unit'] }} <bdi x-text="snapshot.form.lines?.[i].unit_code ?? (snapshot.source ? '' : labels.recordValues.automatic)"></bdi></span>
                                         <bdi x-text="line.unit.label"></bdi>
                                     </div>
                                     <div class="aw-between">
@@ -113,11 +123,11 @@
                             </template>
                         </ol>
                         @foreach (['subtotal', 'tax_amount', 'total'] as $key)
-                            <div class="aw-between">{{ $r[$key] }} <bdi dir="ltr" x-text="review.terms.{{ $key }} + ' ILS'"></bdi></div>
+                            <div class="aw-between">{{ $r[$key] }} <bdi dir="ltr" x-text="snapshot.{{ $key }} + ' ILS'"></bdi></div>
                         @endforeach
-                        <p>{{ $r['draft'] }}
+                        <p x-show="!review.draft_version">{{ $r['draft'] }}
                             <span x-show="review.action === 'quotation.draft'">{{ $r['quote'] }}</span>
-                            <span x-show="review.terms.source">{{ $r['convert_effect'] }}</span>
+                            <span x-show="snapshot.source">{{ $r['convert_effect'] }}</span>
                             <span x-show="review.action === 'sale.draft'">{{ $r['sale'] }}</span>
                         </p>
                     </div>
@@ -125,9 +135,10 @@
                 <p>{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref)">
-                        <span x-show="!review.terms.lines">{{ $r['save'] }}</span>
+                        <span x-show="!review.terms.lines && !review.draft_version && !review.catalog_version">{{ $r['save'] }}</span>
                         <span x-show="review.terms.lines && !review.terms.source">{{ $r['save_draft'] }}</span>
-                        <span x-show="review.terms.source">{{ $r['convert'] }}</span>
+                        <span x-show="review.draft_version || review.catalog_version">{{ $r['save_changes'] }}</span>
+                        <span x-show="review.update_version && review.terms.source">{{ $r['convert'] }}</span>
                     </x-primary-button>
                     <x-secondary-button @click="editRecord()" x-bind:disabled="!!busy">{{ __('assistant_workspace.work_edit') }}</x-secondary-button>
                 </div>
@@ -139,6 +150,9 @@
                 <div class="aw-between" x-show="recordCard.record.number">{{ $r['number'] }} <bdi dir="ltr" x-text="recordCard.record.number"></bdi></div>
                 <p>{{ $r['effect'] }}</p>
                 <div class="aw-between">{{ $r['status'] }} <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
+                <x-primary-button type="button" x-show="reopenAction()" @click="openDraft()" x-bind:disabled="!!busy">
+                    <span x-text="labels.records[reopenAction()]"></span>
+                </x-primary-button>
                 <a class="aw-link" x-show="savedRecordUrl()" :href="savedRecordUrl()"
                    x-text="labels.openRecord[recordCard.action]"></a>
             </div>
