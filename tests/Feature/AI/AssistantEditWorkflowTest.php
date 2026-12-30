@@ -194,6 +194,14 @@ final class AssistantEditWorkflowTest extends TestCase
         $cancel = ['request_key' => $ref] + Arr::only($event, ['operation_ref', 'review_ref', 'revision']);
         $bad = ['client_event_id' => $ref] + Arr::except($event, ['payload_digest']);
         $bad['payload_digest'] = Json::computeDigest($bad);
+        $second = $this->event('drafts', $this->propose($opened, '4')->assertOk()->json());
+        $cancelSecond = ['request_key' => (string) Str::uuid()] + Arr::only($second, ['operation_ref', 'review_ref', 'revision']);
+        $this->sendProfile('drafts', 'cancel', $cancelSecond)->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $second['operation_ref'],
+            'state' => 'cancelled', 'sealed_review' => null, 'draft_source_ref' => null]);
+        $this->sendProfile('drafts', 'status', ['lookup_id' => $ref]
+            + Arr::only($second, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']))->assertBadRequest();
+        $this->statusOf('drafts', $second)->assertOk()->assertJsonPath('state', 'cancelled');
         foreach (['awaiting_confirmation', 'committed'] as $state) {
             $this->sendProfile('drafts', 'status', $lookup)->assertBadRequest()->assertJsonMissingPath('record');
             $this->sendProfile('drafts', 'cancel', $cancel)->assertBadRequest();

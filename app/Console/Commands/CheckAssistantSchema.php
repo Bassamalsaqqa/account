@@ -34,8 +34,10 @@ final class CheckAssistantSchema extends Command
             || ! Schema::hasColumns('assistant_platform', ['authority_revision', 'legacy_cutover_at'])
             || ! Schema::hasColumn('assistant_entitlements', 'authority_revision')
             || ! Schema::hasColumns('assistant_media', ['sealed_review', 'owner_scope', 'channel', 'sealed_read'])
-            || ! Schema::hasColumns('assistant_operations', ['action_family', 'sealed_receipt', 'draft_source_ref'])
+            || ! Schema::hasColumns('assistant_operations', ['action_family', 'sealed_receipt', 'draft_source_ref', 'draft_source_digest'])
             || ! Schema::hasIndex('assistant_operations', ['draft_source_ref'], 'unique')
+            || ! array_any(Schema::getForeignKeys('assistant_operations'), static fn (array $key): bool => $key['columns'] === ['draft_source_ref']
+                && $key['foreign_table'] === 'assistant_operations' && $key['foreign_columns'] === ['operation_ref'] && $key['on_delete'] === 'restrict')
             || Schema::getColumnType('assistant_operations', 'sealed_receipt') !== 'longtext'
             || ! Schema::hasIndex('assistant_operations', ['company_id', 'client_event_id'], 'unique')) {
             $this->error('Incomplete assistant schema. Keep maintenance in place and verify the approved forward migrations.');

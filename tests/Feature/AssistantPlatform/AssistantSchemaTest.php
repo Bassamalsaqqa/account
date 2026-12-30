@@ -21,6 +21,7 @@ final class AssistantSchemaTest extends TestCase
         $this->artisan('assistant:check-schema')->assertSuccessful();
         self::assertSame('longtext', Schema::getColumnType('assistant_operations', 'sealed_receipt'));
         self::assertTrue(Schema::hasIndex('assistant_operations', ['draft_source_ref'], 'unique'));
+        self::assertTrue(Schema::hasColumn('assistant_operations', 'draft_source_digest'));
         $migration = '2026_12_29_080001_add_legacy_cutover_to_assistant_platform';
         $row = DB::table('migrations')->where('migration', $migration);
         $row->update(['migration' => 'synthetic_pending']);

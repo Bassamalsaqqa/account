@@ -67,14 +67,17 @@ final readonly class RecordWorkflows
             ->where('channel', $who->channel)->where('operation_ref', $ref)
             ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
-        if ($profile === RecordProfile::Drafts && ! isset($input['form'])) {
-            // Confirmation, status and cancellation omit the original source.
-            // Before commit only the encrypted review knows the predecessor.
-            $source = $row->state === 'awaiting_confirmation'
-                ? $this->unpack($row, true)['card']['terms']['source']['operation_ref']
-                : $row->draft_source_ref;
-            if ($source !== null && in_array($source, Arr::only($input, ['operation_ref', 'review_ref', 'request_key', 'client_event_id', 'lookup_id']), true)) {
-                throw new AssistantFault;
+        if ($profile === RecordProfile::Drafts) {
+            // The source ID is absent from confirmation, cancellation and recovery.
+            // Keep collision checks after cancellation has erased the private form.
+            $digest = $row->draft_source_ref === null ? $row->draft_source_digest : hash('sha256', $row->draft_source_ref);
+            if (! is_string($digest)) {
+                throw AssistantFault::unavailable();
+            }
+            foreach (Arr::only($input, ['operation_ref', 'review_ref', 'request_key', 'client_event_id', 'lookup_id']) as $id) {
+                if (hash_equals($digest, hash('sha256', $id))) {
+                    throw new AssistantFault;
+                }
             }
         }
 
@@ -255,6 +258,9 @@ final readonly class RecordWorkflows
         $values = $identity + ['binding' => $who->binding, 'action_family' => $quote['action'], 'authority' => $authority,
             'updated_at' => now(), 'expires_at' => $expires, 'sealed_review' => Crypt::encryptString(json_encode(
                 compact('form', 'quote', 'card', 'retired'), JSON_THROW_ON_ERROR))];
+        if (isset($card['draft_version'])) {
+            $values['draft_source_digest'] = hash('sha256', $card['terms']['source']['operation_ref']);
+        }
         if ($row) {
             if (DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('review_ref', $row->review_ref)->where('state', 'awaiting_confirmation')->whereNull('request_key')->update($values) !== 1) {
@@ -298,6 +304,7 @@ final readonly class RecordWorkflows
         $card = $saved['card'];
         $this->operations->checkParent($row, $card, $expiredAllowed);
         if (RecordProfile::of($card) !== RecordProfile::forAction($row->action_family)
+            || (isset($card['draft_version']) && $row->draft_source_digest !== hash('sha256', $card['terms']['source']['operation_ref']))
             || $card['operation_ref'] !== $row->operation_ref || $card['action'] !== $row->action_family
             || $card['review_digest'] !== $row->review_digest || $card['terms'] !== $saved['quote']['terms']
             || $card['action'] !== $saved['quote']['action'] || $card['kind'] !== 'record_review'
