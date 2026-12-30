@@ -1,0 +1,387 @@
+[
+  {
+    "scenario": 0,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000001",
+      "revision": 1,
+      "review_digest": "sha256:0312f8fa8151e815ecd328f2d65e89c7855f22bebad404c6a34b41cd5a617999",
+      "action_ref": "n9FB10OhLccgZNnIf7iba8gi7PaQHWqa6zVU4m3sSHs",
+      "payload_digest": "sha256:046fa488cff84acaece747c86b765cdb03e16e3c9414f5a7b805a72d9dfb8743"
+    }
+  },
+  {
+    "scenario": 1,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000001",
+      "revision": 1,
+      "review_digest": "sha256:4d7d58ba288af7f683e7bf139e14d96b02a093f7f0409eb463fbc2a701a8fe61",
+      "action_ref": "BKnVOwq5idTjzcBaNJchxbrNh1JlUEIOk_8BbQs2Q0c",
+      "payload_digest": "sha256:4967cebf85636b88b6eae62c0472ce21cf9e03b5de3f77ee8142042c60464ea6"
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000001",
+      "revision": 1,
+      "review_digest": "sha256:71a067d002d432028905e8921146e5363d9470ca4e35cee84405dc090c8cae88",
+      "action_ref": "R14uZFsYNHrAjqFVXK3toGFGlzzwxc9A_eacik-LdYs",
+      "payload_digest": "sha256:c6ba62aa4a08bbe66aaef289efac7dc6ad1b5a68f172a58b13be3a25befc4790"
+    }
+  },
+  {
+    "scenario": 3,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000001",
+      "revision": 1,
+      "review_digest": "sha256:c79a67191075d56eaf9f3c937098d5686f97fc0deab5166b446c402fff880bae",
+      "action_ref": "qTaUC1_dnuAK4bb-9XGPGnQXptta4j45IMLQLIFotsY",
+      "payload_digest": "sha256:991e7b80a34e362e22e9cfdd0e4061d10ae2fb9a805b07d3095041c4f199c090"
+    }
+  },
+  {
+    "scenario": 4,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000001",
+      "revision": 1,
+      "review_digest": "sha256:1dc18f5d2e7154806227b1477f7f8a25cf6da06d09c66964012a68d1acda9818",
+      "action_ref": "6JsaO9ttaxQ4JRVQMQBHBVpJxBlnz0L9TCCpBXLswNo",
+      "payload_digest": "sha256:1dfa4ce3f632c062f95615ed0c96f96e9ae140da64e427413a06efb8d23a9529"
+    }
+  },
+  {
+    "scenario": 5,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000001",
+      "revision": 1,
+      "review_digest": "sha256:87913f15392c14be35822c70a0b3c717d00928cf298bed8d7c62af42d29cd422",
+      "action_ref": "eNpGpj2SzalKKcEACVlFIBqLa4ZMgAqOChu2GalDmD8",
+      "payload_digest": "sha256:2837f0a4eb17c563c6ed30e966bb7b482d034482a450d1a6e157d8ae98ad58b5"
+    }
+  },
+  {
+    "scenario": 6,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000001",
+      "revision": 1,
+      "review_digest": "sha256:18671fae254ae1f2b29221d7b7849c201ce1278a1486348d469ea76db93db2f3",
+      "action_ref": "G1dixQQYrjE4ngu7HLFRTJ1Rqe5yPDaL310PFamHl9Q",
+      "payload_digest": "sha256:61cc053e3c3a110cfcfc1bc40d8204c1776fa3f1886afc9d48fa00df29c38230"
+    }
+  },
+  {
+    "scenario": 7,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+      "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+      "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+      "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000001",
+      "revision": 1,
+      "review_digest": "sha256:4023010f94d400eed78c585b6cfcc07d81a0d239f1090e39faaeb3a24872b7aa",
+      "action_ref": "bxgsbKnBGG_bLGYaqRvkUrb9LSpVhQDQ7dDCPSMR3po",
+      "payload_digest": "sha256:fdee5c0f73c025652a043bccd232d265e429c35185f873a76f30e538a8bf9965"
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "zero",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00420",
+        "account": "Main cash",
+        "amount": "0.00"
+      }
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "precision",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00420",
+        "account": "Main cash",
+        "amount": "10.005"
+      }
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "overflow",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00420",
+        "account": "Main cash",
+        "amount": "1000000000000.00"
+      }
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "leading_zero",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00420",
+        "account": "Main cash",
+        "amount": "01.00"
+      }
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "space",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00420",
+        "account": " Main",
+        "amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 1,
+    "reason": "format",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "س‏م",
+        "account": "الصندوق الرئيسي",
+        "amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "missing_offset",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000003",
+      "action": "salary.entry",
+      "form": {
+        "employee_code": "00422",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-30",
+        "base_salary": "150.00",
+        "bonus": "0.50",
+        "deduction": "0.25",
+        "advance_number": "ADV-102",
+        "advance_amount": null
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "invalid_date",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000003",
+      "action": "salary.entry",
+      "form": {
+        "employee_code": "00422",
+        "period_start": "2026-12-01",
+        "period_end": "2026-02-29",
+        "base_salary": "150.00",
+        "bonus": "0.50",
+        "deduction": "0.25",
+        "advance_number": "ADV-102",
+        "advance_amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "implicit_payment",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000003",
+      "action": "salary.entry",
+      "form": {
+        "employee_code": "00422",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-30",
+        "base_salary": "150.00",
+        "bonus": "0.50",
+        "deduction": "0.25",
+        "advance_number": "ADV-102",
+        "advance_amount": "40.20",
+        "account": "Cash"
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "zero_base",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000003",
+      "action": "salary.entry",
+      "form": {
+        "employee_code": "00422",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-30",
+        "base_salary": "0.00",
+        "bonus": "0.50",
+        "deduction": "0.25",
+        "advance_number": "ADV-102",
+        "advance_amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 3,
+    "reason": "missing_source",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000003",
+      "action": "salary.entry",
+      "form": {
+        "employee_code": "م-٠٤٢3",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-30",
+        "base_salary": "150.00",
+        "bonus": "0.50",
+        "deduction": "0.25",
+        "advance_number": null,
+        "advance_amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 4,
+    "reason": "blank_salary",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000003",
+      "action": "salary.payment",
+      "form": {
+        "employee_code": "00424",
+        "account": "Main cash",
+        "salary_number": "",
+        "amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 4,
+    "reason": "extra_field",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000003",
+      "action": "salary.payment",
+      "form": {
+        "employee_code": "00424",
+        "account": "Main cash",
+        "salary_number": "SAL-104",
+        "amount": "40.20",
+        "notes": "test"
+      }
+    }
+  },
+  {
+    "scenario": 4,
+    "reason": "wrong_action",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000003",
+      "action": "employee.advance",
+      "form": {
+        "employee_code": "00424",
+        "account": "Main cash",
+        "salary_number": "SAL-104",
+        "amount": "40.20"
+      }
+    }
+  },
+  {
+    "scenario": 5,
+    "reason": "mixed_profile",
+    "request": {
+      "protocol_version": 1,
+      "payroll_version": 1,
+      "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000003",
+      "action": "salary.payment",
+      "form": {
+        "employee_code": "م-٠٤٢5",
+        "account": "الصندوق الرئيسي",
+        "salary_number": "SAL-105",
+        "amount": "40.20"
+      },
+      "staff_version": 1
+    }
+  }
+]
