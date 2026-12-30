@@ -1,11 +1,11 @@
-name: Review allocation labels and receipt recovery at f7262170 with measure.patch
+name: Synthetic review evidence
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
 permissions:
   contents: read
 env:
-  CANDIDATE: f7262170804e60ab974c9b06225516969002d716
+  CANDIDATE: 6d411ea1871977cab307c6b6321d5258e643964e
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [reversal]
+        group: [register, reversal, funds, decision, drafts, reports, supplier, dialogs, timing, insights, lookup, operator, inventory, statements, identity, history, limits, settings, quotation, expense, drawer, gates, zoom]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -48,7 +48,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
           sudo systemctl stop mariadb
           cd candidate
-          git apply ../measure.patch
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
@@ -72,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-f7262170-${{ matrix.group }}
+          name: jade-6d411ea1-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
@@ -86,13 +85,10 @@ jobs:
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -am "Test only - isolated candidate changes"
-          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
-          git diff HEAD^ HEAD --full-index --binary | cmp - ../measure.patch
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase4/SalesSettingsCorrectionTest.php tests/Feature/Refinement/SalesUnitCatalogConcurrencyTest.php tests/Feature/Ux0/PartyNameSimplificationTest.php tests/Unit/Domain/Sales/Formatters/SalesMoneyFormatterTest.php --filter="SalesMoneyFormatterTest|test_recovering_a_missing_unit|test_money_account_rows_show|test_quick_party_modals_focus|test_unpreviewed_draft_with_null_product_unit"' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Unit/ProductExperience/DashboardDetailSliceComponentTest.php tests/Feature/Phase4/QuotationProvenanceCorrectionTest.php tests/Feature/Phase6/PaymentAllocationInputTest.php tests/Feature/Sales/SalesDocumentDiscountWorkflowTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
-          sed -i '/^remaining=/i php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase6/PaymentAllocationInputTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Sales/SalesDocumentDiscountWorkflowTest.php' ../confirm
           bash ../confirm
-          php vendor/bin/phpstan analyse --memory-limit=512M --no-progress app/Livewire/Pages/Sales/PaymentIndex.php
