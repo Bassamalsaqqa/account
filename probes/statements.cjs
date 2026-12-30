@@ -1393,6 +1393,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const customer = p.locator('#invoices-customerFilter')
     const dateInput = p.locator('#invoices-dateFilter')
     const statusPosted = p.locator('section:has(#invoices-search) [role="group"] button[wire\\:click*="posted"]')
+    const statusPartial = p.locator('section:has(#invoices-search) [role="group"] button[wire\\:click*="partial"]')
     const statusAll = p.locator('section:has(#invoices-search) [role="group"] button[wire\\:click*="all"]')
     const filterToggle = p.locator('section:has(#invoices-search) button[aria-controls]')
     const rows = p.locator('main tbody tr[data-row-surface]')
@@ -1407,7 +1408,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await row.waitFor()
     observe(await statusPosted.getAttribute('aria-pressed') === 'true' && await row.isVisible(),
       'Invoice customer and posted status filters keep posted invoice visible')
-    // Check date filter empty result and reset before return-position flow (TradeRegisterReturn preserves q/customer/status).
+    // Check date filter empty result and reset before testing Back with the seeded issue date.
     stage = 'W054 change issue date without a second action'
     await update(p, 'dateFilter', () => dateInput.fill('2099-01-01'))
     await emptyCell.waitFor()
@@ -1438,26 +1439,47 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Resetting invoice status and customer clears active filter count badge')
 
     stage = 'W054 W057 invoice search and Back'
+    await p.waitForFunction(() => document.querySelector('#invoices-customerFilter')?.value === '' && !new URL(location.href).searchParams.get('customer'))
     await update(p, 'customerFilter', () => customer.selectOption(String(fx.j23_customer.id)))
+    stage = 'W054 restore posted status after resetting customer'
     await updateStatus(p, 'posted', statusPosted)
+    stage = 'W054 query by exact document number'
     await update(p, 'search', () => search.fill(invoice.number))
+    stage = 'W054 verify route query'
     await p.waitForURL(u => u.searchParams.get('q') === invoice.number &&
       u.searchParams.get('customer') === String(fx.j23_customer.id) &&
       u.searchParams.get('status') === 'posted')
     recordCheck(await row.isVisible() && await p.locator('main a[data-restore-focus][data-row-link]').count() === 1,
       'Exact invoice search isolates the posted invoice')
-    await openDetail(p, row, '/invoices/' + invoice.public_id)
-    observe(clean(await p.locator('main').innerText()).includes(invoice.number), 'Detail matches invoice number')
-    await openDetail(p, p.locator('main a[href*="/invoices"]').filter({ hasText: ar ? 'رجوع' : 'Back' }).first(), '/invoices')
-    await row.waitFor()
-    await p.waitForLoadState('load')
-    await frames(p)
-    observe(await search.inputValue() === invoice.number &&
-      await customer.inputValue() === String(fx.j23_customer.id) &&
-      await statusPosted.getAttribute('aria-pressed') === 'true' &&
-      await row.evaluate(e => location.hash === '#' + e.id && document.activeElement === e &&
-        e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight),
-      'Invoice Back restores query, customer, status, visible row and keyboard focus')
+    const issueDate = session.q.doc_date
+    await update(p, 'dateFilter', () => dateInput.fill(issueDate))
+    // Earlier J23 collection applies 120.00 of 500.00, so this posted invoice is also partially paid.
+    for (const [status, button] of [['posted', statusPosted], ['partial', statusPartial]]) {
+      stage = 'W054 W057 dated invoice search and Back (' + status + ')'
+      if (status === 'partial') await updateStatus(p, status, button)
+      const matchesFilters = u => u.searchParams.get('q') === invoice.number &&
+        u.searchParams.get('customer') === String(fx.j23_customer.id) &&
+        u.searchParams.get('date') === issueDate && u.searchParams.get('status') === status
+      await p.waitForURL(matchesFilters)
+      await row.waitFor()
+      recordCheck(await row.isVisible() && await p.locator('main a[data-restore-focus][data-row-link]').count() === 1 &&
+        await button.getAttribute('aria-pressed') === 'true' && await dateInput.inputValue() === issueDate,
+        'Exact invoice search with issue date isolates the ' + status + ' invoice')
+      if (status === 'posted') await capture(p, 'W054-invoices-populated')
+      await openDetail(p, row, '/invoices/' + invoice.public_id)
+      observe(clean(await p.locator('main').innerText()).includes(invoice.number), 'Detail matches invoice number')
+      await openDetail(p, p.locator('main a[href*="/invoices"]').filter({ hasText: ar ? 'رجوع' : 'Back' }).first(), '/invoices')
+      await row.waitFor()
+      await p.waitForLoadState('load')
+      await frames(p)
+      observe(matchesFilters(new URL(p.url())) && await search.inputValue() === invoice.number &&
+        await customer.inputValue() === String(fx.j23_customer.id) &&
+        await dateInput.isVisible() && await dateInput.inputValue() === issueDate &&
+        await button.getAttribute('aria-pressed') === 'true' && await rows.count() === 1 &&
+        await row.evaluate(e => location.hash === '#' + e.id && document.activeElement === e &&
+          e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight),
+        'Invoice Back restores query, customer, issue date, ' + status + ' status, visible row and keyboard focus')
+    }
   })
   await withContext('W057 authorized invoice preview', async p => {
     await loginAs(p, session.creds.email, session.creds.password)
@@ -1547,6 +1569,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
     stage = 'W074 purchase filters, empty, busy and reset'
     await filterToggle.click()
+    const vendorLabel = p.locator('label[for="purchases-vendorFilter"]')
+    await vendor.waitFor()
+    observe(await vendorLabel.isVisible() && clean(await vendorLabel.innerText()) === (ar ? 'المورد' : 'Supplier') &&
+      await vendorLabel.evaluate(label => label.control === document.getElementById('purchases-vendorFilter')),
+      'Purchase vendor selector has a visible, associated localized label')
     await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
     await updateStatus(p, 'posted', statusPosted)
     await row.waitFor()
@@ -1558,6 +1585,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await emptyCell.waitFor()
     recordCheck(await rows.count() === 0 && clean(await emptyCell.innerText()) === emptyText,
       'Localized purchase empty result replaces all rows')
+    await capture(p, 'W074-purchases-empty')
     await update(p, 'search', () => p.locator('.scanner-field:has(#purchases-search) button').click())
     await row.waitFor()
     observe(await search.evaluate(e => e.value === '' && e === document.activeElement) &&
@@ -1571,9 +1599,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Resetting purchase status and vendor clears active filter count badge')
 
     stage = 'W074 W077 purchase search and Back'
+    await p.waitForFunction(() => document.querySelector('#purchases-vendorFilter')?.value === '' && !new URL(location.href).searchParams.get('vendor'))
     await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
+    stage = 'W074 restore posted status after resetting vendor'
     await updateStatus(p, 'posted', statusPosted)
+    stage = 'W074 query by exact document number'
     await update(p, 'search', () => search.fill(purchase.number))
+    stage = 'W074 verify route query'
     await p.waitForURL(u => u.searchParams.get('q') === purchase.number &&
       u.searchParams.get('vendor') === String(fx.j23_vendor.id) &&
       u.searchParams.get('status') === 'posted')
