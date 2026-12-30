@@ -1,6 +1,7 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
 import drafts from '../../../contracts/assistant/drafts/v1/drafts.json' with { type: 'json' };
+import purchases from '../../../contracts/assistant/purchases/v1/purchases.json' with { type: 'json' };
 import quotes from '../../../contracts/assistant/quotes/v1/quotes.json' with { type: 'json' };
 import directories from '../../../contracts/assistant/directories/v1/directories.json' with { type: 'json' };
 import catalog from '../../../contracts/assistant/catalog/v1/catalog.json' with { type: 'json' };
@@ -8,8 +9,8 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes };
-const isRecord = profile => [records, updates, drafts, catalog, directories, quotes].includes(profile);
+const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases };
+const isRecord = profile => [records, updates, drafts, catalog, directories, quotes, purchases].includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -23,7 +24,10 @@ const encoder = new TextEncoder();
 export function valid(value, rule, definitions = extension.$defs) {
     if (typeof rule === 'string') rule = schemas[rule];
     if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? definitions[refName(rule)] : refName(rule), definitions);
-    if (rule.not) return !valid(value, rule.not, definitions);
+    if (rule.not) {
+        if (valid(value, rule.not, definitions)) return false;
+        if (!rule.type) return true;
+    }
     if (rule.if) return !valid(value, rule.if, definitions) || valid(value, rule.then, definitions);
     if (rule.allOf) {
         if (!rule.allOf.every(branch => valid(value, branch, definitions))) return false;
@@ -81,11 +85,12 @@ function distinctIds(value) {
     return new Set(ids).size === ids.length;
 }
 
+export const validInvoiceNumber = value => valid(value, purchases.$defs.VendorInvoiceNumber);
 export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule], quotes.$defs);
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.quote_version === 1 ? quotes
+    const definitions = (value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
         : value?.directory_version === 1 ? directories : value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
         : value?.update_version === 1 ? updates : records).$defs;
     return !!definitions[rule] && valid(value, definitions[rule], definitions) && distinctIds(value);

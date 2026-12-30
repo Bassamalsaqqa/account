@@ -1,4 +1,4 @@
-import { check, digest, valid, validDirectoryField, validQuoteField, validRecord } from './protocol.js';
+import { check, digest, valid, validDirectoryField, validInvoiceNumber, validQuoteField, validRecord } from './protocol.js';
 import { cents, decimalInput, lineAmounts, millionths, references } from './sale.js';
 
 export const version = { protocol_version: 1, record_version: 1 };
@@ -6,6 +6,7 @@ export const updateVersion = { protocol_version: 1, update_version: 1 };
 export const partyEdit = action => ['customer.edit', 'vendor.edit'].includes(action);
 const update = action => action === 'quotation.convert' || partyEdit(action);
 export const draftVersion = { protocol_version: 1, draft_version: 1 };
+export const purchaseVersion = { protocol_version: 1, purchase_version: 1 };
 export const quoteVersion = { protocol_version: 1, quote_version: 1 };
 export const quoteAction = action => validQuoteField(action, 'Action');
 export function quoteCurrent({ action, terms }, date) {
@@ -18,6 +19,7 @@ export const directoryAction = action => validDirectoryField(action, 'Action');
 export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
 export const draftEdit = action => ['sale.edit', 'quotation.edit'].includes(action);
 export function profile(parent) {
+    if (parent.purchase_version === 1 || parent.action === 'purchase.draft') return purchaseVersion;
     if (parent.quote_version === 1 || quoteAction(parent.action)) return quoteVersion;
     if (parent.directory_version === 1 || directoryAction(parent.action)) return directoryVersion;
     if (parent.draft_version === 1 || draftEdit(parent.action)) return draftVersion;
@@ -26,13 +28,16 @@ export function profile(parent) {
 }
 export function endpoint(parent, verb) {
     const type = profile(parent);
+    if (type === purchaseVersion) return 'purchases/' + verb;
     if (type === quoteVersion) return 'quotes/' + verb;
     if (type === directoryVersion) return 'directories/' + verb;
     return (type === draftVersion ? 'drafts/' : type === catalogVersion ? 'catalog/'
         : type === updateVersion ? 'updates/' : 'records/') + verb;
 }
 export const mutation = parent => ({ ...profile(parent), request_key: crypto.randomUUID() });
-export const blankLine = () => ({ product: '', quantity: '', unit_code: '', unit_price: '', tax_code: '' });
+export const blankLine = action => ({
+    product: '', quantity: '', unit_code: '', [action === 'purchase.draft' ? 'unit_cost' : 'unit_price']: '', tax_code: '',
+});
 
 export function emptyForm(action, locale) {
     if (quoteAction(action)) return { quotation_number: '' };
@@ -44,6 +49,9 @@ export function emptyForm(action, locale) {
     if (action === 'quotation.convert') return { quotation_number: '', warehouse: '' };
     if (action === 'product.edit') return { sku: '', changes: { name_ar: '', name_en: '', sale_price: '' } };
     if (partyEdit(action)) return { party: '', changes: { name_ar: '', name_en: '', phone: '', preferred_locale: '' } };
+    if (action === 'purchase.draft') {
+        return { vendor: '', vendor_invoice_number: '', warehouse: '', document_locale: locale, due_date: '', lines: [blankLine(action)] };
+    }
     if (action.endsWith('.draft')) {
         const dates = action === 'sale.draft' ? { warehouse: '', due_date: '' } : { expiry_date: '' };
         return { customer: '', document_locale: locale, lines: [blankLine()], ...dates };
@@ -68,14 +76,15 @@ function normalize(form, date, row) {
         if (key === 'lines') return [key, input.map((line, i) => normalize(line, date, i))];
         const value = typeof input === 'string' ? input.trim() || null : input;
         const field = row === undefined ? key : row + '-' + key;
-        if (key === 'quantity' || (value && ['sale_price', 'unit_price'].includes(key))) {
+        if (key === 'vendor_invoice_number') requireField(validInvoiceNumber(input), field, 'purchase_reference');
+        if (key === 'quantity' || key === 'unit_cost' || (value && ['sale_price', 'unit_price'].includes(key))) {
             try {
                 return [key, decimalInput(value ?? '', key)];
             } catch (error) {
                 throw Object.assign(error, { field });
             }
         }
-        if (['customer', 'product', 'sku', 'party', 'quotation_number'].includes(key)) requireField(value, field);
+        if (['customer', 'vendor', 'product', 'sku', 'party', 'quotation_number'].includes(key)) requireField(value, field);
         if (typeof value === 'string') requireField(valid(value, 'Label'), field);
         if (value && ['due_date', 'expiry_date'].includes(key)) {
             requireField(valid(value, 'BusinessDate') && value >= date, field, 'record_date');
@@ -122,7 +131,8 @@ export function recordRequest(action, fields, previous, date, source) {
 
 function checkAmounts(terms, date) {
     const { form } = terms;
-    check(terms.issue_date === date);
+    const purchase = Object.hasOwn(terms, 'purchase_date');
+    check((purchase ? terms.purchase_date : terms.issue_date) === date);
     if (terms.source) {
         const due = new Date(date + 'T00:00:00Z');
         due.setUTCDate(due.getUTCDate() + 30);
@@ -134,12 +144,13 @@ function checkAmounts(terms, date) {
     for (const [i, line] of terms.lines.entries()) {
         const input = form.lines?.[i];
         if (input) {
-            check(millionths(input.quantity) === millionths(line.quantity)
-                && (input.unit_price === null ? line.basis === 'catalogue'
-                    : line.basis === 'manual' && line.unit_price === input.unit_price)
-                && input.tax_code === (line.tax?.code ?? null));
+            check(millionths(input.quantity) === millionths(line.quantity) && input.tax_code === (line.tax?.code ?? null));
+            if (purchase) check(input.unit_cost === line.unit_cost);
+            else check(input.unit_price === null ? line.basis === 'catalogue'
+                : line.basis === 'manual' && line.unit_price === input.unit_price);
         } else check(terms.source && line.basis === 'quotation' && millionths(line.quantity) > 0n);
-        const amounts = lineAmounts(line.quantity, line.unit_price, line.tax?.rate ?? '0', line.tax?.calculation === 'inclusive');
+        const price = purchase ? line.unit_cost : line.unit_price;
+        const amounts = lineAmounts(line.quantity, price, line.tax?.rate ?? '0', line.tax?.calculation === 'inclusive');
         check(amounts.total === cents(line.total) && amounts.tax === cents(line.tax_amount));
         subtotal += amounts.subtotal;
         tax += amounts.tax;
@@ -178,7 +189,7 @@ async function checkSelections(before, after) {
     }
     if (before.unit && before.unit_code === after.unit_code) check(before.unit.id === after.unit.id);
     if (!before.lines) return;
-    for (const key of ['customer', 'warehouse']) {
+    for (const key of ['customer', 'vendor', 'warehouse']) {
         if (before[key] && before.form[key] === after.form[key]) check(before[key].id === after[key]?.id);
     }
     for (const [i, line] of after.form.lines.entries()) {
@@ -212,6 +223,10 @@ export async function checkRecordReview(result, config, request, previous, repla
     check(card.expires_at > time || (previous && replay), 'STALE_REVIEW');
     const { terms, action } = card;
     check(action === request.action && ![card.operation_ref, card.review_ref].includes(request.request_key));
+    if (card.purchase_version) {
+        check(!config.recordLocales || config.recordLocales.includes(terms.form.document_locale));
+        if (previous) check(matches(request, references(previous)));
+    }
     if (previous) {
         check(previous.action === action && card.operation_ref === previous.operation_ref
             && card.revision === previous.revision + 1 && card.review_ref !== previous.review_ref
@@ -272,8 +287,8 @@ export async function checkRecordReview(result, config, request, previous, repla
     }
     if (terms.lines) {
         // Reconcile the exact old review, without making it eligible for a new save.
-        const priorDay = previous && replay && terms.issue_date < shopDate;
-        checkAmounts(terms, priorDay ? terms.issue_date : shopDate);
+        const date = terms.purchase_date ?? terms.issue_date;
+        checkAmounts(terms, previous && replay && date < shopDate ? date : shopDate);
     }
     check(await digest({ action, terms }) === card.review_digest);
 }
@@ -318,7 +333,7 @@ export async function verifyResult(result, parent) {
         check(await digest(command) === card.payload_digest);
     }
     if (card.quote_version) return validQuoteField(recordStatus, 'CurrentStatus') ? recordStatus : 'unverified';
-    if (card.action === 'quotation.convert') {
+    if (card.purchase_version || card.action === 'quotation.convert') {
         return ['draft', 'posted', 'cancelled', 'changed'].includes(recordStatus) ? recordStatus : 'unverified';
     }
     const statuses = draftEdit(card.action) || card.action.endsWith('.draft')

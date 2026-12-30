@@ -1,6 +1,6 @@
 import { check } from './protocol.js';
 import { recoveryStore } from './recovery.js';
-import { catalogVersion, directoryVersion, draftVersion, profile, quoteVersion, updateVersion, version } from './record-terms.js';
+import { catalogVersion, directoryVersion, draftVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
 
 // Keep existing records and updates in their original namespace. Only open
 // the selected encrypted entry, even when stepping between profiles.
@@ -11,6 +11,7 @@ export function recordRecovery(config, services) {
         ['catalog', services.catalogStore, [catalogVersion]],
         ['directories', services.directoryStore, [directoryVersion]],
         // A rollout pause must preserve lookup of an uncertain outcome.
+        ['purchases', services.purchaseStore, [purchaseVersion]],
         ['quotes', services.quoteStore, [quoteVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
@@ -28,11 +29,12 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version'];
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
             && versions.some(key => data[key] === 1)
-            && (data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
+            && (data.purchase_version === 1 ? !Object.hasOwn(data, 'target_digest')
+                : data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
     }
     return {
         async count() { return (await counts()).count; },

@@ -4,7 +4,7 @@ import { references } from './sale.js';
 import {
     actionDigest, blankLine, catalogVersion, checkClock, checkDraftSource, checkRecordReview, checkScope,
     directoryAction, directoryVersion, draftEdit, draftVersion, emptyForm, event,
-    endpoint, matches, mutation, profile, quoteAction, quoteCurrent, quoteVersion, recordRequest, targetProof,
+    endpoint, matches, mutation, profile, purchaseVersion, quoteAction, quoteCurrent, quoteVersion, recordRequest, targetProof,
     updateVersion, verifyResult, version,
 } from './record-terms.js';
 
@@ -33,7 +33,7 @@ export function recordControls(config, services, call, active, now, workspace) {
     function staleOn(date) {
         if (review?.quote_version) return !quoteCurrent(review, date);
         const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
-        return document?.lines && document.issue_date !== date;
+        return document?.lines && (document.purchase_date ?? document.issue_date) !== date;
     }
     function expire(ui) {
         clearTimeout(timer);
@@ -255,6 +255,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (config.catalog === true) types.push(catalogVersion);
             if (config.directories === true) types.push(directoryVersion);
             if (config.records === true && config.quotes === true) types.push(quoteVersion);
+            if (config.records === true && config.purchases === true) types.push(purchaseVersion);
             let found = false;
             for (const type of types) {
                 try {
@@ -297,7 +298,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         changeRecordLine(index) {
             const lines = this.recordForm?.lines;
             if (this.busy || this.phase !== 'recordEdit' || !lines) return;
-            if (index === undefined && lines.length < 12) lines.push(blankLine());
+            if (index === undefined && lines.length < 12) lines.push(blankLine(this.recordAction));
             else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) lines.splice(index, 1);
             else return;
             this.clearRecordProblem(this.recordProblem);
@@ -339,7 +340,10 @@ export function recordControls(config, services, call, active, now, workspace) {
                     if (action === 'product.edit' && error.message === 'record_change') throw Error('record_product_change');
                     throw error;
                 }
-                check(config.canChangePrice === true || !(request.form.proposed ?? request.form).lines?.some(line => line.unit_price !== null), 'record_fields');
+                if (action === 'purchase.draft') {
+                    check(config.records === true && config.purchases === true
+                        && (!config.recordLocales || config.recordLocales.includes(request.form.document_locale)), 'record_fields');
+                } else check(config.canChangePrice === true || !(request.form.proposed ?? request.form).lines?.some(line => line.unit_price !== null), 'record_fields');
                 const fingerprint = await digest({ ...request, request_key: null });
                 if (!active(token)) return;
                 const replay = replacement?.fingerprint === fingerprint;

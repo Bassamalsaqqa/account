@@ -11,7 +11,7 @@ const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PR
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
     'record_product_change', 'record_manual_price', 'record_draft_unavailable', 'record_change',
-    'quote_number', 'directory_code', 'directory_change', 'record_fields', 'record_date']);
+    'purchase_reference', 'quote_number', 'directory_code', 'directory_change', 'record_fields', 'record_date']);
 
 function shopClock(locale, timezone) {
     const options = {
