@@ -17,6 +17,13 @@ if(name==='purchase'||name==='purchase-expanded'||name==='purchase-share'){
  })
  console.log('WARNING',JSON.stringify({name,lang,width,height,...warning}))
 }
+if(name==="purchase-expanded"&&width===390&&height===844){
+ console.log('expanded-cart',lang,JSON.stringify(await p.evaluate(()=>{
+   const row=document.querySelector('[data-document-row]'),bar=document.querySelector('[data-mobile-actions]')
+   const bottom=row.getBoundingClientRect().bottom,top=bar.getBoundingClientRect().top
+   return {bottom,top,clearance:top-bottom,items:[...document.querySelectorAll('[data-document-row]')].filter(el=>el.getBoundingClientRect().bottom<=top).length}
+ })))
+}
 if(name==="sale"||name==="purchase"){
  console.log('GEOMETRY',JSON.stringify(await p.evaluate(key=>{
  const areas=['[data-document-row]','.line-unit select','.line-quantity input','.line-price input','.line-total bdi','#settlement-amount,#purchase-settlement-amount','.settlement-balance','[data-mobile-confirm]']
