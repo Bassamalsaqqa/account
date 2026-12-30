@@ -34,6 +34,7 @@ final readonly class RecordWorkflows
         private QuotationStatus $quotations,
         private PurchaseDrafts $purchases,
         private StockTransfers $transfers,
+        private PurchaseEdits $amendments,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -57,6 +58,7 @@ final readonly class RecordWorkflows
             'product.edit' => $this->products,
             'purchase.draft' => $this->purchases,
             'stock.transfer' => $this->transfers,
+            'purchase.edit' => $this->amendments,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
             'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
             default => throw AssistantFault::denied(),
@@ -75,7 +77,7 @@ final readonly class RecordWorkflows
             ->where('channel', $who->channel)->where('operation_ref', $ref)
             ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
-        if ($profile === RecordProfile::Drafts) {
+        if ($profile->editsDraft()) {
             // The source ID is absent from confirmation, cancellation and recovery.
             // Keep collision checks after cancellation has erased the private form.
             $digest = $row->draft_source_ref === null ? $row->draft_source_digest : hash('sha256', $row->draft_source_ref);
@@ -105,6 +107,7 @@ final readonly class RecordWorkflows
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
             RecordProfile::Inventory => $this->transfers->available($who, $permissions),
+            RecordProfile::Amendments => $this->amendments->available($who, $permissions),
         };
 
         return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
@@ -142,11 +145,14 @@ final readonly class RecordWorkflows
 
                 return $profile->version() + ['menu_version' => 1, 'kind' => 'record_menu', 'cards' => $cards];
             }
-            if ($profile === RecordProfile::Drafts && $verb === 'open') {
-                $this->service($who, $input['action'], $permissions);
+            if ($profile->editsDraft() && $verb === 'open') {
+                $editor = $this->service($who, $input['action'], $permissions);
+                if (! $editor instanceof ExistingDrafts && ! $editor instanceof PurchaseEdits) {
+                    throw AssistantFault::denied();
+                }
 
                 return $profile->version() + ['kind' => 'draft_source', 'company_id' => $who->company->public_id]
-                    + $this->edits->open($who, $input['action'], $input['source']);
+                    + $editor->open($who, $input['action'], $input['source']);
             }
             $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref'], $profile, $input) : null;
             if ($verb === 'status' && $row) {
@@ -210,6 +216,11 @@ final readonly class RecordWorkflows
         $after = $newQuote['terms'];
         if ($newQuote['action'] === 'stock.transfer') {
             StockTransfers::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
+        if ($newQuote['action'] === 'purchase.edit') {
+            PurchaseEdits::checkSelections($oldQuote, $newQuote);
 
             return;
         }
@@ -308,12 +319,13 @@ final readonly class RecordWorkflows
         $expires = now('UTC')->addMinutes(5);
         $identity = ['operation_ref' => $row->operation_ref ?? (string) Str::uuid(), 'review_ref' => (string) Str::uuid(),
             'revision' => ($row->revision ?? 0) + 1, 'state' => 'awaiting_confirmation', 'review_digest' => Json::computeDigest($terms)];
-        $card = RecordProfile::forAction($quote['action'])->version() + $who->labels() + $terms + $identity + ['kind' => 'record_review', 'action_ref' => SaleCandidates::token(),
+        $profile = RecordProfile::forAction($quote['action']);
+        $card = $profile->version() + $who->labels() + $terms + $identity + ['kind' => 'record_review', 'action_ref' => SaleCandidates::token(),
             'expires_at' => $expires->toIso8601ZuluString()];
         $values = $identity + ['binding' => $who->binding, 'action_family' => $quote['action'], 'authority' => $authority,
             'updated_at' => now(), 'expires_at' => $expires, 'sealed_review' => Crypt::encryptString(json_encode(
                 compact('form', 'quote', 'card', 'retired'), JSON_THROW_ON_ERROR))];
-        if (isset($card['draft_version'])) {
+        if ($profile->editsDraft()) {
             $values['draft_source_digest'] = hash('sha256', $card['terms']['source']['operation_ref']);
         }
         if ($row) {
@@ -358,8 +370,9 @@ final readonly class RecordWorkflows
         $saved = json_decode(Crypt::decryptString($row->sealed_review), true, flags: JSON_THROW_ON_ERROR);
         $card = $saved['card'];
         $this->operations->checkParent($row, $card, $expiredAllowed);
-        if (RecordProfile::of($card) !== RecordProfile::forAction($row->action_family)
-            || (isset($card['draft_version']) && $row->draft_source_digest !== hash('sha256', $card['terms']['source']['operation_ref']))
+        $profile = RecordProfile::forAction($row->action_family);
+        if (RecordProfile::of($card) !== $profile
+            || ($profile->editsDraft() && $row->draft_source_digest !== hash('sha256', $card['terms']['source']['operation_ref']))
             || $card['operation_ref'] !== $row->operation_ref || $card['action'] !== $row->action_family
             || $card['review_digest'] !== $row->review_digest || $card['terms'] !== $saved['quote']['terms']
             || $card['action'] !== $saved['quote']['action'] || $card['kind'] !== 'record_review'

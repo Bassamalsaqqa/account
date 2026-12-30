@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\Route;
 
 $profiles = array_map(static fn (string $verb): string => 'profiles/'.$verb, ProfileCommands::ACTIONS);
 $workflows = array_map(static fn (string $verb): string => 'workflows/'.$verb, CashWorkflows::VERBS);
-$records = ['drafts/open'];
+$records = [];
 foreach (RecordProfile::cases() as $profile) {
+    if ($profile->editsDraft()) {
+        $records[] = $profile->value.'/open';
+    }
     foreach (RecordWorkflows::VERBS as $verb) {
         $records[] = $profile->value.'/'.$verb;
     }

@@ -90,7 +90,7 @@ final class AssistantWire
 
                 return $message;
             }
-            if ($profile === RecordProfile::Drafts && $action === 'open') {
+            if ($profile->editsDraft() && $action === 'open') {
                 self::fields($message, ['protocol_version', $recordVersion, 'action', 'source']);
                 self::check(in_array($message['action'], $profile->actions(), true));
 
@@ -104,7 +104,7 @@ final class AssistantWire
                 self::check(! property_exists($object->form, 'lines') || is_array($object->form->lines));
                 try {
                     match ($message['action']) {
-                        'sale.edit', 'quotation.edit' => self::checkDraftForm($object->form, $message),
+                        'sale.edit', 'quotation.edit', 'purchase.edit' => self::checkDraftForm($object->form, $message),
                         'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => InventoryDirectories::normalize($message['action'], $message['form']),
                         'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => QuotationStatus::normalize($message['form']),
                         'purchase.draft' => PurchaseDraftForm::normalize($message['form']),
@@ -191,6 +191,11 @@ final class AssistantWire
         self::check(count($message['form']) === 2 && self::uuid($form->source ?? null)
             && ($form->proposed ?? null) instanceof stdClass && is_array($form->proposed->lines ?? null));
         self::check(! in_array($form->source, [$message['request_key'] ?? null, $message['operation_ref'] ?? null, $message['review_ref'] ?? null], true));
+        if ($message['action'] === 'purchase.edit') {
+            PurchaseDraftForm::normalize($message['form']['proposed']);
+
+            return;
+        }
         SalesDraftForm::normalize($message['form']['proposed'], $message['action'] === 'sale.edit');
     }
 
@@ -202,7 +207,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

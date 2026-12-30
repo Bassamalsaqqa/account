@@ -55,7 +55,7 @@ final class RecordReceipt
             || ($card['company_id'] ?? null) !== $who->company->public_id || ($card['action'] ?? null) !== $row->action_family
             || ($card['state'] ?? null) !== 'saved' || ($card['kind'] ?? null) !== 'record_result'
             || ! is_array($card['record'] ?? null)
-            || ($profile === RecordProfile::Drafts && (! $row->draft_source_ref || $row->draft_source_ref !== ($saved['terms']['source']['operation_ref'] ?? null)))
+            || ($profile->editsDraft() && (! $row->draft_source_ref || $row->draft_source_ref !== ($saved['terms']['source']['operation_ref'] ?? null)))
             || Json::computeDigest(['action' => $card['action'], 'terms' => $saved['terms']]) !== $row->review_digest) {
             throw AssistantFault::unavailable();
         }

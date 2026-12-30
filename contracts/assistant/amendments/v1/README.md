@@ -29,7 +29,7 @@ On `revise`, supply the exact `operation_ref`, `review_ref` and `revision` of th
 The server returns `terms: {source, before, after}` where `source` matches `open` and both `before` and `after` use exact [purchases v1](../../purchases/v1/README.md) `PurchaseTerms`:
 
 - Keep the same purchase ID, vendor identity, `ILS` currency, `purchase_date` (current shop day) and `document_locale`.
-- Changing `vendor_invoice_number` is permitted if uniquely valid (excluding only the bound purchase itself, and excluding voided duplicates as in ordinary purchasing). Changing `due_date`, `warehouse` via explicit selection, and the full `lines` list is permitted.
+- Changing `vendor_invoice_number` is permitted if uniquely valid (excluding only the bound purchase itself, and excluding voided duplicates as in ordinary purchasing). Changing `due_date`, `warehouse` via explicit selection, and the full `lines` list is permitted. Clearing the warehouse selector is allowed only when the shop default resolves to the same warehouse. Changing only a selector spelling or trailing quantity zeros is not a substantive edit.
 - Reject no-op edits (`before == after`), stale sources or dependencies, ambiguous vendors or products, remapped selectors across edits, changed snapshots or unit conversions, posted or deleted drafts, drafts populated with landed costs or goods receipts, and lost grants.
 - Catalog comparison preserves the same product and unit conversion despite aliases and line reordering.
 

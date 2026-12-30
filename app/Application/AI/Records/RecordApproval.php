@@ -129,7 +129,7 @@ final class RecordApproval
                 $receipt['line_evidence'] = $evidence;
             }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-            $link = $service instanceof ExistingDrafts ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];
+            $link = $profile->editsDraft() ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];
             $changed = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('state', 'awaiting_confirmation')->where('review_ref', $row->review_ref)->whereNull('request_key')
                 ->update($proof + $link + ['state' => 'committed', 'sealed_review' => null, 'updated_at' => now(), 'sealed_receipt' => $sealed]);

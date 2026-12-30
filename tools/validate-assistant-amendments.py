@@ -1,6 +1,7 @@
 """Validate the optional purchase-draft amendments profile and its synthetic evidence."""
 from copy import deepcopy
 from datetime import datetime
+from decimal import Decimal
 from hashlib import sha256
 import importlib.util
 from pathlib import Path
@@ -28,7 +29,7 @@ REUSED_DEFS = (
     "ReviewLine",
     "PurchaseTerms",
 )
-EXPECTED_MANIFEST = "425e24de86fb2051ad6f2a39b8092324ab0460943f68b84ef9a4ddcfd5b11506"
+EXPECTED_MANIFEST = "cac1c9481e4265e2aff813a385ab3f8518acef42c020e8b76e1ac9fb03b44eec"
 MANIFEST_FILES = ["README.md", "amendments.json", "examples.json"]
 ACTION = "purchase.edit"
 VERBS = {"capabilities", "open", "prepare", "revise", "confirm", "status", "cancel"}
@@ -80,7 +81,7 @@ def check_selections(before, after, old_conversions=None, new_conversions=None,
     require(before["vendor"]["id"] == after["vendor"]["id"], "Vendor changed")
     if old_private is not None or new_private is not None:
         require(old_private == new_private, "Non-proposed snapshot changed")
-    if before["form"]["warehouse"] == after["form"]["warehouse"]:
+    if after["form"]["warehouse"] is None or before["form"]["warehouse"] == after["form"]["warehouse"]:
         require(before["warehouse"]["id"] == after["warehouse"]["id"], "Warehouse selector remapped")
 
     def index_lines(terms):
@@ -123,6 +124,15 @@ def check_selections(before, after, old_conversions=None, new_conversions=None,
             )
 
 
+def intent(terms):
+    form = terms["form"]
+    lines = [
+        (line["product"]["id"], line["unit"]["id"], Decimal(line["quantity"]), line["unit_cost"], spec["tax_code"])
+        for spec, line in zip(form["lines"], terms["lines"], strict=True)
+    ]
+    return terms["warehouse"]["id"], form["vendor_invoice_number"], form["due_date"], lines
+
+
 def check_edit(terms, old_conversions=None, new_conversions=None,
                old_private=None, new_private=None):
     before, after = terms["before"], terms["after"]
@@ -136,7 +146,7 @@ def check_edit(terms, old_conversions=None, new_conversions=None,
         before["form"]["document_locale"] == after["form"]["document_locale"],
         "Document locale changed",
     )
-    require(before != after, "No real changes")
+    require(intent(before) != intent(after), "No real changes")
     check_selections(before, after, old_conversions, new_conversions, old_private, new_private)
 
 
@@ -402,6 +412,8 @@ def main():
         for key in ("operation_ref", "actor", "company", "action"):
             require(first[key] == review[key], "Identity drift")
 
+        check_selections(first["terms"]["after"], review["terms"]["after"])
+
         # Source operation_ref must never collide with any new UUID across the whole journey.
         new_ids = {
             first["operation_ref"], first["review_ref"], review["review_ref"],
@@ -522,6 +534,14 @@ def main():
         ("no-op edit", lambda t: t.__setitem__("after", deepcopy(t["before"]))),
         ("non-null source number", lambda t: t["source"].__setitem__("number", "PO-1")),
         ("arithmetic drift", lambda t: t["after"].__setitem__("total", "999.99")),
+        ("implicit warehouse change", lambda t: (
+            t["after"]["form"].__setitem__("warehouse", None),
+            t["after"]["warehouse"].__setitem__("id", "01JSZX6QRP3T8X14AA99999998"),
+        )),
+        ("selector-only edit", lambda t: (
+            t.__setitem__("after", deepcopy(t["before"])),
+            t["after"]["form"].__setitem__("vendor", "Another exact alias"),
+        )),
         ("remapped warehouse", lambda t: (
             t["after"]["form"].__setitem__("warehouse", t["before"]["form"]["warehouse"]),
             t["after"]["warehouse"].__setitem__("id", "01JSZX6QRP3T8X14AA99999998"),
