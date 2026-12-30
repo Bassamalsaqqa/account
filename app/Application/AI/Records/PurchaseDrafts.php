@@ -149,6 +149,7 @@ final class PurchaseDrafts implements DocumentRecord
         } catch (InvalidQuantityException|InvalidUnitConversionException|InvalidMoneyException|MathException|ValidationException|ModelNotFoundException) {
             throw new InvalidArgumentException;
         }
+
         return ['action' => $action, 'terms' => $terms, 'private' => ['data' => $data, 'selections' => $selections,
             'dependencies' => $dependencies,
             'evidence' => PurchaseDraftMatch::evidence($terms, $header, array_column($draft->lines, 'attributes'))]];

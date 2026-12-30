@@ -123,6 +123,7 @@ final class AssistantWireTest extends TestCase
                 foreach (['active', 'send', 'warehouse_id', 'payment', 'status'] as $forbidden) {
                     $this->reject($profile.'/prepare', json_encode(['form' => [$forbidden => true] + $request['form']] + $request, JSON_THROW_ON_ERROR));
                 }
+
                 continue;
             }
             if ($profile === 'catalog') {

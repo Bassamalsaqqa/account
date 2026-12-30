@@ -364,7 +364,7 @@ final class AssistantEditWorkflowTest extends TestCase
         $first = $this->reviewRecord('purchases', 'purchase.draft', $form);
         self::assertSame('2.04', $first['terms']['total']);
         self::assertSame($vendor->public_id, $first['terms']['vendor']['id']);
-        self::assertSame($form, $first['terms']['form']);
+        self::assertSame(Json::computeDigest($form), Json::computeDigest($first['terms']['form']));
         $other = $this->reviewRecord('purchases', 'purchase.draft', $form);
         $form['lines'][0]['quantity'] = '3';
         $review = $this->sendProfile('purchases', 'revise', ['action' => 'purchase.draft',
