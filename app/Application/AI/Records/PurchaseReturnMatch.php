@@ -61,9 +61,9 @@ final class PurchaseReturnMatch
             ->whereKey($line->product_unit_id)->lockForUpdate()->first();
         if ($line->company_id !== $company || $line->purchase_id !== $purchase->id
             || ! $mapping || $mapping->unit_id !== $receipt->unit_id || $receipt->product_id !== $line->product_id
-            || $receipt->warehouse_id !== $purchase->warehouse_id || $receipt->source_quantity !== $line->quantity
-            || $receipt->quantity_delta_base !== $line->quantity_base
-            || ! BigDecimal::of($receipt->conversion_to_base)->isEqualTo($line->unit_conversion_ratio)
+            || $receipt->warehouse_id !== $purchase->warehouse_id || $receipt->getRawOriginal('source_quantity') !== $line->quantity
+            || $receipt->getRawOriginal('quantity_delta_base') !== $line->quantity_base
+            || ! BigDecimal::of($receipt->getRawOriginal('conversion_to_base'))->isEqualTo($line->unit_conversion_ratio)
             || ! BigDecimal::of($line->quantity)->multipliedBy($line->unit_conversion_ratio)->isEqualTo($line->quantity_base)
             || $receipt->source_type !== 'purchase' || $receipt->source_id !== $purchase->id || $receipt->source_line_id !== $line->id
             || $receipt->movement_type !== StockMovement::TYPE_PURCHASE || $receipt->reversal_of_id !== null) {
@@ -110,9 +110,9 @@ final class PurchaseReturnMatch
             throw new InvalidArgumentException;
         }
         $inbound = $row->movement_type === StockMovement::TYPE_PURCHASE;
-        $part = new StockMovementLineCommand($row->product_id, $row->warehouse_id, Quantity::of($row->source_quantity),
-            $row->unit_id, $inbound ? $row->unit_cost_base : null, originalMovementId: $row->reversal_of_id,
-            valueDeltaBase: $inbound ? $row->value_delta_base : null);
+        $part = new StockMovementLineCommand($row->product_id, $row->warehouse_id, Quantity::of($row->getRawOriginal('source_quantity')),
+            $row->unit_id, $inbound ? $row->getRawOriginal('unit_cost_base') : null, originalMovementId: $row->reversal_of_id,
+            valueDeltaBase: $inbound ? $row->getRawOriginal('value_delta_base') : null);
         $command = new StockMovementCommand($company, $row->movement_type, $row->getRawOriginal('movement_date'),
             [$part], $row->source_type, $row->source_id, $key, $actor, $row->source_line_id, $row->reason);
         if ($operation->request_hash !== app(InventoryMovementService::class)->computeMovementRequestHash($command)) {
@@ -165,7 +165,10 @@ final class PurchaseReturnMatch
         foreach (['vendor' => [Vendor::class, $return->vendor_id], 'warehouse' => [Warehouse::class, $return->warehouse_id],
             'product' => [Product::class, $source->product_id]] as $name => [$model, $target]) {
             self::requireId($terms[$name]['id'] ?? null);
-            self::exact($model::withTrashed()->where('company_id', $company)->whereKey($target), 'public_id', $terms[$name]['id']);
+            $publicId = $model::withTrashed()->where('company_id', $company)->whereKey($target)->lockForUpdate()->value('public_id');
+            if ($publicId !== $terms[$name]['id']) {
+                throw AssistantFault::unavailable();
+            }
         }
         foreach (['product_id', 'product_unit_id', 'item_description', 'unit_cost', 'purchase_tax_account_id', 'tax_rate_snapshot',
             'tax_inclusive', 'unit_conversion_ratio', 'unit_name_ar', 'unit_name_en', 'product_sku', 'product_name_ar', 'product_name_en'] as $field) {
@@ -193,15 +196,19 @@ final class PurchaseReturnMatch
             throw AssistantFault::unavailable();
         }
         $issue = self::movement($company, $key.'stock', $line->stock_movement_id, $return->posted_by);
-        if ($issue->reversal_of_id !== $source->stock_movement_id || $issue->source_quantity !== $line->quantity_base
-            || ! BigDecimal::of($issue->conversion_to_base)->isEqualTo(1)
-            || ! BigDecimal::of($issue->quantity_delta_base)->negated()->isEqualTo($line->quantity_base)
-            || ! BigDecimal::of($issue->value_delta_base)->negated()->isEqualTo($line->inventory_value_removed_base)) {
+        if ($issue->movement_type !== StockMovement::TYPE_PURCHASE_RETURN || $issue->source_type !== 'purchase_return'
+            || $issue->source_id !== $return->id || $issue->source_line_id !== $line->id
+            || $issue->warehouse_id !== $return->warehouse_id || $issue->product_id !== $source->product_id
+            || $issue->getRawOriginal('movement_date') !== $return->getRawOriginal('return_date')
+            || $issue->reversal_of_id !== $source->stock_movement_id || $issue->getRawOriginal('source_quantity') !== $line->quantity_base
+            || ! BigDecimal::of($issue->getRawOriginal('conversion_to_base'))->isEqualTo(1)
+            || ! BigDecimal::of($issue->getRawOriginal('quantity_delta_base'))->negated()->isEqualTo($line->quantity_base)
+            || ! BigDecimal::of($issue->getRawOriginal('value_delta_base'))->negated()->isEqualTo($line->inventory_value_removed_base)) {
             throw AssistantFault::unavailable();
         }
         $rows = StockMovement::where('company_id', $company)->where(fn ($query) => $query
             ->where('reversal_of_id', $issue->id)->orWhere(fn ($origin) => $origin
-                ->where('source_type', 'purchase_return_void')->where('source_id', $return->id)))
+            ->where('source_type', 'purchase_return_void')->where('source_id', $return->id)))
             ->limit(2)->lockForUpdate()->get();
         if (! $return->isVoid()) {
             if ($rows->isNotEmpty() || StockEvidence::exists($company, $key.'void_stock')) {
@@ -215,9 +222,9 @@ final class PurchaseReturnMatch
             || $void->source_type !== 'purchase_return_void' || $void->source_id !== $return->id || $void->source_line_id !== $line->id
             || $void->movement_type !== StockMovement::TYPE_PURCHASE || $void->product_id !== $issue->product_id
             || $void->warehouse_id !== $issue->warehouse_id || $void->unit_id !== $issue->unit_id
-            || $void->unit_cost_base !== $issue->unit_cost_base || $void->source_quantity !== $issue->source_quantity || $void->conversion_to_base !== $issue->conversion_to_base
+            || $void->getRawOriginal('unit_cost_base') !== $issue->getRawOriginal('unit_cost_base') || $void->getRawOriginal('source_quantity') !== $issue->getRawOriginal('source_quantity') || $void->getRawOriginal('conversion_to_base') !== $issue->getRawOriginal('conversion_to_base')
             || $void->getRawOriginal('movement_date') !== $return->getRawOriginal('void_business_date')
-            || $void->quantity_delta_base !== $line->quantity_base || $void->value_delta_base !== $line->inventory_value_removed_base
+            || $void->getRawOriginal('quantity_delta_base') !== $line->quantity_base || $void->getRawOriginal('value_delta_base') !== $line->inventory_value_removed_base
             || StockMovement::where('company_id', $company)->where('reversal_of_id', $void->id)->lockForUpdate()->first()) {
             throw AssistantFault::unavailable();
         }
