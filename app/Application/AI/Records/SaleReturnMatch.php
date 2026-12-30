@@ -43,13 +43,13 @@ final class SaleReturnMatch
         $allocation = $allocations->first();
         if (! $batch || $batch->source_type !== 'sales_invoice' || $batch->source_id !== $invoice->id
             || ! (($invoice->isPosted() && $batch->isPosted() && $batch->reversed_by_batch_id === null)
-                || ($invoice->isVoid() && $batch->isReversed() && $batch->reversed_by_batch_id !== null)))
+                || ($invoice->isVoid() && $batch->isReversed() && $batch->reversed_by_batch_id !== null))
             || $batch->idempotency_key !== "sales_invoice_{$invoice->id}_posting" || $batch->posted_by !== $invoice->posted_by
             || $batch->reversal_of_id !== null || $invoice->posted_at === null || $batch->posted_at === null
             || $batch->getRawOriginal('posting_date') !== $invoice->getRawOriginal('issue_date')
             || ! $allocation || $allocations->count() !== 1 || $allocation->sales_invoice_id !== $invoice->id
-            || $allocation->inventory_lot_id !== null || $allocation->quantity_allocated_base !== $line->quantity_base
-            || $allocation->total_cost_base !== $line->cogs_total_base || ! $sold || $sold->id !== $allocation->stock_movement_id
+            || $allocation->inventory_lot_id !== null || $allocation->getRawOriginal('quantity_allocated_base') !== $line->quantity_base
+            || $allocation->getRawOriginal('total_cost_base') !== $line->cogs_total_base || ! $sold || $sold->id !== $allocation->stock_movement_id
             || $sold->source_type !== 'sales_invoice' || $sold->source_id !== $invoice->id || $sold->movement_type !== StockMovement::TYPE_SALE
             || $sold->warehouse_id !== $invoice->warehouse_id || $sold->product_id !== $line->product_id || $sold->lot_id !== null
             || $sold->created_by !== $invoice->posted_by || $sold->reversal_of_id !== null
@@ -101,7 +101,10 @@ final class SaleReturnMatch
         foreach (['customer' => [Customer::class, $return->customer_id], 'warehouse' => [Warehouse::class, $return->warehouse_id],
             'product' => [Product::class, $source->product_id]] as $name => [$model, $target]) {
             self::requireId($terms[$name]['id'] ?? null);
-            self::exact($model::withTrashed()->where('company_id', $company)->whereKey($target), 'public_id', $terms[$name]['id']);
+            $publicId = $model::withTrashed()->where('company_id', $company)->whereKey($target)->lockForUpdate()->value('public_id');
+            if ($publicId !== $terms[$name]['id']) {
+                throw AssistantFault::unavailable();
+            }
         }
         foreach (['product_id', 'product_unit_id', 'item_description', 'unit_price', 'tax_rate_id', 'tax_rate_snapshot',
             'tax_inclusive', 'unit_conversion_ratio', 'unit_name_ar', 'unit_name_en', 'product_sku', 'product_name_ar', 'product_name_en'] as $field) {
@@ -129,7 +132,7 @@ final class SaleReturnMatch
         $allocation = $allocations->first();
         if (! $allocation || $allocations->count() !== 1 || $allocation->sales_return_line_id !== $line->id
             || $allocation->stock_movement_id !== $line->stock_movement_id || $allocation->inventory_lot_id !== null
-            || $allocation->quantity_allocated_base !== $line->quantity_base || $allocation->total_cost_base !== $line->cogs_total_base) {
+            || $allocation->getRawOriginal('quantity_allocated_base') !== $line->quantity_base || $allocation->getRawOriginal('total_cost_base') !== $line->cogs_total_base) {
             throw AssistantFault::unavailable();
         }
         foreach (['sales_return', 'sales_return_void'] as $type) {
