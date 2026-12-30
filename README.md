@@ -1,6 +1,6 @@
 # Small Trader · Merchant assistant
 
-[Web review #153](https://github.com/Bassamalsaqqa/account/pull/153) · [Tested revision 435099d1](https://github.com/Bassamalsaqqa/account/commit/435099d172fe83b1951be45fa8f368c80722fae0) · [Runner and synthetic fixture](https://github.com/Bassamalsaqqa/account/tree/baa241a010db218490ac2140e24bb1d6319a10ee) · [Hosted run](https://github.com/Bassamalsaqqa/account/actions/runs/52716899259)
+[Web review #153](https://github.com/Bassamalsaqqa/account/pull/153) · [Tested revision f90866cd](https://github.com/Bassamalsaqqa/account/commit/f90866cdecf5e0964edcaf80f0699d839f9a2079) · [Runner and synthetic fixture](https://github.com/Bassamalsaqqa/account/tree/23b889c8b2feffaa5d6b0e4e0cd2c000d740b4ba) · [Hosted run](https://github.com/Bassamalsaqqa/account/actions/runs/52722645206)
 
 The browser completed **146 checks across six sessions**. All sessions used the built Laravel application, an isolated MariaDB database, a synthetic shop and a temporary HTTPS endpoint on loopback. Four sessions saved a corrected customer record and found the revised code on the actual customer page after reload. The two 320 px sessions cancelled instead. Each session tested the dashboard dialog, Escape, required fields, editing and renewed review. No live records, paid calls or messages were used.
 
