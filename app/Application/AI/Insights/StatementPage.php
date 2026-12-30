@@ -18,17 +18,15 @@ final class StatementPage
 
     /**
      * @param  array<string,mixed>  $input
-     * @return array<string,mixed>
+     * @return array{total:int,timezone:string,as_of:string}
      */
-    public static function project(ReportResult $report, array $input, string $side, int $id, string $timezone): array
+    public static function header(ReportResult $report, array $input, string $side, int $id, string $timezone): array
     {
         $period = $report->filters['period'] ?? [];
         $page = $report->pagination;
         $total = $page['total'] ?? null;
-        $currency = $input['currency'];
         $offset = ($input['page'] - 1) * self::SIZE;
         if ($report->reportType !== $input['metric'] || ($report->meta[$side] ?? null) !== $id
-            || ($report->currency['filter_currency_code'] ?? null) !== $currency
             || ($period['start_date'] ?? null) !== $input['from'] || ($period['end_date'] ?? null) !== $input['to']
             || ($period['timezone'] ?? null) !== $timezone || $timezone === '' || strlen($timezone) > 64
             || ($page['current_page'] ?? null) !== $input['page'] || ($page['per_page'] ?? null) !== self::SIZE
@@ -38,8 +36,23 @@ final class StatementPage
             throw new InvalidArgumentException;
         }
 
-        $header = ['total' => $total, 'timezone' => $timezone,
+        return ['total' => $total, 'timezone' => $timezone,
             'as_of' => CarbonImmutable::parse($report->generatedAt)->utc()->toIso8601ZuluString()];
+    }
+
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array<string,mixed>
+     */
+    public static function project(ReportResult $report, array $input, string $side, int $id, string $timezone): array
+    {
+        $header = self::header($report, $input, $side, $id, $timezone);
+        $total = $header['total'];
+        $offset = ($input['page'] - 1) * self::SIZE;
+        $currency = $input['currency'];
+        if (($report->currency['filter_currency_code'] ?? null) !== $currency) {
+            throw new InvalidArgumentException;
+        }
         if ($report->totals === [] && $total === 0) {
             return $header + ['summary' => null, 'rows' => []];
         }
@@ -95,7 +108,7 @@ final class StatementPage
         return $header + ['summary' => $summary, 'rows' => $rows];
     }
 
-    private static function amount(mixed $value, bool $signed = false): string
+    public static function amount(mixed $value, bool $signed = false): string
     {
         if (! is_string($value) || ! preg_match('/\A-?(?:0|[1-9][0-9]{0,13})(?:\.[0-9]+)?\z/', $value)) {
             throw new InvalidArgumentException;
