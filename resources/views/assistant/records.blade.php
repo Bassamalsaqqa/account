@@ -1,7 +1,7 @@
 @php($r = __('assistant_workspace.records'))
 <template x-if="inRecords && busy !== 'capabilities'">
     <section class="aw-history aw-records" :aria-busy="!!busy">
-        <h2 x-ref="recordTitle" tabindex="-1" x-text="labels.records[recordAction || recordCard?.action] || labels.state[phase]"></h2>
+        <h2 x-ref="recordTitle" tabindex="-1" x-text="labels.records[recordAction || recordCard?.action] || (isInventory() && labels.inventory[phase]) || labels.state[phase]"></h2>
         <template x-if="phase === 'recordEdit'">
             @include('assistant.record-form')
         </template>
@@ -9,7 +9,38 @@
             <div class="aw-record-details">
                 <p><bdi x-text="review.company.label"></bdi> · <bdi x-text="review.actor.label"></bdi></p>
                 <p>{{ __('assistant_workspace.expires') }} <time :datetime="review.expires_at"><bdi x-text="shopTime(review.expires_at)"></bdi></time></p>
-                <template x-if="review.terms.party || review.terms.product">
+                <template x-if="review.inventory_version">
+                    <div>
+                        <div class="aw-between">{{ $r['movement_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.movement_date"></bdi></div>
+                        @foreach (['product', 'unit', 'source', 'destination'] as $key)
+                            <div class="aw-between">
+                                <span>{{ $r[match ($key) { 'product' => 'sku', 'unit' => 'unit_code', default => $key }] }}
+                                    <bdi x-text="review.terms.form.{{ $key === 'unit' ? 'unit_code' : $key }}"></bdi>
+                                </span>
+                                <strong><bdi x-text="review.terms.{{ $key }}.label"></bdi></strong>
+                            </div>
+                            @if (in_array($key, ['source', 'destination'], true))
+                                <div class="aw-between">{{ $r[$key.'_after'] }}
+                                    <span><bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.{{ $key }}_after)"></bdi>
+                                        <bdi x-text="review.terms.base_unit.label"></bdi></span>
+                                </div>
+                            @endif
+                        @endforeach
+                        @foreach (['quantity', 'conversion_to_base', 'quantity_base'] as $key)
+                            <div class="aw-between">{{ $r[$key] }}
+                                <span><bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.{{ $key === 'quantity' ? 'form.quantity' : $key }})"></bdi>
+                                    <bdi x-text="review.terms.{{ $key === 'quantity' ? 'unit' : 'base_unit' }}.label"></bdi></span>
+                            </div>
+                        @endforeach
+                        <div class="aw-between">{{ $r['lot_number'] }} <bdi x-text="review.terms.lot?.number ?? labels.recordValues.none"></bdi></div>
+                        <div class="aw-between" x-show="review.terms.lot">{{ $r['lot_expiry'] }}
+                            <bdi dir="ltr" class="tabular-nums" x-text="review.terms.lot?.expiry_date"></bdi>
+                        </div>
+                        <div class="aw-between">{{ $r['reason'] }} <bdi x-text="review.terms.form.reason"></bdi></div>
+                        <p>{{ $r['transfer_effect'] }}</p>
+                    </div>
+                </template>
+                <template x-if="review.terms.party || review.catalog_version">
                     <div>
                         <div class="aw-between">{{ $r['resolved'] }} <strong><bdi x-text="(review.terms.party ?? review.terms.product).label"></bdi></strong></div>
                         <p x-show="review.terms.party">{{ $r['contact_effect'] }}</p>
@@ -44,7 +75,7 @@
                         @endforeach
                     </div>
                 </template>
-                <template x-if="!review.terms.lines && !review.quote_version">
+                <template x-if="!review.inventory_version && !review.terms.lines && !review.quote_version">
                     <div>
                         @foreach (['name_ar', 'name_en', 'code', 'phone', 'sku', 'barcode', 'unit_code', 'sale_price', 'currency'] as $key)
                             <template x-if="review.terms.{{ $key }} != null">
@@ -179,10 +210,11 @@
                 </template>
                 <p x-show="review.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="review.purchase_version">{{ $r['purchase_effect'] }}</p>
-                <p x-show="!review.quote_version && !review.purchase_version">{{ $r['effect'] }}</p>
+                <p x-show="!review.inventory_version && !review.quote_version && !review.purchase_version">{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref)">
-                        <span x-show="!review.terms.lines && !review.quote_version && !review.draft_version && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
+                        <span x-show="!review.inventory_version && !review.terms.lines && !review.quote_version && !review.draft_version && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
+                        <span x-show="review.inventory_version">{{ $r['transfer'] }}</span>
                         <span x-show="review.quote_version">{{ $r['quote_save'] }}</span>
                         <span x-show="review.terms.lines && !review.terms.source">{{ $r['save_draft'] }}</span>
                         <span x-show="review.draft_version || review.catalog_version || (review.directory_version && review.terms.before)">{{ $r['save_changes'] }}</span>
@@ -194,11 +226,21 @@
         </template>
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
-                <div class="aw-between">{{ $r['saved_at'] }} <time :datetime="recordCard.saved_at"><bdi x-text="shopTime(recordCard.saved_at)"></bdi></time></div>
+                <template x-if="recordCard.inventory_version">
+                    <div>
+                        @foreach (['id' => 'outgoing', 'incoming_id' => 'incoming'] as $key => $label)
+                            <div class="aw-between">{{ $r[$label] }} <bdi dir="ltr" class="break-all tabular-nums" x-text="recordCard.record.{{ $key }}"></bdi></div>
+                        @endforeach
+                    </div>
+                </template>
+                <div class="aw-between">
+                    <span x-show="recordCard.inventory_version">{{ $r['transferred_at'] }}</span>
+                    <span x-show="!recordCard.inventory_version">{{ $r['saved_at'] }}</span>
+                    <time :datetime="recordCard.saved_at"><bdi x-text="shopTime(recordCard.saved_at)"></bdi></time></div>
                 <div class="aw-between" x-show="recordCard.record.number">{{ $r['number'] }} <bdi dir="ltr" x-text="recordCard.record.number"></bdi></div>
                 <p x-show="recordCard.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="recordCard.purchase_version">{{ $r['purchase_effect'] }}</p>
-                <p x-show="!recordCard.quote_version && !recordCard.purchase_version">{{ $r['effect'] }}</p>
+                <p x-show="!recordCard.inventory_version && !recordCard.quote_version && !recordCard.purchase_version">{{ $r['effect'] }}</p>
                 <div class="aw-between">{{ $r['status'] }} <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
                 <x-primary-button type="button" x-show="reopenAction()" @click="openDraft()" x-bind:disabled="!!busy">
                     <span x-text="labels.records[reopenAction()]"></span>
@@ -208,7 +250,10 @@
             </div>
         </template>
         <div class="aw-actions">
-            <x-primary-button type="button" x-show="phase === 'recordPending'" @click="checkRecord()" x-bind:disabled="!!busy">{{ $r['check'] }}</x-primary-button>
+            <x-primary-button type="button" x-show="phase === 'recordPending'" @click="checkRecord()" x-bind:disabled="!!busy">
+                <span x-show="isInventory()">{{ $r['check_transfer'] }}</span>
+                <span x-show="!isInventory()">{{ $r['check'] }}</span>
+            </x-primary-button>
             <x-primary-button type="button" x-show="phase === 'recordInterrupted'" @click="retryRecord()" x-bind:disabled="!!busy">{{ $r['retry'] }}</x-primary-button>
             <x-secondary-button type="button" x-show="phase === 'recordInterrupted'" @click="leaveRecordEdit()" x-bind:disabled="!!busy">{{ $r['leave_edit'] }}</x-secondary-button>
             <x-secondary-button x-show="phase === 'recordStale'" @click="editRecord()" x-bind:disabled="!!busy">

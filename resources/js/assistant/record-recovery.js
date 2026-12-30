@@ -1,4 +1,5 @@
-import { check } from './protocol.js';
+import { inventoryVersion } from './record-inventory.js';
+import { check, valid } from './protocol.js';
 import { recoveryStore } from './recovery.js';
 import { catalogVersion, directoryVersion, draftVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
 
@@ -13,6 +14,7 @@ export function recordRecovery(config, services) {
         // A rollout pause must preserve lookup of an uncertain outcome.
         ['purchases', services.purchaseStore, [purchaseVersion]],
         ['quotes', services.quoteStore, [quoteVersion]],
+        ['inventory', services.inventoryStore, [inventoryVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
             ? recoveryStore(config.key, localStorage, 'assistant.web.' + name + '.v1') : null),
@@ -29,12 +31,21 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version'];
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
             && versions.some(key => data[key] === 1)
-            && (data.purchase_version === 1 ? !Object.hasOwn(data, 'target_digest')
+            && (data.purchase_version === 1 || data.inventory_version === 1 ? !Object.hasOwn(data, 'target_digest')
                 : data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
+        if (data.inventory_version === 1) {
+            const ids = [data.request_key, data.client_event_id, data.operation_ref, data.review_ref];
+            check(data.protocol_version === 1 && Object.keys(data).length === 13
+                && ids.every(id => valid(id, 'RequestId')) && new Set(ids).size === ids.length
+                && Number.isInteger(data.revision) && data.revision > 0 && data.revision <= 2147483647
+                && [data.payload_digest, data.action_digest, data.review_digest].every(hash => valid(hash, 'Digest'))
+                && valid(data.dispatched, 'Instant') && valid(data.expires_at, 'Instant') && data.dispatched < data.expires_at,
+            'DENIED_WITHOUT_DATA');
+        }
     }
     return {
         async count() { return (await counts()).count; },

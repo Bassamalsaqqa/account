@@ -1,6 +1,7 @@
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
 import drafts from '../../../contracts/assistant/drafts/v1/drafts.json' with { type: 'json' };
+import inventory from '../../../contracts/assistant/inventory/v1/inventory.json' with { type: 'json' };
 import purchases from '../../../contracts/assistant/purchases/v1/purchases.json' with { type: 'json' };
 import quotes from '../../../contracts/assistant/quotes/v1/quotes.json' with { type: 'json' };
 import directories from '../../../contracts/assistant/directories/v1/directories.json' with { type: 'json' };
@@ -9,8 +10,8 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases };
-const isRecord = profile => [records, updates, drafts, catalog, directories, quotes, purchases].includes(profile);
+const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory };
+const isRecord = profile => [records, updates, drafts, catalog, directories, quotes, purchases, inventory].includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -78,6 +79,7 @@ export function valid(value, rule, definitions = extension.$defs) {
 function distinctIds(value) {
     const ids = ['operation_ref', 'request_key', 'client_event_id', 'lookup_id', 'review_ref']
         .filter(key => Object.hasOwn(value, key)).map(key => value[key]);
+    if (value.inventory_version === 1 && value.kind === 'record_result' && value.record?.id === value.record?.incoming_id) return false;
     if (value.draft_version === 1) {
         const source = value.form?.source ?? value.terms?.source?.operation_ref;
         if (source) ids.push(source);
@@ -90,7 +92,7 @@ export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule],
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
+    const definitions = (value?.inventory_version === 1 ? inventory : value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
         : value?.directory_version === 1 ? directories : value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
         : value?.update_version === 1 ? updates : records).$defs;
     return !!definitions[rule] && valid(value, definitions[rule], definitions) && distinctIds(value);

@@ -1,3 +1,4 @@
+import { inventoryVersion, transferAction } from './record-inventory.js';
 import { check, digest, validRecord } from './protocol.js';
 import { recordRecovery } from './record-recovery.js';
 import { references } from './sale.js';
@@ -11,6 +12,7 @@ import {
 export function recordControls(config, services, call, active, now, workspace) {
     let store, saved, review, replacement, timer, reviewedAt, verified, target;
     let opened;
+    const inventoryEnabled = () => config.enabled === true && config.records === true && config.inventory === true;
     const storage = () => store ??= recordRecovery(config, services);
     async function discover(token, type) {
         const result = await call(token, endpoint(type, 'capabilities'), type);
@@ -31,6 +33,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         target.scrollIntoView({ block: 'nearest' });
     });
     function staleOn(date) {
+        if (review?.inventory_version) return review.terms.movement_date !== date;
         if (review?.quote_version) return !quoteCurrent(review, date);
         const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
         return document?.lines && (document.purchase_date ?? document.issue_date) !== date;
@@ -88,6 +91,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         review = ui.recordForm = replacement = target = null;
         const attempt = saved;
         saved = null;
+        ui.inventoryAttempt = false;
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
@@ -112,7 +116,7 @@ export function recordControls(config, services, call, active, now, workspace) {
 
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
-        recordParent: false, recordDate: '', recordProblem: '',
+        inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
             if (form(this)?.querySelector('[data-record-field]:invalid') !== input) return;
@@ -187,7 +191,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
-            this.recordParent = false;
+            this.inventoryAttempt = this.recordParent = false;
         },
         pauseRecord() {
             clearTimeout(timer);
@@ -208,6 +212,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             const attempt = saved;
             this.resetRecords();
             saved = attempt;
+            this.inventoryAttempt = saved.inventory_version === 1;
             this.phase = 'recordPending';
             focus(this);
             return true;
@@ -243,6 +248,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.lines = this.actions = this.workActions = [];
             this.message = this.workAction = '';
             saved = page.saved;
+            this.inventoryAttempt = saved?.inventory_version === 1;
             this.phase = saved ? 'recordPending' : 'recordUnreadable';
             focus(this);
             return true;
@@ -256,6 +262,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (config.directories === true) types.push(directoryVersion);
             if (config.records === true && config.quotes === true) types.push(quoteVersion);
             if (config.records === true && config.purchases === true) types.push(purchaseVersion);
+            if (inventoryEnabled()) types.push(inventoryVersion);
             let found = false;
             for (const type of types) {
                 try {
@@ -280,6 +287,10 @@ export function recordControls(config, services, call, active, now, workspace) {
             }
             if (found) return 'verified';
         },
+        isInventory() {
+            return this.recordAction === transferAction || this.recordCard?.inventory_version === 1
+                || this.inventoryAttempt;
+        },
         isQuoteStatus() { return quoteAction(this.recordAction); },
         isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
@@ -287,6 +298,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         chooseRecord(action) {
             if (this.busy || this.phase !== 'idle' || !this.newRecordActions().includes(action) || this.workAction
                 || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
+            if (action === transferAction && !inventoryEnabled()) return;
             this.recordAction = action;
             const locales = config.recordLocales ?? ['en', 'ar'];
             this.recordForm = emptyForm(action, locales.includes(config.locale) ? config.locale : locales[0]);
@@ -342,6 +354,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                     if (action === 'product.edit' && error.message === 'record_change') throw Error('record_product_change');
                     throw error;
                 }
+                if (action === transferAction) check(inventoryEnabled(), 'DENIED_WITHOUT_DATA');
                 if (action === 'purchase.draft') {
                     check(config.records === true && config.purchases === true
                         && (!config.recordLocales || config.recordLocales.includes(request.form.document_locale)), 'record_fields');
@@ -360,6 +373,10 @@ export function recordControls(config, services, call, active, now, workspace) {
             return this.run('recordSave', async token => {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
+                if (review.inventory_version) {
+                    check(inventoryEnabled() && this.recordCard === review, 'DENIED_WITHOUT_DATA');
+                    check(!staleOn(this.recordDate), 'STALE_REVIEW');
+                }
                 check(validRecord(review, 'Review') && await digest({ action, terms }) === review_digest);
                 const command = { ...mutation(review), ...references(review), client_event_id: crypto.randomUUID(), action_ref, review_digest };
                 command.payload_digest = await digest(command);
@@ -385,6 +402,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 }
                 clearTimeout(timer);
                 saved = proof;
+                this.inventoryAttempt = proof.inventory_version === 1;
                 opened = review = this.recordCard = this.recordForm = null;
                 this.recordAction = '';
                 this.phase = 'recordPending';

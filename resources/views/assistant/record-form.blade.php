@@ -1,5 +1,28 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
+        <template x-if="isInventory()">
+            <div>
+                <p>{{ $r['transfer_hint'] }}</p>
+                <div class="aw-fields">
+                    @foreach (['product', 'unit_code', 'source', 'destination'] as $key)
+                        <label>{{ $r[$key === 'product' ? 'sku' : $key] }}
+                            <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off" spellcheck="false" />
+                        </label>
+                    @endforeach
+                    <label>{{ $r['quantity'] }}
+                        <x-assistant.record-input field="quantity" required dir="ltr" class="tabular-nums" inputmode="decimal" />
+                    </label>
+                    <label>{{ $r['lot_number'] }}
+                        <x-assistant.record-input field="lot_number" dir="auto" autocapitalize="off" spellcheck="false" />
+                    </label>
+                </div>
+                <div class="aw-fields">
+                    <label>{{ $r['reason'] }}
+                        <x-assistant.record-input field="reason" required dir="auto" />
+                    </label>
+                </div>
+            </div>
+        </template>
         <template x-if="isQuoteStatus() || recordAction === 'quotation.convert'">
             <div>
                 <p x-show="!isQuoteStatus()">{{ $r['accepted_quote'] }}</p>
