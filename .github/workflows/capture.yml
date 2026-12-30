@@ -1,4 +1,4 @@
-name: Keyboard correction, view-only access and paired search measurements
+name: Saved form hydration and error recovery
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [funds, timing]
+        group: [drafts]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -88,6 +88,6 @@ jobs:
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Unit/ProductExperience/DashboardDetailSliceComponentTest.php tests/Feature/Phase4/QuotationProvenanceCorrectionTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
           bash ../confirm
