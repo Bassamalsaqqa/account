@@ -393,8 +393,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             must(assistant.pendingMemory() > 0, 'server memory remains while discard is pending')
             assistant.departure = false
             assistant.attempts++
-            if (assistant.failDelivery) return await route.fulfill({ status: 503, body: '' })
-            return await route.continue()
+            if (assistant.failDelivery) {
+              assistant.delivery({ status: () => 503 })
+              return await route.fulfill({ status: 503, body: '' })
+            }
+            const response = await route.fetch({maxRedirects:0})
+            assistant.delivery(response)
+            return await route.fulfill({response})
           }
           must(wireUpdate.test(u.pathname), 'livewire update only')
           const components = req.postDataJSON().components
@@ -435,6 +440,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       session.verifyServer()
       must(!blocked && !runtimeErrors, 'zero blocked requests and page errors')
     } catch (err) {
+      if (assistant === ai) console.log('DISCARD',lang,stage,blocked,ai.attempts,!!ai.departure,!!ai.token)
       const line = Array.from((err.stack || '').matchAll(/settings\.cjs:(\d+):/g), x => Number(x[1])).filter(x => x > 80)[0] || null
       for (const key of targets) {
         output[key].status = 'FAIL'
@@ -1051,9 +1057,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await exit.waitFor()
       ai.failDelivery = fail
       ai.departure = true
+      stage = fail ? 'Discard on interrupted delivery' : 'Discard on recovery'
       const [response] = await Promise.all([
-        p.context().waitForEvent('response', { predicate: r => new URL(r.url()).pathname === discardPath &&
-          r.request().method() === 'POST', timeout: 12000 }),
+        new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('Delivery timed out')),15000);ai.delivery=value=>{clearTimeout(t);res(value)} }),
         p.waitForURL(origin + '/invoices'),
         exit.locator('[data-discard-edits]').click(),
       ])

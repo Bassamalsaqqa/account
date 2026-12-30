@@ -1,0 +1,280 @@
+diff --git a/app/Services/Inventory/BarcodeLabelService.php b/app/Services/Inventory/BarcodeLabelService.php
+index 10b1c595a1304908af6db523e3034727ff5172f0..361448fc22d9a1aa8114f6d7a5b4611eddffc6c6 100644
+--- a/app/Services/Inventory/BarcodeLabelService.php
++++ b/app/Services/Inventory/BarcodeLabelService.php
+@@ -19,7 +19,6 @@
+ use Illuminate\Support\Str;
+ use InvalidArgumentException;
+ use Mpdf\Barcode;
+-use Mpdf\Mpdf;
+ 
+ class BarcodeLabelService
+ {
+@@ -470,18 +469,7 @@ public function renderLabelsPdf(string $html, string $title = 'Barcode Labels',
+         File::makeDirectory($tempDir, 0755, true);
+ 
+         try {
+-            $mpdf = new Mpdf([
+-                'mode' => 'utf-8',
+-                'format' => 'A4',
+-                'default_font' => 'dejavusans',
+-                'margin_left' => 0,
+-                'margin_right' => 0,
+-                'margin_top' => 0,
+-                'margin_bottom' => 0,
+-                'autoScriptToLang' => true,
+-                'autoLangToFont' => true,
+-                'tempDir' => $tempDir,
+-            ]);
++            $mpdf = $this->createPdf($tempDir, horizontalMargin: 0, verticalMargin: 0);
+ 
+             $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+             $direction = $isRtl ? 'rtl' : 'ltr';
+diff --git a/app/Services/Sales/PdfRendererService.php b/app/Services/Sales/PdfRendererService.php
+index 3eb2132772b0a1c062100a9d7c553542576f9a11..41f0eaf0b0fd4240b7300ccae262786549cd4215 100644
+--- a/app/Services/Sales/PdfRendererService.php
++++ b/app/Services/Sales/PdfRendererService.php
+@@ -14,6 +14,7 @@
+ use Illuminate\Support\Facades\File;
+ use Illuminate\Support\Str;
+ use InvalidArgumentException;
++use Mpdf\HTMLParserMode;
+ use Mpdf\Mpdf;
+ 
+ class PdfRendererService
+@@ -100,6 +101,31 @@ public function renderCustomerStatement(array $statementData): string
+         return $this->renderStatement($statementData);
+     }
+ 
++    protected function createPdf(string $tempDir, int $horizontalMargin, int $verticalMargin): Mpdf
++    {
++        $mpdf = new Mpdf([
++            'mode' => 'utf-8',
++            'format' => 'A4',
++            'default_font' => 'dejavusans',
++            'margin_left' => $horizontalMargin,
++            'margin_right' => $horizontalMargin,
++            'margin_top' => $verticalMargin,
++            'margin_bottom' => $verticalMargin,
++            'autoScriptToLang' => true,
++            'autoLangToFont' => true,
++            'tempDir' => $tempDir,
++        ]);
++
++        // PHP 8.4 JIT 1235 can turn mPDF kerning into enormous glyph offsets.
++        // Apply this to both header blocks and table cells. Keep Arabic shaping enabled.
++        $mpdf->WriteHTML(
++            'body, div, p, h1, h2, h3, h4, td, th, span, strong, b, li, a, small, em { font-feature-settings: "kern" 0; }',
++            HTMLParserMode::HEADER_CSS,
++        );
++
++        return $mpdf;
++    }
++
+     /**
+      * Internal method to build mPDF instance and render PDF binary.
+      */
+@@ -116,18 +142,7 @@ protected function renderHtml(string $html, string $title, bool $isRtl = true, b
+         File::makeDirectory($tempDir, 0755, true);
+ 
+         try {
+-            $mpdf = new Mpdf([
+-                'mode' => 'utf-8',
+-                'format' => 'A4',
+-                'default_font' => 'dejavusans',
+-                'margin_left' => 12,
+-                'margin_right' => 12,
+-                'margin_top' => 20,
+-                'margin_bottom' => 20,
+-                'autoScriptToLang' => true,
+-                'autoLangToFont' => true,
+-                'tempDir' => $tempDir,
+-            ]);
++            $mpdf = $this->createPdf($tempDir, horizontalMargin: 12, verticalMargin: 20);
+ 
+             $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+             $direction = $isRtl ? 'rtl' : 'ltr';
+diff --git a/resources/views/components/refinement-filters.blade.php b/resources/views/components/refinement-filters.blade.php
+index cb9513643138d6fa57c421d8f9e97865027352f1..1e380b7fa90b5997490d9fd83072b6e22da468f9 100644
+--- a/resources/views/components/refinement-filters.blade.php
++++ b/resources/views/components/refinement-filters.blade.php
+@@ -1,7 +1,9 @@
+-@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null, 'statusProperty' => 'statusFilter'])
++@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null, 'statusProperty' => 'statusFilter', 'resetFocus' => null, 'filterTargets' => null])
+ @php($hasSecondaryFilters = trim((string) $slot) !== '')
+ 
+-<section x-data="{ filtersOpen: @js($activeCount > 0) }"
++{{-- Only use the initial count on mount. Clearing the last filter must not hide the control in use. --}}
++<section x-data="{ filtersOpen: $el.dataset.initialFilters === '1' }"
++         data-initial-filters="{{ $activeCount > 0 ? '1' : '0' }}"
+          x-id="['filter-panel']"
+          {{ $attributes->class(['flex min-w-0 flex-col gap-3 rounded-card bg-surface p-3 sm:p-4']) }}>
+     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 lg:flex lg:flex-wrap">
+@@ -35,13 +37,23 @@ class="min-h-11 min-w-11 cursor-pointer rounded-control px-3 text-sm font-semibo
+         @isset($statuses)
+             <div class="order-3 lg:order-2 col-span-2 flex min-w-0 flex-wrap items-center gap-2" aria-label="{{ __('refinement_lists.status_filters') }}">{{ $statuses }}</div>
+         @endisset
+-        @isset($reset)
++        @if ($resetFocus)
++            <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
++                    wire:target="resetFilters,{{ $filterTargets }}"
++                    @click="document.getElementById(@js($resetFocus))?.focus()"
++                    class="touch-action order-4 justify-self-start text-sm font-semibold text-primary hover:underline">
++                {{ __('stock_workflow.reset') }}
++            </button>
++        @elseif (isset($reset))
+             <div class="order-4 col-span-2">{{ $reset }}</div>
+-        @endisset
++        @endif
+     </div>
+     @if($hasSecondaryFilters)
+     <div x-cloak x-show="filtersOpen" :id="$id('filter-panel')" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 [&_input]:text-base [&_select]:text-base md:[&_input]:text-sm md:[&_select]:text-sm">
+         {{ $slot }}
+     </div>
+     @endif
++    @if ($filterTargets)
++        <p wire:loading.delay wire:target="resetFilters,{{ $filterTargets }}" role="status" class="text-sm text-text-secondary">{{ __('refinement.working') }}</p>
++    @endif
+ </section>
+diff --git a/resources/views/livewire/pages/inventory/inventory-overview.blade.php b/resources/views/livewire/pages/inventory/inventory-overview.blade.php
+index 43d8e16da590c732f22007a478b2ce38efc56418..8af88328a9d0b9731d5e3674e3d62feb14eb8836 100644
+--- a/resources/views/livewire/pages/inventory/inventory-overview.blade.php
++++ b/resources/views/livewire/pages/inventory/inventory-overview.blade.php
+@@ -22,7 +22,8 @@ class="touch-action inline-flex items-center gap-1.5 rounded-control bg-primary
+             @endif
+         </div>
+     </div>
+-    <x-refinement-filters :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
++    <x-refinement-filters reset-focus="inventory-stock-search" filter-targets="search,selectedWarehouseId,stockFilter"
++                          :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
+         <x-slot:search>
+             <x-list-search id="inventory-stock-search" :label="__('inventory.search_products_placeholder')" />
+         </x-slot:search>
+@@ -38,7 +39,6 @@ class="touch-action inline-flex items-center gap-1.5 rounded-control bg-primary
+             <option value="low_stock">{{ __('inventory.low_stock_metric') }}</option>
+             <option value="out_of_stock">{{ __('inventory.out_of_stock') }}</option>
+         </x-select-input>
+-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
+     </x-refinement-filters>
+ 
+     <x-card padding="p-0">
+diff --git a/resources/views/livewire/pages/inventory/stock-movement-index.blade.php b/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
+index c693aa35befad23f37b4a06941786f61a59921f9..5bd59cd09048456698259a01afb2dca1f28d1306 100644
+--- a/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
++++ b/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
+@@ -8,7 +8,8 @@
+     </div>
+     <p class="text-sm text-text-secondary">{{ __('stock_workflow.movement_hint') }}</p>
+ 
+-    <x-refinement-filters :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
++    <x-refinement-filters reset-focus="stock-movement-product-filter" filter-targets="productFilter,warehouseFilter,typeFilter,fromDate,toDate"
++                          :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
+         <x-slot:search>
+             @php
+                 $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
+@@ -52,7 +53,6 @@
+                 <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+             </label>
+         </div>
+-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action self-end justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
+     </x-refinement-filters>
+ 
+     <x-card padding="p-0">
+diff --git a/resources/views/livewire/pages/products/product-index.blade.php b/resources/views/livewire/pages/products/product-index.blade.php
+index 8ac33ea5502adc2fde157cca1249b1ee3b8b94c3..ac6328badfc22e32e91ed8f094cb5cf584800f98 100644
+--- a/resources/views/livewire/pages/products/product-index.blade.php
++++ b/resources/views/livewire/pages/products/product-index.blade.php
+@@ -50,6 +50,7 @@
+         @if (filled($search) || $categoryFilter || $brandFilter || $lowStockOnly || $expiryOnly || $statusFilter !== 'all')
+             <x-slot:reset>
+                 <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
++                        wire:target="resetFilters,search,categoryFilter,brandFilter,statusFilter,lowStockOnly,expiryOnly"
+                         @click="document.getElementById('products-search')?.focus()"
+                         class="touch-action text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
+             </x-slot:reset>
+@@ -125,7 +126,8 @@ class="touch-action text-primary hover:underline">{{ __('stock_workflow.reset')
+                                              alt="" class="size-10 shrink-0 rounded-control object-cover" />
+                                     @endif
+                                     <div class="min-w-0 flex-1">
+-                                        <a href="{{ route('products.show', $product->public_id) }}" data-row-link
++                                        <a id="product-link-{{ $product->public_id }}" data-restore-focus
++                                           href="{{ route('products.show', $product->public_id) }}" data-row-link
+                                            title="{{ $product->name() }}" class="touch-action min-w-0 font-bold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+                                             <bdi>{{ $product->name() }}</bdi>
+                                         </a>
+diff --git a/resources/views/livewire/pages/sales/invoice-index.blade.php b/resources/views/livewire/pages/sales/invoice-index.blade.php
+index 90ce2e9881aab7240e2fa793c7508a58591564ff..072a26820687307bb10ea0124e8ce0488628fd93 100644
+--- a/resources/views/livewire/pages/sales/invoice-index.blade.php
++++ b/resources/views/livewire/pages/sales/invoice-index.blade.php
+@@ -20,7 +20,7 @@ class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
+         </div>
+         <div class="grid gap-1">
+             <label for="invoices-dateFilter" class="text-sm font-semibold">{{ __('sales.invoice_date') }}</label>
+-            <input type="date" id="invoices-dateFilter" dir="ltr" wire:model.change="dateFilter"
++            <input type="date" id="invoices-dateFilter" dir="ltr" wire:model.live.change="dateFilter"
+                    @if ($invalidDate) aria-invalid="true" aria-describedby="invoice-date-error" @endif
+                    class="min-h-11 min-w-0 w-full rounded-control px-3 lg:min-h-9.5" />
+             @if ($invalidDate)
+diff --git a/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php b/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php
+index 7840109c113349d8681f17c5c560d4cec555b3f7..d97d4c32d6a4467ecb6eb8ffd1a1eb683f8b56f4 100644
+--- a/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php
++++ b/tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php
+@@ -175,6 +175,7 @@ public function test_unpaid_filter_follows_exact_outstanding_across_receipts_and
+ 
+         $filters = ['status' => 'partial', 'customer' => $this->customer->id, 'date' => now()->toDateString()];
+         $partialList = Livewire::withQueryParams($filters)->test(InvoiceIndex::class)
++            ->assertSeeHtml('wire:model.live.change="dateFilter"')
+             ->assertSet('dateFilter', $filters['date'])->assertSet('statusFilter', 'partial');
+         $this->assertSame([$partial->id], $partialList->viewData('invoices')->pluck('id')->all());
+         $partialList->set('dateFilter', now()->subDay()->toDateString());
+diff --git a/tests/Unit/ArabicDocumentLayoutTest.php b/tests/Unit/ArabicDocumentLayoutTest.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..0138c7a18ce59f58ac026927b4635d34f214b9fe
+--- /dev/null
++++ b/tests/Unit/ArabicDocumentLayoutTest.php
+@@ -0,0 +1,45 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Tests\Unit;
++
++use App\Services\Sales\PdfRendererService;
++use Mpdf\Mpdf;
++use Tests\TestCase;
++
++class ArabicDocumentLayoutTest extends TestCase
++{
++    public function test_arabic_pdf_kerning_does_not_push_text_off_the_page(): void
++    {
++        $renderer = new class extends PdfRendererService
++        {
++            protected function createPdf(string $tempDir, int $horizontalMargin, int $verticalMargin): Mpdf
++            {
++                $pdf = parent::createPdf($tempDir, $horizontalMargin, $verticalMargin);
++                $pdf->SetCompression(false);
++
++                return $pdf;
++            }
++
++            public function example(): string
++            {
++                $title = 'فاتورة شراء PUR-2026-0003';
++
++                return $this->renderHtml(
++                    '<html lang="ar" dir="rtl"><body><h2>'.$title.'</h2>'
++                    .'<p>تاريخ الترحيل: <span dir="ltr">2026-12-30</span></p>'
++                    .'<table><tr><td><strong dir="auto">ورق تصوير A4</strong></td>'
++                    .'<td>شركة الورّاق</td></tr></table></body></html>',
++                    $title,
++                );
++            }
++        };
++
++        // PDF TJ adjustments use thousandths of a text unit. With PHP JIT 1235
++        // the affected renderer emitted 19-digit offsets for ordinary letters.
++        $pdf = $renderer->example();
++        $this->assertStringContainsString(' Tj', $pdf);
++        $this->assertDoesNotMatchRegularExpression('/\\)-?[0-9]{6,}\\(/', $pdf);
++    }
++}
