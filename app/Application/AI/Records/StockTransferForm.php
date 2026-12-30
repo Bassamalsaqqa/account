@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\AI\Records;
+
+use Brick\Math\BigDecimal;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+final class StockTransferForm
+{
+    private const LIMITS = ['product' => 100, 'source' => 100, 'destination' => 100, 'unit_code' => 32,
+        'quantity' => 21, 'lot_number' => 100, 'reason' => 200];
+
+    /**
+     * @param  array<string,mixed>  $form
+     * @return array<string,mixed>
+     */
+    public static function normalize(array $form): array
+    {
+        if (count($form) !== count(self::LIMITS) || ! array_key_exists('lot_number', $form)) {
+            throw new InvalidArgumentException;
+        }
+        $normalized = [];
+        foreach (self::LIMITS as $field => $limit) {
+            $value = $form[$field] ?? null;
+            if ($field !== 'lot_number' || $value !== null) {
+                if (! is_string($value) || $value === '' || ! mb_check_encoding($value, 'UTF-8')
+                    || mb_strlen($value) > $limit || Str::trim($value) !== $value
+                    || preg_match('/[\p{Cc}\x{061c}\x{200e}\x{200f}\x{202a}-\x{202e}\x{2066}-\x{2069}]/u', $value)) {
+                    throw new InvalidArgumentException;
+                }
+            }
+            $normalized[$field] = $value;
+        }
+        if ($normalized['source'] === $normalized['destination']
+            || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})(?:[.][0-9]{1,6})?\z/', $normalized['quantity'])
+            || ! BigDecimal::of($normalized['quantity'])->isPositive()) {
+            throw new InvalidArgumentException;
+        }
+
+        return $normalized;
+    }
+}
