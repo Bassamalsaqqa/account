@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { searchableCombobox } from '../../resources/js/searchable-combobox.js';
+import { enqueueDocumentOperation, isDocumentBusy, isDocumentBlocked } from '../../resources/js/document-operations.js';
 
 function deferred() {
     let resolve, reject;
@@ -830,5 +831,113 @@ test('a deferred quick-add search cannot reopen after blur, scope change or tear
         assert.equal(picker.open, false);
         assert.equal(picker.pendingDebounce, false);
         if (cancel !== 'destroy') picker.destroy();
+    }
+});
+
+test('quick-add initial input replaces empty browse; keyboard browsing and dismissal still work', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    for (const action of ['type', 'paste', 'escape', 'browse', 'destroy']) {
+        const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct', resetAfterSelect: true });
+        const terms = [];
+        picker.$wire = {
+            searchSelector: async (_, term) => {
+                terms.push(term);
+                return { items: [{ id: '7', label: 'ST-301' }] };
+            },
+        };
+        const key = key => picker.handleKeydown({ key, preventDefault() {} });
+        if (action === 'browse') key('ArrowDown');
+        else picker.handleFocus();
+        assert.equal(picker.open, true);
+        if (action === 'type' || action === 'paste') {
+            picker.query = 'ST-301';
+            await picker.handleInput({ inputType: action === 'type' ? 'insertText' : 'insertFromPaste' });
+            assert.deepEqual(terms, action === 'type' ? [] : ['ST-301']);
+        } else if (action === 'escape') key('Escape');
+        else if (action === 'destroy') picker.destroy();
+        t.mock.timers.tick(200);
+        await Promise.resolve();
+        assert.deepEqual(terms, { type: ['ST-301'], paste: ['ST-301'], browse: [''] }[action] ?? [], action);
+        assert.equal(picker.pendingDebounce, false);
+        if (action !== 'destroy') picker.closeOverlay();
+    }
+});
+
+test('reopening a blank quick-add never offers a carton from the previous code', async () => {
+    const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct', resetAfterSelect: true });
+    const adds = [];
+    picker.$wire = {
+        searchSelector: async (_, term) => term
+            ? { items: [{ id: 7, label: 'Carton', unit_id: 17 }], has_more: true, next_cursor: 'old' }
+            : { items: [] },
+        quickAddProduct: async (...args) => { adds.push(args); return true; },
+    };
+    picker.query = 'CARTON-7';
+    await picker.performSearch();
+    assert.equal(picker.items.length, 1);
+    picker.closeOverlay();
+    picker.handleFocus();
+    for (const key of ['ArrowDown', 'Enter']) picker.handleKeydown({ key, preventDefault() {} });
+    assert.deepEqual(adds, []);
+    assert.deepEqual(picker.items, []);
+    assert.equal(picker.hasMore, false);
+    assert.equal(picker.nextCursor, null);
+    picker.destroy();
+});
+
+test('only a still-open quick-add resumes an initial browse after a row mutation', (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    for (const action of ['resume', 'close', 'scope', 'destroy']) {
+        const root = new EventTarget();
+        root.dataset = {};
+        const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct' });
+        const terms = [];
+        picker.$wire = { $el: root, searchSelector: async (_, term) => { terms.push(term); return { items: [] }; } };
+        picker.handleFocus();
+        root.dataset.rowMutationBusy = 'true';
+        t.mock.timers.tick(100);
+        assert.deepEqual(terms, []);
+        if (action === 'close') picker.closeOverlay();
+        if (action === 'scope') picker.setCompany(2);
+        if (action === 'destroy') picker.destroy();
+        delete root.dataset.rowMutationBusy;
+        root.dispatchEvent(new Event('document-row-mutation-settled'));
+        assert.deepEqual(terms, action === 'resume' ? [''] : [], action);
+        if (action !== 'destroy') picker.destroy();
+    }
+});
+
+test('fresh browse waits for its document queue even after the row lock clears', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const previous = globalThis.window;
+    globalThis.window = Object.assign(new EventTarget(), { isDocumentBusy, isDocumentBlocked });
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    for (const method of ['addLine', 'saveDraft']) {
+        const root = Object.assign(new EventTarget(), { dataset: {} });
+        const picker = createComponent({ type: 'product', onSelect: 'quickAddProduct' });
+        const terms = [];
+        const job = deferred();
+        const wire = picker.$wire = {
+            $id: 'browse-' + method, $el: root,
+            [method]: () => job.promise,
+            searchSelector: async (_, term) => { terms.push(term); return { items: [] }; },
+        };
+        picker.handleFocus();
+        const completion = enqueueDocumentOperation(wire, method);
+        if (method === 'addLine') root.dataset.rowMutationBusy = 'true';
+        t.mock.timers.tick(100);
+        assert.deepEqual(terms, []);
+        window.dispatchEvent(new CustomEvent('document-operation-state', { detail: { id: 'other', busy: false } }));
+        assert.deepEqual(terms, []);
+        job.resolve();
+        await Promise.resolve();
+        if (method === 'addLine') {
+            delete root.dataset.rowMutationBusy;
+            root.dispatchEvent(new Event('document-row-mutation-settled'));
+            assert.deepEqual(terms, []);
+        }
+        await completion;
+        assert.deepEqual(terms, [''], method);
+        picker.destroy();
     }
 });
