@@ -1,4 +1,4 @@
-import { payrollTarget, payrollVersion } from './record-payroll.js';
+import { payrollProfile, payrollReversalVersion, payrollTarget, payrollVersion } from './record-payroll.js';
 import { returnVersion } from './record-returns.js';
 import { openingVersion } from './record-openings.js';
 import { correctionVersion, stockOpeningVersion } from './record-corrections.js';
@@ -27,6 +27,7 @@ export function recordRecovery(config, services) {
         ['posting', services.postingStore, [postingVersion]],
         ['stock_openings', services.stockOpeningStore, [stockOpeningVersion]],
         ['payroll', services.payrollStore, [payrollVersion]],
+        ['payroll_reversals', services.payrollReversalStore, [payrollReversalVersion]],
         ['returns', services.returnStore, [returnVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
@@ -44,7 +45,7 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     async function verify(group, data) {
-        const versions = ['payroll_version', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version', 'return_version'];
+        const versions = ['payroll_reversal_version', 'payroll_version', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version', 'return_version'];
         const entityProof = data.return_version === 1 || data.opening_version === 1 || data.inventory_version === 1
             || data.correction_version === 1 || data.stock_opening_version === 1;
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
@@ -52,7 +53,7 @@ export function recordRecovery(config, services) {
             && versions.some(key => data[key] === 1)
             && (data.purchase_version === 1 || entityProof ? !Object.hasOwn(data, 'target_digest')
                 : data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
-        if (invoicePosting(data) || entityProof || data.amendment_version === 1 || data.payroll_version === 1) {
+        if (invoicePosting(data) || entityProof || data.amendment_version === 1 || payrollProfile(data)) {
             const ids = [data.request_key, data.client_event_id, data.operation_ref, data.review_ref];
             if (invoicePosting(data)) {
                 check(data.revision === 1 && data.scope_digest === await digest({
@@ -60,16 +61,16 @@ export function recordRecovery(config, services) {
                 }), 'DENIED_WITHOUT_DATA');
             }
             if (invoicePosting(data) || data.amendment_version) ids.push(data.source_ref);
-            if (data.payroll_version) {
-                check(data.target_digest === await payrollTarget() && Array.isArray(data.entity_digests)
-                    && data.entity_digests.length === 5 && data.entity_digests.every(hash => valid(hash, 'Digest')),
+            if (payrollProfile(data)) {
+                check((data.payroll_reversal_version ? valid(data.target_digest, 'Digest') : data.target_digest === await payrollTarget()) && Array.isArray(data.entity_digests)
+                    && data.entity_digests.length === (data.payroll_reversal_version ? 6 : 5) && data.entity_digests.every(hash => valid(hash, 'Digest')),
                 'DENIED_WITHOUT_DATA');
             }
             if (entityProof) {
                 check(Array.isArray(data.entity_digests) && data.entity_digests.length === (data.opening_version ? 3 : data.inventory_version ? 8 : 7)
                     && data.entity_digests.every(hash => valid(hash, 'Digest')), 'DENIED_WITHOUT_DATA');
             }
-            if (data.payroll_version || data.return_version || data.opening_version || data.stock_opening_version) {
+            if (payrollProfile(data) || data.return_version || data.opening_version || data.stock_opening_version) {
                 const { review_digest, entity_digests } = data;
                 check(entity_digests[0] === await digest({ review_digest, id: config.company })
                     && entity_digests[1] === await digest({ review_digest, id: config.actor }), 'DENIED_WITHOUT_DATA');
@@ -77,7 +78,7 @@ export function recordRecovery(config, services) {
             // Earlier purchase edits can still be recovered and edited without a saved invoice proof.
             const hasInvoice = data.amendment_version && Object.hasOwn(data, 'invoice_digest');
             if (hasInvoice) check(valid(data.invoice_digest, 'Digest'), 'DENIED_WITHOUT_DATA');
-            check(data.protocol_version === 1 && Object.keys(data).length === (invoicePosting(data) || hasInvoice ? 16 : data.amendment_version || data.payroll_version ? 15 : 14)
+            check(data.protocol_version === 1 && Object.keys(data).length === (invoicePosting(data) || hasInvoice ? 16 : data.amendment_version || payrollProfile(data) ? 15 : 14)
                 && ids.every(id => valid(id, 'RequestId')) && new Set(ids).size === ids.length
                 && Number.isInteger(data.revision) && data.revision > 0 && data.revision <= 2147483647
                 && [data.payload_digest, data.action_digest, data.review_digest].every(hash => valid(hash, 'Digest'))

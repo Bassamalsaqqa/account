@@ -1,4 +1,18 @@
-<template x-if="isPayroll()">
+<template x-if="isPayrollReversal()">
+    <div class="aw-record-details">
+        <p x-show="!recordParent">{{ $p['original_hint'] }}</p>
+        <p x-show="recordParent">{{ $p['reason_only'] }}</p>
+        <div class="aw-fields">
+            <label>{{ $p['original_number'] }}
+                <x-assistant.record-input field="number" required dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" x-bind:readonly="recordParent" />
+            </label>
+            <label>{{ $p['reason'] }}
+                <x-assistant.record-input field="reason" required dir="auto" autocapitalize="off" autocorrect="off" spellcheck="false" />
+            </label>
+        </div>
+    </div>
+</template>
+<template x-if="isPayroll() && !isPayrollReversal()">
     <div class="aw-record-details">
         <p x-text="labels.payrollEffect[recordAction]"></p>
         <p x-show="recordParent">{{ $p['locked'] }}</p>

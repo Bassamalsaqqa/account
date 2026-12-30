@@ -1,10 +1,16 @@
-import { check, digest, validPayroll } from './protocol.js';
+import { check, digest, validPayroll, validPayrollReversal } from './protocol.js';
 import { cents, decimalInput } from './sale.js';
 
 export const payrollVersion = { protocol_version: 1, payroll_version: 1 };
 export const payrollAction = action => validPayroll(action, 'Action');
 export const payrollEnabled = config => config.enabled === true && config.records === true
     && config.workflows === true && config.payroll === true && config.baseCurrency === 'ILS';
+
+export const payrollReversalVersion = { protocol_version: 1, payroll_reversal_version: 1 };
+export const payrollReversalAction = action => validPayrollReversal(action, 'Action');
+export const payrollProfile = data => data?.payroll_version === 1 || data?.payroll_reversal_version === 1;
+export const payrollAllowed = (config, data) => payrollEnabled(config)
+    && (!data.payroll_reversal_version || config.payrollReversals === true);
 
 export function emptyPayroll(action) {
     if (action === 'salary.entry') return {
@@ -101,3 +107,42 @@ export function checkPayroll(card, today, previous) {
 }
 
 export const payrollTarget = () => digest({ id: null, number: null });
+
+export function reversalForm(form, today, previous) {
+    requireField(payrollText(form.number, 120), 'number', 'payroll_reversal_number');
+    requireField(payrollText(form.reason, 200), 'reason', 'payroll_reversal_reason');
+    if (previous) {
+        check(previous.date === today, 'STALE_REVIEW');
+        requireField(form.number === previous.form.number, 'number');
+    }
+    return { ...form };
+}
+
+export const reversalEntities = ({ company, actor, terms }) =>
+    [company, actor, terms.source, terms.employee, terms.account, terms.allocation];
+
+export async function checkPayrollReversal(card, today, previous) {
+    const { action, terms } = card;
+    const { form, source, employee, account, amount, period, allocation } = terms;
+    check(date(terms.date) && terms.date === today, 'STALE_REVIEW');
+    reversalForm(form, today, previous?.terms);
+    const ids = reversalEntities(card).filter(Boolean).map(item => item.id);
+    check(new Set(ids).size === ids.length && terms.currency === 'ILS'
+        && source.number === form.number && date(source.date) && source.date <= today
+        && payrollText(employee.code, 32) && payrollText(employee.label, 255));
+    if (allocation) check(payrollText(allocation.number, 120) && positive(allocation.amount));
+    if (action === 'salary.entry.reverse') {
+        check(account === null && date(period?.start) && date(period.end)
+            && period.start <= period.end && period.end <= source.date
+            && positive(period.earned) && money(amount)
+            && cents(amount) + cents(allocation?.amount ?? '0.00') === cents(period.earned));
+    } else {
+        check(period === null && payrollText(account?.label, 120) && positive(amount)
+            && (action === 'salary.payment.reverse' ? allocation?.amount === amount : allocation === null));
+    }
+    if (previous) {
+        // Only the reason may change, even when a new review has a valid digest.
+        check(previous.company.label === card.company.label && previous.actor.label === card.actor.label
+            && await digest({ ...previous.terms, form }) === await digest(terms));
+    }
+}

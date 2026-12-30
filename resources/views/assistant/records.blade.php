@@ -9,7 +9,7 @@
         </template>
         <template x-for="review in (phase === 'recordReview' ? [recordCard] : [])" :key="review.review_ref">
             <div class="aw-record-details">
-                <p><bdi x-text="review.company.label"></bdi> · <bdi x-text="review.actor.label"></bdi></p>
+                <p><bdi x-text="review.company.label"></bdi> · <span x-show="review.payroll_reversal_version">{{ $p['operator'] }}</span> <bdi x-text="review.actor.label"></bdi></p>
                 <p>{{ __('assistant_workspace.expires') }} <time :datetime="review.expires_at"><bdi x-text="shopTime(review.expires_at)"></bdi></time></p>
                 @include('assistant.payroll-review')
                 <template x-if="review.inventory_version || review.correction_version || review.stock_opening_version">
@@ -189,7 +189,7 @@
                         @endforeach
                     </div>
                 </template>
-                <template x-if="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !review.payroll_version && !review.staff_version">
+                <template x-if="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !review.payroll_version && !review.payroll_reversal_version && !review.staff_version">
                     <div>
                         @foreach (['name_ar', 'name_en', 'code', 'phone', 'sku', 'barcode', 'unit_code', 'sale_price', 'currency'] as $key)
                             <template x-if="review.terms.{{ $key }} != null">
@@ -376,16 +376,16 @@
                 <p x-show="review.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="review.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="review.amendment_version">{{ $r['amendment_effect'] }}</p>
-                <p x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.quote_version && !isPurchase() && !review.payroll_version && !review.staff_version">{{ $r['effect'] }}</p>
+                <p x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.quote_version && !isPurchase() && !review.payroll_version && !review.payroll_reversal_version && !review.staff_version">{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref, $event)"
-                                      @keydown.enter="if (review.staff_version || review.payroll_version) $event.preventDefault()"
-                                      @keyup.enter="if (review.staff_version || review.payroll_version) $event.preventDefault()">
-                        <span x-show="review.payroll_version" x-text="labels.approvePayroll[review.action]"></span>
+                                      @keydown.enter="if (review.staff_version || review.payroll_version || review.payroll_reversal_version) $event.preventDefault()"
+                                      @keyup.enter="if (review.staff_version || review.payroll_version || review.payroll_reversal_version) $event.preventDefault()">
+                        <span x-show="review.payroll_version || review.payroll_reversal_version" x-text="labels.approvePayroll[review.action]"></span>
                         <span x-show="review.staff_version">{{ $r['staff_save'] }}</span>
                         <span x-show="review.receiving_version">{{ $r['receive_confirm'] }}</span>
                         <span x-show="review.posting_version">{{ $r['credit_confirm'] }}</span>
-                        <span x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !isDraftEdit() && !review.catalog_version && !review.payroll_version && !review.staff_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
+                        <span x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !isDraftEdit() && !review.catalog_version && !review.payroll_version && !review.payroll_reversal_version && !review.staff_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
                         <span x-show="review.return_version && isPurchaseReturn(review.action)">{{ $r['purchase_return_confirm'] }}</span>
                         <span x-show="review.return_version && !isPurchaseReturn(review.action)">{{ $r['return_confirm'] }}</span>
                         <span x-show="review.opening_version" x-text="labels.approveOpening[review.action]"></span>
@@ -424,15 +424,22 @@
                     <span x-show="recordCard.inventory_version">{{ $r['transferred_at'] }}</span>
                     <span x-show="!recordCard.inventory_version">{{ $r['saved_at'] }}</span>
                     <time :datetime="recordCard.saved_at"><bdi x-text="shopTime(recordCard.saved_at)"></bdi></time></div>
-                <div class="aw-between" x-show="recordCard.record.number">{{ $r['number'] }} <bdi dir="ltr" x-text="recordCard.record.number"></bdi></div>
+                <div class="aw-between" x-show="recordCard.record.number">
+                    <span x-show="recordCard.payroll_reversal_version">{{ $p['original_number'] }}</span>
+                    <span x-show="!recordCard.payroll_reversal_version">{{ $r['number'] }}</span>
+                    <bdi dir="ltr" class="whitespace-pre-wrap break-all" x-text="recordCard.record.number"></bdi>
+                </div>
                 <p x-show="recordCard.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="recordCard.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="recordCard.amendment_version">{{ $r['amendment_saved'] }}</p>
-                <p x-show="!recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version && !recordCard.payroll_version && !recordCard.staff_version">{{ $r['effect'] }}</p>
+                <p x-show="!recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version && !recordCard.payroll_version && !recordCard.payroll_reversal_version && !recordCard.staff_version">{{ $r['effect'] }}</p>
                 <p x-show="recordCard.staff_version">{{ $r['staff_effect'] }}</p>
                 <p x-show="recordCard.receiving_version">{{ $r['receive_receipt'] }}</p>
                 <p x-show="recordCard.posting_version">{{ $r['credit_receipt'] }}</p>
-                <div class="aw-between" x-show="!recordCard.receiving_version && !recordCard.posting_version">{{ $r['status'] }} <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
+                <div class="aw-between" x-show="!recordCard.receiving_version && !recordCard.posting_version">
+                    <span x-show="recordCard.payroll_reversal_version">{{ $p['reversal_status'] }}</span>
+                    <span x-show="!recordCard.payroll_reversal_version">{{ $r['status'] }}</span>
+                    <strong x-text="labels.recordStatus[recordStatus]"></strong></div>
                 <template x-if="canReceive()">
                     <div>
                         <p>{{ $r['receive_prompt'] }} <strong><bdi x-text="receiptWarehouse"></bdi></strong></p>
@@ -457,7 +464,8 @@
                 <span x-show="isStockOpening()">{{ $r['check_stock_opening'] }}</span>
                 <span x-show="isCorrection()">{{ $r['check_correction'] }}</span>
                 <span x-show="isReturn()">{{ $r['check_return'] }}</span>
-                <span x-show="isPayroll()">{{ $p['check'] }}</span>
+                <span x-show="isPayrollReversal()">{{ $p['check_reversal'] }}</span>
+                <span x-show="isPayroll() && !isPayrollReversal()">{{ $p['check'] }}</span>
                 <span x-show="isOpening()">{{ $r['check_opening'] }}</span>
                 <span x-show="isReceiving()">{{ $r['receive_check'] }}</span>
                 <span x-show="isPosting()">{{ $r['credit_check'] }}</span>

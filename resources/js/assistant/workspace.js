@@ -15,6 +15,7 @@ const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PR
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
     'record_product_change', 'record_manual_price', 'credit_unavailable', 'receiving_unavailable', 'record_draft_unavailable', 'record_change',
     'purchase_reference', 'quote_number', 'directory_code', 'directory_change',
+    'payroll_reversal_number', 'payroll_reversal_reason', 'payroll_reversal_unavailable',
     'payroll_unavailable', 'payroll_amount', 'payroll_dates', 'payroll_adjustment', 'payroll_earned', 'payroll_offset',
     'staff_change', 'staff_text', 'staff_date', 'record_fields', 'record_date',
     'return_reason', 'return_reference', 'return_unavailable', 'opening_amount', 'opening_date', 'opening_due', 'statement_unavailable']);
@@ -78,7 +79,7 @@ export function workspace(config, services = {}) {
         },
         get inRecords() { return this.phase.startsWith('record'); },
         get receiptHasEffect() {
-            return this.phase === 'recordSaved' && (this.recordCard?.payroll_version === 1 || this.recordCard?.return_version === 1 || this.recordCard?.opening_version === 1);
+            return this.phase === 'recordSaved' && (this.recordCard?.payroll_version === 1 || this.recordCard?.payroll_reversal_version === 1 || this.recordCard?.return_version === 1 || this.recordCard?.opening_version === 1);
         },
         get canBrowseAttempts() {
             return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message
