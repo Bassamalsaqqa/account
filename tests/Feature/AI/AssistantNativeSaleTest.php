@@ -219,6 +219,48 @@ final class AssistantNativeSaleTest extends TestCase
         }
     }
 
+    public function test_native_staff_review_is_private_and_recoverable_only_with_current_device_access(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            $version = ['protocol_version' => 1, 'staff_version' => 1];
+            config(['assistant_platform.records_enabled' => true, 'assistant_platform.staff_enabled' => false]);
+            $this->api('staff/capabilities', $version)->assertNotFound();
+            config(['assistant_platform.staff_enabled' => true]);
+            $this->api('staff/capabilities', $version)->assertOk()->assertJsonFragment(['employee.create']);
+            $request = $version + ['action' => 'employee.create', 'request_key' => (string) Str::uuid(),
+                'form' => ['code' => '0012', 'name' => 'نور', 'phone' => null, 'job_title' => null, 'hire_date' => null]];
+            $this->api('staff/prepare', ['form' => ['default_salary' => '100.00'] + $request['form']] + $request)
+                ->assertUnprocessable()->assertJsonMissingPath('terms');
+            $review = $this->api('staff/prepare', $request)->assertOk()->assertJsonPath('terms.code', '0012')
+                ->assertJsonMissingPath('terms.after.default_salary')->assertJsonMissingPath('terms.after.salary_currency_code')->json();
+            $event = $version + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref'])
+                + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+            $event['payload_digest'] = Json::computeDigest($event);
+            $this->assertDatabaseMissing('employees', ['company_id' => $this->company->id, 'code' => '0012']);
+            $receipt = $this->api('staff/confirm', $event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'active')
+                ->assertJsonPath('record.number', '0012')->assertJsonMissingPath('terms')->json();
+            self::assertEqualsCanonicalizing(['id', 'number'], array_keys($receipt['record']));
+            self::assertStringNotContainsString('نور', json_encode($receipt, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+            $this->api('staff/confirm', $event)->assertOk()->assertExactJson($receipt);
+            $lookup = $version + Arr::only($event, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']);
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('staff/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertUnauthorized()
+                ->assertJsonMissingPath('record');
+            $this->signIn();
+            config(['assistant_platform.staff_enabled' => false, 'assistant_platform.enabled' => false]);
+            $this->api('staff/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()->assertExactJson($receipt);
+            $this->assertDatabaseHas('employees', ['public_id' => $receipt['record']['id'],
+                'company_id' => $this->company->id, 'code' => '0012', 'name' => 'نور']);
+            self::assertSame(1, DB::table('audit_events')->where('company_id', $this->company->id)->where('event_key', 'employee.created')->count());
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_bearer_record_approval_is_scoped_idempotent_and_recoverable_while_disabled(): void
     {
         $this->enterIsolatedDisposableSchema();
