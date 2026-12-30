@@ -14,6 +14,7 @@ use App\Models\SalesReturn;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -93,6 +94,24 @@ final class AssistantSaleReturnsTest extends TestCase
         config(['assistant_platform.returns_enabled' => false]);
         $this->lookup($event, 'returns')->assertOk()->assertExactJson($receipt)->assertHeader('X-Assistant-Record-Status', 'void');
         $this->api('returns/confirm', $event)->assertOk()->assertExactJson($receipt)->assertHeader('X-Assistant-Record-Status', 'void');
+    }
+
+    public function test_revising_only_the_reason_preserves_credit_and_retires_the_original_approval(): void
+    {
+        $first = $this->prepareReturn()->assertOk()->json();
+        $form = ['reason' => 'عبوتان مغلقتان'] + $this->form();
+        $request = ['return_version' => 1, 'request_key' => (string) Str::uuid(), 'action' => 'sale.return', 'form' => $form]
+            + Arr::only($first, ['operation_ref', 'review_ref', 'revision']);
+        $next = $this->api('returns/revise', $request)->assertOk()->assertJsonPath('revision', $first['revision'] + 1)->json();
+        self::assertEquals(['form' => $form] + $first['terms'], $next['terms']);
+        self::assertNotSame($first['review_digest'], $next['review_digest']);
+        $this->api('returns/revise', $request)->assertOk()->assertExactJson($next);
+        $this->api('returns/confirm', $this->event($first, 'returns'))->assertConflict();
+        $this->assertDatabaseCount('sales_returns', 0);
+
+        $this->api('returns/confirm', $this->event($next, 'returns'))->assertOk();
+        $this->assertDatabaseHas('sales_returns', ['reason' => $form['reason'], 'grand_total_currency' => '48.000000']);
+        $this->assertDatabaseCount('sales_returns', 1);
     }
 
     public function test_collection_during_review_blocks_unfunded_credit(): void
