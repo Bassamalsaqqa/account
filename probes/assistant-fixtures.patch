@@ -1,0 +1,24 @@
+--- a/tests/Support/ReleaseUi/serve.php
++++ b/tests/Support/ReleaseUi/serve.php
+@@ -129,6 +129,11 @@
+         'APP_NAME' => 'SmallTraderAccounting',
+         'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
+         'APP_ENV' => 'local',
++        'ASSISTANT_PLATFORM_ENABLED' => 'true',
++        'ASSISTANT_PROFILES_ENABLED' => 'true',
++        'ASSISTANT_WORKFLOWS_ENABLED' => 'true',
++        'ASSISTANT_RECORDS_ENABLED' => 'true',
++        'ASSISTANT_PLATFORM_SOURCE' => 'synthetic',
+         'APP_KEY' => $env['APP_KEY'],
+         'APP_DEBUG' => 'false',
+         'APP_URL' => "http://127.0.0.1:{$port}",
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -101,6 +101,7 @@
+         $context->setCompany($company, $user);
+         setPermissionsTeamId($company->id);
+         auth()->setUser($user);
++        \Tests\Support\AssistantPlatformFixture::enable($company);
+         $user->last_active_company_id = $company->id;
+         $user->save();
+ 
