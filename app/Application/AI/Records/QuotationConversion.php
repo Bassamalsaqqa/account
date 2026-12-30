@@ -216,7 +216,7 @@ final class QuotationConversion
 
         $quoteIssueDate = $quotation->getRawOriginal('issue_date');
         $quoteExpiryDate = $quotation->getRawOriginal('expiry_date');
-        if (! is_string($quoteIssueDate)) {
+        if (! is_string($quoteIssueDate) || $quoteIssueDate > $issueDate) {
             throw new InvalidArgumentException;
         }
         $rules->date($quoteIssueDate);
@@ -225,7 +225,7 @@ final class QuotationConversion
                 throw new InvalidArgumentException;
             }
             $rules->date($quoteExpiryDate);
-            if ($quoteExpiryDate < $issueDate || $quoteExpiryDate < $quoteIssueDate) {
+            if ($quoteExpiryDate < $issueDate) {
                 throw new InvalidArgumentException;
             }
         }
@@ -474,37 +474,8 @@ final class QuotationConversion
         }
 
         $record = ['id' => $invoice->public_id, 'number' => null];
-        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record) !== 'draft') {
+        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record, self::lineEvidence($fresh)) !== 'draft') {
             throw new InvalidArgumentException;
-        }
-
-        $invoiceLines = $invoice->lines()->orderBy('line_number')->lockForUpdate()->get();
-        if ($invoiceLines->count() !== count($private['lines'])) {
-            throw new InvalidArgumentException;
-        }
-        foreach ($invoiceLines as $index => $line) {
-            $expected = $private['lines'][$index];
-            if ((int) $line->line_number !== $index + 1
-                || (int) $line->product_id !== (int) $expected['product_id']
-                || (int) $line->product_unit_id !== (int) $expected['product_unit_id']
-                || $line->tax_rate_id !== $expected['tax_rate_id']
-                || ($expected['tax_rate_snapshot'] === null
-                    ? $line->tax_rate_snapshot !== null
-                    : ($line->tax_rate_snapshot === null || ! self::exactDecimal($line->tax_rate_snapshot, 6)->isEqualTo($expected['tax_rate_snapshot'])))
-                || (bool) $line->tax_inclusive !== $expected['tax_inclusive']
-                || $line->unit_name_ar !== $expected['unit_name_ar']
-                || $line->unit_name_en !== $expected['unit_name_en']
-                || $line->product_sku !== $expected['product_sku']
-                || $line->product_name_ar !== $expected['product_name_ar']
-                || $line->product_name_en !== $expected['product_name_en']
-                || $line->stock_movement_id !== null
-                || $line->sales_tax_account_id !== null
-                || ! self::zeroDecimal($line->cogs_total_base)
-                || ! self::zeroDecimal($line->cogs_unit_base)
-                || ! self::exactDecimal($line->unit_conversion_ratio, 6)->isEqualTo($expected['ratio'])
-                || ! self::exactDecimal($line->quantity_base, 6)->isEqualTo($expected['quantity_base'])) {
-                throw new InvalidArgumentException;
-            }
         }
 
         if ($invoice->customer_snapshot !== $private['customer_snapshot']
@@ -516,10 +487,20 @@ final class QuotationConversion
     }
 
     /**
+     * @param  array<string,mixed>  $quote
+     * @return list<array<string,mixed>>
+     */
+    public static function lineEvidence(array $quote): array
+    {
+        return $quote['private']['lines'];
+    }
+
+    /**
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
+     * @param  list<array<string,mixed>>  $evidence
      */
-    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record): string
+    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string
     {
         $company = $this->authorize($who, $action, true);
         if (! is_string($record['id'] ?? null) || ! Str::isUlid($record['id']) || ! array_key_exists('number', $record)) {
@@ -544,19 +525,16 @@ final class QuotationConversion
             throw new AuthorizationException;
         }
 
-        if (! QuotationConversionMatch::provenanceMatches($invoice, $quotation, $terms)) {
+        if (! QuotationConversionMatch::matches($invoice, $quotation, $terms, $evidence)) {
             return 'changed';
         }
 
-        if ($invoice->status !== SalesInvoice::STATUS_DRAFT) {
-            return match ($invoice->status) {
-                SalesInvoice::STATUS_POSTED => 'posted',
-                SalesInvoice::STATUS_VOID => 'cancelled',
-                default => throw new InvalidArgumentException,
-            };
-        }
-
-        return QuotationConversionMatch::matches($invoice, $quotation, $terms) ? 'draft' : 'changed';
+        return match ($invoice->status) {
+            SalesInvoice::STATUS_DRAFT => 'draft',
+            SalesInvoice::STATUS_POSTED => 'posted',
+            SalesInvoice::STATUS_VOID => 'cancelled',
+            default => throw new InvalidArgumentException,
+        };
     }
 
     /** @internal */

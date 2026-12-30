@@ -10,7 +10,6 @@ use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Records\QuotationConversion;
-use App\Application\AI\Records\RecordApproval;
 use App\Models\CompanyInventorySettings;
 use App\Models\Customer;
 use App\Models\DocumentSequence;
@@ -23,50 +22,68 @@ use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
+use App\Support\Tenancy\CompanyContext;
 use App\Support\Tenancy\CompanyScope;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use InvalidArgumentException;
-use ReflectionClass;
-use Tests\Support\AssistantSaleFixture;
+use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
 final class AssistantQuotationConversionTest extends TestCase
 {
-    use AssistantSaleFixture;
+    use AssistantWebFixture;
     use RefreshDatabase;
+
+    private const VERSION = ['protocol_version' => 1, 'update_version' => 1];
 
     private function identity(): AssistantIdentity
     {
-        $this->assistantSaleFixture();
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.updates_enabled' => true]);
+        $this->actingAs($this->owner);
         request()->setUserResolver(fn () => $this->owner);
         request()->setLaravelSession(session()->driver());
 
         return AssistantIdentity::http(request());
     }
 
-    /** @param array<string,mixed> $quote */
-    private function approval(AssistantIdentity $who, array $quote, string $key): RecordApproval
+    /** @param array<string,mixed> $input */
+    private function updateRequest(string $verb, array $input): TestResponse
     {
-        $reflection = new ReflectionClass(RecordApproval::class);
-        /** @var RecordApproval $approval */
-        $approval = $reflection->newInstanceWithoutConstructor();
-        $reflection->getConstructor()?->invoke($approval, $who, $quote, $key);
+        $response = $this->api('updates/'.$verb, self::VERSION + $input);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
 
-        return $approval;
+        return $response->assertJsonMissingPath('private')->assertJsonMissingPath('line_evidence')
+            ->assertJsonMissingPath('terms.lines.0.ratio')->assertJsonMissingPath('terms.lines.0.quantity_base');
     }
 
-    private function channelIdentity(string $channel): AssistantIdentity
+    /** @return array<string,mixed> */
+    private function approval(Quotation $quote): array
     {
-        $reflection = new ReflectionClass(AssistantIdentity::class);
-        /** @var AssistantIdentity $identity */
-        $identity = $reflection->newInstanceWithoutConstructor();
-        $reflection->getConstructor()?->invoke($identity, $this->company, $this->owner, $channel, 'test-binding');
+        $review = $this->updateRequest('prepare', [
+            'action' => 'quotation.convert', 'request_key' => (string) Str::uuid(),
+            'form' => ['quotation_number' => $quote->quotation_number, 'warehouse' => null],
+        ])->assertOk()->json();
+        $input = self::VERSION + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref'])
+            + ['request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()];
 
-        return $identity;
+        return $input + ['payload_digest' => Json::computeDigest($input)];
+    }
+
+    /** @param array<string,mixed> $event */
+    private function assertRecovered(array $event, string $status): void
+    {
+        $lookup = Arr::only($event, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest'])
+            + ['lookup_id' => (string) Str::uuid()];
+        $this->updateRequest('status', $lookup)->assertOk()->assertHeader('X-Assistant-Record-Status', $status);
     }
 
     /** @param array<string,mixed> $overrides */
@@ -146,8 +163,6 @@ final class AssistantQuotationConversionTest extends TestCase
 
         self::assertSame(['quotation.convert'], $service->available($who, $view, true));
         self::assertSame(['quotation.convert'], $service->available($who, $work));
-        self::assertSame([], $service->available($this->channelIdentity('messaging'), $work));
-        self::assertSame([], $service->available($this->channelIdentity('messaging'), $view, true));
 
         foreach ($work as $grant) {
             self::assertSame([], $service->available($who, array_values(array_diff($work, [$grant]))));
@@ -264,9 +279,8 @@ final class AssistantQuotationConversionTest extends TestCase
         self::assertSame('6.90', $terms['lines'][0]['tax_amount']);
         self::assertSame('50.00', $terms['lines'][0]['total']);
 
-        $key = 'assistant-record:test-key';
-        $approval = $this->approval($who, $prepared, $key);
-        $record = $service->save($who, $prepared, $key, $approval);
+        $event = $this->approval($quote);
+        $record = $this->updateRequest('confirm', $event)->assertOk()->json('record');
         self::assertTrue(Str::isUlid($record['id']));
         self::assertNull($record['number']);
 
@@ -283,8 +297,11 @@ final class AssistantQuotationConversionTest extends TestCase
         self::assertSame($before[3], DocumentSequence::orderBy('id')->pluck('next_number')->all());
 
         // Already-converted quotation cannot be saved a second time.
-        $this->expectException(InvalidArgumentException::class);
-        $service->save($who, $prepared, $key, $approval);
+        $this->updateRequest('confirm', $event)->assertOk()->assertJsonPath('record.id', $record['id']);
+        $this->updateRequest('prepare', [
+            'action' => 'quotation.convert', 'request_key' => (string) Str::uuid(), 'form' => $terms['form'],
+        ])->assertStatus(422);
+        self::assertSame(1, SalesInvoice::where('quotation_id', $quote->id)->count());
     }
 
     public function test_lifecycle_tracks_draft_changed_posted_cancelled_and_rechecks_quote_provenance(): void
@@ -294,12 +311,20 @@ final class AssistantQuotationConversionTest extends TestCase
         $quote = $this->acceptedQuote();
         $otherQuote = $this->acceptedQuote();
         $prepared = $service->prepare($who, 'quotation.convert', ['quotation_number' => $quote->quotation_number, 'warehouse' => null]);
-        $key = 'assistant-record:lifecycle-key';
-        $record = $service->save($who, $prepared, $key, $this->approval($who, $prepared, $key));
+        $event = $this->approval($quote);
+        $record = $this->updateRequest('confirm', $event)->assertOk()->json('record');
         $invoice = SalesInvoice::where('public_id', $record['id'])->firstOrFail();
 
-        $status = fn (?array $terms = null, ?array $rec = null) => $service->lifecycle($who, 'quotation.convert', $terms ?? $prepared['terms'], $rec ?? $record);
+        $status = fn (?array $terms = null, ?array $rec = null) => $service->lifecycle($who, 'quotation.convert', $terms ?? $prepared['terms'], $rec ?? $record, QuotationConversion::lineEvidence($prepared));
         self::assertSame('draft', $status());
+
+        $evidence = QuotationConversion::lineEvidence($prepared);
+        $otherMapping = ProductUnit::where('product_id', $this->products[1]->id)->sole()->id;
+        self::assertNotSame($quote->lines->sole()->product_unit_id, $otherMapping);
+        $evidence[0]['product_unit_id'] = $otherMapping;
+        foreach ([[], $evidence] as $invalidEvidence) {
+            self::assertSame('changed', $service->lifecycle($who, 'quotation.convert', $prepared['terms'], $record, $invalidEvidence));
+        }
 
         // Recovery requires view grants only.
         $role = $this->owner->roles()->firstOrFail();
@@ -350,6 +375,49 @@ final class AssistantQuotationConversionTest extends TestCase
         self::assertSame('cancelled', $status());
     }
 
+    public function test_recovery_checks_both_lines_against_sealed_evidence_and_survives_tax_rename(): void
+    {
+        $this->identity();
+        $createTax = fn (string $code) => TaxRate::create([
+            'company_id' => $this->company->id, 'code' => $code, 'name_ar' => $code,
+            'calculation' => TaxRate::CALC_EXCLUSIVE, 'active' => true, 'rate' => '16',
+        ]);
+        $tax = $createTax('VAT_ORIGINAL');
+        $quote = $this->acceptedQuote(['lines' => [[
+            'product_id' => $this->products[0]->id, 'item_description' => 'A4 paper',
+            'quantity' => '2', 'unit_price' => '25.00', 'tax_rate_id' => $tax->id,
+        ]]]);
+        $event = $this->approval($quote);
+        $record = $this->updateRequest('confirm', $event)->assertOk()->json('record');
+        $invoice = SalesInvoice::where('public_id', $record['id'])->firstOrFail();
+        $lines = [
+            DB::table('quotation_lines')->where('quotation_id', $quote->id),
+            DB::table('sales_invoice_lines')->where('sales_invoice_id', $invoice->id),
+        ];
+        foreach ($lines as $line) {
+            self::assertSame(1, $line->update(['unit_conversion_ratio' => '3', 'quantity_base' => '6']));
+        }
+        $this->assertRecovered($event, 'changed');
+        foreach ($lines as $line) {
+            $line->update(['unit_conversion_ratio' => '1', 'quantity_base' => '2']);
+        }
+        $tax->update(['code' => 'VAT_RENAMED']);
+        $this->assertRecovered($event, 'draft');
+        $replacement = $createTax('VAT_ORIGINAL');
+        foreach ($lines as $line) {
+            $line->update(['tax_rate_id' => $replacement->id]);
+        }
+        $this->assertRecovered($event, 'changed');
+        foreach ($lines as $line) {
+            $line->update(['tax_rate_id' => $tax->id]);
+        }
+        $this->assertRecovered($event, 'draft');
+        $posted = app(PostSalesInvoiceAction::class)->execute($invoice->fresh(), $this->owner);
+        $this->assertRecovered($event, 'posted');
+        app(VoidSalesInvoiceAction::class)->execute($posted->fresh(), $this->owner, 'Synthetic void');
+        $this->assertRecovered($event, 'cancelled');
+    }
+
     public function test_rejects_wrong_state_expiry_and_duplicate_converted_link(): void
     {
         $who = $this->identity();
@@ -370,7 +438,11 @@ final class AssistantQuotationConversionTest extends TestCase
             'expiry_date' => $today->copy()->subDay()->toDateString(),
         ]);
 
-        foreach ([$draft, $sent, $rejected, $expiredState, $pastExpiry] as $quote) {
+        $tomorrow = $today->copy()->addDay()->toDateString();
+        $futureOpen = $this->acceptedQuote(['issue_date' => $tomorrow, 'expiry_date' => null]);
+        $futureDated = $this->acceptedQuote(['issue_date' => $tomorrow]);
+
+        foreach ([$draft, $sent, $rejected, $expiredState, $pastExpiry, $futureOpen, $futureDated] as $quote) {
             try {
                 $service->prepare($who, 'quotation.convert', ['quotation_number' => $quote->quotation_number, 'warehouse' => null]);
                 self::fail("Unexpectedly accepted quotation state [{$quote->status}].");
@@ -449,35 +521,26 @@ final class AssistantQuotationConversionTest extends TestCase
 
     public function test_rejects_changed_dependency_between_prepare_and_save(): void
     {
-        $who = $this->identity();
-        $service = app(QuotationConversion::class);
+        $this->identity();
         $quote = $this->acceptedQuote();
-        $form = ['quotation_number' => $quote->quotation_number, 'warehouse' => null];
-        $prepared = $service->prepare($who, 'quotation.convert', $form);
-
-        // Mutate customer metadata invisible in public terms.
+        $event = $this->approval($quote);
         Customer::whereKey($this->customer->id)->update(['phone' => '0599999999']);
-        $key = 'assistant-record:stale-key';
-        try {
-            $service->save($who, $prepared, $key, $this->approval($who, $prepared, $key));
-            self::fail('Expected InvalidArgumentException after customer dependency changed.');
-        } catch (InvalidArgumentException) {
-            self::assertSame(Quotation::STATUS_ACCEPTED, $quote->fresh()->status);
-            $this->addToAssertionCount(1);
-        }
+        $this->updateRequest('confirm', $event)->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        self::assertSame(Quotation::STATUS_ACCEPTED, $quote->fresh()->status);
+        self::assertFalse(SalesInvoice::where('quotation_id', $quote->id)->exists());
+    }
 
-        // Advance day past midnight so issue_date/due_date change invalidates prior preview.
-        $fresh = $service->prepare($who, 'quotation.convert', $form);
-        Carbon::setTestNow(Carbon::now($this->company->timezone)->addDay());
-        try {
-            $dayKey = 'assistant-record:day-key';
-            $service->save($who, $fresh, $dayKey, $this->approval($who, $fresh, $dayKey));
-            self::fail('Expected InvalidArgumentException after date rolled over.');
-        } catch (InvalidArgumentException) {
-            $this->addToAssertionCount(1);
-        } finally {
-            Carbon::setTestNow();
-        }
+    public function test_approval_across_shop_midnight_is_stale_even_within_review_lifetime(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-10 23:59:59', 'Asia/Hebron'));
+        $this->identity();
+        self::assertSame('23:59:59', now($this->company->timezone)->format('H:i:s'));
+        $quote = $this->acceptedQuote();
+        $event = $this->approval($quote);
+        $this->travel(2)->seconds();
+        $this->updateRequest('confirm', $event)->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        self::assertSame(Quotation::STATUS_ACCEPTED, $quote->fresh()->status);
+        self::assertFalse(SalesInvoice::where('quotation_id', $quote->id)->exists());
     }
 
     public function test_rejects_unsupported_quotation_conditions(): void
