@@ -1,4 +1,4 @@
-name: Initial input qualification
+name: Measure first product lookup and cached navigation
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [timing, funds]
+        group: [timing]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

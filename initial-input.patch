@@ -1,20 +1,31 @@
 diff --git a/resources/js/searchable-combobox.js b/resources/js/searchable-combobox.js
-index 07bb78a7..2e933d5d 100644
+index 07bb78a7..b3baa7ea 100644
 --- a/resources/js/searchable-combobox.js
 +++ b/resources/js/searchable-combobox.js
-@@ -901,7 +901,17 @@ export function searchableCombobox(config) {
+@@ -901,7 +901,28 @@ export function searchableCombobox(config) {
                  const needsSelectedBrowse = displayingSelected && (this.lastSearchedQuery !== '' || this.items.length <= 1);
                  const queryChangedSinceLastSearch = this.lastSearchedQuery !== undefined && this.lastSearchedQuery !== effectiveBrowseQuery;
                  if (!this.items.length || needsSelectedBrowse || queryChangedSinceLastSearch || (this.query && this.query !== this.selectedLabel)) {
 -                    this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
-+                    if (this.onSelect === 'quickAddProduct' && !effectiveBrowseQuery) {
-+                        // Focus and the first input can arrive together. Let input, dismissal
-+                        // or a scope change cancel the empty browse before it goes to the server.
++                    if (this.onSelect === 'quickAddProduct' && !effectiveBrowseQuery
++                        && !this.items.length && this.lastSearchedQuery === undefined) {
++                        // Focus and the first input can arrive together. Only defer a fresh
++                        // browse. Reopening after a search must discard old matches immediately.
++                        const intent = this.invalidateIntent();
 +                        this.pendingDebounce = true;
-+                        debounceTimer = setTimeout(() => {
++                        const browse = () => {
++                            if (!this.open || intent !== generation) return;
++                            const root = this.$wire?.$el;
++                            if (root?.dataset?.rowMutationBusy === 'true') {
++                                deferredSearch = new AbortController();
++                                root.addEventListener('document-row-mutation-settled', browse,
++                                    { once: true, signal: deferredSearch.signal });
++                                return;
++                            }
 +                            this.pendingDebounce = false;
-+                            this.performSearch(undefined, '');
-+                        }, 0);
++                            this.performSearch(intent, '');
++                        };
++                        debounceTimer = setTimeout(browse, 32);
 +                    } else {
 +                        this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
 +                    }
