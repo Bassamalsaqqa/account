@@ -1438,9 +1438,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Resetting invoice status and customer clears active filter count badge')
 
     stage = 'W054 W057 invoice search and Back'
+    await p.waitForFunction(() => document.querySelector('#invoices-customerFilter')?.value === '' && !new URL(location.href).searchParams.get('customer'))
     await update(p, 'customerFilter', () => customer.selectOption(String(fx.j23_customer.id)))
+    stage = 'W054 restore posted status after resetting customer'
     await updateStatus(p, 'posted', statusPosted)
+    stage = 'W054 query by exact document number'
     await update(p, 'search', () => search.fill(invoice.number))
+    stage = 'W054 verify route query'
     await p.waitForURL(u => u.searchParams.get('q') === invoice.number &&
       u.searchParams.get('customer') === String(fx.j23_customer.id) &&
       u.searchParams.get('status') === 'posted')
@@ -1571,9 +1575,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       'Resetting purchase status and vendor clears active filter count badge')
 
     stage = 'W074 W077 purchase search and Back'
+    await p.waitForFunction(() => document.querySelector('#purchases-vendorFilter')?.value === '' && !new URL(location.href).searchParams.get('vendor'))
     await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
+    stage = 'W074 restore posted status after resetting vendor'
     await updateStatus(p, 'posted', statusPosted)
+    stage = 'W074 query by exact document number'
     await update(p, 'search', () => search.fill(purchase.number))
+    stage = 'W074 verify route query'
     await p.waitForURL(u => u.searchParams.get('q') === purchase.number &&
       u.searchParams.get('vendor') === String(fx.j23_vendor.id) &&
       u.searchParams.get('status') === 'posted')

@@ -108,13 +108,17 @@
              'customer' => ['public_id' => $customer->public_id],
 --- a/tests/Support/ReleaseUi/router.php
 +++ b/tests/Support/ReleaseUi/router.php
-@@ -11,4 +11,30 @@
+@@ -11,4 +11,81 @@
      return;
  }
  
 +// Disposable deterministic Assistant profile only. Leave all ordinary ReleaseUi requests unchanged.
 +$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-+if (($_SERVER['HTTP_X_RELEASE_UI_PROFILE'] ?? '') === 'settings-assistant'
++// Only the settings probe creates this private directory. The limits probe shares
++// this patch but must keep its ordinary guest and invalid-request responses.
++$witness = dirname(__DIR__, 4).'/.w018';
++$observe = $path === '/assistant/memory/discard' && is_dir($witness);
++if (($observe || ($_SERVER['HTTP_X_RELEASE_UI_PROFILE'] ?? '') === 'settings-assistant')
 +    && preg_match('~^/(?:login|locale|dashboard|settings(?:/ai)?|invoices(?:/create)?|assistant/memory/discard|livewire(?:-[a-f0-9]{8})?/update)$~D', (string) $path)) {
 +    if (PHP_SAPI !== 'cli-server' || ($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1:8088'
 +        || getenv('APP_ENV') !== 'local' || getenv('DB_HOST') !== '127.0.0.1' || getenv('DB_PORT') !== '3342'
@@ -134,6 +138,53 @@
 +            'ai_assistant.provider_approved' => false, 'ai_assistant.provider' => 'none']);
 +        \Illuminate\Support\Facades\Http::preventStrayRequests();
 +    });
++    if ($observe) {
++        // A native pagehide ping may outlive the frame's DevTools session and
++        // its extra headers. Only the exact armed, same-origin payload may pass.
++        $gate = $witness.'/armed';
++        $expected = is_file($gate) ? json_decode((string) file_get_contents($gate), true) : null;
++        if (is_link($witness) || ! is_array($expected)
++            || ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1'
++            || ($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://127.0.0.1:8088'
++            || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
++            || $_SERVER['REQUEST_URI'] !== '/assistant/memory/discard'
++            || ! str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data; boundary=')
++            || $_FILES || array_keys($_POST) !== ['token', '_token']
++            || ! is_string($_POST['token']) || ! is_string($_POST['_token'])
++            || ! hash_equals($expected['digest'], hash('sha256', $_POST['token']))
++            || ! hash_equals($expected['csrfDigest'], hash('sha256', $_POST['_token']))
++            || ! is_bool($expected['fail']) || ! unlink($gate)) {
++            if (! is_link($witness)) {
++                touch($witness.'/rejected');
++            }
++            http_response_code(403);
++            return;
++        }
++
++        $request = \Illuminate\Http\Request::capture();
++        $app->instance('request', $request);
++        $kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
++        $kernel->bootstrap();
++        $pending = \Illuminate\Support\Facades\Cache::has('ai-form-state:'.$expected['digest']);
++        // Interrupt only the first armed delivery, before the controller. The
++        // retry runs the normal kernel including session, CSRF and authorization.
++        $response = $expected['fail']
++            ? response('', 503, ['Cache-Control' => 'private, no-store'])
++            : $kernel->handle($request);
++        $response->send();
++        if (! $expected['fail']) {
++            $kernel->terminate($request, $response);
++        }
++        $record = [
++            'status' => http_response_code(),
++            'private' => $response->headers->hasCacheControlDirective('private'),
++            'noStore' => $response->headers->hasCacheControlDirective('no-store'),
++            'pending' => $pending,
++        ];
++        file_put_contents($witness.'/sending', json_encode($record, JSON_THROW_ON_ERROR), LOCK_EX);
++        rename($witness.'/sending', $witness.'/receipt');
++        return;
++    }
 +    $app->handleRequest(\Illuminate\Http\Request::capture());
 +    return;
 +}

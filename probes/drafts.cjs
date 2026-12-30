@@ -233,7 +233,12 @@ async function protect(ctx, session, paths, gate, run) {
         } else if (current.startsWith('/returns/')) {
           must(method === 'save' && JSON.stringify(params) === '[false]')
         } else must(method === 'saveDraft' && !params.length)
+        const failSave = gate.once.failSave
         gate.once = null
+        if (failSave) {
+          must(invoice && method === 'saveDraft')
+          return await route.fulfill({status:503, contentType:'text/html', body:'<div data-accounting-upgrade="true"></div>'})
+        }
       }
       return await route.continue()
     } catch {
@@ -251,7 +256,7 @@ async function invoke(p, gate, method, action, stale = {}) {
       r.request().postDataJSON().components.some(c => c.calls.some(x => x.method === method))),
     action()
   ])
-  must(res.status() === 200 && !gate.once)
+  must(res.status() === (stale.failSave ? 503 : 200) && !gate.once)
 }
 
 async function localeRun(browser, session, lang, output, flush) {
@@ -511,12 +516,15 @@ async function localeRun(browser, session, lang, output, flush) {
       await capture(p,'saved')
     }
 
+    const finishQuantity = ar ? 'أدخل الكمية.' : 'Enter the quantity.'
     stage = 'Invalid draft save'
     await p.fill(note,'QA-UNSAVED')
     await p.fill(invalid,'')
     if (invoice) {
       await input.blur()
-      await p.locator('.invoice-line .line-quantity > span[role=status]').waitFor()
+      const hint = '.invoice-line .line-quantity > span[role=status]'
+      await p.locator(hint).waitFor()
+      check(await textOf(p,hint) === finishQuantity, 'Blank quantity shows the localized completion hint')
       await ready(p)
     }
     await p.locator(save).focus()
@@ -526,8 +534,7 @@ async function localeRun(browser, session, lang, output, flush) {
     await p.waitForFunction(sel => document.activeElement === document.querySelector(sel), invalid)
     await ready(p)
     const message = await textOf(p,errorSelector)
-    check(message.includes(invoice ? (ar ? 'يجب إدخال القيم الرقمية كأرقام عشرية دقيقة وبدون صيغ علمية.' :
-      'Numeric values must be exact decimal strings without scientific notation.') : bill ? (ar ? 'الكمية في البند 1' : 'line 1 quantity') : (ar ? 'أدخل تاريخ الإرجاع.' : 'Enter the return date.')) &&
+    check((invoice ? message === finishQuantity : message.includes(bill ? (ar ? 'الكمية في البند 1' : 'line 1 quantity') : (ar ? 'أدخل تاريخ الإرجاع.' : 'Enter the return date.'))) &&
       (await textOf(p,'[data-form-attention][role=alert]')) === (ar ? 'راجع الحقول المعلّمة وحاول مرة أخرى.' : 'Check the highlighted fields and try again.') &&
       (await textOf(p,'main')).split(message).length === 2, 'Localized focusable summary plus one detailed field instruction')
     check(await p.locator(invalid).evaluate(e => {
@@ -577,6 +584,24 @@ async function localeRun(browser, session, lang, output, flush) {
       await input.blur()
       await p.locator('.document-total [data-document-total]').filter({hasText:'321.00 ILS'}).waitFor()
       untouched(before)
+      stage = 'Interrupted saved invoice update'
+      await invoke(p,gate,'saveDraft',() => p.locator(save).click(), {failSave:true})
+      const review = p.locator('[data-operation-review]:visible')
+      await review.waitFor()
+      const banner = p.locator('#maintenance-upgrade-banner')
+      await banner.waitFor()
+      check(here(p) === edit && await input.inputValue() === '4' && await review.count() === 1,
+        'Failed save leaves the revised quantity and one review action')
+      untouched(before)
+      await banner.locator('button').click()
+      await review.click()
+      await review.waitFor({state:'hidden'})
+      await ready(p)
+      check(here(p) === edit && await input.inputValue() === '4' && await p.locator(save).isEnabled() &&
+        await p.locator('.document-total [data-document-total]').filter({hasText:'321.00 ILS'}).isVisible(),
+        'Review retains the revised total and enables explicit retry without replay')
+      untouched(before)
+      stage = 'Retry and reopen revised invoice'
       await invoke(p,gate,'saveDraft',() => p.locator(save).click())
       await p.waitForURL(origin + detail)
       await localized(p)
