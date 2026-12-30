@@ -14,6 +14,8 @@ use App\Application\Platform\TenantWriteAccess;
 use App\Domain\Inventory\Exceptions\InvalidInventoryMovementException;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
+use App\Domain\Inventory\Services\UnitConversionService;
+use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
 use App\Models\CompanyCurrency;
 use App\Models\InventoryBalance;
@@ -28,7 +30,6 @@ use App\Models\PurchaseReturnLine;
 use App\Models\Vendor;
 use App\Models\Warehouse;
 use App\Services\Purchasing\HistoricalPurchaseReceiptValue;
-use App\Services\Purchasing\PurchaseDocumentRules;
 use App\Services\Purchasing\PurchaseIdentitySnapshot;
 use App\Services\Purchasing\PurchasePostingCommandBuilder;
 use App\Services\Purchasing\PurchaseReturnAmounts;
@@ -98,7 +99,7 @@ final class PurchaseReturns implements PostedRecord
         $purchase = self::exact(Purchase::where('company_id', $company->id), 'purchase_number', $form['purchase_number']);
         $line = self::exact(PurchaseLine::where('company_id', $company->id)->where('purchase_id', $purchase->id),
             'product_sku', $form['sku']);
-        $vendor = Vendor::where('company_id', $company->id)->whereKey($purchase->vendor_id)->lockForUpdate()->first();
+        $vendor = Vendor::withTrashed()->where('company_id', $company->id)->whereKey($purchase->vendor_id)->lockForUpdate()->first();
         $warehouse = Warehouse::where('company_id', $company->id)->whereKey($purchase->warehouse_id)->lockForUpdate()->first();
         $product = self::exact(Product::where('company_id', $company->id)->where('active', true), 'sku', $form['sku']);
         $currency = CompanyCurrency::where('company_id', $company->id)->where('currency_code', 'ILS')->lockForUpdate()->first();
@@ -108,7 +109,7 @@ final class PurchaseReturns implements PostedRecord
             || ($line->purchase_tax_account_id !== null && ! $taxAccount?->active)
             || ! StockCorrectionForm::validDate($purchase->getRawOriginal('purchase_date')) || $purchase->getRawOriginal('purchase_date') > $today
             || $purchase->currency_code !== 'ILS' || $purchase->resolvedCurrencyMinorUnits() !== 2 || $purchase->exchange_rate !== '1.0000000000'
-            || ! $vendor?->active || ! $warehouse?->active || $warehouse->is_transit || $product->id !== $line->product_id
+            || ! $vendor || ! $warehouse?->active || $warehouse->is_transit || $product->id !== $line->product_id
             || ! $product->track_stock || $product->track_expiry || $product->product_type !== Product::TYPE_STOCK || ! $line->product_unit_id) {
             throw new InvalidArgumentException;
         }
@@ -129,14 +130,13 @@ final class PurchaseReturns implements PostedRecord
         try {
             $receipt = PurchaseReturnMatch::original($purchase, $line);
             app(PurchasePostingCommandBuilder::class)->validatePosted($purchase);
-            $rules = app(PurchaseDocumentRules::class);
-            $mapping = $rules->selectedUnit($product, $line->product_unit_id, $form['quantity']);
-            $base = $quantity->multipliedBy($line->unit_conversion_ratio);
-            if (! $balance || ! $state || $mapping->unit_id !== $receipt->unit_id || ! $base->isPositive()
-                || ! BigDecimal::of($mapping->conversion_to_base)->isEqualTo($line->unit_conversion_ratio)
-                || ! $purchased->multipliedBy($line->unit_conversion_ratio)->isEqualTo($line->quantity_base)) {
+            // The bill fixes the purchasing ratio. The return issues stock in today's base unit.
+            $baseMapping = app(UnitConversionService::class)->getHealthyBaseUnitWithLockedDeclaredUnit($product);
+            $base = $quantity->multipliedBy($line->unit_conversion_ratio)->toScale(6);
+            if (! $balance || ! $state || ! $base->isPositive()) {
                 throw new InvalidArgumentException;
             }
+            Quantity::of($base)->validateUnitConstraints($baseMapping->unit);
             self::balanceAfter($balance->getRawOriginal('quantity_base'), $base->negated());
             self::balanceAfter($state->getRawOriginal('quantity_base'), $base->negated());
             $amounts = app(PurchaseReturnAmounts::class)->calculateLine($line, $quantity, $prior, 'ILS', 2);
@@ -190,8 +190,8 @@ final class PurchaseReturns implements PostedRecord
         $private = ['company' => $company->id, 'purchase' => $purchase->id, 'line' => $line->id, 'versions' => $versions,
             'currency' => self::version($currency), 'tax_account' => self::version($taxAccount),
             'company_snapshot' => self::snapshot($identity->company($company)), 'vendor_snapshot' => self::snapshot($identity->vendor($vendor)),
-            'mapping' => self::version($mapping), 'unit' => self::version($mapping->unit), 'balance' => self::version($balance),
-            'state' => self::version($state), 'receipt' => self::version($receipt), 'base_unit' => self::version($product->baseUnit),
+            'base_mapping' => self::version($baseMapping), 'base_unit' => self::version($baseMapping->unit),
+            'balance' => self::version($balance), 'state' => self::version($state), 'receipt' => self::version($receipt),
             'prior' => $prior->map(fn ($previous) => self::version($previous))->all(),
             'removed' => (string) $valuation->actualRemoved, 'before' => $terms['outstanding_before']];
 

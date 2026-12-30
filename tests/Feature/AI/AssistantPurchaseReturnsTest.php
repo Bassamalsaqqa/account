@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Expenses\PostExpenseAction;
+use App\Actions\Expenses\ReverseExpenseAction;
+use App\Actions\Purchasing\AllocateLandedCostAction;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Application\AI\Records\PurchaseReturnForm;
 use App\Application\AI\Records\PurchaseReturns;
+use App\Models\ExpenseCategory;
 use App\Models\LedgerAccount;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
 use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Models\TaxRate;
+use App\Models\Unit;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
@@ -57,14 +63,18 @@ final class AssistantPurchaseReturnsTest extends TestCase
 
     private function postBill(string $reference, ?TaxRate $tax = null): Purchase
     {
-        $draft = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
+        return app(PostPurchaseAction::class)->execute($this->draftBill($reference, $tax), $this->owner);
+    }
+
+    private function draftBill(string $reference, ?TaxRate $tax = null, ?int $mapping = null): Purchase
+    {
+        return app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
             'vendor_id' => $this->vendor->id, 'warehouse_id' => $this->warehouse->id, 'vendor_invoice_number' => $reference,
             'purchase_date' => now($this->company->timezone)->toDateString(), 'currency_code' => 'ILS',
             'exchange_rate' => '1', 'document_locale' => 'en',
-            'lines' => [['product_id' => $this->products[0]->id, 'quantity' => '6', 'unit_cost' => '4', 'tax_rate_id' => $tax?->id]],
+            'lines' => [['product_id' => $this->products[0]->id, 'product_unit_id' => $mapping,
+                'quantity' => '6', 'unit_cost' => '4', 'tax_rate_id' => $tax?->id]],
         ]);
-
-        return app(PostPurchaseAction::class)->execute($draft, $this->owner);
     }
 
     private function context(): void
@@ -124,6 +134,79 @@ final class AssistantPurchaseReturnsTest extends TestCase
         $this->api('returns/confirm', $event)->assertOk()->assertExactJson($receipt)->assertHeader('X-Assistant-Record-Status', 'void');
         DB::table('stock_movements')->where('source_type', 'purchase_return_void')->update(['value_delta_base' => '7.00']);
         $this->lookup($event, 'returns')->assertStatus(503)->assertJsonMissingPath('record');
+    }
+
+    public function test_inactive_then_deleted_vendor_requires_fresh_review_and_remains_recoverable(): void
+    {
+        $this->vendor->update(['status' => 'inactive']);
+        $first = $this->confirmAndRecover('2', '2.000000', '8.00');
+        $stale = $this->event($this->prepareReturn()->assertOk()->json(), 'returns');
+        $this->context();
+        $this->vendor->delete();
+        $this->api('returns/confirm', $stale)->assertConflict();
+        $this->confirmAndRecover('4', '4.000000', '16.00');
+        $this->lookup($first, 'returns')->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->assertDatabaseCount('purchase_returns', 2);
+    }
+
+    /** @return array<string,mixed> */
+    private function confirmAndRecover(string $quantity, string $base, string $total): array
+    {
+        $review = $this->prepareReturn($quantity)->assertOk()->assertJsonPath('terms.vendor.id', $this->vendor->public_id)
+            ->assertJsonPath('terms.quantity_base', $base)->assertJsonPath('terms.total', $total)->json();
+        $event = $this->event($review, 'returns');
+        $receipt = $this->api('returns/confirm', $event)->assertOk()->json();
+        $this->lookup($event, 'returns')->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')->assertExactJson($receipt);
+
+        return $event;
+    }
+
+    public function test_retired_carton_uses_received_ratio_for_partial_and_residual_whole_reams(): void
+    {
+        $carton = Unit::where('company_id', $this->company->id)->where('code', 'carton')->sole();
+        $mapping = app(ProductCatalogService::class)->addOrUpdateAlternateUnit($this->products[0], $carton->id, '12', false, false);
+        $this->bill = app(PostPurchaseAction::class)->execute($this->draftBill('EXT-BOX', mapping: $mapping->id), $this->owner);
+        $mapping->update(['active' => false]);
+        $this->prepareReturn('0.1')->assertUnprocessable();
+        $first = $this->confirmAndRecover('0.5', '6.000000', '2.00');
+        $this->confirmAndRecover('5.5', '66.000000', '22.00');
+        $this->lookup($first, 'returns')->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->assertDatabaseHas('purchase_return_lines', ['product_unit_id' => $mapping->id, 'quantity_base' => '66.000000',
+            'unit_conversion_ratio' => '12.000000', 'inventory_value_removed_base' => '22.000000']);
+        $this->prepareReturn('1')->assertUnprocessable();
+        DB::table('stock_movements')->where('source_type', 'purchase')->where('source_id', $this->bill->id)
+            ->update(['conversion_to_base' => '10']);
+        $this->lookup($first, 'returns')->assertStatus(503)->assertJsonMissingPath('record');
+    }
+
+    public function test_only_cancelled_draft_freight_allows_return_and_recovery(): void
+    {
+        $today = now($this->company->timezone)->toDateString();
+        $category = ExpenseCategory::where('company_id', $this->company->id)->where('code', 'delivery')->sole();
+        foreach ([false, true] as $cancel) {
+            $this->context();
+            $draft = $this->draftBill($cancel ? 'EXT-CANCEL' : 'EXT-FREIGHT');
+            $expense = app(PostExpenseAction::class)->execute($this->company, $this->owner, [
+                'category_id' => $category->id, 'expense_date' => $today, 'classification' => 'landed_cost',
+                'description' => 'Freight', 'currency_code' => 'ILS', 'amount' => '3.00', 'exchange_rate' => '1',
+                'payment_method' => 'cash', 'money_account_id' => $this->cash->id, 'idempotency_key' => (string) Str::uuid(),
+            ]);
+            $allocation = app(AllocateLandedCostAction::class)->execute($draft, $expense, 'value', $this->owner)->sole();
+            if ($cancel) {
+                app(ReverseExpenseAction::class)->execute($expense, $this->owner, 'Cancelled freight', $today);
+            }
+            $this->bill = app(PostPurchaseAction::class)->execute($draft, $this->owner);
+            if (! $cancel) {
+                $this->prepareReturn()->assertUnprocessable();
+
+                continue;
+            }
+            $this->assertDatabaseHas('landed_cost_allocations', ['id' => $allocation->id, 'status' => 'cancelled']);
+            $event = $this->confirmAndRecover('2', '2.000000', '8.00');
+            DB::table('landed_cost_allocations')->where('id', $allocation->id)->update(['cancelled_at' => null]);
+            $this->prepareReturn()->assertUnprocessable();
+            $this->lookup($event, 'returns')->assertStatus(503)->assertJsonMissingPath('record');
+        }
     }
 
     public function test_revision_preserves_historical_tax_and_requires_the_new_approval(): void

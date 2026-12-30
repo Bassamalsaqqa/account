@@ -9,9 +9,12 @@ use App\Application\AI\Operations\AssistantIdentity;
 use App\Domain\Inventory\DTO\StockMovementCommand;
 use App\Domain\Inventory\DTO\StockMovementLineCommand;
 use App\Domain\Inventory\ValueObjects\Quantity;
+use App\Models\Expense;
 use App\Models\InventoryOperation;
+use App\Models\LandedCostAllocation;
 use App\Models\PostingBatch;
 use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\Purchase;
 use App\Models\PurchaseLine;
 use App\Models\PurchaseReturn;
@@ -38,12 +41,13 @@ final class PurchaseReturnMatch
     {
         $company = $purchase->company_id;
         if (! $purchase->posted_by || $purchase->isStaged() || $purchase->getRawOriginal('response_snapshot') !== null
-            || $purchase->goodsReceiptNotes()->lockForUpdate()->first() || $purchase->landedCostAllocations()->lockForUpdate()->first()
+            || $purchase->goodsReceiptNotes()->lockForUpdate()->first()
             || $purchase->base_currency_code !== 'ILS' || $purchase->resolvedCurrencyMinorUnits() !== 2
             || ! $line->stock_movement_id || $line->lots()->lockForUpdate()->first()
             || ! BigDecimal::of($line->landed_cost_allocated_base ?? '0')->isZero()) {
             throw new InvalidArgumentException;
         }
+        self::requireNoLandedCost($purchase);
         $batch = PostingBatch::where('company_id', $company)->whereKey($purchase->posting_batch_id)->lockForUpdate()->first();
         if (! $batch || $batch->posted_at === null || $batch->reversal_of_id !== null
             || ($purchase->isPosted() && ($batch->reversed_by_batch_id !== null
@@ -53,12 +57,41 @@ final class PurchaseReturnMatch
         $purchase->setRelation('postingBatch', $batch);
         $key = "purchase_{$purchase->id}_line_{$line->id}_stock";
         $receipt = self::movement($company, $key, $line->stock_movement_id, $purchase->posted_by);
-        if ($receipt->source_type !== 'purchase' || $receipt->source_id !== $purchase->id || $receipt->source_line_id !== $line->id
+        $mapping = ProductUnit::where('company_id', $company)->where('product_id', $line->product_id)
+            ->whereKey($line->product_unit_id)->lockForUpdate()->first();
+        if ($line->company_id !== $company || $line->purchase_id !== $purchase->id
+            || ! $mapping || $mapping->unit_id !== $receipt->unit_id || $receipt->product_id !== $line->product_id
+            || $receipt->warehouse_id !== $purchase->warehouse_id || $receipt->source_quantity !== $line->quantity
+            || $receipt->quantity_delta_base !== $line->quantity_base
+            || ! BigDecimal::of($receipt->conversion_to_base)->isEqualTo($line->unit_conversion_ratio)
+            || ! BigDecimal::of($line->quantity)->multipliedBy($line->unit_conversion_ratio)->isEqualTo($line->quantity_base)
+            || $receipt->source_type !== 'purchase' || $receipt->source_id !== $purchase->id || $receipt->source_line_id !== $line->id
             || $receipt->movement_type !== StockMovement::TYPE_PURCHASE || $receipt->reversal_of_id !== null) {
             throw new InvalidArgumentException;
         }
 
         return $receipt;
+    }
+
+    private static function requireNoLandedCost(Purchase $purchase): void
+    {
+        $rows = $purchase->landedCostAllocations()->withoutGlobalScopes()->lockForUpdate()->get();
+        if ($rows->isEmpty()) {
+            return;
+        }
+        $expenses = Expense::where('company_id', $purchase->company_id)->whereIn('id', $rows->pluck('expense_id'))
+            ->lockForUpdate()->get()->keyBy('id');
+        $lines = $purchase->lines()->where('company_id', $purchase->company_id)->lockForUpdate()->pluck('id')->flip();
+        foreach ($rows as $row) {
+            $expense = $expenses->get($row->expense_id);
+            if ($row->company_id !== $purchase->company_id || ! $lines->has($row->purchase_line_id)
+                || $row->status !== LandedCostAllocation::STATUS_CANCELLED || $row->cancelled_at === null || $row->locked_at !== null
+                || ! in_array($row->allocation_method, ['value', 'quantity', 'manual'], true) || BigDecimal::of($row->allocated_base)->isNegative()
+                || ! $expense || ! $expense->isLandedCost() || ! $expense->isReversed() || $expense->reversed_at === null
+                || ! $expense->reversal_posting_batch_id || ! $expense->reversed_by) {
+                throw new InvalidArgumentException;
+            }
+        }
     }
 
     // A valid receipt may have several prior issues, and an issue may have one canonical void.
