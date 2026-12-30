@@ -1,7 +1,7 @@
 'use strict'
 
 // Run in a fresh hosted-time ReleaseUi session with supplier-fixtures.patch applied last.
-// Only one owner-confirmed J17 purchase per language. Return forms are preview-only.
+// One rejected submission and one posted J17 purchase per language. Return forms are preview-only.
 const fs = require('node:fs')
 const path = require('node:path')
 const {execFileSync} = require('node:child_process')
@@ -341,10 +341,10 @@ async function localeRun(browser, s, lang, output, result, flush) {
         await document.fonts.ready
         const css=getComputedStyle(e), c=document.createElement('canvas').getContext('2d')
         c.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily
-        return {textWidth:Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width),
+        return {inset:css.appearance!=="none" || (parseFloat(css.paddingInlineEnd)>=24 && css.backgroundImage.includes("svg")),textWidth:Math.ceil(c.measureText(e.selectedOptions[0].label.trim()).width),
           available:Math.floor(e.clientWidth-parseFloat(css.paddingInlineStart)-parseFloat(css.paddingInlineEnd)-20)}
       })
-      assert(widths.available>=widths.textWidth)
+      assert(widths.inset && widths.available>=widths.textWidth)
       return widths
     }
     const shot = async (...args) => assert(await snap(...args))
@@ -514,8 +514,78 @@ async function localeRun(browser, s, lang, output, result, flush) {
       stage = 'partial cash settlement'
       await sync(() => $('#purchase-settlement-mode-partial').check(), 'settlement.mode')
       const amount = $('#purchase-settlement-amount')
-      await amount.fill('30.50')
-      await amount.press('Tab')
+      // W075 mirrors PurchaseFormSnapshotReplayTest. Keep all row data in memory.
+      stage = 'W075 excessive partial payment'
+      const confirm = $('[data-mobile-confirm]:visible')
+      const errorId = 'purchase-settlement-amount-error'
+      const error = $('#' + errorId)
+      const message = ar ? 'للدفع الجزئي، أدخل مبلغًا أكبر من صفر وأقل من إجمالي الفاتورة.'
+        : 'Enter more than zero and less than the invoice total for a partial payment.'
+      const paymentDate = await $('#purchase-settlement-payment_date').inputValue()
+      assert.match(paymentDate, isoDate)
+      const formId = await $('[data-entry-form]').getAttribute('wire:id')
+      assert(formId)
+      const retained = async value => {
+        assert.equal(here(), create)
+        assert.equal(await $('[data-entry-form]').getAttribute('wire:id'), formId)
+        await verifyParty()
+        await verifyLine()
+        assert.equal(await $('#supplier-number').inputValue(), bill)
+        assert.equal(await warehouse.inputValue(), String(q.warehouse))
+        assert.equal(await $('#purchase-currency').inputValue(), 'ILS')
+        assert(await $('#purchase-settlement-mode-partial').isChecked())
+        assert.equal(await $('#purchase-settlement-payment_method').inputValue(), 'cash')
+        assert.equal(await $('#purchase-settlement-money_account_id').inputValue(), String(q.cash))
+        assert.equal(await $('#purchase-settlement-payment_date').inputValue(), paymentDate)
+        assert.equal(await amount.inputValue(), value)
+        assert.equal(await amount.getAttribute('dir'), 'ltr')
+        assert(await amount.isEditable())
+      }
+      const tables = [...Object.keys(before), 'purchase_line_lots', 'posting_lines', 'command_receipts',
+        'purchase_confirmation_receipts', 'document_sequences', 'inventory_operations', 'inventory_balances']
+      const rowsFor = table => s.sql(`SELECT * FROM ${table} WHERE company_id=${s.company} ORDER BY id`)
+      s.verifyDb()
+      const original = tables.map(rowsFor)
+      const unchanged = () => {
+        s.verifyDb()
+        assert.deepEqual(counts(s), before)
+        tables.forEach((table, i) => assert(rowsFor(table) === original[i], table))
+      }
+      const enterAmount = value => sync(async () => {
+        await amount.fill(value)
+        await amount.press('Tab')
+      }, 'settlement.amount')
+      await enterAmount('95.00')
+      await retained('95.00')
+      assert.equal(await error.count(), 0)
+      assert.equal(gate.blocked + faults, 0)
+      assert(!gate.sent && !gate.armed)
+      s.verifyServer()
+      gate.armed = true
+      await sync(() => confirm.click(), 'saveAndConfirm')
+      assert(gate.sent && !gate.armed)
+      stage = 'W075 rejected amount, focus and retained entry'
+      await $('#purchase-settlement-amount:focus[aria-invalid=true]').waitFor()
+      await error.waitFor()
+      assert.equal(await error.getAttribute('role'), 'alert')
+      assert.equal(clean(await error.innerText()), message)
+      assert.equal(await amount.getAttribute('aria-describedby'), errorId)
+      assert.deepEqual(await texts($('.settlement-balance dd bdi')), ['— ILS'])
+      await retained('95.00')
+      await shot('partial-rejected', amount)
+      unchanged()
+      record.W075 = {rejected:'95.00', total:'68.00', message, describedBy:errorId, focused:true,
+        retained:true, unchangedTables:tables, before, afterRejection:counts(s)}
+      flush()
+
+      stage = 'W075 correct payment on the same purchase'
+      await enterAmount('30.50')
+      await retained('30.50')
+      assert.equal(await error.count(), 0)
+      assert(!(await amount.getAttribute('aria-describedby') || '').split(/\s+/).includes(errorId))
+      assert(await confirm.isEnabled())
+      unchanged()
+      record.W075.corrected = {amount:'30.50', sameForm:true, errorCleared:true, unchanged:true}
       await $('.settlement-balance dd bdi').filter({hasText:/^37\.50\s+ILS$/}).waitFor()
       await verifyParty()
       await verifyLine()
@@ -539,8 +609,11 @@ async function localeRun(browser, s, lang, output, result, flush) {
       assert.deepEqual(counts(s), before)
       assert.equal(gate.blocked + faults, 0)
       assert.equal(here(), create)
+      // Re-arm once only after the rejection and corrected preview passed all checks.
+      assert(gate.sent && !gate.armed)
+      gate.sent = false
       gate.armed = true
-      await $('[data-mobile-confirm]:visible').click()
+      await confirm.click()
       await p.waitForURL(u => local(u) && /^\/purchases\/[A-Z0-9]{26}$/.test(u.pathname))
       assert(gate.sent)
       const key = here().split('/').pop()
@@ -557,6 +630,7 @@ async function localeRun(browser, s, lang, output, result, flush) {
       await $(`main a[href$="/purchases/${key}/returns/create"]`).waitFor()
       await aligned(record)
       await shot('reloaded')
+      record.W075.retry = {postedOnce:true, reloaded:true, due:'37.50'}
     })
 
     await run('J19', async record => {

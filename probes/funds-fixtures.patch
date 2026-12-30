@@ -1,6 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -376,7 +376,112 @@
+@@ -341,5 +341,133 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -36,6 +36,27 @@
 +            'default_salary' => '2600.00',
 +            'salary_currency_code' => 'ILS',
 +            'active' => true,
++        ]);
++
++        $unpaidEmployee = app(CreateEmployeeAction::class)->execute($company, $user, [
++            'code' => 'EMP-W110',
++            'name' => 'Rana Salem',
++            'job_title' => 'Synthetic Accountant',
++            'hire_date' => '2026-02-01',
++            'default_salary' => '1834.56',
++            'salary_currency_code' => 'ILS',
++            'active' => true,
++        ]);
++        $unpaidEntry = app(PostSalaryEntryAction::class)->execute($company, $user, [
++            'employee_id' => $unpaidEmployee->id,
++            'recognition_date' => now()->toDateString(),
++            'period_start' => now()->startOfMonth()->toDateString(),
++            'period_end' => now()->endOfMonth()->toDateString(),
++            'currency_code' => 'ILS',
++            'exchange_rate' => '1',
++            'base_salary' => '1834.56',
++            'advances' => [],
++            'idempotency_key' => 'sal_'.bin2hex(random_bytes(6)),
 +        ]);
 +
 +        $private = json_decode($credData, true, flags: JSON_THROW_ON_ERROR);
@@ -107,9 +128,9 @@
 +                'cash_ils' => ['id' => $cashAccount->id, 'public_id' => $cashAccount->public_id],
 +                'employee_ar' => ['id' => $employeeAr->id, 'public_id' => $employeeAr->public_id, 'code' => $employeeAr->code],
 +                'employee_en' => ['id' => $employeeEn->id, 'public_id' => $employeeEn->public_id, 'code' => $employeeEn->code],
++                'employee_unpaid' => ['id' => $unpaidEmployee->id, 'public_id' => $unpaidEmployee->public_id],
++                'unpaid_entry' => ['id' => $unpaidEntry->id, 'salary_number' => $unpaidEntry->salary_number],
 +                'other_company_public_id' => $foreignCompany->public_id,
 +                'actors_seeded' => ['restricted', 'advance_only', 'check_incoming_only', 'viewer', 'foreign_owner'],
 +            ],
              'user_email' => $email,
-             'customer' => ['public_id' => $customer->public_id],
-             'product' => ['public_id' => $product->public_id],
