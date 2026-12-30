@@ -93,6 +93,11 @@ return [
     'document' => 'Document number',
     'records' => [
         'warehouse_code' => 'Warehouse code',
+        'party_code' => 'Customer or supplier code',
+        'opening_date' => 'Opening balance date',
+        'original_reference' => 'Original reference',
+        'opening_effect' => 'Approval posts this earlier debt to the accounts. No new sale, purchase, stock movement or payment is recorded.',
+        'check_opening' => 'Check opening balance status',
         'correction_hint' => 'Use exact codes. Enter a lot number only for expiry-tracked items.',
         'average_hint' => 'Stock must be available in at least one warehouse. The weighted average cost across all warehouses applies.',
         'dispose_hint' => 'Enter the number of a lot that expired before today.',
@@ -242,6 +247,22 @@ return [
             'sale.draft' => 'Open sales invoice',
             'sale.edit' => 'Open sales invoice',
         ],
+        'openings' => [
+            'recordSave' => 'Posting the opening balance…',
+            'recordCheck' => 'Checking the original balance entry…',
+            'recordPending' => 'Posting is unverified. Check the status before entering this balance again.',
+            'recordAbsent' => 'No opening balance was posted for this attempt. Cancel the proposal before trying again.',
+            'recordSaved' => 'Opening balance posted.',
+            'reversed' => 'This opening balance was posted and later reversed.',
+        ],
+        'openingDirection' => [
+            'customer.opening' => 'Earlier amount the customer owes us',
+            'vendor.opening' => 'Earlier amount we owe the supplier',
+        ],
+        'approveOpening' => [
+            'customer.opening' => 'Post the amount the customer owes us',
+            'vendor.opening' => 'Post the amount we owe the supplier',
+        ],
         'corrections' => [
             'recordSave' => 'Posting stock adjustment…',
             'recordCheck' => 'Checking the original adjustment…',
@@ -264,6 +285,8 @@ return [
             'recordSaved' => 'Stock transferred.',
         ],
         'records' => [
+            'customer.opening' => 'Enter an earlier amount a customer owes us',
+            'vendor.opening' => 'Enter an earlier amount we owe a supplier',
             'stock.increase' => 'Increase stock at average cost',
             'stock.increase_priced' => 'Increase stock at a specified cost',
             'stock.decrease' => 'Decrease stock',
@@ -293,6 +316,7 @@ return [
             'sale.edit' => 'Edit sales invoice draft',
         ],
         'recordStatus' => [
+            'reversed' => 'Reversed',
             'active' => 'Active',
             'changed' => 'Changed since saving',
             'inactive' => 'Inactive',
@@ -463,6 +487,9 @@ return [
             'record_change' => 'Enter a new name, phone number or language.',
             'record_name' => 'Enter at least one name.',
             'record_required' => 'Complete this field.',
+            'opening_date' => 'Choose a valid opening date, today or earlier.',
+            'opening_due' => 'Choose a valid due date or leave it blank.',
+            'opening_amount' => 'Enter a positive amount with two decimal places, such as 125.00.',
             'record_date' => 'Choose today or a later date.',
             'purchase_reference' => 'Enter the supplier invoice number without spaces at either end. It cannot be just 0.',
             'record_fields' => 'Check the required fields, dates and codes.',

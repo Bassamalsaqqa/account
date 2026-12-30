@@ -1,5 +1,28 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy">
+        <template x-if="isOpening()">
+            <div>
+                <p>{{ $r['opening_effect'] }}</p>
+                <div class="aw-fields">
+                    <label>{{ $r['party_code'] }}
+                        <x-assistant.record-input field="party_code" required dir="auto" autocapitalize="off"
+                            spellcheck="false" x-bind:readonly="recordParent" />
+                    </label>
+                    <label><span x-text="labels.openingDirection[recordAction]"></span> <bdi dir="ltr">ILS</bdi>
+                        <x-assistant.record-input field="amount" required dir="ltr" inputmode="decimal" placeholder="125.00" class="tabular-nums" />
+                    </label>
+                    <label>{{ $r['opening_date'] }}
+                        <x-assistant.record-input field="opening_date" type="date" required dir="ltr" x-bind:max="recordDate" />
+                    </label>
+                    <label>{{ $r['due_date'] }} <small>({{ $r['optional'] }})</small>
+                        <x-assistant.record-input field="due_date" type="date" dir="ltr" />
+                    </label>
+                    <label>{{ $r['original_reference'] }} <small>({{ $r['optional'] }})</small>
+                        <x-assistant.record-input field="original_reference" dir="auto" autocapitalize="off" spellcheck="false" />
+                    </label>
+                </div>
+            </div>
+        </template>
         <template x-if="isInventory() || isCorrection()">
             <div>
                 <p x-show="isInventory()">{{ $r['transfer_hint'] }}</p>

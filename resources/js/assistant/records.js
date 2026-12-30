@@ -1,3 +1,4 @@
+import { checkOpeningActions, openingAction, openingInput, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrectionActions, correctionAction, correctionInput, correctionVersion, increase } from './record-corrections.js';
 import { inventoryVersion, transferAction } from './record-inventory.js';
 import { check, checkRecordMenu, digest, validRecord } from './protocol.js';
@@ -49,6 +50,7 @@ export function recordControls(config, services, call, active, now, workspace) {
     });
     function staleOn(date) {
         if (review?.inventory_version || review?.correction_version) return review.terms.movement_date !== date;
+        if (review?.opening_version) return review.terms.form.opening_date > date;
         if (review?.quote_version) return !quoteCurrent(review, date);
         const document = review?.terms?.after?.lines ? review.terms.after : review?.terms;
         return document?.lines && (document.purchase_date ?? document.issue_date) !== date;
@@ -111,7 +113,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         review = ui.recordForm = replacement = target = null;
         const attempt = saved;
         saved = null;
-        ui.correctionAttempt = ui.inventoryAttempt = false;
+        ui.openingAttempt = ui.correctionAttempt = ui.inventoryAttempt = false;
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
@@ -136,12 +138,14 @@ export function recordControls(config, services, call, active, now, workspace) {
 
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
-        correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
+        openingAttempt: false, correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
             if (form(this)?.querySelector('[data-record-field]:invalid') !== input) return;
             this.recordProblem = input.dataset.recordField;
-            this.error = input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
+            this.error = this.isOpening() && input.type === 'date'
+                ? (this.recordProblem === 'opening_date' ? 'opening_date' : 'opening_due')
+                : input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
             this.focusRecordField(input);
         },
         focusRecordField(field) {
@@ -213,7 +217,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
-            this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
+            this.openingAttempt = this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
         },
         suspendRecord() {
             if (suspended) return true;
@@ -248,6 +252,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             saved = attempt;
             this.inventoryAttempt = saved.inventory_version === 1;
             this.correctionAttempt = saved.correction_version === 1;
+            this.openingAttempt = saved.opening_version === 1;
             this.phase = 'recordPending';
             focus(this);
             return true;
@@ -285,6 +290,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             saved = page.saved;
             this.inventoryAttempt = saved?.inventory_version === 1;
             this.correctionAttempt = saved?.correction_version === 1;
+            this.openingAttempt = saved?.opening_version === 1;
             this.phase = saved ? 'recordPending' : 'recordUnreadable';
             focus(this);
             return true;
@@ -302,6 +308,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (inventoryEnabled()) types.push(inventoryVersion);
             if (amendmentsEnabled()) types.push(amendmentVersion);
             if (correctionsEnabled()) types.push(correctionVersion);
+            if (openingsEnabled(config)) types.push(openingVersion);
             let found = false;
             const batches = config.recordMenu === true ? [types] : types.map(type => [type]);
             for (const batch of batches) {
@@ -311,6 +318,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                     if (!active(token)) return;
                     const cards = single ? [result.card] : result.card.cards;
                     for (const card of cards) {
+                        if (card.opening_version) checkOpeningActions(card.actions);
                         if (card.correction_version) checkCorrectionActions(card.actions);
                     }
                     this.recordDate = result.shopDate;
@@ -361,11 +369,15 @@ export function recordControls(config, services, call, active, now, workspace) {
             }
             if (found) return 'verified';
         },
+        isOpening() {
+            return openingAction(this.recordAction) || this.recordCard?.opening_version === 1 || this.openingAttempt;
+        },
         isCorrection() {
             return correctionAction(this.recordAction) || this.recordCard?.correction_version === 1 || this.correctionAttempt;
         },
         isIncrease() { return increase(this.recordAction); },
         stockLabel(key) {
+            if (this.isOpening()) return this.labels.openings[key === 'recordSaved' && this.recordStatus === 'reversed' ? 'reversed' : key];
             if (this.isCorrection()) return this.labels.corrections[key];
             if (this.isInventory()) return this.labels.inventory[key];
         },
@@ -385,6 +397,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         chooseRecord(action) {
             if (this.busy || this.phase !== 'idle' || !this.newRecordActions().includes(action) || this.workAction
                 || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
+            if (openingAction(action) && !openingsEnabled(config)) return;
             if (correctionAction(action) && !correctionsEnabled()) return;
             if (action === transferAction && !inventoryEnabled()) return;
             this.recordAction = action;
@@ -420,6 +433,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             // A parent may already be superseded. Do not rebuild, redate or edit
             // this request, including when a second attempt is rate limited.
             return this.run('recordPrepare', async token => {
+                if (review.opening_version) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
                 if (review.correction_version) check(correctionsEnabled(), 'DENIED_WITHOUT_DATA');
                 if (review.amendment_version) check(amendmentsEnabled(), 'DENIED_WITHOUT_DATA');
                 if (!this.recordActions.includes(this.recordAction)) {
@@ -438,7 +452,9 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.recordProblem = '';
                 let request;
                 try {
-                    const fields = correctionAction(action) ? correctionInput(action, this.recordForm) : this.recordForm;
+                    if (openingAction(action)) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
+                    const fields = openingAction(action) ? openingInput(this.recordForm)
+                        : correctionAction(action) ? correctionInput(action, this.recordForm) : this.recordForm;
                     request = recordRequest(action, fields, review, this.recordDate, opened?.source.operation_ref);
                 } catch (error) {
                     this.recordProblem = error.field ?? '';
@@ -472,9 +488,10 @@ export function recordControls(config, services, call, active, now, workspace) {
             return this.run('recordSave', async token => {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
-                if (review.inventory_version || review.correction_version || review.amendment_version) {
-                    check((review.correction_version ? correctionsEnabled() : review.inventory_version ? inventoryEnabled() : amendmentsEnabled())
-                        && this.recordCard === review, 'DENIED_WITHOUT_DATA');
+                if (review.opening_version || review.inventory_version || review.correction_version || review.amendment_version) {
+                    const enabled = review.opening_version ? openingsEnabled(config) : review.correction_version ? correctionsEnabled()
+                        : review.inventory_version ? inventoryEnabled() : amendmentsEnabled();
+                    check(enabled && this.recordCard === review, 'DENIED_WITHOUT_DATA');
                     check(!staleOn(this.recordDate), 'STALE_REVIEW');
                 }
                 check(validRecord(review, 'Review') && await digest({ action, terms }) === review_digest);
@@ -504,11 +521,13 @@ export function recordControls(config, services, call, active, now, workspace) {
                 saved = proof;
                 this.inventoryAttempt = proof.inventory_version === 1;
                 this.correctionAttempt = proof.correction_version === 1;
+                this.openingAttempt = proof.opening_version === 1;
                 opened = review = this.recordCard = this.recordForm = null;
                 this.recordAction = '';
                 this.phase = 'recordPending';
                 const result = await call(token, endpoint(command, 'confirm'), command);
                 checkClock(result, dispatched);
+                if (command.opening_version) check(result.recordStatus === 'posted');
                 await finish(this, token, result);
             });
         },

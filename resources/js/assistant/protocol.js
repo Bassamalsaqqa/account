@@ -2,6 +2,7 @@ import extension from '../../../contracts/assistant/profiles/v1/profiles.json' w
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
 import amendments from '../../../contracts/assistant/amendments/v1/amendments.json' with { type: 'json' };
 import drafts from '../../../contracts/assistant/drafts/v1/drafts.json' with { type: 'json' };
+import openings from '../../../contracts/assistant/openings/v1/openings.json' with { type: 'json' };
 import corrections from '../../../contracts/assistant/corrections/v1/corrections.json' with { type: 'json' };
 import inventory from '../../../contracts/assistant/inventory/v1/inventory.json' with { type: 'json' };
 import purchases from '../../../contracts/assistant/purchases/v1/purchases.json' with { type: 'json' };
@@ -12,8 +13,8 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections };
-const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections];
+const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings };
+const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings];
 const isRecord = profile => recordContracts.includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
@@ -90,13 +91,14 @@ function distinctIds(value) {
     return new Set(ids).size === ids.length;
 }
 
+export const openingActions = openings.$defs.Action.enum;
 export const correctionActions = corrections.$defs.Action.enum;
 export const validInvoiceNumber = value => valid(value, purchases.$defs.VendorInvoiceNumber);
 export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule], quotes.$defs);
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
+    const definitions = (value?.opening_version === 1 ? openings : value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
         : value?.inventory_version === 1 ? inventory : value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
         : value?.directory_version === 1 ? directories : value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
         : value?.update_version === 1 ? updates : records).$defs;
