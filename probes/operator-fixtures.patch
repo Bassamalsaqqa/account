@@ -1,0 +1,183 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -376,8 +376,180 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        // Operator probe only (J31, W002-W015). Throwaway synthetic actors/companies/reports
++        // stay strictly inside the disposable schema; private credentials remain in the
++        // supervisor's existing 0600 credential file and are removed with the session directory.
++        $opDb = \Illuminate\Support\Facades\DB::connection();
++        if (! app()->environment('testing')
++            || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1'
++            || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! preg_match('/^accounting_p8_tmp_[a-f0-9]{12}$/D', (string) $opDb->getDatabaseName())
++            || is_link($credentialFile)
++            || (fileperms($credentialFile) & 0777) !== 0600) {
++            throw new RuntimeException('Private disposable operator fixtures required.');
++        }
++        $releaseSha = '105e0d29eff4311727d5a18cd9a112a053272b7f';
++        $context->clear();
++        auth()->forgetUser();
++        $allHealthyDomains = json_encode([
++            'accounting' => true, 'inventory' => true, 'sales' => true,
++            'money' => true, 'payables' => true, 'phase7' => true,
++        ], JSON_THROW_ON_ERROR);
++        $attentionDomains = json_encode([
++            'accounting' => false, 'inventory' => true, 'sales' => true,
++            'money' => true, 'payables' => true, 'phase7' => true,
++        ], JSON_THROW_ON_ERROR);
++
++        $makeDisposableUser = static function (string $name, string $addr, string $locale, ?string $rawPass = null): User {
++            $u = new User([
++                'name' => $name,
++                'email' => $addr,
++                'password' => Hash::make($rawPass ?? bin2hex(random_bytes(24))),
++                'locale' => $locale,
++            ]);
++            $u->email_verified_at = now()->toDateTimeString();
++            $u->save();
++
++            return $u;
++        };
++
++        // Shared edge-case companies for W002/W005 health and support eligibility checks.
++        $inactiveOwner = $makeDisposableUser('Inactive Owner', 'inactive.owner.'.$email, 'ar');
++        $context->clear();
++        auth()->setUser($inactiveOwner);
++        $inactiveCompany = app(CreateCompanyAction::class)->execute($inactiveOwner, [
++            'name_ar' => 'شركة موقوفة تجريبية',
++            'name_en' => 'Synthetic Inactive Company',
++            'base_currency_code' => 'ILS',
++        ]);
++        $inactiveCompany->forceFill(['status' => 'inactive'])->save();
++        $opDb->table('platform_company_health')->insert([
++            'company_id' => $inactiveCompany->id,
++            'domains' => $attentionDomains,
++            'checked_at' => now('UTC')->subHours(2),
++        ]);
++
++        $noOwnerTemp = $makeDisposableUser('Former Owner', 'former.owner.'.$email, 'ar');
++        $context->clear();
++        auth()->setUser($noOwnerTemp);
++        $noOwnerCompany = app(CreateCompanyAction::class)->execute($noOwnerTemp, [
++            'name_ar' => 'شركة بلا مالك نشط',
++            'name_en' => 'Synthetic No-Owner Company',
++            'base_currency_code' => 'ILS',
++        ]);
++        \App\Models\CompanyUser::where('company_id', $noOwnerCompany->id)
++            ->where('user_id', $noOwnerTemp->id)
++            ->update(['status' => 'inactive']);
++        $opDb->table('platform_company_health')->insert([
++            'company_id' => $noOwnerCompany->id,
++            'domains' => $allHealthyDomains,
++            'checked_at' => now('UTC')->subHours(48),
++        ]);
++
++        $private = json_decode($credData, true, 512, JSON_THROW_ON_ERROR);
++        $operatorQa = [
++            'primary' => $company->public_id,
++            'primary_id' => $company->id,
++            'owner_id' => $user->id,
++            'inactive' => $inactiveCompany->public_id,
++            'no_owner' => $noOwnerCompany->public_id,
++            'locales' => [],
++        ];
++        $fullPerms = [
++            'company.read', 'company.provision', 'audit.read',
++            'subscription.manage', 'company.impersonate',
++            'support.bug_reports.view', 'support.bug_reports.manage',
++        ];
++        $restrictedPerms = ['company.read', 'support.bug_reports.view'];
++
++        foreach (['ar', 'en'] as $language) {
++            $tag = strtoupper($language);
++            $opPass = 'OpQA!'.bin2hex(random_bytes(16));
++            $resPass = 'RoQA!'.bin2hex(random_bytes(16));
++            $opUser = $makeDisposableUser('Platform Operator '.$tag, 'operator.'.$language.'.'.$email, $language, $opPass);
++            $resUser = $makeDisposableUser('Restricted Operator '.$tag, 'restricted.'.$language.'.'.$email, $language, $resPass);
++
++            $opGrant = new \App\Models\PlatformOperatorGrant;
++            $opGrant->forceFill(['user_id' => $opUser->id, 'active' => true, 'permissions' => $fullPerms, 'revision' => 1])->save();
++            $resGrant = new \App\Models\PlatformOperatorGrant;
++            $resGrant->forceFill(['user_id' => $resUser->id, 'active' => true, 'permissions' => $restrictedPerms, 'revision' => 1])->save();
++
++            // Dedicated unmanaged company per locale for W006/W007 subscription lifecycle.
++            $subOwner = $makeDisposableUser('Sub Owner '.$tag, 'sub.owner.'.$language.'.'.$email, $language);
++            $context->clear();
++            auth()->setUser($subOwner);
++            $subCompany = app(CreateCompanyAction::class)->execute($subOwner, [
++                'name_ar' => $language === 'ar' ? 'متجر الاشتراك التجريبي ع' : 'متجر الاشتراك التجريبي إ',
++                'name_en' => 'Synthetic Subscription Store '.$tag,
++                'base_currency_code' => 'ILS',
++            ]);
++            $opDb->table('platform_company_health')->insert([
++                'company_id' => $subCompany->id,
++                'domains' => $allHealthyDomains,
++                'checked_at' => now('UTC')->subMinutes(30),
++            ]);
++
++            // Dedicated synthetic bug reports per locale for W012-W015 triage & brief download.
++            $primaryRef = (string) \Illuminate\Support\Str::ulid();
++            $dupRef = (string) \Illuminate\Support\Str::ulid();
++            $sentinel = 'SYNTH_UNTRUSTED_NOTE_'.$tag.'_01';
++            $makeReport = static function (string $ref, int $companyId, string $category, string $routeName, string $screenPath, string $noteText, string $reqTag) use ($user, $language, $releaseSha): void {
++                $report = new \App\Models\BugReport;
++                $report->forceFill([
++                    'public_ref' => $ref,
++                    'reporter_user_id' => $user->id,
++                    'effective_user_id' => $user->id,
++                    'company_id' => $companyId,
++                    'is_impersonated' => false,
++                    'source' => 'web',
++                    'category' => $category,
++                    'locale' => $language,
++                    'route_name' => $routeName,
++                    'screen_path' => $screenPath,
++                    'request_id' => $reqTag,
++                    'release_version' => 'qa-synth',
++                    'release_source_sha' => $releaseSha,
++                    'include_diagnostics' => true,
++                    'note' => $noteText,
++                    'sanitized_context' => [
++                        'server' => ['has_platform_grant' => false, 'intake_request_id' => $reqTag],
++                        'client_hint_unverified' => ['viewport' => '1363x936', 'failed_status' => null, 'livewire_failed' => false],
++                    ],
++                    'idempotency_key' => 'qa_op_'.$ref,
++                    'payload_fingerprint' => hash('sha256', $ref.'|'.$noteText),
++                    'status' => \App\Models\BugReport::STATUS_NEW,
++                ])->save();
++            };
++            $makeReport($primaryRef, $company->id, 'ui_layout', 'invoices.index', '/invoices', $sentinel.' Synthetic layout observation only.', 'req_synth_'.$language.'_01');
++            $makeReport($dupRef, $subCompany->id, 'navigation', 'dashboard', '/dashboard', 'Synthetic duplicate target report for '.$tag.'.', 'req_synth_'.$language.'_02');
++
++            $private['operator'][$language] = [
++                'email' => $opUser->email,
++                'secret' => $opPass,
++                'restricted_email' => $resUser->email,
++                'restricted_secret' => $resPass,
++            ];
++            $operatorQa['locales'][$language] = [
++                'operator_id' => $opUser->id,
++                'restricted_id' => $resUser->id,
++                'sub_target' => $subCompany->public_id,
++                'sub_target_id' => $subCompany->id,
++                'primary_report' => $primaryRef,
++                'dup_report' => $dupRef,
++                'note_sentinel' => $sentinel,
++            ];
++        }
++        $context->clear();
++        auth()->forgetUser();
++        setPermissionsTeamId(null);
++        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
++            throw new RuntimeException('Private operator fixture write failed.');
++        }
++
+         return [
+             'user_email' => $email,
++            'operator_qa' => $operatorQa,
+             'customer' => ['public_id' => $customer->public_id],
+             'product' => ['public_id' => $product->public_id],
+             'account' => ['public_id' => $cashAccount->public_id],
