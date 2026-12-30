@@ -7,6 +7,7 @@ return [
     'sales' => 'Sales',
     'scan' => 'Scan',
     'money' => 'Money',
+    'profile' => 'Profile',
     'menu' => 'Menu',
     'scan_choose' => 'Where are you scanning?',
     'scan_help' => 'Open a form or product search, then tap the camera. Nothing is saved automatically.',

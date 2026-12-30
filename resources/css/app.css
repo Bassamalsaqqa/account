@@ -243,6 +243,14 @@ body {
     &::selection { background: var(--ij-text-selection); color: var(--ij-on-text-selection); }
     @media (forced-colors: none) {
         &:focus { outline: none; }
+        /* Keep the browser's calendar and clock legible against the field fill. */
+        &:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+            &:focus { color-scheme: dark; }
+            @media (prefers-contrast: more) {
+                &:not(:focus, :disabled, [aria-invalid="true"]) { color-scheme: dark; }
+                &:focus { color-scheme: light; }
+            }
+        }
         &:autofill {
             -webkit-text-fill-color: var(--field-fg);
             background-clip: text;
@@ -294,14 +302,14 @@ input[type='radio']:focus {
 .app-skip-link {
     position: fixed;
     inset-inline-start: 16px;
-    top: -100px;
+    top: 12px;
     z-index: 100;
     padding: 12px 18px;
     background: var(--color-primary);
     color: white;
     border-radius: var(--radius-control);
 }
-.app-skip-link:focus { top: 12px; }
+.app-skip-link:not(:focus) { transform: translateY(calc(-100% - 12px)); }
 .app-quick-add summary { list-style: none; }
 .app-quick-add summary::-webkit-details-marker { display: none; }
 

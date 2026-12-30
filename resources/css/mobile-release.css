@@ -11,7 +11,22 @@
 .mobile-scan-choice-sheet > a { display: flex; align-items: center; justify-content: space-between; padding: 12px; min-height: 48px; border-bottom: 1px solid var(--color-border); font-size: 14px; font-weight: 600; }
 /* Match the shell's lg utilities even when the browser uses a larger default font. */
 @media (width < 64rem) {
-    .mobile-bottom-nav { display: grid; }
+    .mobile-bottom-nav { display: grid; container: phone-nav / size; }
+    /* Enlarged text can fit two rows in the existing bar. Keep the same tab order. */
+    @container phone-nav (height >= 100px) and (width < 22rem) {
+        .mobile-bottom-nav > :is(a, button) {
+            grid-row: 2;
+            grid-column: span 3;
+            min-height: 44px;
+        }
+        .mobile-bottom-nav > :is(a, button):nth-child(-n+2) { grid-row: 1; }
+        .mobile-bottom-nav > :nth-last-child(2 of a, button) { grid-column: 1 / span 3; }
+        .mobile-bottom-nav > :nth-last-child(1 of a, button) { grid-column: 4 / span 3; }
+        .mobile-bottom-nav:has(> :is(a, button):nth-child(5)) > :is(a, button):nth-child(-n+3) {
+            grid-row: 1;
+            grid-column: span 2;
+        }
+    }
     /* Keep one lower bar while editing. The top menu still provides navigation. */
     :root:has(.business-app #app-main [data-mobile-actions]) { --mobile-nav-height: 0px; }
     .business-app:has(#app-main [data-mobile-actions]) .mobile-bottom-nav { display: none; }
