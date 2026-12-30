@@ -33,7 +33,7 @@ final class StatementPage
             || ($period['timezone'] ?? null) !== $timezone || $timezone === '' || strlen($timezone) > 64
             || ($page['current_page'] ?? null) !== $input['page'] || ($page['per_page'] ?? null) !== self::SIZE
             || ! is_int($total) || $total < 0 || $total > 50000 || ($offset > 0 && $offset >= $total)
-            || ! array_is_list($report->rows) || count($report->rows) !== min(self::SIZE, $total - $offset)
+            || count($report->rows) !== min(self::SIZE, $total - $offset)
             || $report->generatedAt === '') {
             throw new InvalidArgumentException;
         }
@@ -66,8 +66,8 @@ final class StatementPage
         $date = $input['from'];
         $balance = $offset === 0 ? BigDecimal::of($summary['opening']) : null;
         $debits = $credits = BigDecimal::zero();
-        foreach ($report->rows as $item) {
-            if (($item['currency_code'] ?? null) !== $currency || ! in_array($item['type'] ?? null, $types, true)
+        foreach ($report->rows as $index => $item) {
+            if ($index !== count($rows) || ($item['currency_code'] ?? null) !== $currency || ! in_array($item['type'] ?? null, $types, true)
                 || ! StatementPolicy::reference($item['number'] ?? null, 120) || ! StockCorrectionForm::validDate($item['date'] ?? null)
                 || $item['date'] < $date || $item['date'] > $input['to']) {
                 throw new InvalidArgumentException;

@@ -140,7 +140,9 @@ final class AssistantStatementsTest extends TestCase
             ->assertJsonPath('summary.closing', '144.00')->assertJsonPath('rows', [])->assertJsonPath('total', 0);
         $this->api('statements/read', ['currency' => 'USD'] + $this->requestPage())->assertOk()
             ->assertJsonPath('summary', null)->assertJsonPath('rows', []);
-        foreach ([['currency' => 'ZZZ'], ['party_code' => '1'], ['from' => '2025-12-01'],
+        $this->api('statements/read', ['from' => '2025-12-01'] + $this->requestPage())
+            ->assertBadRequest()->assertJsonMissingPath('rows');
+        foreach ([['currency' => 'ZZZ'], ['party_code' => '1'],
             ['to' => '2026-12-30'], ['page' => 2, 'party_id' => $this->customer->public_id]] as $change) {
             $this->api('statements/read', $change + $this->requestPage())->assertUnprocessable()->assertJsonMissingPath('rows');
         }
