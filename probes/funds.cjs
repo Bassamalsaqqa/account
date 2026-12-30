@@ -586,6 +586,19 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       }, pageLeakScan.source)
       check(safety.safeText && safety.noForbiddenNode, 'Screenshot DOM passed safety filter', { scene: name, width: size.width })
       const metrics = await p.evaluate(auditFn)
+      const controlMeasurements = await p.evaluate(() => [...document.querySelectorAll('main details > summary, main .data-table a[data-row-link].touch-action')]
+        .filter(el => el.getClientRects().length)
+        .map(el => ({kind:el.tagName, height:el.getBoundingClientRect().height, width:el.getBoundingClientRect().width})))
+      for (const box of controlMeasurements) {
+        if (box.kind === 'A' || name.match(/check.*detail/)) {
+          check(box.height >= (size.width < 1024 ? 44 : 36), 'Measured action meets the minimum height', {name,width:size.width,box})
+        }
+      }
+      if (name.includes('salary-blocked')) {
+        const labels=await p.locator('.dialog-shell[role=dialog]:visible dl dd').allTextContents()
+        check(labels.filter(s => /SAL-\d+-\d+/.test(s)).length===1, 'Salary number appears only once in the blocked review')
+        check(labels.some(s => /ADV-\d+-\d+/.test(s)) && labels.some(s => /SLP-\d+-\d+/.test(s)), 'Salary review retained the separate advance and payment')
+      }
       const minActionHeight = await p.evaluate(() => {
         const nodes = [...document.querySelectorAll('form[data-entry-form] button[type="submit"], main a.touch-action, main button.min-h-11, [role="dialog"] button')]
           .filter(e => e.getClientRects().length)
@@ -607,7 +620,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         overflow: metrics.overflow,
         fieldCount: metrics.fields.length,
         fieldProblems,
-        minActionHeight: minActionHeight === 999 ? null : minActionHeight,
+        controlMeasurements, minActionHeight: minActionHeight === 999 ? null : minActionHeight,
         dir: metrics.dir
       }
       if (metrics.overflow > 0) {
