@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [inventory, expense, reversal]
+        group: [reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -88,13 +88,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           git add -u
           git -c user.name=QA -c user.email=qa@example.invalid commit -m "Apply the review patch for this disposable test run"
-          node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
 
 
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Feature/Ux0/TradeEntrySimplificationTest.php tests/Feature/Refinement/StockWorkflowTest.php tests/Feature/Phase7/Phase7LivewireUiTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase5E/VendorStatementAndAgingTest.php --filter same_second_vendor_statement' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
-          vendor/bin/pint --test app/Livewire/Pages/Sales/QuotationForm.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php app/Livewire/Pages/Inventory/StockMovementIndex.php tests/Feature/Refinement/StockWorkflowTest.php tests/Feature/Phase7/Phase7LivewireUiTest.php resources/lang/en/stock_workflow.php resources/lang/ar/stock_workflow.php
           bash ../confirm

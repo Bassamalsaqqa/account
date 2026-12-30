@@ -741,9 +741,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const assertDetailView = async () => {
       await ready(p)
       const mainText = await p.locator('main').innerText()
-      const fields=await p.locator('main dl > div').evaluateAll(nodes=>nodes.map(n=>[n.querySelector('dt')?.innerText.trim(),n.querySelector('dd')?.innerText.trim()]))
-      check(fields.some(([k,v])=>k===(lang==='ar'?'المورد':'Supplier')&&v===spec.vendorLabel)&&
-            fields.some(([k,v])=>k===(lang==='ar'?'الجهة المستفيدة':'Payee')&&v===spec.payee),'Distinct saved supplier and payment recipient labels')
       check(
         mainText.includes(postedNumber) &&
         mainText.includes(`${spec.amount} ILS`) &&

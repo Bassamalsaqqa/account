@@ -1,313 +1,55 @@
-diff --git a/app/Livewire/Pages/Inventory/StockMovementIndex.php b/app/Livewire/Pages/Inventory/StockMovementIndex.php
-index 34128bc0..4785a9bd 100644
---- a/app/Livewire/Pages/Inventory/StockMovementIndex.php
-+++ b/app/Livewire/Pages/Inventory/StockMovementIndex.php
-@@ -106,12 +106,21 @@ public function render(): View
-             $query->where('movement_type', $this->typeFilter);
-         }
+diff --git a/tests/Feature/Phase5E/VendorStatementAndAgingTest.php b/tests/Feature/Phase5E/VendorStatementAndAgingTest.php
+index 711a414f..ea03a480 100644
+--- a/tests/Feature/Phase5E/VendorStatementAndAgingTest.php
++++ b/tests/Feature/Phase5E/VendorStatementAndAgingTest.php
+@@ -17,6 +17,50 @@
  
--        if ($this->fromDate !== '') {
--            $query->where('movement_date', '>=', $this->fromDate);
--        }
--
--        if ($this->toDate !== '') {
--            $query->where('movement_date', '<=', $this->toDate);
-+        $dateErrors = validator($this->only(['fromDate', 'toDate']), [
-+            'fromDate' => ['nullable', 'date_format:Y-m-d'],
-+            'toDate' => ['nullable', 'date_format:Y-m-d', ...($this->fromDate !== '' ? ['after_or_equal:fromDate'] : [])],
-+        ])->errors();
-+
-+        if ($dateErrors->isNotEmpty()) {
-+            // Do not show unfiltered history or let the database coerce a malformed URL date.
-+            $query->whereRaw('1 = 0');
-+        } else {
-+            if ($this->fromDate !== '') {
-+                $query->where('movement_date', '>=', $this->fromDate);
-+            }
-+            if ($this->toDate !== '') {
-+                $query->where('movement_date', '<=', $this->toDate);
-+            }
-         }
- 
-         if (! $canViewCost) {
-@@ -175,6 +184,7 @@ public function render(): View
- 
-         return view('livewire.pages.inventory.stock-movement-index', [
-             'movements' => $movements,
-+            'dateErrors' => $dateErrors,
-             'transferWarehouses' => $transferWarehouses,
-             'origins' => $origins,
-             'movementReasons' => $movementReasons,
-diff --git a/app/Livewire/Pages/Sales/QuotationForm.php b/app/Livewire/Pages/Sales/QuotationForm.php
-index 7630b2cd..1b8bb5f7 100644
---- a/app/Livewire/Pages/Sales/QuotationForm.php
-+++ b/app/Livewire/Pages/Sales/QuotationForm.php
-@@ -62,6 +62,11 @@ class QuotationForm extends Component
-     use ValidatesSalesHeaderDiscount;
-     use ValidatesSalesLineAmounts;
- 
-+    private const DATE_RULES = [
-+        'issue_date' => ['required', 'date_format:Y-m-d'],
-+        'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
-+    ];
-+
-     protected function salesDiscountDocumentCurrencyMinorUnits(): ?int
-     {
-         return $this->quotation !== null && $this->quotation->currency_code === $this->currency_code
-@@ -346,6 +351,22 @@ protected function authorizeQuoteAction(): void
-         }
-     }
- 
-+    public function updated(string $property): void
+ class VendorStatementAndAgingTest extends Phase5ETestCase
+ {
++    public function test_same_second_vendor_statement_follows_posting_order_through_return_and_reversal(): void
 +    {
-+        // Either date can correct the order. Keep unrelated validation feedback intact.
-+        if (! isset(self::DATE_RULES[$property]) || ! $this->getErrorBag()->hasAny(array_keys(self::DATE_RULES))) {
-+            return;
-+        }
++        $day = '2026-10-05';
++        $this->travelTo(Carbon::parse($day.' 12:00:00', 'UTC'));
++        $purchase = $this->createAndPostPurchase([
++            'purchase_date' => $day,
++            'lines' => [['quantity' => '20', 'unit_cost' => '50']],
++        ]);
++        $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
++            'vendor_id' => $this->vendor->id,
++            'money_account_id' => $this->ilsCashAccount->id,
++            'payment_date' => $day,
++            'payment_method' => 'cash',
++            'amount' => '200.00',
++            'exchange_rate' => '1.0000000000',
++            'idempotency_key' => 'statement-same-second',
++            'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '200.00']],
++        ]);
++        $return = $this->createAndPostReturn($purchase, [
++            'return_date' => $day,
++            'lines' => [['quantity' => '2']],
++        ]);
 +
-+        $fields = array_keys(self::DATE_RULES);
-+        $errors = validator($this->only($fields), self::DATE_RULES)->errors();
-+        foreach ($fields as $field) {
-+            if (! $errors->has($field)) {
-+                $this->resetValidation($field);
-+            }
++        $query = app(VendorStatementQuery::class);
++        $group = $query->execute($this->vendor, $day, $day)['currencies']['ILS'];
++        $this->assertSame(['purchase', 'vendor_payment', 'purchase_return'], array_column($group['entries'], 'type'));
++        $this->assertSame([$purchase->purchase_number, $payment->payment_number, $return->return_number], array_column($group['entries'], 'number'));
++        $this->assertSame(['1000.00', '800.00', '700.00'], array_column($group['entries'], 'balance'));
++        $this->assertSame('0.00', $group['opening_balance']);
++        $this->assertSame('1000.00', $group['total_credits']);
++        $this->assertSame('300.00', $group['total_debits']);
++        $this->assertSame('700.00', $group['closing_balance']);
++
++        // The old comparator gives payment and reversal identical keys regardless of auto-increment offsets.
++        $reversal = app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Statement order correction', $day);
++        foreach ([$purchase->fresh()->created_at, $payment->fresh()->created_at, $return->fresh()->created_at, $reversal->fresh()->reversed_at] as $time) {
++            $this->assertSame($day.' 12:00:00', (string) $time);
 +        }
++        $after = $query->execute($this->vendor, $day, $day)['currencies']['ILS'];
++        $this->assertSame(['purchase', 'vendor_payment', 'purchase_return', 'payment_reversal'], array_column($after['entries'], 'type'));
++        $this->assertSame(['1000.00', '800.00', '700.00', '900.00'], array_column($after['entries'], 'balance'));
++        $this->assertSame('900.00', $after['closing_balance']);
 +    }
 +
-     public function updatedCustomerId(): void
+     public function test_statement_headers_wrap_at_words_and_only_positive_over_90_day_debt_is_red(): void
      {
-         $this->customerCurrencyHint = null;
-@@ -915,8 +936,7 @@ public function save(CreateQuotationAction $createAction, UpdateQuotationAction
-             'currency_code' => ['required', 'string', 'regex:/^[A-Z]{3}$/D'],
-             'exchange_rate' => ['required', 'numeric', 'gt:0'],
-             'document_locale' => ['required', Rule::in(['ar', 'en']), Rule::exists('company_languages', 'locale')->where('company_id', $company->id)->where('enabled', true)],
--            'issue_date' => ['required', 'date_format:Y-m-d'],
--            'expiry_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issue_date'],
-+            ...self::DATE_RULES,
-             'lines' => ['required', 'array', 'min:1'],
-             'lines.*.item_description' => ['required', 'string', 'max:255'],
-             'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
-diff --git a/resources/css/data-tables.css b/resources/css/data-tables.css
-index bf0223fe..0f0f3b8c 100644
---- a/resources/css/data-tables.css
-+++ b/resources/css/data-tables.css
-@@ -298,12 +298,12 @@ @media (width >= 64rem) {
- }
- 
- /* Wrap names and actions before a pinned expiry action can obscure a valuation. */
--.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3), .table-actions) {
-+.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3)) {
-     white-space: normal;
-     overflow-wrap: anywhere;
- }
--.data-table.expiry-table .table-actions { width: 8rem; }
--.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; }
-+.data-table.expiry-table .table-actions { min-width: 9rem; white-space: normal; }
-+.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; overflow-wrap: normal; }
- .data-table.expiry-table td:first-child { min-width: 9rem; }
- .data-table.expiry-table td:nth-child(3) { min-width: 6rem; }
- 
-diff --git a/resources/lang/ar/stock_workflow.php b/resources/lang/ar/stock_workflow.php
-index 769b0288..b9f4780c 100644
---- a/resources/lang/ar/stock_workflow.php
-+++ b/resources/lang/ar/stock_workflow.php
-@@ -9,6 +9,7 @@
-     'movements' => 'حركات المخزون',
-     'product_movements' => 'حركات الصنف',
-     'movement_hint' => 'كل سطر يبيّن الكمية التي دخلت المستودع أو خرجت منه. لمعرفة الكمية المتبقية، افتح المخزون الحالي.',
-+    'movement_dates' => 'تحقّق من التواريخ. يجب ألا يسبق تاريخ النهاية تاريخ البداية.',
-     'in' => 'وارد',
-     'out' => 'صادر',
-     'details' => 'تفاصيل الحركة',
-diff --git a/resources/lang/en/stock_workflow.php b/resources/lang/en/stock_workflow.php
-index 2f02c2a9..7a27b985 100644
---- a/resources/lang/en/stock_workflow.php
-+++ b/resources/lang/en/stock_workflow.php
-@@ -9,6 +9,7 @@
-     'movements' => 'Stock movements',
-     'product_movements' => 'Product movements',
-     'movement_hint' => 'Each row shows how much entered or left a warehouse. See current stock for the quantity on hand.',
-+    'movement_dates' => 'Check the dates. The end date must be on or after the start date.',
-     'in' => 'In',
-     'out' => 'Out',
-     'details' => 'Movement details',
-diff --git a/resources/views/livewire/pages/expenses/expense-detail.blade.php b/resources/views/livewire/pages/expenses/expense-detail.blade.php
-index 63e5bf85..39d36fab 100644
---- a/resources/views/livewire/pages/expenses/expense-detail.blade.php
-+++ b/resources/views/livewire/pages/expenses/expense-detail.blade.php
-@@ -28,24 +28,25 @@
-             </div>
-         </div>
-         <dl class="grid gap-3 text-sm sm:grid-cols-2">
--            <div>
--                <dt class="text-text-secondary">{{ __('expenses.payee') }}</dt>
--                <dd class="font-semibold">
--                    @if ($expense->vendor_snapshot)
-+            @if ($expense->vendor_snapshot)
-+                <div>
-+                    <dt class="text-text-secondary">{{ __('purchasing.vendor') }}</dt>
-+                    <dd class="font-semibold">
-                         @php($vendorName = app()->getLocale() === 'en' ? ($expense->vendor_snapshot['name_en'] ?: $expense->vendor_snapshot['name_ar']) : ($expense->vendor_snapshot['name_ar'] ?: $expense->vendor_snapshot['name_en']))
-                         @if ($canViewVendor && $detail['vendor'] && ! $detail['vendor']->trashed())
-                             <a href="{{ route('vendors.show', $detail['vendor']->public_id) }}" class="touch-action text-primary hover:underline"><bdi>{{ $vendorName }}</bdi></a>
-                         @else
-                             <bdi>{{ $vendorName }}</bdi>
-                         @endif
--                    @endif
--                    @if (filled($expense->payee_name))
--                        <bdi>{{ $expense->payee_name }}</bdi>
--                    @elseif (! $expense->vendor_snapshot)
--                        —
--                    @endif
--                </dd>
--            </div>
-+                    </dd>
-+                </div>
-+            @endif
-+            @if (filled($expense->payee_name) || ! $expense->vendor_snapshot)
-+                <div>
-+                    <dt class="text-text-secondary">{{ __('expenses.payee') }}</dt>
-+                    <dd class="font-semibold"><bdi>{{ filled($expense->payee_name) ? $expense->payee_name : '—' }}</bdi></dd>
-+                </div>
-+            @endif
-             <div>
-                 <dt class="text-text-secondary">{{ $expense->payment_method === 'check' ? __('expenses.check') : __('expenses.pay_from') }}</dt>
-                 <dd class="font-semibold">
-diff --git a/resources/views/livewire/pages/inventory/stock-movement-index.blade.php b/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
-index 5bd59cd0..566484b0 100644
---- a/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
-+++ b/resources/views/livewire/pages/inventory/stock-movement-index.blade.php
-@@ -46,11 +46,15 @@
-         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:col-span-2">
-             <label for="stock-movements-from-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
-                 {{ __('inventory.date_from') }}
--                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
-+                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums"
-+                              :aria-invalid="$dateErrors->has('fromDate') ? 'true' : null"
-+                              :aria-describedby="$dateErrors->has('fromDate') ? 'movement-date-error' : null" />
-             </label>
-             <label for="stock-movements-to-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
-                 {{ __('inventory.date_to') }}
--                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
-+                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums"
-+                              :aria-invalid="$dateErrors->has('toDate') ? 'true' : null"
-+                              :aria-describedby="$dateErrors->has('toDate') ? 'movement-date-error' : null" />
-             </label>
-         </div>
-     </x-refinement-filters>
-@@ -155,10 +159,14 @@ class="inline-flex min-h-11 min-w-0 flex-wrap items-center justify-end gap-x-1 j
-                     </details>
-                 </li>
-             @empty
--                <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
-+                @if ($dateErrors->isNotEmpty())
-+                    <li class="p-4 text-sm font-semibold text-danger"><p id="movement-date-error" role="alert">{{ __('stock_workflow.movement_dates') }}</p></li>
-+                @else
-+                    <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
-+                @endif
-             @endforelse
-         </ul>
--        @if ($movements->count() > 0 || $movements->currentPage() > 1)
-+        @if ($dateErrors->isEmpty() && ($movements->count() > 0 || $movements->currentPage() > 1))
-             <div class="border-t border-border p-3">
-                 <x-table-pagination :paginator="$movements" />
-             </div>
-diff --git a/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php b/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
-index 7ee96c72..a10c3574 100644
---- a/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
-+++ b/resources/views/livewire/pages/sales/partials/quotation-defaults.blade.php
-@@ -6,6 +6,7 @@
-                 {{ __('sales.'.$label) }} @if ($field === 'issue_date') <span class="text-danger">*</span> @endif
-             </label>
-             <input id="{{ $id }}" type="date" dir="ltr" wire:model="{{ $field }}" @required($field === 'issue_date')
-+                   @if ($errors->hasAny(['issue_date', 'expiry_date'])) wire:change="$refresh" @endif
-                    @error($field) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
-                    class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm tabular-nums" :disabled="documentBusy || saving" />
-             @error($field) <span id="{{ $id }}-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
-diff --git a/resources/views/livewire/pages/sales/quotation-index.blade.php b/resources/views/livewire/pages/sales/quotation-index.blade.php
-index 10ee1fc7..b792efd5 100644
---- a/resources/views/livewire/pages/sales/quotation-index.blade.php
-+++ b/resources/views/livewire/pages/sales/quotation-index.blade.php
-@@ -8,7 +8,7 @@
-         @endif
-     </x-page-heading>
- 
--    <x-refinement-filters :active-count="(int) filled($customerFilter)">
-+    <x-refinement-filters filter-targets="statusFilter,customerFilter" :active-count="(int) filled($customerFilter)">
-         <x-slot:search>
-             <x-list-search id="quotations-search" :label="__('quotation.find')" />
-         </x-slot:search>
-diff --git a/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php b/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
-index a1bf1069..731b426d 100644
---- a/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
-+++ b/tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php
-@@ -94,6 +94,12 @@ public function test_selected_pack_survives_validation_quick_customer_and_draft_
-             ->assertSet('lines.0.quantity', '2')->assertSet('lines.0.unit_price', '17.25')
-             ->assertSet('notes', 'Deliver on Friday')->assertSet('lines.0.row_key', $key);
-         $this->assertSame(1, substr_count($form->html(false), e(__('sales.quotation_date_order'))));
-+        $form->set('expiry_date', '2026-12-18')->assertHasErrors(['expiry_date'])
-+            ->set('issue_date', '2026-12-18')->assertHasNoErrors(['expiry_date'])
-+            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('id="quotation-expiry-date-error"')
-+            ->set('issue_date', '2026-12-20')->call('saveDraft')->assertHasErrors(['expiry_date'])
-+            ->set('expiry_date', '2026-12-21')->assertHasNoErrors(['expiry_date'])
-+            ->assertHasErrors(['customer_id'])->assertDontSeeHtml('aria-describedby="quotation-expiry-date-error"');
-         $this->assertDatabaseCount('quotations', 0);
- 
-         $form->call('openQuickCustomerModal')->set('quick_customer_name_ar', 'متجر البلد')
-@@ -121,6 +127,7 @@ public function test_quote_viewer_gets_direct_filtered_rows_without_edit_decisio
-         $other = $this->quote();
-         $this->activate($this->customActor(['sales.quote.view']));
-         $index = Livewire::test(QuotationIndex::class)->set('search', 'Q-CUSTOMER')->set('statusFilter', 'sent')
-+            ->assertSeeHtml('wire:target="resetFilters,statusFilter,customerFilter"')
-             ->assertSee($this->customer->displayName())->assertSee($quote->quotation_number)
-             ->assertDontSee($other->quotation_number)->assertSee(__('sales.status_sent'))
-             ->assertSeeHtml('id="return-quotation-'.$quote->public_id.'"')
-diff --git a/tests/Feature/Phase7/Phase7LivewireUiTest.php b/tests/Feature/Phase7/Phase7LivewireUiTest.php
-index 2c45b266..29232b14 100644
---- a/tests/Feature/Phase7/Phase7LivewireUiTest.php
-+++ b/tests/Feature/Phase7/Phase7LivewireUiTest.php
-@@ -41,7 +41,12 @@ public function test_expenses_pages_render_and_operate(): void
-             ->assertSee(__('expenses.title'));
- 
-         // 2. Create operating expense via form
-+        $vendor = app(VendorCatalogService::class)->save($this->company, $this->owner, [
-+            'name_ar' => 'مورد الضيافة',
-+        ]);
-         Livewire::test(ExpenseForm::class)
-+            ->set('vendorId', $vendor->id)
-+            ->set('payeeName', 'Event caterer')
-             ->set('categoryId', $this->operatingCategory->id)
-             ->set('classification', 'operating')
-             ->set('description', 'نفقات ضيافة واجتماعات')
-@@ -60,6 +65,7 @@ public function test_expenses_pages_render_and_operate(): void
-         Livewire::test(ExpenseDetail::class, ['publicId' => $expense->public_id])
-             ->assertStatus(200)
-             ->assertSee($expense->expense_number)
-+            ->assertSeeInOrder([__('purchasing.vendor'), 'مورد الضيافة', __('expenses.payee'), 'Event caterer'])
-             ->assertSee('75.50');
-     }
- 
-diff --git a/tests/Feature/Refinement/StockWorkflowTest.php b/tests/Feature/Refinement/StockWorkflowTest.php
-index 2618259f..b0d85aa0 100644
---- a/tests/Feature/Refinement/StockWorkflowTest.php
-+++ b/tests/Feature/Refinement/StockWorkflowTest.php
-@@ -46,6 +46,19 @@ public function test_filtered_stock_opens_the_right_warehouse_history_and_permit
-                     ->assertSee(__('stock_workflow.movement_hint'))->assertSee('+10')->assertSee('-1')
-                     ->assertSee($this->product->baseUnit->name())
-                     ->assertSeeHtml(['href="'.$purchaseUrl.'"', 'href="'.$returnUrl.'"', 'data-restore-focus'])
-+                    ->set('fromDate', '2000-01-01')
-+                    ->assertViewHas('movements', fn ($rows) => $rows->total() === 2)
-+                    ->set('toDate', '1999-12-31')
-+                    ->assertSee(__('stock_workflow.movement_dates'))
-+                    ->assertSeeHtml('aria-describedby="movement-date-error"')
-+                    ->assertDontSee(__('stock_workflow.no_movements'))
-+                    ->assertViewHas('movements', fn ($rows) => $rows->isEmpty())
-+                    ->set('toDate', '2000-01-01')
-+                    ->assertDontSeeHtml('movement-date-error')
-+                    ->assertSee(__('stock_workflow.no_movements'))
-+                    ->set('fromDate', '')
-+                    ->set('toDate', '2099-12-31')
-+                    ->assertViewHas('movements', fn ($rows) => $rows->total() === 2)
-                     ->set('typeFilter', StockMovement::TYPE_PURCHASE_RETURN)
-                     ->assertDontSeeHtml('href="'.$purchaseUrl.'"')->assertSeeHtml('href="'.$returnUrl.'"');
-             }
+         $this->travelTo(Carbon::parse('2026-10-05 12:00:00', 'UTC'));
