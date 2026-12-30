@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Records;
 
+use App\Application\AI\Operations\AssistantFault;
 use App\Models\Quotation;
 use App\Models\SalesInvoice;
 use Brick\Math\BigDecimal;
@@ -11,6 +12,29 @@ use Brick\Math\RoundingMode;
 
 final class SalesDraftMatch
 {
+    /**
+     * A retained product and unit must carry exactly the same base quantity per
+     * unit, even if the merchant switched from a barcode to a SKU or reordered lines.
+     *
+     * @param array<string,mixed> $before
+     * @param list<array<string,mixed>> $evidence
+     * @param array<string,mixed> $proposal
+     */
+    public static function preserveConversions(array $before, array $evidence, array $proposal): void
+    {
+        foreach ($proposal['terms']['lines'] as $i => $next) {
+            foreach ($before['lines'] as $j => $prior) {
+                if ($prior['product']['id'] !== $next['product']['id'] || $prior['unit']['id'] !== $next['unit']['id']) {
+                    continue;
+                }
+                if ($evidence[$j]['mapping'] !== $proposal['private']['data']['lines'][$i]['product_unit_id']
+                    || ! BigDecimal::of($evidence[$j]['ratio'])->isEqualTo($proposal['private']['ratios'][$i])) {
+                    throw AssistantFault::stale();
+                }
+            }
+        }
+    }
+
     /** Compare the saved economics, never reprice an existing draft from today's catalogue.
      *
      * @param  array<string,mixed>  $terms

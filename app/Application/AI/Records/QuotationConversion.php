@@ -530,6 +530,11 @@ final class QuotationConversion implements DocumentRecord
             throw new AuthorizationException;
         }
 
+        if ($evidence !== [] && array_is_list($evidence)) {
+            // Earlier receipts bound only the lines, so neither a match nor a
+            // change to both copies of an identity snapshot can be established.
+            return 'unverified';
+        }
         if (! is_array($evidence['lines'] ?? null) || ! array_is_list($evidence['lines'])
             || ! is_array($quotation->customer_snapshot) || ! is_array($quotation->company_snapshot)
             || ($evidence['identity'] ?? null) !== Json::computeDigest([

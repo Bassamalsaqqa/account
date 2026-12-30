@@ -15,6 +15,7 @@ use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\SalesInvoice;
+use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -90,13 +91,14 @@ final class ExistingDrafts implements DocumentRecord
         $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed']);
         $before = $loaded['terms'];
         $after = $proposed['terms'];
-        if ($before === $after || $after['issue_date'] !== $before['issue_date']
+        if (Json::computeDigest($before) === Json::computeDigest($after) || $after['issue_date'] !== $before['issue_date']
             || $after['currency'] !== 'ILS'
             || $after['customer']['id'] !== $before['customer']['id']
             || ($action === 'sale.edit' && $after['form']['document_locale'] !== $before['form']['document_locale'])) {
             throw new InvalidArgumentException;
         }
         self::checkSelections($action, $before, $loaded['evidence'], $proposed);
+        SalesDraftMatch::preserveConversions($before, $loaded['evidence'], $proposed);
 
         return [
             'action' => $action,
@@ -236,6 +238,21 @@ final class ExistingDrafts implements DocumentRecord
         return $permissions;
     }
 
+    /**
+     * @param list<string> $permissions
+     * @param array<string,mixed> ...$forms
+     */
+    public static function requirePriceAccess(array $permissions, array ...$forms): void
+    {
+        if (! in_array('sales.invoice.change_price', $permissions, true)) {
+            foreach ($forms as $form) {
+                if (array_any($form['lines'], static fn (array $line): bool => $line['unit_price'] !== null)) {
+                    throw new AuthorizationException;
+                }
+            }
+        }
+    }
+
     /** The source row is locked before looking for a committed successor. */
     public static function superseded(AssistantIdentity $who, string $source): bool
     {
@@ -333,10 +350,7 @@ final class ExistingDrafts implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $original = SalesDraftForm::normalize($originalTerms['form'], $sale);
-        if (! in_array('sales.invoice.change_price', $permissions, true)
-            && array_any($original['lines'], static fn (array $line): bool => $line['unit_price'] !== null)) {
-            throw new AuthorizationException;
-        }
+        self::requirePriceAccess($permissions, $original);
         if ($this->drafts->lifecycle($who, $draftAction, $originalTerms, $record, $evidence) !== 'draft') {
             throw new InvalidArgumentException;
         }
@@ -356,10 +370,11 @@ final class ExistingDrafts implements DocumentRecord
         $number = $document instanceof Quotation ? SaleCandidates::label($document->quotation_number, 64) : null;
         if ($number !== $record['number']
             || ($document instanceof SalesInvoice && $document->invoice_number !== null)
-            || $document->currency_code !== 'ILS'
-            || $document->getRawOriginal('issue_date') !== $today
-            || $originalTerms['issue_date'] !== $today) {
+            || $document->currency_code !== 'ILS') {
             throw new InvalidArgumentException;
+        }
+        if ($document->getRawOriginal('issue_date') !== $today || $originalTerms['issue_date'] !== $today) {
+            throw AssistantFault::stale();
         }
         $lines = $document->lines()->lockForUpdate()->get();
         $document->setRelation('lines', $lines);
@@ -406,7 +421,6 @@ final class ExistingDrafts implements DocumentRecord
                 $sameTax = $old['tax_code'] !== null && $old['tax_code'] === $line['tax_code'];
                 if (($sameProduct && $before['lines'][$j]['product']['id'] !== $after['lines'][$i]['product']['id'])
                     || ($sameUnit && $before['lines'][$j]['unit']['id'] !== $after['lines'][$i]['unit']['id'])
-                    || ($sameProduct && $sameUnit && $beforeEvidence[$j]['mapping'] !== $afterData['lines'][$i]['product_unit_id'])
                     || ($sameTax && $beforeEvidence[$j]['tax'] !== $afterData['lines'][$i]['tax_rate_id'])) {
                     throw new InvalidArgumentException;
                 }

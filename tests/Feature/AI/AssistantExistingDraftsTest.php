@@ -7,6 +7,7 @@ namespace Tests\Feature\AI;
 use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Actions\Sales\UpdateQuotationAction;
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Records\ExistingDrafts;
 use App\Application\AI\Records\SalesDrafts;
@@ -309,9 +310,10 @@ final class AssistantExistingDraftsTest extends TestCase
         DB::transaction(function () use ($who, $service, $sale): void {
             try {
                 $service->open($who, 'sale.edit', $sale['saved']['operation_ref']);
-                self::fail('Expected InvalidArgumentException for prior-day draft.');
-            } catch (InvalidArgumentException) {
-                $this->addToAssertionCount(1);
+                self::fail('Expected stale review for prior-day draft.');
+            } catch (AssistantFault $e) {
+                self::assertSame(409, $e->status);
+                self::assertSame('STALE_REVIEW', $e->reason);
             }
         });
 
@@ -465,6 +467,39 @@ final class AssistantExistingDraftsTest extends TestCase
                 $this->addToAssertionCount(1);
             }
         });
+    }
+
+    public function test_same_alternate_unit_cannot_silently_change_the_base_quantity_during_an_edit(): void
+    {
+        $mapping = ProductUnit::create([
+            'company_id' => $this->company->id,
+            'product_id' => $this->products[0]->id,
+            'unit_id' => $this->products[2]->base_unit_id,
+            'is_base' => false, 'is_default_sale' => false, 'is_default_purchase' => false,
+            'conversion_to_base' => '12', 'active' => true,
+        ]);
+        $form = ['customer' => 'Al Nada Books', 'document_locale' => 'en',
+            'lines' => [['unit_code' => 'test-box', 'unit_price' => '300.00'] + self::LINE]];
+        $drafts = [
+            'sale.edit' => $this->commitDraft('sale.draft', $form + ['warehouse' => null, 'due_date' => null]),
+            'quotation.edit' => $this->commitDraft('quotation.draft', $form + ['expiry_date' => null]),
+        ];
+        $who = $this->identity();
+        $service = app(ExistingDrafts::class);
+        foreach ($drafts as $action => $draft) {
+            $field = $action === 'sale.edit' ? 'due_date' : 'expiry_date';
+            $proposal = ['source' => $draft['saved']['operation_ref'],
+                'proposed' => [$field => now($this->company->timezone)->addDay()->toDateString()] + $draft['form']];
+            DB::table('product_units')->where('id', $mapping->id)->update(['conversion_to_base' => '12']);
+            self::assertSame($action, $service->prepare($who, $action, $proposal)['action']);
+            DB::table('product_units')->where('id', $mapping->id)->update(['conversion_to_base' => '24']);
+            try {
+                $service->prepare($who, $action, $proposal);
+                self::fail('An unchanged unit must retain the reviewed conversion ratio.');
+            } catch (AssistantFault $e) {
+                self::assertSame('STALE_REVIEW', $e->reason);
+            }
+        }
     }
 
     public function test_prepare_forbids_remapped_unit_code_and_manual_price_without_grant(): void

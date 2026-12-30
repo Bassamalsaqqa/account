@@ -55,7 +55,7 @@ final class RecordApproval
             $book = app(RecordWorkflows::class);
             $ops = app(AssistantOperations::class);
             $view = $who->lock(false);
-            $row = $book->load($who, $input['operation_ref'], $profile);
+            $row = $book->load($who, $input['operation_ref'], $profile, $input);
             if ($row->state === 'committed') {
                 return $book->result($who, $row, $input, $view, $recordStatus);
             }
@@ -63,7 +63,7 @@ final class RecordApproval
             $permissions = $who->lock(true);
             $service = $book->service($who, $row->action_family, $permissions);
             $ops->checkParent($row, $input);
-            $saved = $book->current($who, $row, $who->authority($permissions));
+            $saved = $book->current($who, $row, $permissions);
             if (! hash_equals($saved['card']['action_ref'], $input['action_ref']) || ! hash_equals($row->review_digest, $input['review_digest'])) {
                 throw AssistantFault::stale();
             }

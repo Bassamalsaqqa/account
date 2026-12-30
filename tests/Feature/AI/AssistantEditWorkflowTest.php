@@ -170,12 +170,38 @@ final class AssistantEditWorkflowTest extends TestCase
     {
         [, $saved] = $this->createDraft($family, '19.37');
         $opened = $this->openDraft($family, $saved['operation_ref'])->assertOk()->assertJsonPath('terms.total', '38.74')->json();
+        $review = $this->propose($opened, '3')->assertOk()->json();
+        $event = $this->event('drafts', $review);
         $this->actingAs($this->owner);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
         $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.change_price');
         $this->openDraft($family, $saved['operation_ref'])->assertForbidden()->assertJsonMissingPath('terms')->assertDontSee('19.37');
+        $this->sendProfile('drafts', 'confirm', $event)->assertForbidden()->assertJsonMissingPath('terms');
+        $this->propose($opened, '4', $review)->assertForbidden()->assertJsonMissingPath('terms');
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $event['operation_ref'], 'state' => 'awaiting_confirmation']);
         $opened['terms']['form']['lines'][0]['unit_price'] = null;
         $this->propose($opened, '3')->assertForbidden()->assertJsonMissingPath('terms');
+    }
+
+    public function test_an_edit_cannot_reuse_its_source_as_a_request_event_or_lookup_id(): void
+    {
+        [, $source] = $this->createDraft('sale');
+        $ref = $source['operation_ref'];
+        $opened = $this->openDraft('sale', $ref)->assertOk()->json();
+        $review = $this->propose($opened, '3')->assertOk()->json();
+        $event = $this->event('drafts', $review);
+        $lookup = ['lookup_id' => $ref] + Arr::only($event, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']);
+        $cancel = ['request_key' => $ref] + Arr::only($event, ['operation_ref', 'review_ref', 'revision']);
+        $bad = ['client_event_id' => $ref] + Arr::except($event, ['payload_digest']);
+        $bad['payload_digest'] = Json::computeDigest($bad);
+        foreach (['awaiting_confirmation', 'committed'] as $state) {
+            $this->sendProfile('drafts', 'status', $lookup)->assertBadRequest()->assertJsonMissingPath('record');
+            $this->sendProfile('drafts', 'cancel', $cancel)->assertBadRequest();
+            $this->sendProfile('drafts', 'confirm', $bad)->assertBadRequest();
+            $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $event['operation_ref'], 'state' => $state]);
+            $this->sendProfile('drafts', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft');
+        }
+        $this->assertDatabaseCount('assistant_delivery_intents', 2);
     }
 
     public function test_failed_receipt_rolls_back_the_edit_and_leaves_the_same_approval_retryable(): void

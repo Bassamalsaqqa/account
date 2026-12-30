@@ -55,6 +55,15 @@ final class AssistantProductEditsTest extends TestCase
         return AssistantIdentity::http($request);
     }
 
+    public function test_non_ils_shops_keep_receipt_access_without_offering_new_price_edits(): void
+    {
+        $grants = ['inventory.stock.view', 'inventory.product.manage', 'ai.assistant.use'];
+        self::assertSame(['product.edit'], $this->edits->available($this->who, $grants));
+        $this->who->company->base_currency_code = 'USD';
+        self::assertSame([], $this->edits->available($this->who, $grants));
+        self::assertSame(['product.edit'], $this->edits->available($this->who, ['inventory.stock.view'], true));
+    }
+
     public function test_review_is_read_only_exact_and_excludes_cost_even_from_private_values(): void
     {
         $row = $this->product->refresh()->getRawOriginal();

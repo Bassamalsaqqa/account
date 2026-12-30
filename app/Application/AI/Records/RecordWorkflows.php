@@ -60,12 +60,25 @@ final readonly class RecordWorkflows
         return $service;
     }
 
-    public function load(AssistantIdentity $who, string $ref, RecordProfile $profile): stdClass
+    /** @param array<string,mixed> $input */
+    public function load(AssistantIdentity $who, string $ref, RecordProfile $profile, array $input): stdClass
     {
-        return DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
+        $row = DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
             ->where('channel', $who->channel)->where('operation_ref', $ref)
             ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
+        if ($profile === RecordProfile::Drafts && ! isset($input['form'])) {
+            // Confirmation, status and cancellation omit the original source.
+            // Before commit only the encrypted review knows the predecessor.
+            $source = $row->state === 'awaiting_confirmation'
+                ? $this->unpack($row, true)['card']['terms']['source']['operation_ref']
+                : $row->draft_source_ref;
+            if ($source !== null && in_array($source, Arr::only($input, ['operation_ref', 'review_ref', 'request_key', 'client_event_id', 'lookup_id']), true)) {
+                throw new AssistantFault;
+            }
+        }
+
+        return $row;
     }
 
     /** @param array<string,mixed> $input
@@ -102,7 +115,7 @@ final readonly class RecordWorkflows
                 return $profile->version() + ['kind' => 'draft_source', 'company_id' => $who->company->public_id]
                     + $this->edits->open($who, $input['action'], $input['source']);
             }
-            $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref'], $profile) : null;
+            $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref'], $profile, $input) : null;
             if ($verb === 'status' && $row) {
                 return $this->status($who, $row, $input, $permissions, $recordStatus);
             }
@@ -126,15 +139,14 @@ final readonly class RecordWorkflows
                 throw AssistantFault::denied();
             }
             $service = $this->service($who, $input['action'], $permissions);
-            $authority = $who->authority($permissions);
             if ($prior) {
-                $saved = $this->load($who, $prior->operation_ref, $profile);
+                $saved = $this->load($who, $prior->operation_ref, $profile, $input);
                 if ($saved->revision !== $prior->revision || $saved->action_family !== $input['action']) {
                     throw AssistantFault::stale();
                 }
 
                 // Recover a lost edit with its original expiry. This never renews the approval.
-                return $this->current($who, $saved, $authority, $verb === 'revise')['card'];
+                return $this->current($who, $saved, $permissions, $verb === 'revise')['card'];
             }
             $previous = null;
             if ($row) {
@@ -143,13 +155,13 @@ final readonly class RecordWorkflows
                 if ($row->action_family !== $input['action']) {
                     throw AssistantFault::stale();
                 }
-                $previous = $this->current($who, $row, $authority, true);
+                $previous = $this->current($who, $row, $permissions, true);
             }
             $quote = $service->prepare($who, $input['action'], $input['form']);
             if ($previous) {
                 $this->checkSelections($previous['quote'], $quote);
             }
-            $card = $this->review($who, $input['form'], $quote, $authority, $row, $previous ? AssistantOperations::retire($previous) : []);
+            $card = $this->review($who, $input['form'], $quote, $who->authority($permissions), $row, $previous ? AssistantOperations::retire($previous) : []);
             $this->operations->attach($who, $input['request_key'], $card);
 
             return $card;
@@ -211,6 +223,9 @@ final readonly class RecordWorkflows
                 throw AssistantFault::stale();
             }
         }
+        if (isset($after['form']['lines'])) {
+            SalesDraftMatch::preserveConversions($before, SalesDrafts::receiptEvidence($oldQuote), $newQuote);
+        }
         foreach ($after['form']['lines'] ?? [] as $i => $line) {
             foreach ($before['form']['lines'] as $j => $old) {
                 $sameProduct = $old['product'] === $line['product'];
@@ -254,14 +269,23 @@ final readonly class RecordWorkflows
         return $card;
     }
 
-    /** @return array<string,mixed> */
-    public function current(AssistantIdentity $who, stdClass $row, string $authority, bool $expiredAllowed = false): array
+    /** @param list<string> $permissions
+     * @return array<string,mixed> */
+    public function current(AssistantIdentity $who, stdClass $row, array $permissions, bool $expiredAllowed = false): array
     {
-        if ($who->binding !== $row->binding || ! hash_equals($row->authority, $authority)) {
+        if ($who->binding !== $row->binding) {
+            throw AssistantFault::stale();
+        }
+        $saved = $this->unpack($row, $expiredAllowed);
+        if (RecordProfile::forAction($row->action_family) === RecordProfile::Drafts) {
+            $terms = $saved['card']['terms'];
+            ExistingDrafts::requirePriceAccess($permissions, $terms['before']['form'], $terms['after']['form']);
+        }
+        if (! hash_equals($row->authority, $who->authority($permissions))) {
             throw AssistantFault::stale();
         }
 
-        return $this->unpack($row, $expiredAllowed);
+        return $saved;
     }
 
     /** @return array<string,mixed> */

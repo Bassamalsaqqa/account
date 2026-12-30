@@ -42,7 +42,8 @@ final class ProductEdits
     {
         $required = $viewOnly ? [self::GRANTS[0]] : self::GRANTS;
 
-        return in_array($who->channel, ['web', 'native'], true) && ! array_diff($required, $permissions)
+        return ($viewOnly || $who->company->base_currency_code === 'ILS')
+            && in_array($who->channel, ['web', 'native'], true) && ! array_diff($required, $permissions)
             ? [self::ACTION] : [];
     }
 

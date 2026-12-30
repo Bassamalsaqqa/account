@@ -29,6 +29,7 @@ use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -373,6 +374,18 @@ final class AssistantQuotationConversionTest extends TestCase
 
         app(VoidSalesInvoiceAction::class)->execute($posted->fresh(), $this->owner, 'Synthetic void');
         self::assertSame('cancelled', $status());
+    }
+
+    public function test_legacy_line_only_receipts_cannot_prove_or_disprove_identity_changes(): void
+    {
+        $this->identity();
+        $event = $this->approval($this->acceptedQuote());
+        $this->updateRequest('confirm', $event)->assertOk();
+        $query = DB::table('assistant_operations')->where('operation_ref', $event['operation_ref']);
+        $receipt = json_decode(Crypt::decryptString($query->value('sealed_receipt')), true, flags: JSON_THROW_ON_ERROR);
+        $receipt['line_evidence'] = $receipt['line_evidence']['lines'];
+        $query->update(['sealed_receipt' => Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR))]);
+        $this->assertRecovered($event, 'unverified');
     }
 
     public function test_recovery_uses_the_reviewed_customer_and_company_even_if_both_copies_change(): void
