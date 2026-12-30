@@ -78,13 +78,15 @@ final class AssistantSalesDraftsTest extends TestCase
         self::assertSame('2.000', $sale['terms']['form']['lines'][0]['quantity']);
         $invoice = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, $sale['private']['data']);
         self::assertNull($invoice->invoice_number);
-        self::assertSame('draft', $service->lifecycle($who, 'sale.draft', $sale['terms'], ['id' => $invoice->public_id, 'number' => null]));
+        $saved = ['id' => $invoice->public_id, 'number' => null];
+        self::assertSame('draft', $service->lifecycle($who, 'sale.draft', $sale['terms'], $saved, SalesDrafts::lineEvidence($sale)));
+        self::assertSame('unverified', $service->lifecycle($who, 'sale.draft', $sale['terms'], $saved, []));
 
         $quote = $service->prepare($who, 'quotation.draft', $form + ['expiry_date' => null]);
         $document = app(CreateQuotationAction::class)->execute($this->company, $this->owner, $quote['private']['data']);
         $record = ['id' => $document->public_id, 'number' => $document->quotation_number];
         self::assertNotEmpty($record['number']);
-        $status = fn () => $service->lifecycle($who, 'quotation.draft', $quote['terms'], $record);
+        $status = fn () => $service->lifecycle($who, 'quotation.draft', $quote['terms'], $record, SalesDrafts::lineEvidence($quote));
         self::assertSame('draft', $status());
         app(UpdateQuotationAction::class)->execute($document, $this->owner, ['notes' => 'Revised']);
         $role = $this->owner->roles()->firstOrFail();

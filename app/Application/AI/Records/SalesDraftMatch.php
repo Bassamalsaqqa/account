@@ -14,8 +14,9 @@ final class SalesDraftMatch
     /** Compare the saved economics, never reprice an existing draft from today's catalogue.
      *
      * @param  array<string,mixed>  $terms
+     * @param list<array<string,mixed>> $evidence
      */
-    public static function matches(Quotation|SalesInvoice $document, array $terms): bool
+    public static function matches(Quotation|SalesInvoice $document, array $terms, array $evidence): bool
     {
         $form = $terms['form'];
         if ($document->getRawOriginal('issue_date') !== $terms['issue_date'] || $document->document_locale !== $form['document_locale']
@@ -50,6 +51,12 @@ final class SalesDraftMatch
         }
         foreach ($lines as $i => $line) {
             $expected = $terms['lines'][$i];
+            $proof = $evidence[$i];
+            if ((int) $line->product_unit_id !== $proof['mapping'] || $line->tax_rate_id !== $proof['tax']
+                || ! BigDecimal::of($line->unit_conversion_ratio)->isEqualTo($proof['ratio'])
+                || ! BigDecimal::of($line->quantity_base)->isEqualTo(BigDecimal::of($expected['quantity'])->multipliedBy($proof['ratio']))) {
+                return false;
+            }
             $tax = $expected['tax'];
             $subtotal = BigDecimal::of($expected['quantity'])->multipliedBy($expected['unit_price'])->toScale(2, RoundingMode::HALF_UP);
             if ((int) $line->line_number !== $i + 1 || $line->product?->public_id !== $expected['product']['id']

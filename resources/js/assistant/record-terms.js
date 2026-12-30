@@ -29,8 +29,9 @@ function normalize(form) {
 
 export function recordRequest(action, fields, previous) {
     const form = normalize(fields);
-    if (action === 'vendor.create' && form.code) form.code = form.code.toUpperCase();
+    if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
     if (!form.lines) check(form.name_ar || form.name_en, 'record_name');
+    if (action === 'product.create') check(form.sku, 'record_fields');
     const body = { ...mutation(), action, form, ...(previous ? references(previous) : {}) };
     check(validRecord(body, previous ? 'ReviseRequest' : 'PrepareRequest'), 'record_fields');
     return body;
@@ -103,7 +104,11 @@ export async function checkRecordReview(result, config, request, previous, repla
         ? value.length === echoed.lines.length && value.every((line, i) =>
             Object.entries(line).every(([field, item]) => item === echoed.lines[i][field]))
         : value === echoed[key]));
-    if (terms.lines) checkAmounts(terms, shopDate);
+    if (terms.lines) {
+        // Reconcile the exact old review, without making it eligible for a new save.
+        const priorDay = previous && replay && terms.issue_date < shopDate;
+        checkAmounts(terms, priorDay ? terms.issue_date : shopDate);
+    }
     check(await digest({ action, terms }) === card.review_digest);
 }
 

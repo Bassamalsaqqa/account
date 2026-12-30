@@ -88,7 +88,10 @@ final class RecordApproval
                 || ($record['number'] !== null && ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,120}$/uD', $record['number']))) {
                 throw AssistantFault::unavailable();
             }
-            $recordStatus = $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
+            $evidence = $service instanceof SalesDrafts ? SalesDrafts::lineEvidence($quote) : [];
+            $recordStatus = $service instanceof SalesDrafts
+                ? $service->lifecycle($who, $row->action_family, $quote['terms'], $record, $evidence)
+                : $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
             if ($recordStatus !== (str_ends_with($row->action_family, '.draft') ? 'draft' : 'active')) {
                 throw AssistantFault::unavailable();
             }
@@ -98,7 +101,11 @@ final class RecordApproval
                 'kind' => 'record_result', 'state' => 'saved', 'company_id' => $who->company->public_id,
                 'action' => $row->action_family, 'record' => $record, 'saved_at' => now('UTC')->toIso8601ZuluString(),
             ];
-            $sealed = Crypt::encryptString(json_encode(['card' => $card, 'terms' => $quote['terms']], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $receipt = ['card' => $card, 'terms' => $quote['terms']];
+            if ($service instanceof SalesDrafts) {
+                $receipt['line_evidence'] = $evidence;
+            }
+            $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
             $changed = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('state', 'awaiting_confirmation')->where('review_ref', $row->review_ref)->whereNull('request_key')
                 ->update($proof + ['state' => 'committed', 'sealed_review' => null, 'updated_at' => now(), 'sealed_receipt' => $sealed]);

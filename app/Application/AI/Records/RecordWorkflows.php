@@ -128,7 +128,7 @@ final readonly class RecordWorkflows
             }
             $quote = $service->prepare($who, $input['action'], $input['form']);
             if ($previous) {
-                $this->checkSelections($previous['quote']['terms'], $quote['terms']);
+                $this->checkSelections($previous['quote'], $quote);
             }
             $card = $this->review($who, $input['form'], $quote, $authority, $row, $previous ? AssistantOperations::retire($previous) : []);
             $this->operations->attach($who, $input['request_key'], $card);
@@ -138,10 +138,12 @@ final readonly class RecordWorkflows
     }
 
     /** The same selector must retain its identity even if another line is removed.
-     * @param array<string,mixed> $before
-     * @param array<string,mixed> $after */
-    private function checkSelections(array $before, array $after): void
+     * @param array<string,mixed> $oldQuote
+     * @param array<string,mixed> $newQuote */
+    private function checkSelections(array $oldQuote, array $newQuote): void
     {
+        $before = $oldQuote['terms'];
+        $after = $newQuote['terms'];
         if (isset($before['unit']) && $before['unit_code'] === $after['unit_code'] && $before['unit']['id'] !== $after['unit']['id']) {
             throw AssistantFault::stale();
         }
@@ -154,7 +156,9 @@ final readonly class RecordWorkflows
             foreach ($before['form']['lines'] as $j => $old) {
                 $sameProduct = $old['product'] === $line['product'];
                 $sameUnit = $old['unit_code'] === $line['unit_code'] && ($sameProduct || $line['unit_code'] !== null);
-                if (($sameProduct && $before['lines'][$j]['product']['id'] !== $after['lines'][$i]['product']['id'])
+                $sameTax = $old['tax_code'] !== null && $old['tax_code'] === $line['tax_code'];
+                if (($sameTax && $oldQuote['private']['data']['lines'][$j]['tax_rate_id'] !== $newQuote['private']['data']['lines'][$i]['tax_rate_id'])
+                    || ($sameProduct && $before['lines'][$j]['product']['id'] !== $after['lines'][$i]['product']['id'])
                     || ($sameUnit && $before['lines'][$j]['unit']['id'] !== $after['lines'][$i]['unit']['id'])) {
                     throw AssistantFault::stale();
                 }
@@ -247,7 +251,9 @@ final readonly class RecordWorkflows
             || Json::computeDigest(['action' => $card['action'], 'terms' => $saved['terms']]) !== $row->review_digest) {
             throw AssistantFault::unavailable();
         }
-        $recordStatus = $service->lifecycle($who, $card['action'], $saved['terms'], $card['record']);
+        $recordStatus = $service instanceof SalesDrafts
+            ? $service->lifecycle($who, $card['action'], $saved['terms'], $card['record'], $saved['line_evidence'] ?? [])
+            : $service->lifecycle($who, $card['action'], $saved['terms'], $card['record']);
 
         return $card;
     }

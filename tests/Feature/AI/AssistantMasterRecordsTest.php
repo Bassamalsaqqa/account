@@ -226,7 +226,8 @@ final class AssistantMasterRecordsTest extends TestCase
                 $this->assertRejected('product.create', [$field => $alias] + self::PRODUCT);
             }
         }
-        $form = array_replace(self::PRODUCT, ['sku' => null, 'barcode' => '35']);
+        $this->assertRejected('product.create', ['sku' => null] + self::PRODUCT);
+        $form = array_replace(self::PRODUCT, ['barcode' => '35']);
         self::assertSame('35', $this->records->prepare($this->who, 'product.create', $form)['terms']['barcode']);
     }
 
@@ -270,7 +271,8 @@ final class AssistantMasterRecordsTest extends TestCase
     {
         app()->setLocale('ar');
         $who = $this->who;
-        $terms = $this->records->prepare($who, 'product.create', ['sku' => null] + self::PRODUCT)['terms'];
+        // A historic null-SKU receipt stays readable even though new proposals require a code.
+        $terms = ['sku' => null] + $this->records->prepare($who, 'product.create', self::PRODUCT)['terms'];
         $catalog = app(ProductCatalogService::class);
         $unit = Unit::where('code', 'piece')->sole();
         $product = $catalog->createProduct($who->company, [

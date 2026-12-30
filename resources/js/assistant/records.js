@@ -154,6 +154,7 @@ export function recordControls(config, services, call, active, now) {
             if (this.busy || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
             return this.run('recordPrepare', async token => {
                 const request = recordRequest(action, this.recordForm, review);
+                check(config.canChangePrice === true || !request.form.lines?.some(line => line.unit_price !== null), 'record_fields');
                 const fingerprint = await digest({ ...request, request_key: null });
                 if (!active(token)) return;
                 const replay = replacement?.fingerprint === fingerprint;
@@ -179,7 +180,7 @@ export function recordControls(config, services, call, active, now) {
                 this.recordParent = true;
                 this.recordForm = request.form;
                 review = this.recordCard = Object.freeze(result.card);
-                this.phase = 'recordReview';
+                this.phase = review.terms.lines && review.terms.issue_date !== result.shopDate ? 'recordStale' : 'recordReview';
                 expire(this);
                 focus(this);
             });

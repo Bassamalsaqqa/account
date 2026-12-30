@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\UpdateQuotationAction;
+use App\Models\Quotation;
 use App\Models\TaxRate;
+use App\Services\Inventory\ProductCatalogService;
 use App\Services\Sales\CustomerCatalogService;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
@@ -288,6 +291,71 @@ final class AssistantRecordsTest extends TestCase
         DB::table('units')->where('id', $this->products[0]->base_unit_id)->update([$field => str_repeat('𠮷', 128)]);
         $this->requestRecord('prepare', $this->proposal($action))->assertStatus(422)->assertJsonPath('code', 'CANNOT_PREPARE');
         $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
+    public function test_product_without_a_mobile_catalogue_sku_cannot_reach_approval(): void
+    {
+        $request = $this->proposal('product.create');
+        $request['form']['sku'] = null;
+        $this->requestRecord('prepare', $request)->assertStatus(422)->assertJsonPath('code', 'CANNOT_PREPARE');
+        $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
+    #[TestWith(['sale.draft'])]
+    #[TestWith(['quotation.draft'])]
+    public function test_an_oversized_catalogue_sku_is_not_a_valid_draft_snapshot(string $action): void
+    {
+        $this->products[0]->update(['sku' => str_repeat('X', 65)]);
+        $request = $this->proposal($action);
+        $request['form']['lines'][0]['product'] = 'A4 paper';
+        $this->requestRecord('prepare', $request)->assertStatus(422)->assertJsonPath('code', 'CANNOT_PREPARE');
+        $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
+    public function test_tax_code_cannot_be_reassigned_by_revising_a_quantity(): void
+    {
+        $data = ['company_id' => $this->company->id, 'code' => 'VAT16', 'name_ar' => 'ضريبة',
+            'calculation' => 'exclusive', 'active' => true, 'rate' => '16'];
+        $first = TaxRate::create($data);
+        $request = $this->proposal('sale.draft');
+        $request['form']['lines'][0]['tax_code'] = 'VAT16';
+        $review = $this->requestRecord('prepare', $request)->assertOk()->json();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        DB::table('tax_rates')->where('id', $first->id)->update(['code' => 'VAT-OLD']);
+        TaxRate::create($data);
+        $request['form']['lines'][0]['quantity'] = '4';
+        $this->requestRecord('revise', $this->parentOf($review) + $request)->assertConflict();
+        $this->requestRecord('cancel', $this->parentOf($review))->assertOk();
+    }
+
+    public function test_draft_recovery_compares_saved_conversion_even_if_the_total_is_the_same(): void
+    {
+        $catalogue = app(ProductCatalogService::class);
+        $product = $catalogue->createProduct($this->company, ['name_en' => 'Markers', 'sku' => 'MK',
+            'base_unit_id' => $this->products[1]->base_unit_id, 'product_type' => 'stock',
+            'track_stock' => true, 'active' => true], $this->owner->id);
+        $unitId = $this->products[2]->base_unit_id;
+        $mapping = $catalogue->addOrUpdateAlternateUnit($product, $unitId, '5', false, false);
+        $request = $this->proposal('quotation.draft');
+        $request['form']['lines'][0] = ['product' => 'MK', 'unit_code' => 'test-box', 'quantity' => '2', 'unit_price' => '33.00', 'tax_code' => null];
+        $review = $this->requestRecord('prepare', $request)->assertOk()->json();
+        $event = $this->event($review);
+        $result = $this->requestRecord('confirm', $event)->assertOk()->assertHeader(self::LIFECYCLE, 'draft')->json();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $document = Quotation::where('public_id', $result['record']['id'])->sole();
+        $catalogue->addOrUpdateAlternateUnit($product, $unitId, '6', false, false);
+        $this->requestRecord('status', $this->lookup($event))->assertOk()->assertHeader(self::LIFECYCLE, 'draft');
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $updated = app(UpdateQuotationAction::class)->execute($document, $this->owner, ['lines' => [[
+            'product_id' => $product->id, 'product_unit_id' => $mapping->id, 'item_description' => 'Markers',
+            'quantity' => '2', 'unit_price' => '33.00',
+        ]]]);
+        self::assertSame('12.000000', $updated->lines->sole()->quantity_base);
+        self::assertSame($document->grand_total_currency, $updated->grand_total_currency);
+        $this->requestRecord('status', $this->lookup($event))->assertOk()->assertHeader(self::LIFECYCLE, 'changed')->assertExactJson($result);
     }
 
     public function test_unchanged_customer_reference_cannot_be_reassigned_by_editing_the_quantity(): void

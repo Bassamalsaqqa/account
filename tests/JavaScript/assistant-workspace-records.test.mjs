@@ -95,7 +95,7 @@ const event = ({ request_key, client_event_id, payload_digest, operation_ref }) 
 function fixture(i = 0) {
     let proof, elapsed = 0;
     const calls = [];
-    const config = { company: sale.enabled.company.id, actor: sale.enabled.actor.id, enabled: true, records: true };
+    const config = { company: sale.enabled.company.id, actor: sale.enabled.actor.id, enabled: true, records: true, canChangePrice: true };
     const replies = {
         capabilities: sale.enabled,
         'records/capabilities': card('capabilities'),
@@ -115,7 +115,7 @@ function fixture(i = 0) {
             calls.push({ path, body });
             const reply = replies[path];
             if (reply instanceof Error) throw reply;
-            return { started: '2026-12-29T09:02:00Z', time: '2026-12-29T09:02:00Z', shopDate,
+            return { started: '2026-12-29T09:02:00Z', time: '2026-12-29T09:02:00Z', shopDate: services.shopDate ?? shopDate,
                 recordStatus: 'changed', card: typeof reply === 'function' ? reply(body) : structuredClone(reply) };
         },
     };
@@ -211,8 +211,9 @@ test('complete editable forms preserve leading zeroes, normalize prices and code
     });
     ui.cancelRecord();
     ui.chooseRecord('product.create');
-    Object.assign(ui.recordForm, { name_en: ' Toy ', barcode: ' 000987 ', unit_code: 'ea', sale_price: '0' });
+    Object.assign(ui.recordForm, { name_en: ' Toy ', sku: ' 000T ', barcode: ' 000987 ', unit_code: 'ea', sale_price: '0' });
     await ui.prepareRecord();
+    assert.equal(calls.at(-1).body.form.sku, '000T');
     assert.equal(calls.at(-1).body.form.barcode, '000987');
     assert.equal(calls.at(-1).body.form.sale_price, '0.00');
     ui.cancelRecord();
@@ -482,4 +483,60 @@ test('an undispatched cancellation race needs evidence of the reviewed confirmat
     replies['records/cancel'] = card('confirm');
     await ui.cancelRecord();
     assert.equal(ui.phase, 'recordSaved');
+});
+
+test('an exact revision replay from the previous business day is only editable or cancellable', async () => {
+    const { ui, replies, revise, calls, services } = fixture(3);
+    replies['records/revise'] = Error('UNAVAILABLE');
+    await revise();
+    assert.equal(ui.phase, 'recordInterrupted');
+    replies['records/revise'] = card('revise', 3);
+    services.shopDate = '2026-12-30';
+    await ui.retryRecord();
+    assert.equal(ui.phase, 'recordStale');
+    assert.equal(ui.recordCard.revision, 2);
+    await ui.saveRecord(ui.recordCard.review_ref);
+    assert.equal(calls.filter(c => c.path === 'records/confirm').length, 0);
+    replies['records/cancel'] = { ...card('cancel', 3), ...refs(ui.recordCard) };
+    await ui.cancelRecord();
+    assert.equal(calls.at(-1).body.revision, 2);
+    assert.equal(ui.phase, 'recordCancelled');
+});
+
+test('a new product needs a SKU before leaving the editable form', async () => {
+    const { ui, calls } = fixture(2);
+    await ui.start();
+    ui.chooseRecord('product.create');
+    ui.recordForm = { ...examples.prepare[2].request.form, sku: '   ' };
+    await ui.prepareRecord();
+    assert.equal(ui.phase, 'recordEdit');
+    assert.ok(ui.error);
+    assert.ok(!calls.some(c => c.path === 'records/prepare'));
+});
+
+test('a restricted manual price stays editable without submitting an unavailable override', async () => {
+    for (const allowed of [false, undefined]) {
+        const { ui, config, calls } = fixture(4);
+        config.canChangePrice = allowed;
+        await ui.start();
+        ui.chooseRecord('sale.draft');
+        ui.recordForm = structuredClone(examples.prepare[4].request.form);
+        ui.recordForm.lines[0].unit_price = '1.00';
+        await ui.prepareRecord();
+        assert.equal(ui.phase, 'recordEdit');
+        assert.equal(ui.recordForm.lines[0].unit_price, '1.00');
+        assert.ok(!calls.some(c => c.path === 'records/prepare'));
+        ui.recordForm.lines[0].unit_price = '';
+        await ui.prepareRecord();
+        assert.equal(calls.at(-1).body.form.lines[0].unit_price, null);
+    }
+});
+
+test('vendor codes use the same ASCII uppercase transformation as the server', async () => {
+    const { ui, calls } = fixture(1);
+    await ui.start();
+    ui.chooseRecord('vendor.create');
+    ui.recordForm = { ...examples.prepare[1].request.form, code: ' árß-01 ' };
+    await ui.prepareRecord();
+    assert.equal(calls.at(-1).body.form.code, 'áRß-01');
 });

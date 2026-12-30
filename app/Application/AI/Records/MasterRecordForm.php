@@ -42,7 +42,8 @@ final class MasterRecordForm
         $code = self::text($form['unit_code'], 32);
         $barcode = self::text($form['barcode'], 64);
         $price = $form['sale_price'];
-        if ($code === null || ! is_bool($form['track_expiry']) || ($price !== null
+        // Mobile V1 cannot represent an active product with a blank SKU.
+        if ($sku === null || $code === null || ! is_bool($form['track_expiry']) || ($price !== null
             && (! is_string($price) || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})\.[0-9]{2}\z/', $price)))) {
             throw new InvalidArgumentException;
         }

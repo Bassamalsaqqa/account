@@ -192,27 +192,32 @@ final class SalesDrafts
             ? app(CreateSalesInvoiceDraftAction::class)->execute($company, $who->actor, $data)
             : app(CreateQuotationAction::class)->execute($company, $who->actor, $data);
         $number = $document instanceof Quotation ? SaleCandidates::label($document->quotation_number, 64) : null;
-        $record = ['id' => $document->public_id, 'number' => $number];
-        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record) !== 'draft') {
-            throw new InvalidArgumentException;
-        }
-        foreach ($document->lines as $index => $line) {
-            $expected = $data['lines'][$index];
-            if ((int) $line->product_unit_id !== (int) $expected['product_unit_id'] || $line->tax_rate_id !== $expected['tax_rate_id']
-                || ! BigDecimal::of($line->unit_conversion_ratio)->isEqualTo($fresh['private']['ratios'][$index])
-                || ! BigDecimal::of($line->quantity_base)->isEqualTo(BigDecimal::of($expected['quantity'])->multipliedBy($fresh['private']['ratios'][$index]))) {
-                throw new InvalidArgumentException;
-            }
+
+        return ['id' => $document->public_id, 'number' => $number];
+    }
+
+    /** Keep internal catalogue identities and exact conversion out of the public receipt.
+     *
+     * @param array<string,mixed> $quote
+     * @return list<array<string,mixed>>
+     */
+    public static function lineEvidence(array $quote): array
+    {
+        $lines = [];
+        foreach ($quote['private']['data']['lines'] as $i => $line) {
+            $lines[] = ['mapping' => $line['product_unit_id'], 'tax' => $line['tax_rate_id'],
+                'ratio' => $quote['private']['ratios'][$i]];
         }
 
-        return $record;
+        return $lines;
     }
 
     /**
      * @param  array<string,mixed>  $terms
+     * @param  list<array<string,mixed>> $evidence
      * @param  array<string,mixed>  $record
      */
-    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record): string
+    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string
     {
         $this->authorize($who, $action, true);
         if (! is_string($record['id'] ?? null) || ! Str::isUlid($record['id']) || ! array_key_exists('number', $record)) {
@@ -238,6 +243,11 @@ final class SalesDrafts
             };
         }
 
-        return SalesDraftMatch::matches($document, $terms) ? 'draft' : 'changed';
+        if (count($evidence) !== count($terms['lines'])) {
+            // Older receipts do not prove the original base quantity.
+            return 'unverified';
+        }
+
+        return SalesDraftMatch::matches($document, $terms, $evidence) ? 'draft' : 'changed';
     }
 }
