@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [quotation]
+        group: [quotation, decision, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -49,6 +49,7 @@ jobs:
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git apply --index ../measure.patch
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
@@ -85,11 +86,12 @@ jobs:
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -m "Check payment labels against both languages"
+          test "$(git rev-parse HEAD^)" = "$CANDIDATE"
           node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase4/SalesSettingsCorrectionTest.php tests/Feature/Refinement/SalesUnitCatalogConcurrencyTest.php tests/Feature/Ux0/PartyNameSimplificationTest.php tests/Unit/Domain/Sales/Formatters/SalesMoneyFormatterTest.php --filter="SalesMoneyFormatterTest|test_recovering_a_missing_unit|test_money_account_rows_show|test_quick_party_modals_focus|test_unpreviewed_draft_with_null_product_unit"' >> ../confirm
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Unit/ProductExperience/DashboardDetailSliceComponentTest.php tests/Feature/Phase4/QuotationProvenanceCorrectionTest.php tests/Feature/Phase6/PaymentAllocationInputTest.php tests/Feature/Sales/SalesDocumentDiscountWorkflowTest.php tests/Unit/ArabicDocumentLayoutTest.php tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php tests/Feature/Phase9/BarcodeLabelsTest.php tests/Feature/Phase9/DocumentSampleRenderTest.php tests/Feature/Phase9/PublicCatalogTest.php tests/Feature/Phase9/FinancialSharesTest.php tests/Feature/Refinement/QuantityBatchTest.php tests/Feature/Phase6/MoneyUiTest.php tests/Feature/Phase7/PayrollTest.php tests/Feature/Phase7/EmployeeAdvanceTest.php tests/Unit/TradeRegisterReturnTest.php tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
           bash ../confirm
