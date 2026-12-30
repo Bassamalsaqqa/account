@@ -1,5 +1,5 @@
 'use strict'
-// W060, W076, W081 and J13. Hosted disposable ReleaseUi session after both fixture patches.
+// W055/W075 access only, W056, W060, W076, W081 and J13. Hosted disposable ReleaseUi session after both fixture patches.
 // CANDIDATE=<pinned revision> node drafts.cjs drafts-final
 const fs = require('node:fs')
 const path = require('node:path')
@@ -9,8 +9,10 @@ const origin = 'http://127.0.0.1:8088'
 const desktop = { width: 1363, height: 936 }
 const mobile = { width: 390, height: 844 }
 const sizes = [desktop, mobile]
-const routes = { W060: '/returns', W076: '/purchases', W081: '/purchase-returns' }
-const ids = [...Object.keys(routes), 'J13']
+const routes = { W060: '/returns', W076: '/purchases', W081: '/purchase-returns', W056: '/invoices' }
+const creates = { W055:'/invoices/create', W075:'/purchases/create' }
+const invoiceQty = '.invoice-line .line-quantity input'
+const ids = [...Object.keys(routes), ...Object.keys(creates), 'J13']
 const out = 'drafts-final'
 const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/
 const sha40 = /^[0-9a-f]{40}$/
@@ -64,6 +66,7 @@ function loadSession() {
   for (const role of ['reader', 'outside']) {
     must(user[role].email === role + '.' + user.email && user[role].password.length > 16)
   }
+  must([d.W056.ar,d.W056.en].every(id => ulid.test(id)) && d.W056.ar !== d.W056.en)
   must([d.W060, d.W076.ar, d.W076.en, d.W081].every(id => ulid.test(id)) && d.W076.ar !== d.W076.en)
   must([d.other, d.unit, d.warehouse, f.sales_invoice.id, f.purchase.id].every(n => Number.isSafeInteger(n) && n > 0))
   must(d.other !== companyId && [d.purchaseDate, d.invoiceDate, d.due].every(v => /^\d{4}-\d\d-\d\d$/.test(v)))
@@ -99,6 +102,20 @@ function proof({ sql, companyId: co, d, f }, lang) {
     sql('SELECT ' + ['posting_batches','posting_lines','stock_movements','sales_invoices','customer_payments',
       'vendor_payments','goods_receipt_notes','purchase_confirmation_receipts'].map(t => '(SELECT COUNT(*) FROM '+t+')').join(','))
   ])
+  const invoiceId = sql("SELECT id FROM sales_invoices WHERE company_id="+co+" AND public_id='"+d.W056[lang]+"'")
+  must(/^[1-9]\d*$/.test(invoiceId))
+  const invoiceExact = (qty, total) => sql("SELECT COUNT(*) FROM sales_invoices i JOIN sales_invoice_lines l ON l.sales_invoice_id=i.id AND l.company_id=i.company_id" +
+    " WHERE i.id="+invoiceId+" AND i.company_id="+co+" AND i.public_id='"+d.W056[lang]+"' AND i.status='draft'" +
+    " AND i.invoice_number IS NULL AND i.posted_at IS NULL AND i.posting_batch_id IS NULL AND i.currency_code='ILS'" +
+    " AND i.notes='QA-W056-"+lang+"' AND i.warehouse_id="+d.warehouse+" AND i.document_locale='"+(lang==='ar'?'en':'ar')+"'" +
+    " AND i.issue_date='"+d.invoiceDate+"' AND i.due_date='"+d.due+"' AND i.customer_id=(SELECT customer_id FROM sales_invoices WHERE id="+f.sales_invoice.id+" AND company_id="+co+")" +
+    " AND l.product_sku='PRD-OIL-01' AND l.product_unit_id="+d.unit+" AND l.item_description='QA-OIL' AND l.quantity="+qty+
+    " AND l.unit_price=80.25 AND l.line_total="+total+" AND i.grand_total_currency="+total+" AND i.grand_total_base="+total+
+    " AND (SELECT COUNT(*) FROM sales_invoice_lines WHERE sales_invoice_id=i.id)=1") === '1'
+  must(invoiceExact('3','240.75'))
+  const otherSales = () => JSON.stringify([rows('sales_invoices',' WHERE id<>'+invoiceId),
+    rows('sales_invoice_lines',' WHERE sales_invoice_id<>'+invoiceId)])
+  const salesBaseline = otherSales()
   const baseline = stable()
   for (const [key, type, source, qty, total] of [
     ['W060','sales_return','sales_invoice','2','160.00'], ['W081','purchase_return','purchase','3','150.00']
@@ -110,7 +127,10 @@ function proof({ sql, companyId: co, d, f }, lang) {
       " AND l.product_sku='PRD-OIL-01' AND l.quantity=" + qty + " AND l.line_total=" + total) === '1')
   }
   const edits = () => Number(sql("SELECT COUNT(*) FROM audit_events WHERE company_id=" + co + " AND event_key='purchase.draft.updated'"))
-  const snapshot = () => JSON.stringify([rows('purchases'),rows('purchase_lines'),edits()])
+  const purchases = () => JSON.stringify([rows('purchases'),rows('purchase_lines'),edits()])
+  const invoiceEdits = () => Number(sql("SELECT COUNT(*) FROM command_receipts WHERE company_id="+co+
+    " AND action='sales_invoice.update' AND target_invoice_id="+invoiceId+" AND sales_invoice_id="+invoiceId))
+  const snapshot = () => JSON.stringify([purchases(),rows('sales_invoices'),rows('sales_invoice_lines'),rows('command_receipts')])
   const exact = (qty, total) => sql("SELECT COUNT(*) FROM purchases p JOIN purchase_lines l ON l.purchase_id=p.id AND l.company_id=p.company_id" +
     " WHERE p.id=" + id + " AND p.company_id=" + co + " AND p.public_id='" + key + "' AND p.status='draft'" +
     " AND p.posting_batch_id IS NULL AND p.posted_at IS NULL AND p.purchase_number IS NULL AND l.stock_movement_id IS NULL" +
@@ -119,7 +139,7 @@ function proof({ sql, companyId: co, d, f }, lang) {
     " AND p.grand_total_currency=" + total + " AND p.grand_total_base=" + total +
     " AND (SELECT COUNT(*) FROM purchase_lines WHERE purchase_id=p.id)=1") === '1'
   must(exact('3','153.75'))
-  return { snapshot, exact, edits, intact: () => stable() === baseline }
+  return { snapshot, purchases, invoiceEdits, invoiceExact, exact, edits, intact: () => stable() === baseline && otherSales() === salesBaseline }
 }
 
 const here = page => {
@@ -195,7 +215,13 @@ async function protect(ctx, session, paths, gate, run) {
       const bill = current === gate.bill + '/edit'
       const detail = current === gate.bill
       must(detail || (paths.has(current) && current.endsWith('/edit')))
-      const fields = bill ? ['lines.0.quantity', 'notes'] : ['issue_date', 'return_date', 'notes']
+      const invoice = current === gate.invoice + '/edit'
+      if (invoice) {
+        must(memo.name.endsWith('invoice-form') && data.isEditing === true && sha64(data.draftRevision))
+        must(Object.entries(updates).every(([k,v]) => (k === 'notes' && v === 'QA-UNSAVED') ||
+          (k === 'lines.0.quantity' && ['', '4'].includes(v))))
+      }
+      const fields = bill || invoice ? ['lines.0.quantity', 'notes'] : ['issue_date', 'return_date', 'notes']
       must(Object.keys(updates).every(k => !detail && fields.includes(k)))
       for (const { method, params } of calls) {
         if (bill && method === 'searchSelector' && ['vendor','product'].includes(params[0])) continue
@@ -230,8 +256,8 @@ async function invoke(p, gate, method, action, stale = {}) {
 
 async function localeRun(browser, session, lang, output, flush) {
   const ar = lang === 'ar', { f, d } = session, db = proof(session, lang)
-  const details = Object.fromEntries(Object.keys(routes).map(k => [k, routes[k] + '/' + (k === 'W076' ? d[k][lang] : d[k])]))
-  const paths = new Set(['/login','/dashboard','/returns/create', ...Object.values(routes), ...Object.values(details), ...Object.values(details).map(s => s+'/edit')])
+  const details = Object.fromEntries(Object.keys(routes).map(k => [k, routes[k] + '/' + (k === 'W076' || k === 'W056' ? d[k][lang] : d[k])]))
+  const paths = new Set(['/login','/dashboard','/returns/create', ...Object.values(routes), ...Object.values(creates), ...Object.values(details), ...Object.values(details).map(s => s+'/edit')])
   const vendor = ar ? 'مورد التوريدات الشاملة' : 'Global Supplies Vendor'
   const customer = ar ? 'شركة التجارة الحديثة' : 'Modern Trade Customer'
   const oil = ar ? 'زيت زيتون ممتاز' : 'Extra Virgin Olive Oil'
@@ -289,16 +315,46 @@ async function localeRun(browser, session, lang, output, flush) {
   async function fields(p, id, revised = false) {
     const bill = id === 'W076', sale = id === 'W060'
     const value = selector => p.inputValue(selector)
+    if (id === 'W056') {
+      const qty = revised ? '4' : '3', amount = revised ? '321.00' : '240.75'
+      await p.waitForFunction(() => document.querySelector('#invoice-customer-id')?.value &&
+        document.querySelector('#invoice-notes')?.getClientRects().length)
+      check(here(p) === details.W056+'/edit' && await textOf(p,'[data-entry-form] h1') ===
+        (ar ? 'تعديل مسودة الفاتورة' : 'Edit Invoice Draft'), 'Mounted saved invoice editor')
+      check((await value('#invoice-customer-id')).includes(customer) && await value('#invoice-issue-date') === d.invoiceDate &&
+        await value('#invoice-due-date') === d.due && await value('#invoice-warehouse-id') === String(d.warehouse) &&
+        await value('#invoice-currency-code') === 'ILS' && await value('#invoice-notes') === 'QA-W056-'+lang,
+        'Saved customer, dates, warehouse, currency and expanded notes')
+      const item = await textOf(p,'.invoice-line .line-product > details:not(.entry-line-details) > summary')
+      check(await p.locator('[data-document-row]').count() === 1 && item.includes(oil) && item.includes('PRD-OIL-01') &&
+        await value('.invoice-line .line-unit select') === String(d.unit) && await value(invoiceQty) === qty &&
+        await value('.invoice-line input[id$="-item-description"]') === 'QA-OIL' &&
+        await value('.invoice-line .line-price input') === '80.25' && await textOf(p,'.invoice-line .line-total bdi') === amount &&
+        await textOf(p,'.document-total [data-document-total]') === amount+' ILS' && db.invoiceExact(qty,amount),
+        'One saved product, unit, quantity, price and exact unposted invoice totals', {qty,amount})
+      return
+    }
     const title = bill ? (ar ? 'تعديل مسودة المشتريات' : 'Edit Purchase Draft') :
       sale ? (ar ? 'تعديل' : 'Edit') : (ar ? 'تعديل مردود المشتريات' : 'Edit Purchase Return')
     check(await textOf(p,'[data-entry-form] h1') === title, 'Localized edit heading')
     if (bill) {
       const qty = revised ? '4' : '3', amount = revised ? '205.00' : '153.75'
-      check((await value('#purchase-vendor')).includes(vendor) && await value('#supplier-number') === 'QA-W076-' + lang &&
-        await value('#purchase-purchase_date') === d.purchaseDate && await value('#purchase-due_date') === d.due &&
-        await value('#purchase-warehouse') === String(d.warehouse) && await value('#purchase-currency') === 'ILS' &&
-        await value('#purchase-locale') === (ar ? 'en' : 'ar') && await value('#purchase-notes') === 'QA-W076' &&
-        await p.isVisible('#purchase-notes'), 'Saved supplier, reference, dates, warehouse, notes, currency and opposite document language')
+      const expected = {vendor, ref:'QA-W076-'+lang, date:d.purchaseDate, due:d.due, store:String(d.warehouse), language:ar?'en':'ar'}
+      const snapshot = async () => p.evaluate(e=>{
+        const value = id=>document.getElementById(id)?.value
+        return { vendor:value('purchase-vendor')?.includes(e.vendor)===true,
+          reference:value('supplier-number')===e.ref, date:value('purchase-purchase_date')===e.date,
+          due:value('purchase-due_date')===e.due, warehouse:value('purchase-warehouse')===e.store,
+          currency:value('purchase-currency')==='ILS', language:value('purchase-locale')===e.language,
+          notes:value('purchase-notes')==='QA-W076', visible:!!document.getElementById('purchase-notes')?.getClientRects().length }
+      },expected)
+      const atRender=await snapshot()
+      const startTime=Date.now()
+      await p.waitForFunction(()=>!!document.getElementById('purchase-vendor')?.value &&
+        !!document.getElementById('purchase-notes')?.getClientRects().length,undefined,{timeout:2500}).catch(()=>{})
+      const actual=await snapshot()
+      check(Object.values(actual).every(Boolean),'Saved supplier, reference, dates, warehouse, notes, currency and opposite document language',
+        {atRender,actual,waitMs:Date.now()-startTime})
       const item = await textOf(p,'.purchase-entry .line-product summary')
       check(await p.locator('[data-document-row]').count() === 1 && item.includes(oil) && item.includes('PRD-OIL-01') &&
         await value('#line-unit-0') === String(d.unit) && await value('#line-description-0') === 'QA-OIL' &&
@@ -336,9 +392,10 @@ async function localeRun(browser, session, lang, output, flush) {
   async function editor(p, gate) {
     const id = key, detail = details[id], edit = detail + '/edit'
     const bill = id === 'W076', sale = id === 'W060'
-    const qty = bill ? '#line-quantity-0' : sale ? '#sales-return-quantity-0' : '#purchase-return-quantity-0'
-    const invalid = bill ? qty : sale ? '#sales-return-date' : '#return_date'
-    const note = bill ? '#purchase-notes' : sale ? '#sales-return-notes' : '#notes'
+    const invoice = id === 'W056'
+    const qty = invoice ? invoiceQty : bill ? '#line-quantity-0' : sale ? '#sales-return-quantity-0' : '#purchase-return-quantity-0'
+    const invalid = bill || invoice ? qty : sale ? '#sales-return-date' : '#return_date'
+    const note = invoice ? '#invoice-notes' : bill ? '#purchase-notes' : sale ? '#sales-return-notes' : '#notes'
     const before = db.snapshot()
     if (sale) {
       stage = 'Interrupted invoice replacement in populated new return'
@@ -402,6 +459,7 @@ async function localeRun(browser, session, lang, output, flush) {
     stage = 'Saved values and keyboard'
     await fields(p, id)
     const input = p.locator(qty)
+    if (invoice) await input.focus()
     if (bill) {
       await p.keyboard.press('Alt+n')
       check(await p.locator('#purchase-product-search:focus').count() === 1, 'Alt+N focuses the product search')
@@ -410,8 +468,9 @@ async function localeRun(browser, session, lang, output, flush) {
       await ready(p)
       await input.focus()
     }
-    check(await input.evaluate(e => document.activeElement === e && getComputedStyle(e).direction === 'ltr' &&
-      !!e.labels.length && e.getBoundingClientRect().height >= 48), 'Labelled LTR quantity focused in a 48px field')
+    check(await input.evaluate((e,isInvoice) => document.activeElement === e && getComputedStyle(e).direction === 'ltr' &&
+      (isInvoice ? !!e.getAttribute('aria-label') && e.getBoundingClientRect().height >= 36 :
+        !!e.labels.length && e.getBoundingClientRect().height >= 48), invoice), 'Labelled LTR quantity focused at desktop size')
     await p.keyboard.press('Tab')
     check(await input.evaluate(e => document.activeElement === e.nextElementSibling), 'Tab reaches the increment button')
     await p.keyboard.press('Shift+Tab')
@@ -421,7 +480,7 @@ async function localeRun(browser, session, lang, output, flush) {
       await p.setViewportSize(size)
       await ready(p)
       const saveLabel = ar ? (id === 'W081' ? 'حفظ المسودة' : 'حفظ كمسودة') : (sale ? 'Save as Draft' : 'Save Draft')
-      const confirmLabel = bill ? (ar ? 'اعتماد فاتورة الشراء' : 'Confirm purchase') : (ar ? 'اعتماد المردود' : 'Confirm return')
+      const confirmLabel = invoice ? (ar ? 'اعتماد الفاتورة' : 'Confirm invoice') : bill ? (ar ? 'اعتماد فاتورة الشراء' : 'Confirm purchase') : (ar ? 'اعتماد المردود' : 'Confirm return')
       check(await textOf(p,save) === saveLabel && await textOf(p,confirm) === confirmLabel, 'Localized save and confirm buttons')
       for (const selector of [save, confirm]) {
         const button = p.locator(selector)
@@ -433,11 +492,12 @@ async function localeRun(browser, session, lang, output, flush) {
       if (size === mobile) check(await p.locator('[data-mobile-actions]').evaluate(e =>
         ['fixed','sticky'].includes(getComputedStyle(e).position)), 'Mobile action bar anchored')
       await input.evaluate(e => e.scrollIntoView({ block:'center', behavior:'instant' }))
-      check(await input.evaluate(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height >= 44),
+      check(await input.evaluate((e,min) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height >= min,
+        invoice && size === desktop ? 36 : 44),
         'Saved quantity fits in the visible field', {width:size.width})
       check(await p.locator('.app-skip-link').evaluate(e => !e.matches(':focus') && e.getBoundingClientRect().bottom <= 0),
         'Unfocused skip link remains outside the viewport', {width:size.width})
-      if (!bill) {
+      if (!bill && !invoice) {
         const last = p.locator('[data-entry-form] article').last()
         await last.evaluate(e => e.scrollIntoView({block:'start',behavior:'instant'}))
         await ready(p)
@@ -454,13 +514,20 @@ async function localeRun(browser, session, lang, output, flush) {
     stage = 'Invalid draft save'
     await p.fill(note,'QA-UNSAVED')
     await p.fill(invalid,'')
+    if (invoice) {
+      await input.blur()
+      await p.locator('.invoice-line .line-quantity > span[role=status]').waitFor()
+      await ready(p)
+    }
     await p.locator(save).focus()
     await invoke(p, gate, sale ? 'save' : 'saveDraft', () => p.keyboard.press('Enter'))
-    await p.locator(invalid + '-error[role=alert]').waitFor()
+    const errorSelector = invoice ? '.invoice-line .line-quantity [id$="-quantity-error"]' : invalid+'-error'
+    await p.locator(errorSelector + '[role=alert]').waitFor()
     await p.waitForFunction(sel => document.activeElement === document.querySelector(sel), invalid)
     await ready(p)
-    const message = await textOf(p,invalid + '-error')
-    check(message.includes(bill ? (ar ? 'الكمية في البند 1' : 'line 1 quantity') : (ar ? 'أدخل تاريخ الإرجاع.' : 'Enter the return date.')) &&
+    const message = await textOf(p,errorSelector)
+    check(message.includes(invoice ? (ar ? 'يجب إدخال القيم الرقمية كأرقام عشرية دقيقة وبدون صيغ علمية.' :
+      'Numeric values must be exact decimal strings without scientific notation.') : bill ? (ar ? 'الكمية في البند 1' : 'line 1 quantity') : (ar ? 'أدخل تاريخ الإرجاع.' : 'Enter the return date.')) &&
       (await textOf(p,'[data-form-attention][role=alert]')) === (ar ? 'راجع الحقول المعلّمة وحاول مرة أخرى.' : 'Check the highlighted fields and try again.') &&
       (await textOf(p,'main')).split(message).length === 2, 'Localized focusable summary plus one detailed field instruction')
     check(await p.locator(invalid).evaluate(e => {
@@ -476,7 +543,11 @@ async function localeRun(browser, session, lang, output, flush) {
     await capture(p,'validation')
 
     stage = 'Back without saving'
-    await p.fill(invalid, bill ? '4' : sale ? d.invoiceDate : d.purchaseDate)
+    await p.fill(invalid, bill || invoice ? '4' : sale ? d.invoiceDate : d.purchaseDate)
+    if (invoice) {
+      await input.blur()
+      await p.locator('[data-mobile-actions] [data-document-total]').filter({hasText:'321.00 ILS'}).waitFor()
+    }
     {
       const back = p.locator('#document-back')
       await back.click()
@@ -485,6 +556,10 @@ async function localeRun(browser, session, lang, output, flush) {
       await p.keyboard.press('Escape')
       await p.locator('#discard-title').waitFor({state:'hidden'})
       check(await p.inputValue(note) === 'QA-UNSAVED', 'Cancel keeps draft edits')
+      if (invoice) {
+        check(await input.inputValue() === '4', 'Cancel preserves the corrected quantity')
+        untouched(before)
+      }
       await back.click()
       await link(p, '[data-discard-edits]', detail)
     }
@@ -495,6 +570,24 @@ async function localeRun(browser, session, lang, output, flush) {
     await link(p, editLink(edit), edit)
     await fields(p, id)
     untouched(before)
+    if (invoice) {
+      stage = 'Save and reopen revised invoice'
+      const purchasesBefore = db.purchases(), editsBefore = db.invoiceEdits()
+      await input.fill('4')
+      await input.blur()
+      await p.locator('.document-total [data-document-total]').filter({hasText:'321.00 ILS'}).waitFor()
+      untouched(before)
+      await invoke(p,gate,'saveDraft',() => p.locator(save).click())
+      await p.waitForURL(origin + detail)
+      await localized(p)
+      check(db.invoiceExact('4','321.00') && db.invoiceEdits() === editsBefore+1 && db.intact() && db.purchases() === purchasesBefore,
+        'One update receipt for the same unnumbered draft without posting, stock, payment or other document changes')
+      const after = db.snapshot()
+      await link(p,editLink(edit),edit)
+      await fields(p,id,true)
+      await capture(p,'reopened')
+      untouched(after)
+    }
     gate.completed.add(id)
     if (!bill) return
 
@@ -542,7 +635,7 @@ async function localeRun(browser, session, lang, output, flush) {
   const completed = new Set()
   for (const role of ['editor','reader','outside']) {
     const run = { name:role, blocked:0, runtimeErrors:0 }
-    const gate = { setup:true, editor:role === 'editor', bill:details.W076, completed }
+    const gate = { setup:true, editor:role === 'editor', bill:details.W076, invoice:details.W056, completed }
     const ctx = await browser.newContext({ viewport:desktop, deviceScaleFactor:1, locale:ar ? 'ar-PS' : 'en-GB',
       timezoneId:'Asia/Hebron', colorScheme:'light', reducedMotion:'reduce', serviceWorkers:'block', acceptDownloads:false })
     ctx.setDefaultTimeout(12000)
@@ -562,24 +655,36 @@ async function localeRun(browser, session, lang, output, flush) {
       let p = await ctx.newPage()
       await login(p,gate.editor ? session.user : session.user[role],lang)
       gate.setup = false
-      for (const id of Object.keys(routes)) {
+      for (const id of [...Object.keys(routes), ...(role === 'outside' ? [] : Object.keys(creates))]) {
         key = id
         try {
-          if (gate.editor) {
+          if (gate.editor && creates[id]) {
+            stage = 'Authorized create form mount'
+            const before = db.snapshot(), target = creates[id]
+            const res = await p.goto(origin + target)
+            await localized(p)
+            const heading = id === 'W055' ? (ar ? 'فاتورة مبيعات جديدة' : 'New Sales Invoice') :
+              (ar ? 'مسودة مشتريات جديدة' : 'New Purchase Draft')
+            check(res.status() === 200 && here(p) === target && !res.request().redirectedFrom() &&
+              await textOf(p,'[data-entry-form] h1') === heading && await p.isVisible(id === 'W055' ? '#invoice-customer-id' : '#purchase-vendor'),
+              'Authorized create form mounted in the selected language')
+            untouched(before)
+            completed.add(id)
+          } else if (gate.editor) {
             await editor(p,gate)
           } else {
             stage = role === 'reader' ? 'Stock-only member' : 'Different company owner'
-            const before = db.snapshot(), target = details[id] + '/edit'
+            const before = db.snapshot(), target = creates[id] || details[id] + '/edit'
             const res = await p.goto(origin + target)
             check(here(p) === target && res.status() === (role === 'reader' ? 403 : 404) && !res.request().redirectedFrom(),
               'Authenticated access denied', {http:res.status()})
-            check(!/QA-(?:W0|SALES|SUPPLY|OIL)|PRD-OIL-01|data-entry-form|sales-return-invoice|purchase-vendor|id="return_date"/.test(await res.text()),
+            check(!/QA-(?:W0|SALES|SUPPLY|OIL)|PRD-OIL-01|data-entry-form|invoice-customer-id|invoice-notes|invoice-line-|Modern Trade Customer|شركة التجارة الحديثة|Global Supplies Vendor|مورد التوريدات الشاملة|sales-return-invoice|purchase-vendor|id="return_date"/.test(await res.text()),
               'Denied response contains no draft markers or editor')
             untouched(before)
           }
           check(!run.blocked && !run.runtimeErrors && !gate.once, 'No blocked requests or page errors')
           if (!gate.editor) completed.add(role + id)
-          if (role === 'outside' && completed.has(id) && completed.has('reader' + id) && output[id].status !== 'FAIL')
+          if ((creates[id] ? role === 'reader' : role === 'outside') && completed.has(id) && completed.has('reader' + id) && output[id].status !== 'FAIL')
             output[id].status = 'PASS'
           if (key === 'J13') output.J13.status = 'PASS'
         } catch {
@@ -597,7 +702,7 @@ async function localeRun(browser, session, lang, output, flush) {
         }
       }
     } catch {
-      for (const id of Object.keys(routes)) {
+      for (const id of [...Object.keys(routes), ...(role === 'outside' ? [] : Object.keys(creates))]) {
         output[id].status = 'FAIL'
         output[id].exceptions.push({ stage, reason:'Session stopped' })
       }
@@ -615,11 +720,12 @@ async function main() {
   fs.mkdirSync(out, {mode:0o700})
   const candidate = process.env.CANDIDATE || ''
   const results = { candidate:sha40.test(candidate) ? candidate : null, executedWithoutErrors:false,
-    scope:'Synthetic web saved drafts and stale purchase review only', desktop, mobile, sizes,
+    scope:'Synthetic saved drafts, stale purchase review and create form access only', desktop, mobile, sizes,
     theme:'light', deviceScaleFactor:1, timezone:'Asia/Hebron', motion:'reduce', authFixturesApplied:false, locales:{} }
   for (const lang of ['ar','en']) {
     const data = results.locales[lang] = { direction:lang === 'ar' ? 'rtl' : 'ltr', runs:[], frames:{} }
     for (const id of ids) data[id] = {status:'NOT_RUN', assertions:[], screenshots:[], exceptions:[]}
+    for (const id of Object.keys(creates)) data[id].scope = 'Authorized mount and stock-only denial only'
   }
   const flush = () => {
     const cases = Object.values(results.locales).flatMap(l => ids.map(id => l[id]))

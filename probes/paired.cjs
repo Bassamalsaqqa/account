@@ -1,5 +1,12 @@
 const fs=require('fs'),audit=require('./checks/audit.cjs'),out=process.argv[2]
 fs.mkdirSync(out)
+const {gzipSync}=require('node:zlib')
+const timings=async session=>Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]))
+function difference(first,last) {
+  return Object.fromEntries(['RecalcStyleDuration','LayoutDuration','ScriptDuration','TaskDuration'].map(key=>[key,Math.round((last[key]-first[key])*1e6)/1000]))
+}
+const trace=[]
+
 ;(async()=>{const b=await require('./browser.cjs')()
 try{
 for(const lang of ['ar','en']){
@@ -19,7 +26,7 @@ await p.goto(url+'/login')
 await p.fill('#email',creds.email);await p.fill('#password',creds.password);await p.locator('form:has(#email) button[type=submit]').click();await p.waitForTimeout(1300);console.log(p.url(),await p.locator('h1').allTextContents());await p.goto(url+'/dashboard');console.log(p.url())
 if(await p.locator('html').getAttribute('lang')!==lang){await p.locator('form.app-locale-switch:has(input[value='+lang+']) button').first().evaluate(e=>e.click());await p.waitForSelector('html[lang='+lang+']')}
 const cdp=await p.context().newCDPSession(p)
-await cdp.send('Network.enable')
+await cdp.send('Network.enable');await cdp.send('Performance.enable')
  hosts[variant]={p,cdp,url,snap}
 }
 for(const [width,height] of [[1363,936],[390,844]]){
@@ -32,6 +39,7 @@ for(const [width,height] of [[1363,936],[390,844]]){
   await p.bringToFront()
   if(cold)await cdp.send('Network.clearBrowserCache')
   await cdp.send('Network.setCacheDisabled',{cacheDisabled:false})
+  // Cross-document CPU counters can reset. Compare same-document search only.
   const r=await p.goto(url+'/invoices/create')
   if(!r.ok())throw Error('invoice '+r.status())
   await p.locator('#invoice-product-search').waitFor()
@@ -40,15 +48,40 @@ for(const [width,height] of [[1363,936],[390,844]]){
    const records=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
    return {ready:Math.round(performance.now()),locale:document.documentElement.lang,resources:records.map(e=>({name:new URL(e.name).pathname.split('/').pop(),transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize,duration:Math.round(e.duration)}))}
   })
+
+  const nav=await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0]
+    return {firstByte:n.responseStart,complete:n.responseEnd,dom:n.domContentLoadedEventEnd,load:n.loadEventEnd}
+  })
+  const html=await r.body()
+  const details={lang,width,variant,trial,cold,ready:metrics.ready,resources:metrics.resources,nav,htmlBytes:html.length,htmlGzip:gzipSync(html,{level:6}).length}
   if (!!await p.locator('.trade-defaults').count() !== (variant==='candidate')) throw Error('unexpected layout for '+variant)
   if(metrics.locale!==lang)throw Error('wrong locale')
   if(trial>=0)console.log('TRIAL',JSON.stringify({lang,width,variant,trial,cold,...metrics}))
   if(width===390&&lang==='ar'||width===1363&&lang==='en'){
     const term=trial%2?'ST-303':'ST-301'
+    const methods=[]
+    const observe=req=>{
+      if(req.method()!=='POST'||!req.url().startsWith(url+'/'))return
+      let calls=[]
+      try {calls=req.postDataJSON().components.flatMap(component=>component.calls)}catch{}
+      methods.push(calls.map(c=>c.method==='searchSelector'
+        ? (c.params[1]===term?'exact':c.params[1]===''?'empty':'other') : 'non-search'))
+    }
+    p.on('request',observe)
+    const startCpu=await timings(cdp)
+    const request=p.waitForResponse(r=>r.request().method()==='POST' && r.url().startsWith(url+'/') && r.ok(),{timeout:12000})
+    const timeBase=await p.evaluate(()=>performance.now())
     const start=performance.now()
     await p.fill('#invoice-product-search',term)
     await p.locator('[role=option]:visible').filter({hasText:term}).first().waitFor({timeout:10000})
-    if(trial>=0)console.log('SEARCH',JSON.stringify({lang,width,variant,trial,ms:Math.round(performance.now()-start)}))
+    const ms=performance.now()-start
+    const res=await request
+    const endCpu=await timings(cdp)
+    await res.finished()
+    const stats=await p.evaluate(since=>performance.getEntriesByType('resource').filter(e=>e.startTime>=since && (e.initiatorType==='fetch'||e.initiatorType==='xmlhttprequest')).map(e=>({start:e.startTime-since,ttfb:e.responseStart-e.requestStart,ms:e.duration,bytes:e.encodedBodySize})),timeBase)
+    p.off('request',observe)
+    details.search={ms,requests:stats,methods,cpu:difference(startCpu,endCpu)}
+    if(trial>=0)console.log('SEARCH',JSON.stringify({lang,width,variant,trial,ms:Math.round(ms)}))
     await p.keyboard.press('Escape')
   }
   if(trial===0)await snap(variant)
@@ -59,10 +92,15 @@ for(const [width,height] of [[1363,936],[390,844]]){
     await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
     const warm=await p.evaluate(()=>{const e=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')]
       return {ready:Math.round(performance.now()),requests:e.length,transfer:e.reduce((t,n)=>t+n.transferSize,0),encoded:e.reduce((t,n)=>t+n.encodedBodySize,0),decoded:e.reduce((t,n)=>t+n.decodedBodySize,0),cache:e.filter(x=>x.transferSize===0).length}})
+    const cache=await p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/build/assets/')).map(e=>({name:new URL(e.name).pathname.split('/').pop(),transfer:e.transferSize,encoded:e.encodedBodySize})))
+    if (!cache.length || cache.some(r=>r.transfer!==0)) throw Error('unexpected hashed cache miss')
+    trace.push({...details,warm,cache})
     console.log('WARM',JSON.stringify({lang,width,variant,trial,...warm}))
   }
  }
 }
 for(const {p} of Object.values(hosts))await p.close()
 }
+if(trace.length!==160)throw Error('unexpected trace count')
+fs.writeFileSync(out+'/profile.json',JSON.stringify(trace))
 }finally{await b.close()}})()
