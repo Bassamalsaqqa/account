@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [reversal]
+        group: [gates, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -89,6 +89,7 @@ jobs:
           git add -u
           git add app/Domain/Money/Queries/StatementEntryOrder.php
           git -c user.name=QA -c user.email=qa@example.invalid commit -m "Apply the review patch for this disposable test run"
+          node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
@@ -96,4 +97,5 @@ jobs:
 
           echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase4/CustomerStatementAndSalesHistoryTest.php tests/Feature/Phase6/CrossCurrencyConvergenceTest.php tests/Feature/Phase6/CrossCurrencyCustomerPaymentsTest.php tests/Feature/Phase6/CrossCurrencyVendorPaymentsTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase10/CustomerStatementCertificationTest.php tests/Feature/Phase9/PurchasingDocumentsTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
+          vendor/bin/pint --test $(git diff --name-only HEAD^ HEAD -- app tests resources/lang)
           bash ../confirm

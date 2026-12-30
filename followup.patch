@@ -1,12 +1,21 @@
 diff --git a/app/Domain/Money/Queries/CrossCurrencySettlementQuery.php b/app/Domain/Money/Queries/CrossCurrencySettlementQuery.php
-index 4e9a6ec8..0f387554 100644
+index 4e9a6ec8..6cd9e8a7 100644
 --- a/app/Domain/Money/Queries/CrossCurrencySettlementQuery.php
 +++ b/app/Domain/Money/Queries/CrossCurrencySettlementQuery.php
-@@ -46,20 +46,31 @@ public function legs(int $companyId, array $partyIds, string $domain, bool $acti
+@@ -28,6 +28,7 @@ public function legs(int $companyId, array $partyIds, string $domain, bool $acti
+             ->leftJoin('opening_trade_items as o', 'o.id', '=', 'a.opening_trade_item_id')
+             ->leftJoin($documentTable.' as d', 'd.id', '=', 'a.'.$documentKey)
+             ->leftJoin($domain.'_payment_application_events as e', 'e.id', '=', 'a.application_event_id')
++            ->leftJoin('posting_batches as pb', fn ($join) => $join->on('pb.id', '=', 'p.posting_batch_id')->on('pb.company_id', '=', 'p.company_id'))
+             ->leftJoin('posting_batches as pr', 'pr.id', '=', 'p.reversal_posting_batch_id')
+             ->leftJoin('posting_batches as er', 'er.id', '=', 'e.reversal_posting_batch_id')
+             ->where('a.company_id', $companyId)->where('p.company_id', $companyId)
+@@ -46,20 +47,35 @@ public function legs(int $companyId, array $partyIds, string $domain, bool $acti
          }
          $rows = $query->orderBy('a.id')->get(['a.id', 'a.allocated_amount', 'a.payment_currency_amount', 'p.'.$partyKey.' as party_id',
              'p.currency_code as payment_currency', DB::raw('COALESCE(d.currency_code, o.currency_code) as document_currency'), 'p.payment_number', 'p.payment_date', 'p.created_at', 'p.is_reversed',
 -            'e.application_date', 'e.reversed_at as event_reversed_at', 'pr.posting_date as payment_reversal_date', 'er.posting_date as event_reversal_date']);
++            'pb.posted_at as payment_posted_at', 'a.application_event_id',
 +            DB::raw('COALESCE(d.posting_batch_id, o.posting_batch_id) as document_batch'),
 +            'p.posting_batch_id', 'p.reversal_posting_batch_id', 'p.reversed_at', 'e.applied_at', 'e.posting_batch_id as application_batch',
 +            'e.reversal_posting_batch_id as application_reversal_batch', 'e.application_date', 'e.reversed_at as event_reversed_at',
@@ -22,7 +31,7 @@ index 4e9a6ec8..0f387554 100644
              foreach ([[$row->payment_currency, BigDecimal::of($row->payment_currency_amount)], [$row->document_currency, BigDecimal::of($row->allocated_amount)->negated()]] as [$currency, $amount]) {
                  $leg = ['id' => (int) $row->id, 'party_id' => (int) $row->party_id, 'date' => $date, 'currency' => $currency,
 -                    'number' => $row->payment_number, 'amount' => (string) $amount, 'created_at' => $row->created_at, 'reversal' => false];
-+                    'number' => $row->payment_number, 'amount' => (string) $amount, 'created_at' => $row->applied_at ?? $row->created_at, 'reversal' => false,
++                    'number' => $row->payment_number, 'amount' => (string) $amount, 'created_at' => $row->applied_at ?? $row->payment_posted_at ?? $row->created_at, 'reversal' => false,
 +                    'batch' => $batch, 'position' => 1];
                  $legs[] = $leg;
                  if (! $activeOnly && ($row->is_reversed || $row->event_reversed_at !== null)) {
@@ -31,9 +40,12 @@ index 4e9a6ec8..0f387554 100644
                          throw new InvalidArgumentException('Cross-currency settlement reversal business date is missing.');
                      }
 -                    $legs[] = array_replace($leg, ['date' => $reversedDate, 'amount' => (string) $amount->negated(), 'reversal' => true]);
++                    // Both payment reversal actions unwind applications newest first,
++                    // then the original allocations and finally the payment principal.
 +                    $legs[] = array_replace($leg, ['date' => $reversedDate, 'amount' => (string) $amount->negated(), 'reversal' => true,
 +                        'created_at' => $row->event_reversed_at ?? $row->reversed_at,
-+                        'batch' => $row->application_reversal_batch ?? $row->reversal_posting_batch_id ?? PHP_INT_MAX, 'position' => -1]);
++                        'batch' => $row->reversal_posting_batch_id ?? $row->application_reversal_batch ?? PHP_INT_MAX,
++                        'position' => -1 - (int) $row->application_event_id]);
                  }
              }
          }
@@ -66,7 +78,7 @@ index 00000000..11fa4b9b
 +    }
 +}
 diff --git a/app/Domain/Purchasing/Queries/VendorStatementQuery.php b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
-index cf3d5bd9..6de64fc2 100644
+index cf3d5bd9..62574017 100644
 --- a/app/Domain/Purchasing/Queries/VendorStatementQuery.php
 +++ b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
 @@ -6,6 +6,7 @@
@@ -77,10 +89,12 @@ index cf3d5bd9..6de64fc2 100644
  use App\Exceptions\NoActiveCompanyException;
  use App\Models\Company;
  use App\Models\OpeningTradeItem;
-@@ -155,6 +156,7 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+@@ -154,7 +155,8 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+                 'currency' => $curr,
                  'debit' => BigDecimal::zero(),
                  'credit' => BigDecimal::of((string) $item->amount_currency), // In AP, payable is credit
-                 'created_at' => $item->created_at,
+-                'created_at' => $item->created_at,
++                'created_at' => $item->postingBatch?->posted_at ?? $item->created_at,
 +                'batch' => $item->posting_batch_id,
              ];
  
@@ -93,26 +107,32 @@ index cf3d5bd9..6de64fc2 100644
                      ];
                  }
              }
-@@ -193,6 +196,7 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+@@ -192,7 +195,8 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+                 'currency' => $curr,
                  'debit' => BigDecimal::zero(),
                  'credit' => BigDecimal::of((string) $pur->grand_total_currency),
-                 'created_at' => $pur->created_at,
+-                'created_at' => $pur->created_at,
++                'created_at' => $pur->posted_at ?? $pur->created_at,
 +                'batch' => $pur->posting_batch_id ?? 0,
              ];
          }
  
-@@ -211,6 +215,7 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+@@ -210,7 +214,8 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+                 'currency' => $curr,
                  'debit' => BigDecimal::of((string) $ret->grand_total_currency),
                  'credit' => BigDecimal::zero(),
-                 'created_at' => $ret->created_at,
+-                'created_at' => $ret->created_at,
++                'created_at' => $ret->posted_at ?? $ret->created_at,
 +                'batch' => $ret->posting_batch_id ?? PHP_INT_MAX,
              ];
          }
  
-@@ -231,6 +236,7 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+@@ -230,7 +235,8 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+                 'currency' => $curr,
                  'debit' => BigDecimal::of((string) $pay->amount),
                  'credit' => BigDecimal::zero(),
-                 'created_at' => $pay->created_at,
+-                'created_at' => $pay->created_at,
++                'created_at' => $pay->posted_at ?? $pay->created_at,
 +                'batch' => $pay->posting_batch_id,
              ];
  
@@ -153,7 +173,7 @@ index cf3d5bd9..6de64fc2 100644
          $resultCurrencies = [];
  
 diff --git a/app/Domain/Sales/Queries/CustomerStatementQuery.php b/app/Domain/Sales/Queries/CustomerStatementQuery.php
-index ee5c8bf1..c6046bfc 100644
+index ee5c8bf1..27dc35f9 100644
 --- a/app/Domain/Sales/Queries/CustomerStatementQuery.php
 +++ b/app/Domain/Sales/Queries/CustomerStatementQuery.php
 @@ -5,6 +5,7 @@
@@ -164,10 +184,21 @@ index ee5c8bf1..c6046bfc 100644
  use App\Exceptions\NoActiveCompanyException;
  use App\Models\Company;
  use App\Models\Customer;
-@@ -133,6 +134,8 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+@@ -100,7 +101,7 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+         $payments = CustomerPayment::query()
+             ->where('company_id', $companyId)
+             ->where('customer_id', $customer->id)
+-            ->with('reversalPostingBatch')
++            ->with(['postingBatch:id,company_id,posted_at', 'reversalPostingBatch'])
+             ->get();
+ 
+         $openingItems = OpeningTradeItem::query()
+@@ -132,7 +133,9 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+                 'currency' => $curr,
                  'debit' => BigDecimal::of((string) $item->amount_currency),
                  'credit' => BigDecimal::zero(),
-                 'created_at' => $item->created_at,
+-                'created_at' => $item->created_at,
++                'created_at' => $item->postingBatch?->posted_at ?? $item->created_at,
 +                'id' => (int) $item->id,
 +                'batch' => $item->posting_batch_id,
                  'invoice' => null,
@@ -182,28 +213,34 @@ index ee5c8bf1..c6046bfc 100644
                          'invoice' => null,
                      ];
                  }
-@@ -171,6 +176,8 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+@@ -170,7 +175,9 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+                 'currency' => $curr,
                  'debit' => BigDecimal::of((string) $inv->grand_total_currency),
                  'credit' => BigDecimal::zero(),
-                 'created_at' => $inv->created_at,
+-                'created_at' => $inv->created_at,
++                'created_at' => $inv->posted_at ?? $inv->created_at,
 +                'id' => (int) $inv->id,
 +                'batch' => $inv->posting_batch_id ?? 0,
                  'invoice' => $inv,
              ];
          }
-@@ -189,6 +196,8 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+@@ -188,7 +195,9 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+                 'currency' => $curr,
                  'debit' => BigDecimal::zero(),
                  'credit' => BigDecimal::of((string) $ret->grand_total_currency),
-                 'created_at' => $ret->created_at,
+-                'created_at' => $ret->created_at,
++                'created_at' => $ret->posted_at ?? $ret->created_at,
 +                'id' => (int) $ret->id,
 +                'batch' => $ret->posting_batch_id ?? PHP_INT_MAX,
                  'invoice' => null,
              ];
          }
-@@ -208,6 +217,8 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+@@ -207,7 +216,9 @@ private function read(Customer $customer, ?string $fromDate = null, ?string $toD
+                 'currency' => $curr,
                  'debit' => BigDecimal::zero(),
                  'credit' => BigDecimal::of((string) $pay->amount),
-                 'created_at' => $pay->created_at,
+-                'created_at' => $pay->created_at,
++                'created_at' => $pay->postingBatch?->posted_at ?? $pay->created_at,
 +                'id' => (int) $pay->id,
 +                'batch' => $pay->posting_batch_id,
                  'invoice' => null,
@@ -546,6 +583,22 @@ index 10ee1fc7..b792efd5 100644
          <x-slot:search>
              <x-list-search id="quotations-search" :label="__('quotation.find')" />
          </x-slot:search>
+diff --git a/resources/views/pdf/preview-table-styles.blade.php b/resources/views/pdf/preview-table-styles.blade.php
+index 79dec238..4611d9e5 100644
+--- a/resources/views/pdf/preview-table-styles.blade.php
++++ b/resources/views/pdf/preview-table-styles.blade.php
+@@ -28,6 +28,11 @@
+         .preview-table table.data-table th, .preview-table table.data-table td { padding: 6px 4px; }
+         .preview-table table.data-table td:first-child { min-width: 5em; }
+     }
++    /* Keep statement edges and receipt amounts inside the printable area. */
++    @page { margin: 8mm; }
++    @media print and (max-width: 30rem) {
++        @page { margin: 3mm; }
++    }
+     @media print {
+         .preview-table { display: contents; }
+         .header-banner, .header-banner td, .header-banner span, table.data-table th { color: #112543 !important; background: #e2eaf4 !important; }
 diff --git a/resources/views/pdf/purchasing-document.blade.php b/resources/views/pdf/purchasing-document.blade.php
 index 913b33e7..76d3c5d8 100644
 --- a/resources/views/pdf/purchasing-document.blade.php
@@ -672,10 +725,10 @@ index eb106e63..baf9c8fc 100644
      {
          // 1. Invoice of 500 ILS
 diff --git a/tests/Feature/Phase5E/Phase5ETestCase.php b/tests/Feature/Phase5E/Phase5ETestCase.php
-index 976c3655..d29188da 100644
+index 976c3655..4058718e 100644
 --- a/tests/Feature/Phase5E/Phase5ETestCase.php
 +++ b/tests/Feature/Phase5E/Phase5ETestCase.php
-@@ -169,11 +169,11 @@ protected function createAndPostPurchase(array $changes = []): Purchase
+@@ -169,11 +169,12 @@ protected function createAndPostPurchase(array $changes = []): Purchase
          return app(PostPurchaseAction::class)->execute($purchase, $this->owner);
      }
  
@@ -685,11 +738,12 @@ index 976c3655..d29188da 100644
          $purchase->loadMissing('lines');
          $firstLine = $purchase->lines->first();
 -        $return = app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->owner, array_replace_recursive([
++
 +        return app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->owner, array_replace_recursive([
              'purchase_id' => $purchase->id,
              'return_date' => '2026-10-02',
              'reason' => 'Defective goods',
-@@ -184,8 +184,11 @@ protected function createAndPostReturn(Purchase $purchase, array $changes = []):
+@@ -184,8 +185,11 @@ protected function createAndPostReturn(Purchase $purchase, array $changes = []):
                  ],
              ],
          ], $changes));
