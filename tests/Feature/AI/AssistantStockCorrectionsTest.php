@@ -142,6 +142,21 @@ final class AssistantStockCorrectionsTest extends TestCase
         return $event;
     }
 
+    public function test_unpriced_increase_in_an_empty_shop_uses_the_company_average(): void
+    {
+        $shop = Warehouse::create(['company_id' => $this->company->id, 'code' => 'SHOP',
+            'name_ar' => 'المحل', 'name_en' => 'Shop', 'active' => true, 'created_by' => $this->owner->id]);
+        $this->revoke('inventory.cost.view');
+        $review = $this->reviewCorrection('stock.increase', ['warehouse' => $shop->code])->assertOk()
+            ->assertJsonPath('terms.warehouse_after', '2.000000')->assertDontSee('average_cost')->json();
+        $event = $this->event($review);
+        $this->correction('confirm', $event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->assertDatabaseHas('stock_movements', ['warehouse_id' => $shop->id,
+            'idempotency_key' => 'assistant-record:'.$event['request_key'].':inv',
+            'unit_cost_base' => '4.000000', 'value_delta_base' => '8.000000', 'quantity_after_product_company' => '52.000000']);
+        $this->lookup($event)->assertOk()->assertJsonMissingPath('terms');
+    }
+
     public function test_zero_cost_and_full_depletion_use_the_exact_residual(): void
     {
         $zero = $this->postCorrection('stock.increase_priced', ['quantity' => '1', 'unit_cost_base' => '0.00']);

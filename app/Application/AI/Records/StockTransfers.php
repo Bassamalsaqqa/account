@@ -33,12 +33,12 @@ use App\Support\Tenancy\TeamPermissionNames;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
-final class StockTransfers
+final class StockTransfers implements StockRecord
 {
+    use ResolvesStock;
+
     public const ACTIONS = ['stock.transfer'];
 
     private const GRANTS = ['inventory.stock.view', 'inventory.stock.transfer', 'ai.assistant.use'];
@@ -75,42 +75,6 @@ final class StockTransfers
         }
 
         return $company;
-    }
-
-    /**
-     * @template T of Model
-     *
-     * @param  Builder<T>  $query
-     * @return T
-     */
-    private static function exact(Builder $query, string $field, string $value): Model
-    {
-        $rows = $query->where($field, $value)->limit(2)->lockForUpdate()->get();
-        $row = $rows->first();
-        if (! $row || $rows->count() !== 1 || $row->getAttribute($field) !== $value) {
-            throw new InvalidArgumentException;
-        }
-
-        return $row;
-    }
-
-    private static function balanceAfter(?string $current, BigDecimal $delta): string
-    {
-        $before = BigDecimal::of($current ?? '0');
-        if ($before->isNegative()) {
-            throw new InvalidArgumentException;
-        }
-
-        return self::decimal($before->plus($delta));
-    }
-
-    private static function decimal(BigDecimal $number): string
-    {
-        if ($number->isNegative() || $number->isGreaterThan('99999999999999.999999')) {
-            throw new InvalidArgumentException;
-        }
-
-        return (string) $number->toScale(6);
     }
 
     /**
@@ -218,18 +182,6 @@ final class StockTransfers
                 ->lockForUpdate()->first() !== null;
     }
 
-    private static function requireId(mixed $id): void
-    {
-        if (! is_string($id) || ! preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $id)) {
-            throw new InvalidArgumentException;
-        }
-    }
-
-    private static function version(?Model $model): ?string
-    {
-        return $model ? hash('sha256', json_encode($model->getRawOriginal(), JSON_THROW_ON_ERROR)) : null;
-    }
-
     /**
      * @param  array<string,mixed>  $oldQuote
      * @param  array<string,mixed>  $newQuote
@@ -281,7 +233,10 @@ final class StockTransfers
     public function post(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
     {
         // Approval is bound to the freshly recomputed, locked quote in RecordApproval::confirm.
-        $approval->consumeTransfer($who, $quote, $key);
+        if (($quote['action'] ?? null) !== 'stock.transfer') {
+            throw AssistantFault::denied();
+        }
+        $approval->consumeStock($who, $quote, $key);
         $company = $who->company->id;
         $terms = $quote['terms'];
         $ids = $quote['private']['ids'];

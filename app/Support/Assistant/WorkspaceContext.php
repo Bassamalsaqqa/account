@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -63,6 +63,7 @@ final class WorkspaceContext
             'purchases' => RecordProfile::Purchases->enabled(),
             'inventory' => RecordProfile::Inventory->enabled(),
             'amendments' => RecordProfile::Amendments->enabled(),
+            'corrections' => RecordProfile::Corrections->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -129,6 +130,7 @@ final class WorkspaceContext
             $actions[] = 'product.create';
             $actions[] = 'product.edit';
             $actions[] = 'stock.transfer';
+            array_push($actions, ...RecordProfile::Corrections->actions());
             array_push($actions, ...RecordProfile::Directories->actions());
         }
 

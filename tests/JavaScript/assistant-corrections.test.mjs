@@ -180,12 +180,14 @@ test('cost, expiry and exact quantities belong only to their permitted actions',
         ['stock.decrease', { ...terms, form: { ...form, lot_number: null }, lot: null, lot_after: null }],
         ['stock.dispose', { ...terms, lot: { ...terms.lot, expiry_date: '2026-12-29' } }],
         ['stock.increase', newLot],
+        // Company stock may be in a different warehouse.
+        ['stock.increase', { ...newLot, warehouse_after: terms.quantity_base }],
         [priced, { ...newLot, warehouse_after: terms.quantity_base, form: { ...newLot.form, unit_cost_base: '0.00' } }],
     ]) {
         const request = recordRequest(name, snapshot.form, null, shopDate);
         await checkRecordReview(reply(await review(snapshot, null, name)), config, request);
     }
-    for (const patch of [{ lot_after: '11.000000' }, { warehouse_after: terms.quantity_base },
+    for (const patch of [{ lot_after: '11.000000' }, { warehouse_after: '9.999999' },
         { lot: { ...newLot.lot, id: terms.lot.id } }, { lot: { ...newLot.lot, expiry_date: '2027-01-01' } }]) {
         await assert.rejects(checkRecordReview(reply(await review({ ...newLot, ...patch }, null, 'stock.increase')), config,
             recordRequest('stock.increase', newLot.form, null, shopDate)));

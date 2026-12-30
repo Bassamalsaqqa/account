@@ -50,7 +50,7 @@ export function checkCorrection({ action, terms, actor, company }, previous) {
     const adding = increase(action);
     const before = (snapshot, field) => millionths(snapshot[field]) + (adding ? -1n : 1n) * millionths(snapshot.quantity_base);
     const available = before(terms, 'warehouse_after');
-    check(available >= 0n && available < 10n ** 20n && (action !== 'stock.increase' || available > 0n));
+    check(available >= 0n && available < 10n ** 20n);
     if (lot) {
         const prior = before(terms, 'lot_after');
         check(prior >= 0n && prior <= available);

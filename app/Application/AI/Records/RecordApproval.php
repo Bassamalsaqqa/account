@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** A single human decision. Only the dedicated transfer path can consume a stock approval. */
+/** A single human decision. Only inventory commands can consume a stock approval. */
 final class RecordApproval
 {
     private bool $used = false;
@@ -43,15 +43,15 @@ final class RecordApproval
     }
 
     /** @param array<string,mixed> $quote */
-    public function consumeTransfer(AssistantIdentity $who, array $quote, string $key): void
+    public function consumeStock(AssistantIdentity $who, array $quote, string $key): void
     {
         $this->consumeFor($who, $quote, $key, true);
     }
 
     /** @param array<string,mixed> $quote */
-    private function consumeFor(AssistantIdentity $who, array $quote, string $key, bool $transfer): void
+    private function consumeFor(AssistantIdentity $who, array $quote, string $key, bool $stock): void
     {
-        if (($this->quote['action'] === 'stock.transfer') !== $transfer
+        if (in_array(RecordProfile::forAction($this->quote['action']), [RecordProfile::Inventory, RecordProfile::Corrections], true) !== $stock
             || $this->used || ! DB::transactionLevel() || $who !== $this->who || $quote !== $this->quote || $key !== $this->key) {
             throw AssistantFault::denied();
         }
@@ -99,7 +99,7 @@ final class RecordApproval
             $ops->checkParent($row, $input);
             $key = RecordWorkflows::key($input['request_key']);
             $approval = new self($who, $quote, $key);
-            $record = $service instanceof StockTransfers
+            $record = $service instanceof StockRecord
                 ? $service->post($who, $quote, $key, $approval)
                 : $service->save($who, $quote, $key, $approval);
             if (! $approval->used || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $record['id'])
@@ -111,7 +111,7 @@ final class RecordApproval
             $recordStatus = RecordWorkflows::lifecycle($service, $who, $row->action_family, $quote['terms'], $record, $input['request_key'], $evidence);
             $expected = match (true) {
                 $service instanceof QuotationStatus => QuotationStatus::target($row->action_family),
-                $service instanceof StockTransfers => 'posted',
+                $service instanceof StockRecord => 'posted',
                 $isDocument => 'draft',
                 default => 'active',
             };

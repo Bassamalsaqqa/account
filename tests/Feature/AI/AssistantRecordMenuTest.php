@@ -64,6 +64,27 @@ final class AssistantRecordMenuTest extends TestCase
         $this->api('records/menu', $request)->assertNotFound();
     }
 
+    public function test_corrections_require_explicit_releases_and_recheck_cost_visibility_without_disabling_transfers(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'inventory', 'corrections']];
+        $enabled = $this->api('records/menu', $request)->assertOk()->json('cards');
+        self::assertSame(['stock.transfer'], $enabled[1]['actions']);
+        self::assertSame(['stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose'], $enabled[2]['actions']);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('inventory.cost.view');
+        $limited = $this->api('records/menu', $request)->assertOk()->json('cards');
+        self::assertSame(['stock.increase', 'stock.decrease', 'stock.damage', 'stock.dispose'], $limited[2]['actions']);
+
+        config(['assistant_platform.corrections_enabled' => false]);
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['stock.transfer'])
+            ->assertJsonPath('cards.2.actions', []);
+        config(['assistant_platform.inventory_enabled' => false, 'assistant_platform.corrections_enabled' => true]);
+        $this->api('corrections/capabilities', RecordProfile::Corrections->version())->assertNotFound();
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', [])
+            ->assertJsonPath('cards.2.actions', []);
+    }
+
     public function test_menu_is_closed_and_requires_distinct_known_profiles_starting_with_records(): void
     {
         foreach ([[], ['updates'], ['records', 'records'], ['records', 'unknown'], ['records', 1],

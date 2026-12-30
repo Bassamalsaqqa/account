@@ -17,6 +17,7 @@ enum RecordProfile: string
     case Purchases = 'purchases';
     case Inventory = 'inventory';
     case Amendments = 'amendments';
+    case Corrections = 'corrections';
 
     public function field(): string
     {
@@ -30,6 +31,7 @@ enum RecordProfile: string
             self::Purchases => 'purchase_version',
             self::Inventory => 'inventory_version',
             self::Amendments => 'amendment_version',
+            self::Corrections => 'correction_version',
         };
     }
 
@@ -44,7 +46,8 @@ enum RecordProfile: string
             self::Directories => InventoryDirectories::ACTIONS,
             self::Quotes => QuotationStatus::ACTIONS,
             self::Purchases => ['purchase.draft'],
-            self::Inventory => ['stock.transfer'],
+            self::Inventory => StockTransfers::ACTIONS,
+            self::Corrections => StockCorrections::ACTIONS,
             self::Amendments => ['purchase.edit'],
         };
     }
@@ -58,6 +61,7 @@ enum RecordProfile: string
     {
         return config('assistant_platform.workflows_enabled') === true
             && config('assistant_platform.records_enabled') === true
+            && ($this !== self::Corrections || config('assistant_platform.inventory_enabled') === true)
             && ($this !== self::Amendments || config('assistant_platform.purchases_enabled') === true)
             && ($this === self::Records || config('assistant_platform.'.$this->value.'_enabled') === true);
     }
