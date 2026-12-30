@@ -152,7 +152,8 @@ final class StandaloneReversalReview
                             'salaryEntry', 'salaryPayment' => 'payroll.salary.view',
                             default => $permission,
                         };
-                        if (auth()->user()->hasPermissionTo($read)) {
+                        // Allocation back-references belong in the stale check, but the first row already shows the source.
+                        if (! $linked->is($record) && auth()->user()->hasPermissionTo($read)) {
                             $rows[] = $this->row($linked);
                         }
                     }
