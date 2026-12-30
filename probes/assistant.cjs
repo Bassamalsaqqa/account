@@ -10,7 +10,7 @@ fs.mkdirSync(out)
 const results={candidate:process.env.CANDIDATE,runs:[]}
 const flush=()=>fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2))
 async function run(browser,lang,width,height,large=false){
- const report={lang,width,height,large,checks:[],captures:[],errors:0,blocked:0,http:[],stage:'login'}
+ const report={lang,width,height,large,checks:[],geometry:[],captures:[],errors:0,blocked:0,http:[],stage:'login'}
  results.runs.push(report)
  const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,locale:lang==='ar'?'ar-PS':'en-GB',timezoneId:'Asia/Hebron',colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block',hasTouch:width<760})
  p.setDefaultTimeout(15000)
@@ -28,6 +28,8 @@ async function run(browser,lang,width,height,large=false){
   await p.waitForTimeout(100)
   const body=await p.locator('body').innerText()
   assert(!body.includes('5550000000'))
+  assert(!/@example\.test|dev_ui_tester_/i.test(body.replace(creds.email,'')))
+  assert.equal(await p.locator('input[type=password]:visible').count(),0)
   if(large)assert.equal(await p.locator('html').evaluate(el=>getComputedStyle(el).fontSize),'32px')
   if(body.includes(creds.email))assert.equal(await badge.count(),1)
   assert(!body.includes(creds.password)&&!/APP_KEY|SQLSTATE|Exception|Stack trace|Bearer /i.test(body))
@@ -50,7 +52,8 @@ async function run(browser,lang,width,height,large=false){
     clipped:elements('.aw-history,.aw-record-form,.aw-actions,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
   })
   const file=scene+'__'+lang+'__'+width+'x'+height+'.png'
-  await p.screenshot({mask:[badge],path:out+'/'+file,animations:'disabled',caret:'hide'})
+  const png=await p.screenshot({mask:[badge],animations:'disabled',caret:'hide'})
+  fs.writeFileSync(out+'/'+file,png,{flag:'wx'})
   report.captures.push({file,...metrics})
   if(["review","saved"].includes(scene)){
     check(scene+' visible record title focus',metrics.headingActive&&metrics.focused&&metrics.focusVisible&&metrics.headingClear)
@@ -80,141 +83,209 @@ async function run(browser,lang,width,height,large=false){
   const details=box.locator('.aw-record-details:visible')
   const form=box.locator('form.aw-record-form:visible')
   const submit=form.locator('button[type=submit]')
-  async function revealTask(task) {
-   const target=box.locator('[data-assistant-task="'+task+'"]:visible')
-   const toggle=box.locator('button[aria-controls^="aw-more"]:visible')
-   await Promise.race([target.waitFor(),toggle.waitFor()])
-   if(!await target.count()){
-    assert.equal(await toggle.getAttribute('aria-expanded'),'false')
-    await toggle.press('Enter')
-    await target.waitFor()
-    assert.equal(await toggle.getAttribute('aria-expanded'),'true')
-    check('expanded task belongs to the labelled list',await target.evaluate(el=>el.closest('[id^="aw-more"]')?.id)===await toggle.getAttribute('aria-controls'))
-   }
-   assert.equal(await target.count(),1)
-   return target
+  const reason=ar?'رزم مغلقة':'Unopened reams'
+  const saved=ar?'رُحّل مرتجع الشراء وخُصمت البضاعة من المخزون وانخفض المبلغ المستحق للمورّد دون دفع أو استرداد نقدي.':'Purchase return posted. Stock and the amount owed to the supplier decreased. No cash was paid or refunded.'
+  const effect=ar?'الترحيل يخصم البضاعة من مخزون المستودع الأصلي ويخفّض المبلغ المستحق للمورّد. لن يُدفع أو يُستردّ أي مبلغ نقدًا.':'Posting removes goods from the original warehouse and reduces what you owe the supplier. No cash is paid or refunded.'
+  const approve=details.getByRole('button',{name:ar?'ترحيل المرتجع للمورّد وخصم الكمية من المخزون':'Post supplier return and remove stock',exact:true})
+  const requests={confirm:0,payment:0}
+  p.on('request',r=>{
+   const path=new URL(r.url()).pathname
+   if(path.endsWith('/returns/confirm'))requests.confirm++
+   if(path.endsWith('/workflows/confirm'))requests.payment++
+  })
+  async function task(action){
+   const button=box.locator('[data-assistant-task="'+action+'"]')
+   await button.waitFor({state:'attached'})
+   if(!await button.isVisible())await box.locator('.aw-record-choices button[aria-expanded=false]:visible').click()
+   await button.click()
   }
-  const statement=box.locator('[data-assistant-task="customers.statement"]:visible')
-  const field=name=>form.locator('[x-ref="'+name+'"]')
-  const direction=ar?'الرصيد الموجب لنا والسالب للزبون.':'A positive balance is owed to us. A negative balance is owed to the customer.'
-  const saved=ar?'رُحّل مرتجع البيع وأُعيدت البضاعة إلى المخزون دون ردّ مبلغ نقدي.':'Sales return posted. Goods returned to stock without a cash refund.'
-  const effect=ar?'الترحيل يعيد البضاعة إلى المخزون ويخفّض المبلغ المتبقي على الفاتورة. لن يُردّ أي مبلغ نقدًا.':'Posting puts these goods back in stock and reduces the invoice balance. No cash will be refunded.'
-  async function exchange(button,path){
-   const [r]=await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/'+path)&&r.request().method()==='POST'),(path==='returns/confirm'&&report.approval.focused ? p.keyboard.press('Enter') : button.click())])
+  async function clearTarget(el,name){
+   await p.waitForTimeout(100)
+   const m=await el.evaluate(e=>{
+    const r=e.getBoundingClientRect()
+    const nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
+    const bottom=nav?.height?Math.min(nav.top,innerHeight):innerHeight
+    const clear=[.1,.5,.9].every(y=>[.1,.5,.9].every(x=>e.contains(document.elementFromPoint(r.x+x*r.width,r.y+y*r.height))))
+    return {top:r.top,bottom:r.bottom,limit:bottom,clear,width:r.width,height:r.height,inside:r.left>=0&&r.right<=innerWidth}
+   })
+   report.geometry.push({name,...m})
+   check(name+' visible and clear of navigation',m.clear&&m.inside&&m.top>=0&&m.bottom<=m.limit+0.5)
+   if(await el.evaluate(e=>e.matches('button,input,select')))check(name+' touch size',m.width>=44&&m.height>=44)
+  }
+  async function tab(el,name){
+   await el.waitFor()
+   for(let i=0;i<18&&!await el.evaluate(e=>document.activeElement===e);i++)await p.keyboard.press('Tab')
+   assert(await el.evaluate(e=>document.activeElement===e))
+   await clearTarget(el,name)
+  }
+  async function exchange(path){
+   const [r]=await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/'+path)&&r.request().method()==='POST'),p.keyboard.press('Space')])
    assert.equal(r.status(),200)
    const card=await r.json()
-   assert(!/5550000000|"(?:private|cost|cogs|profit|phone|reference|description)"\s*:/i.test(JSON.stringify(card)))
+   assert(!/5550000000|"(?:private|cost|cogs|profit|phone|reference|unit_cost|password)"\s*:/i.test(JSON.stringify(card)))
+   if(path.startsWith('returns/'))assert(!/"description"\s*:/i.test(JSON.stringify(card)))
    return {card,request:r.request().postDataJSON(),status:r.headers()['x-assistant-record-status']}
   }
+  const economic=(counts,qty,value,returned,receipt=null)=>({counts,stock:qty,movementStock:qty,stateStock:qty,movementValue:value,stateValue:value,
+   paid:zero,returned,due:value,base:value,payments:0,receipt})
   phase('return-input')
-  await (await revealTask('sale.return')).press('Enter')
-  for(const [name,value] of Object.entries({invoice_number:f.invoice,sku:f.sku,quantity:'2',reason:ar?'رزم مغلقة':'Unopened reams'})){
-   await form.locator('[data-record-field="'+name+'"]').fill(value)
+  await task('purchase.return')
+  await form.waitFor()
+  await snap('input')
+  for(const [name,value] of Object.entries({purchase_number:f.number,sku:f.sku,quantity:'1',reason})){
+   const el=form.locator('[data-record-field="'+name+'"]')
+   await tab(el,name)
+   await p.keyboard.insertText(value)
+   assert.equal(await el.inputValue(),value)
   }
+  await tab(submit,'review button')
+  await snap('filled')
   const before=await observe(key)
-  assert.deepEqual({...before,counts:null},{counts:null,stock:'44.000000',movementStock:'44.000000',paid:zero,credit:zero,outstanding:'144.000000',payments:0,receipt:null})
+  assert.deepEqual(before,economic(before.counts,'6.000000','26.220000',zero))
   phase('review')
-  const {card:review}=await exchange(submit,'returns/prepare')
-  const t=review.terms
-  assert.equal(t.invoice.number,f.invoice)
-  assert.equal(t.customer.id,f.party)
-  assert.deepEqual([t.disposition,t.sold,t.returned,t.remaining,t.quantity_base,t.total,t.outstanding_before,t.outstanding_after],
-   ['restock','6.000000',zero,'4.000000','2.000000','48.00','144.00','96.00'])
-  await details.getByText(effect,{exact:true}).waitFor()
-  const text=(await details.innerText()).replace(/\s+/g,' ')
-  for(const token of [f.invoice,f.sku,'144.00 ILS','48.00 ILS','96.00 ILS'])assert(text.includes(token))
-  await snap('review')
-  await details.getByText(effect,{exact:true}).scrollIntoViewIfNeeded()
-  await snap('review-effect')
+  const {card:initial}=await exchange('returns/prepare')
+  assert.deepEqual([initial.terms.total,initial.terms.outstanding_after,initial.terms.remaining],['4.37','21.85','5.000000'])
+  await details.getByText('21.85 ILS',{exact:true}).waitFor()
+  await snap('initial')
   assert.deepEqual(await observe(key),before)
+  phase('return-edit')
+  await tab(details.getByRole('button',{name:ar?'تعديل التفاصيل':'Edit details',exact:true}),'edit return')
+  await p.keyboard.press('Space')
+  await form.waitFor()
+  const field=name=>form.locator('[data-record-field="'+name+'"]')
+  for(const [name,value] of Object.entries({purchase_number:f.number,sku:f.sku,quantity:'1',reason})){
+   assert.equal(await field(name).inputValue(),value)
+   assert.equal(await field(name).evaluate(e=>e.readOnly),['purchase_number','sku'].includes(name))
+  }
+  await tab(field('quantity'),'revised quantity')
+  await p.keyboard.press('Control+a')
+  await p.keyboard.insertText(ar?'٢':'2')
+  await tab(submit,'revise return')
+  await snap('return-edit')
+  const {card:review}=await exchange('returns/revise')
+  assert.deepEqual([review.operation_ref,initial.revision,review.revision],[initial.operation_ref,1,2])
+  assert.notEqual(review.review_ref,initial.review_ref)
+  check('return edit retains locked source, SKU and reason and replaces the first review',true)
+  phase('revised-review')
+  const t=review.terms
+  assert.equal(review.action,'purchase.return')
+  assert.deepEqual(t.form,{purchase_number:f.number,sku:f.sku,quantity:'2',reason})
+  assert.deepEqual([t.purchase.id,t.purchase.number,t.vendor.id,t.vendor.label,t.product.id,t.warehouse.id],[f.bill,f.number,f.party,f.vendor,f.item,f.location])
+  assert.deepEqual([t.currency,t.disposition,t.purchased,t.returned,t.remaining,t.quantity_base,t.subtotal,t.discount,t.tax,t.total,t.outstanding_before,t.outstanding_after],
+   ['ILS','supplier_return','6.000000',zero,'4.000000','2.000000','8.74','0.00','0.00','8.74','26.22','17.48'])
+  const warning=details.getByText(effect,{exact:true})
+  await warning.waitFor()
+  await snap('review')
+  for(const token of [f.number,f.vendor,f.sku,reason,t.product.label,t.warehouse.label])await details.getByText(token,{exact:true}).first().waitFor()
+  assert.deepEqual(await details.locator('bdi[dir=ltr]:visible').allTextContents().then(a=>a.filter(v=>v.endsWith(' ILS'))),
+   ['8.74 ILS','0.00 ILS','0.00 ILS','8.74 ILS','26.22 ILS','17.48 ILS'])
+  for(const [field,n] of Object.entries({purchased:'6',returned:'0','form.quantity':'2',remaining:'4',quantity_base:'2'})){
+   const el=details.locator('bdi[x-text*="review.terms.'+field+'"]:visible').first()
+   assert.equal(await el.textContent(),n)
+   assert.equal(await el.getAttribute('dir'),'ltr')
+  }
+  check('correct source, supplier, warehouse, quantities and exact credit in review',true)
+  await warning.evaluate(e=>e.scrollIntoView({block:'center'}))
+  await snap('review-effect')
+  await tab(approve,'approve')
+  await snap('approval')
+  assert.deepEqual(await observe(key),before)
+  assert.deepEqual(requests,{confirm:0,payment:0})
   check('review has no economic effects',true)
   phase('approve')
-  const approval=details.getByRole('button',{name:ar?'ترحيل المرتجع وإعادة البضاعة للمخزون':'Post return and restock',exact:true})
-  await box.locator('.aw-records h2:visible').first().focus()
-  for(let i=0;i<8&&!await approval.evaluate(el=>el===document.activeElement);i++)await p.keyboard.press('Tab')
-  await p.waitForTimeout(225)
-  const hit=await approval.evaluate(el=>{
-   const r=el.getBoundingClientRect(), x=r.left+r.width/2
-   return {focused:el===document.activeElement,top:r.top,bottom:r.bottom,height:r.height,clear:[r.top+3,r.bottom-3].every(y=>el.contains(document.elementFromPoint(x,y)))}
-  })
-  report.approval=hit
-  await snap('approval-focus')
-  check('keyboard focus reaches the whole approval above navigation',hit.focused&&hit.clear&&hit.height>=44)
-  const confirmation=await exchange(approval,'returns/confirm')
+  const confirmation=await exchange('returns/confirm')
   assert.equal(confirmation.status,'posted')
+  for(const field of ['operation_ref','review_ref','revision','action_ref','review_digest'])assert.equal(confirmation.request[field],review[field])
   const record=confirmation.card.record
-  const announcement=box.locator('.aw-records > [role="status"][aria-live="polite"][aria-atomic="true"]:visible')
-  await announcement.waitFor()
-  assert.equal((await announcement.innerText()).trim(),saved)
-  assert((await details.innerText()).includes(record.number))
+  assert(record.number&&record.id)
+  await box.locator(".aw-records > p[role=status]").filter({hasText:saved}).waitFor()
+  await details.getByText(record.number,{exact:true}).waitFor()
+  await snap('saved')
+  await details.getByText(record.number,{exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}))
+  await snap('receipt')
   const posted=await observe(key)
   const counts={...before.counts}
-  for(const k of Object.keys(counts))counts[k]+=k==='posting_lines'?4:k==='customer_payments'?0:1
-  assert.deepEqual(posted,{counts,stock:'46.000000',movementStock:'46.000000',paid:zero,credit:'48.000000',outstanding:'96.000000',payments:0,
-   receipt:{number:record.number,id:record.id,status:'posted',sameCustomer:true,batch:'posted',quantity:'2.000000',value:'8.000000',
-    journal:{sales_returns:['48.000000',zero],accounts_receivable:[zero,'48.000000'],inventory:['8.000000',zero],cogs:[zero,'8.000000']}}})
-  check('one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash',true)
-  check('saved message appears once',await box.getByText(saved,{exact:true}).count()===1)
-  await snap('saved')
+  for(const k of ['posting_batches','purchase_returns','purchase_return_lines','stock_movements'])counts[k]++
+  counts.posting_lines+=2
+  assert.deepEqual(posted,economic(counts,'4.000000','17.480000','8.740000',{
+   number:record.number,id:record.id,status:'posted',sameVendor:true,batch:'posted',reason,total:'8.740000',units:'2.000000',cost:'4.370000',
+   quantity:'-2.000000',value:'-8.740000',journal:{accounts_payable:['8.740000',zero],inventory:[zero,'8.740000']}}))
+  check('one posted supplier return, -2 stock, -8.74 value, 8.74 ILS AP debit, unpaid 17.48, no cash',true)
   phase('reload')
   await p.reload()
-  await revealTask('customers.statement')
+  await box.locator('[data-assistant-task="purchase.return"]').waitFor({state:'attached'})
   assert.deepEqual(await observe(key),posted)
-  check('reload preserves stock, credit, journal and document counts',true)
-  await (await revealTask('customers.statement')).press('Enter')
-  assert.equal(await field('party_code').inputValue(),'')
-  await field('party_code').fill(f.code)
-  await field('from').fill(f.date)
-  assert.equal(await field('to').inputValue(),f.date)
-  assert.equal(await field('currency').inputValue(),'ILS')
-  const rows=f.numbers.map((number,i)=>['invoice',number,'1.0'+(i+1),'0.00',['145.01','146.03','147.06','148.10','149.15','150.21'][i]])
-  rows.push(['return',record.number,'0.00','48.00','102.21'])
-  const buttons=details.locator('button:visible')
-  for(const page of [1,2]){
-   phase('statement-'+page)
-   const {card,request}=await exchange(page===1?submit:buttons.last(),'statements/read')
-   assert.deepEqual([request.page,request.party_id,card.party.id,card.party_code,card.currency,card.from,card.to,card.page,card.total],
-    [page,page===1?null:f.party,f.party,f.code,'ILS',f.date,f.date,page,7])
-   assert.deepEqual(card.summary,{opening:'144.00',debits:'6.21',credits:'48.00',closing:'102.21'})
-   const expected=page===1?rows.slice(0,5):rows.slice(5)
-   assert.deepEqual(card.rows.map(r=>[r.type,r.number,r.debit,r.credit,r.balance]),expected)
-   await details.getByText(expected[0][1],{exact:true}).waitFor()
-   await details.getByText(direction,{exact:true}).waitFor()
-   assert.equal(await details.locator('h3 bdi').nth(1).textContent(),f.code)
-   assert.deepEqual(await details.locator('dd strong bdi').allTextContents(),['144.00','6.21','48.00','102.21'])
-   const rendered=await details.locator('ol li').evaluateAll(items=>items.map(li=>[li.querySelector('bdi').textContent,...Array.from(li.querySelectorAll('dd bdi'),b=>b.textContent)]))
-   assert.deepEqual(rendered,expected.map(row=>row.slice(1)))
-   assert.equal(await buttons.first().isDisabled(),page===1)
-   assert.equal(await buttons.last().isDisabled(),page===2)
-   if(page===2){
-    await details.getByText(ar?'مرتجع مبيعات':'Sales return',{exact:true}).waitFor()
-    await details.locator('ol li').last().scrollIntoViewIfNeeded()
-   }
-   check('page '+page+' exact rows, balances, customer direction and navigation',true)
-   await snap(page===1?'statement-first':'statement-next')
+  assert.deepEqual(requests,{confirm:1,payment:0})
+  check('reload preserves the single return, balances, reason and journal',true)
+  phase('guided-cash')
+  await task('vendor.payment')
+  const cash=name=>box.locator('#aw-cash-'+name)
+  const cashSubmit=box.locator('fieldset[x-ref=cashForm] button[type=submit]')
+  const work=box.locator('section[aria-labelledby=aw-work-title]')
+  await cash('amount').waitFor()
+  for(const name of ['amount','account','other','allocation'])assert.equal(await cash(name).inputValue(),'')
+  assert(!await cash('invoice').isVisible())
+  await snap('cash-empty')
+  for(const [name,value] of Object.entries({amount:ar?'٣٫١٧':'3.17',account:f.cash,other:f.vendor})){
+   await tab(cash(name),'cash '+name)
+   await p.keyboard.insertText(value)
+   assert.equal(await cash(name).inputValue(),value)
   }
-  phase('statement-reset')
-  const other=Object.values(cases).find(c=>c.code!==f.code)
-  await field('party_code').fill(other.code)
-  await details.waitFor({state:'detached'})
-  assert(!(await box.innerText()).includes(record.number))
-  await field('currency').fill('USD')
-  const empty=await exchange(submit,'statements/read')
-  assert.deepEqual([empty.request.page,empty.request.party_id,empty.card.party.id,empty.card.party_code,empty.card.currency,empty.card.summary,empty.card.rows],
-   [1,null,other.party,other.code,'USD',null,[]])
-  await details.getByText(other.code,{exact:true}).waitFor()
-  assert.equal(await details.locator('dd,ol li,button:visible').count(),0)
-  assert(!(await details.innerText()).includes(record.number))
-  await snap('statement-empty')
-  await box.locator('.aw-records button.aw-link:visible').click()
-  await (await revealTask('customers.statement')).press('Enter')
-  assert.equal(await field('party_code').inputValue(),'')
-  assert.equal(await details.count(),0)
-  check('different customer and USD reset page, party binding, balances and rows',true)
-  assert.equal(await field('currency').inputValue(),'ILS')
-  assert.equal(await field('from').inputValue(),f.date.slice(0,8)+'01')
+  await tab(cash('allocation'),'allocation')
+  await p.keyboard.press('End')
+  assert.equal(await cash('allocation').inputValue(),'invoice')
+  await tab(cash('invoice'),'invoice')
+  await p.keyboard.insertText(f.number)
+  await tab(cashSubmit,'cash review')
+  await snap('cash-filled')
+  async function paymentReview(verb,amount){
+   const {card}=await exchange('workflows/'+verb)
+   const x=card.terms
+   assert.deepEqual([card.kind,card.action,x.direction,x.amount,x.currency,x.unallocated],['work_review','vendor.payment','out',amount,'ILS','0.00'])
+   assert.deepEqual(x.allocations,[{id:f.bill,label:f.number,amount,outstanding:'17.48'}])
+   assert.deepEqual(x.account,{id:f.account,label:f.cash})
+   assert.deepEqual(x.counterparty,{id:f.party,label:f.vendor})
+   await work.getByText(amount+' ILS',{exact:true}).first().waitFor()
+   for(const token of [f.cash,f.vendor,f.number,'17.48 ILS'])await work.getByText(token,{exact:true}).first().waitFor()
+   await work.getByText('17.48 ILS',{exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}))
+   await snap('cash-'+verb)
+   assert.deepEqual(await observe(key),posted)
+   return card
+  }
+  phase('cash-review')
+  const first=await paymentReview('prepare','3.17')
+  const edit=work.getByRole('button',{name:ar?'تعديل التفاصيل':'Edit details',exact:true})
+  await tab(edit,'edit payment')
+  await p.keyboard.press('Space')
+  await cash('amount').waitFor()
+  for(const [name,value] of Object.entries({amount:'3.17',other:f.vendor,account:f.cash,allocation:'invoice',invoice:f.number}))assert.equal(await cash(name).inputValue(),value)
+  check('guided edit retains allocation, account, supplier, exact amount and purchase',true)
+  await tab(cash('amount'),'revised amount')
+  await p.keyboard.press('Control+a')
+  await p.keyboard.insertText(ar?'٣٫١٩':'3.19')
+  await tab(cashSubmit,'revise payment')
+  phase('cash-revision')
+  const revised=await paymentReview('revise','3.19')
+  assert.equal(revised.operation_ref,first.operation_ref)
+  assert.notEqual(revised.review_ref,first.review_ref)
+  assert.deepEqual([first.revision,revised.revision],[1,2])
+  check('payment reviews show reduced payable and leave all economic effects unchanged',true)
+  phase('cancel')
+  await tab(work.getByRole('button',{name:ar?'إلغاء الحركة':'Cancel transaction',exact:true}),'cancel payment')
+  await snap('cash-cancel')
+  const {card:cancelled}=await exchange('workflows/cancel')
+  assert.deepEqual([cancelled.state,cancelled.operation_ref,cancelled.review_ref,cancelled.revision],['cancelled',first.operation_ref,revised.review_ref,2])
+  const feedback=box.locator('.aw-feedback')
+  await feedback.getByText(ar?'تم إلغاء الحركة.':'Transaction cancelled.',{exact:true}).waitFor()
+  await clearTarget(feedback,'cancelled result')
+  await snap('cancelled')
+  assert.equal(await work.count(),0)
   assert.deepEqual(await observe(key),posted)
-  check('editing clears results, re-entry resets filters, statement reads preserve postings',true)
+  await p.reload()
+  await box.locator('[data-assistant-task="vendor.payment"]').waitFor({state:'attached'})
+  assert.deepEqual(await observe(key),posted)
+  assert.deepEqual(requests,{confirm:1,payment:0})
+  check('cancel and reload preserve only the return, with no payment approval or allocation',true)
   phase('done')
  } catch(e) {
   report.failure={type:e.name,line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
@@ -238,5 +309,5 @@ async function observe(key){
  const b=await require('./browser.cjs')()
  try{for(const lang of ['en','ar'])for(const size of [[390,844],[320,740,true]])await run(b,lang,...size)}
  finally{await b.close()}
- if(results.runs.length!==4||results.runs.some(r=>r.stage!=='done'||r.failure||r.errors||r.blocked||r.checks.some(c=>!c.pass)))process.exitCode=1
+ if(results.runs.length!==4||results.runs.some(r=>r.stage!=='done'||r.failure||r.errors||r.http.length||r.blocked||r.checks.some(c=>!c.pass)))process.exitCode=1
 })().catch(()=>{process.exitCode=1})

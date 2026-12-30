@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Company;
-use App\Models\SalesInvoice;
+use App\Models\Purchase;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
@@ -30,25 +30,32 @@ setPermissionsTeamId($company->id);
 auth()->setUser($user);
 $table = fn ($name) => DB::table($name)->where('company_id', $company->id);
 $amount = fn ($n) => (string) BigDecimal::of((string) $n)->toScale(6);
-$invoice = SalesInvoice::where('company_id', $company->id)->where('invoice_number', $f['invoice'])->sole();
-$summary = $invoice->calculateFinancialSummary();
+$bill = Purchase::where('company_id', $company->id)->where('public_id', $f['bill'])->where('purchase_number', $f['number'])->sole();
+$position = $bill->payablePosition();
 $stock = ['product_id' => $f['product'], 'warehouse_id' => $f['warehouse']];
+$state = $table('inventory_cost_states')->where('product_id', $f['product'])->sole();
 $result = [
     'stock' => $amount($table('inventory_balances')->where($stock)->sole()->quantity_base),
     'movementStock' => $amount($table('stock_movements')->where($stock)->sum('quantity_delta_base')),
-    'paid' => $amount($summary['paid']), 'credit' => $amount($summary['returned']),
-    'outstanding' => $amount($summary['outstanding']),
-    'payments' => $table('customer_payments')->where('customer_id', $invoice->customer_id)->count(),
+    'movementValue' => $amount($table('stock_movements')->where($stock)->sum('value_delta_base')),
+    'stateStock' => $amount($state->quantity_base), 'stateValue' => $amount($state->inventory_value_base),
+    'paid' => $amount($position->activeAllocatedAmount), 'returned' => $amount($position->postedReturnedAmount),
+    'due' => $amount($position->outstanding), 'base' => $amount($position->basePosition),
+    'payments' => $table('vendor_payments')->where('vendor_id', $bill->vendor_id)->count(),
     'receipt' => null,
 ];
-foreach (['posting_batches', 'posting_lines', 'sales_returns', 'sales_return_lines', 'stock_movements', 'customer_payments'] as $name) {
+foreach (['posting_batches', 'posting_lines', 'purchase_returns', 'purchase_return_lines', 'stock_movements',
+    'vendor_payments', 'vendor_payment_allocations', 'customer_payments', 'purchases', 'purchase_lines'] as $name) {
     $result['counts'][$name] = $table($name)->count();
 }
-$returns = $table('sales_returns')->where('sales_invoice_id', $invoice->id);
+$returns = $table('purchase_returns')->where('purchase_id', $bill->id);
 if ($returns->exists()) {
     $return = $returns->sole();
-    $source = ['source_type' => 'sales_return', 'source_id' => $return->id];
-    $movement = $table('stock_movements')->where($source)->where($stock)->sole();
+    $source = ['source_type' => 'purchase_return', 'source_id' => $return->id];
+    $original = $table('purchase_lines')->where('purchase_id', $bill->id)->where('product_id', $f['product'])->sole();
+    $detail = $table('purchase_return_lines')->where('purchase_return_id', $return->id)->where('purchase_line_id', $original->id)->sole();
+    $movement = $table('stock_movements')->where($source)->where($stock)->where('source_line_id', $detail->id)
+        ->where('id', $detail->stock_movement_id)->where('reversal_of_id', $original->stock_movement_id)->sole();
     $batch = $table('posting_batches')->where($source)->where('id', $return->posting_batch_id)->sole();
     $journal = [];
     foreach ($table('posting_lines')->where('posting_batch_id', $batch->id)->get() as $line) {
@@ -60,7 +67,9 @@ if ($returns->exists()) {
     }
     $result['receipt'] = [
         'number' => $return->return_number, 'id' => $return->public_id, 'status' => $return->status,
-        'sameCustomer' => $return->customer_id === $invoice->customer_id, 'batch' => $batch->status,
+        'sameVendor' => $return->vendor_id === $bill->vendor_id, 'batch' => $batch->status,
+        'reason' => $return->reason, 'total' => $amount($return->grand_total_currency),
+        'units' => $amount($detail->quantity), 'cost' => $amount($detail->unit_cost),
         'quantity' => $amount($movement->quantity_delta_base), 'value' => $amount($movement->value_delta_base),
         'journal' => $journal,
     ];

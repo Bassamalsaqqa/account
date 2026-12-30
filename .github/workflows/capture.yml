@@ -1,4 +1,4 @@
-name: Assistant restock and customer statements
+name: Assistant supplier return and guided payment
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
@@ -12,9 +12,9 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
-        group: [assistant-returns]
+        group: [supplierflow]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
