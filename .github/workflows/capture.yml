@@ -1,11 +1,11 @@
-name: Bilingual synthetic Assistant workflow
+name: Keyboard correction, view-only access and paired search measurements
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
 permissions:
   contents: read
 env:
-  CANDIDATE: 3b68a1eeba1791d962e03fc6c35564522cbd7e3b
+  CANDIDATE: d5dadfd763289f53bf47e3218c54b480bc3fdd7b
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [assistant]
+        group: [funds, timing]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool mkcert libnss3-tools
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
           sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
@@ -71,7 +71,23 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-3b68a1ee-${{ matrix.group }}
+          name: jade-d5dadfd7-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        if: matrix.group == 'reversal'
+        with:
+          python-version: '3.13'
+      - name: Retest cancellation, validation, permissions and unchanged posting
+        if: matrix.group == 'reversal'
+        run: |
+          set -euo pipefail
+          cd candidate
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          python -m pip install --no-cache-dir -r tools/requirements-qa.txt
+          sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
+          grep -q '^rm "\$work/init.sql"$' ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php' >> ../confirm
+          sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
+          bash ../confirm
