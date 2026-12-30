@@ -34,8 +34,9 @@ final class AiSettings extends Component
     #[Locked]
     public ?int $reportPolicyRevision = null;
 
+    /** @var list<string> */
     #[Locked]
-    public bool $statementChoicesLoaded = false;
+    public array $statementChoices = [];
 
     /** @var array<array-key, mixed> */
     public array $reportAllowlist = [];
@@ -60,12 +61,12 @@ final class AiSettings extends Component
         try {
             $state = app(AssistantReportPolicySettings::class)->read(app(CompanyContext::class)->company(), auth()->user());
             $this->reportPolicyRevision = $state['revision'] ?? null;
-            $this->statementChoicesLoaded = isset($state['statement_reports']);
+            $this->statementChoices = isset($state['statement_reports']) ? StatementPolicy::choices() : [];
             $this->reportAllowlist = [...($state['allowed_reports'] ?? []), ...($state['statement_reports'] ?? [])];
             $this->reportPolicyMessage = null;
         } catch (AssistantUnavailable) {
             $this->reportPolicyRevision = null;
-            $this->statementChoicesLoaded = false;
+            $this->statementChoices = [];
             $this->reportAllowlist = [];
             $this->reportPolicyMessage = __('assistant_policy.invalid');
         }
@@ -78,7 +79,8 @@ final class AiSettings extends Component
             if ($this->reportPolicyRevision === null) {
                 throw new AssistantUnavailable('policy_invalid');
             }
-            if (! array_is_list($this->reportAllowlist)) {
+            if (! array_is_list($this->reportAllowlist)
+                || ($this->statementChoices && $this->statementChoices !== StatementPolicy::choices())) {
                 throw new AssistantUnavailable('policy_invalid');
             }
             $reports = [];
@@ -87,7 +89,7 @@ final class AiSettings extends Component
                 if (! is_string($key)) {
                     throw new AssistantUnavailable('policy_invalid');
                 }
-                if ($this->statementChoicesLoaded && in_array($key, StatementPolicy::KEYS, true)) {
+                if (in_array($key, $this->statementChoices, true)) {
                     $statements[] = $key;
                 } else {
                     $reports[] = $key;
@@ -95,7 +97,7 @@ final class AiSettings extends Component
             }
             $policy = app(AssistantReportPolicySettings::class)->update(app(CompanyContext::class)->company(),
                 auth()->user(), $reports, $this->reportPolicyRevision, $password,
-                $this->statementChoicesLoaded ? $statements : null);
+                $this->statementChoices ? $statements : null);
             $this->reportPolicyRevision = (int) $policy->revision;
             $this->reportPolicyMessage = __('assistant_policy.saved');
         } catch (AuthorizationException) {
@@ -136,8 +138,8 @@ final class AiSettings extends Component
                 $definition = app(AssistantReportCatalog::class)->definition($key);
                 $reportOptions[$key] = $definition[app()->getLocale() === 'ar' ? 'name_ar' : 'name_en'];
             }
-            if ($this->statementChoicesLoaded && StatementPolicy::active()) {
-                foreach (StatementPolicy::KEYS as $key) {
+            if ($this->statementChoices && StatementPolicy::active()) {
+                foreach (array_intersect($this->statementChoices, StatementPolicy::choices()) as $key) {
                     $reportOptions[$key] = app(ReportRegistry::class)->title($key);
                 }
             }

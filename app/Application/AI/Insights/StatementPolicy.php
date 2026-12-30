@@ -28,6 +28,13 @@ final class StatementPolicy
         private readonly AssistantReportCatalog $catalog,
     ) {}
 
+    /** Statement choices visible after checking the shared activation gate.
+     * @return list<string> */
+    public static function choices(): array
+    {
+        return config('assistant_platform.staff_reports_enabled') === true ? self::KEYS : self::TRADE_KEYS;
+    }
+
     public static function staffActive(bool $lock = false): bool
     {
         return config('assistant_platform.staff_reports_enabled') === true && self::active($lock);
@@ -55,13 +62,9 @@ final class StatementPolicy
             throw AssistantFault::denied();
         }
 
-        $labels = $who->labels();
-        if ($staff && (! self::staffReference($labels['company']['label'], 200) || ! self::staffReference($labels['actor']['label'], 200))) {
-            throw AssistantFault::denied();
-        }
         $version = $staff ? 'staff_report_version' : 'statement_version';
 
-        return ['protocol_version' => 1, $version => 1] + $labels;
+        return ['protocol_version' => 1, $version => 1] + $who->labels();
     }
 
     public static function staffReference(mixed $value, int $limit): bool

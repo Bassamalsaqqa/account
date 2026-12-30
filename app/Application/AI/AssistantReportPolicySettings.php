@@ -34,7 +34,9 @@ final class AssistantReportPolicySettings
 
             $state = ['revision' => (int) $policy->revision, 'allowed_reports' => $reports];
             if (StatementPolicy::active()) {
-                $state['statement_reports'] = StatementPolicy::selection($policy->settings['questions'] ?? []);
+                $state['statement_reports'] = array_values(array_intersect(
+                    StatementPolicy::selection($policy->settings['questions'] ?? []), StatementPolicy::choices()
+                ));
             }
 
             return $state;
@@ -55,7 +57,7 @@ final class AssistantReportPolicySettings
             $this->authorizeOwner($company, $actor);
             if ($statements !== null) {
                 StatementPolicy::selection(['statement_reports' => $statements]);
-                if (! StatementPolicy::active(lock: true)) {
+                if (! StatementPolicy::active(lock: true) || array_diff($statements, StatementPolicy::choices())) {
                     throw new AssistantUnavailable('policy_invalid');
                 }
             }
@@ -74,7 +76,9 @@ final class AssistantReportPolicySettings
             $previous = $questions['allowed_reports'] ?? [];
             $this->validateReports($previous);
             $oldStatements = StatementPolicy::selection($questions);
-            $newStatements = $statements ?? $oldStatements;
+            // A temporarily unavailable profile must not be withdrawn by a change to other reports.
+            $hidden = array_diff($oldStatements, StatementPolicy::choices());
+            $newStatements = $statements === null ? $oldStatements : [...$statements, ...$hidden];
             $addedStatements = array_diff($newStatements, $oldStatements);
             $statementsChanged = $addedStatements !== [] || array_diff($oldStatements, $newStatements) !== [];
             $previousSet = $previous;

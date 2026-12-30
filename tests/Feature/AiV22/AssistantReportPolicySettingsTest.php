@@ -297,6 +297,36 @@ class AssistantReportPolicySettingsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_payroll_statement_is_a_separate_opt_in_and_hidden_access_survives_trade_settings_edits(): void
+    {
+        $this->activateStatements();
+        $chosen = [...self::ORIGINAL_REPORTS, 'payroll.statement'];
+        config(['assistant_platform.staff_reports_enabled' => 'true']);
+        $previous = Livewire::test(AiSettings::class)->assertDontSee('Employee financial statement');
+        $previous->set('reportAllowlist', $chosen)->call('saveReportPolicy', self::PASSWORD)
+            ->assertSee(__('assistant_policy.invalid'));
+        config(['assistant_platform.staff_reports_enabled' => true]);
+        $previous->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.invalid'));
+        $screen = Livewire::test(AiSettings::class)->assertSee('Employee financial statement')
+            ->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)->set('reportAllowlist', $chosen)
+            ->call('saveReportPolicy', 'incorrect')->assertSee(__('assistant_policy.authorization_failed'));
+        self::assertSame($this->policy->revision, $this->policy->fresh()->revision);
+        $screen->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['payroll.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+
+        config(['assistant_platform.staff_reports_enabled' => false]);
+        $screen->set('reportAllowlist', self::ORIGINAL_REPORTS)->call('saveReportPolicy')->assertSee(__('assistant_policy.invalid'));
+        Livewire::test(AiSettings::class)->assertDontSee('Employee financial statement')->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)
+            ->set('reportAllowlist', [...self::ORIGINAL_REPORTS, 'customers.statement'])
+            ->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['customers.statement', 'payroll.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+        config(['assistant_platform.staff_reports_enabled' => true]);
+        Livewire::test(AiSettings::class)->set('reportAllowlist', [...self::ORIGINAL_REPORTS, 'customers.statement'])
+            ->call('saveReportPolicy')->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['customers.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+        Http::assertNothingSent();
+    }
+
     public function test_general_policy_cannot_grant_statements_and_legacy_saves_preserve_existing_selection(): void
     {
         $this->activateStatements();
