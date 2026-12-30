@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, statements:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, purchaseReturns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, statements:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, staff:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, purchaseReturns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -59,6 +59,7 @@ final class WorkspaceContext
             'drafts' => RecordProfile::Drafts->enabled(),
             'catalog' => RecordProfile::Catalog->enabled(),
             'directories' => RecordProfile::Directories->enabled(),
+            'staff' => RecordProfile::Staff->enabled(),
             'quotes' => RecordProfile::Quotes->enabled(),
             'purchases' => RecordProfile::Purchases->enabled(),
             'inventory' => RecordProfile::Inventory->enabled(),
@@ -111,6 +112,9 @@ final class WorkspaceContext
         // A catalogue grant alone does not expose a disabled workspace. Only
         // an existing operation can need a final lookup or cancellation.
         $actions = [];
+        if ($actor->can('employees.view')) {
+            array_push($actions, ...RecordProfile::Staff->actions());
+        }
         if ($actor->can('customers.view')) {
             $actions[] = 'customer.create';
             $actions[] = 'customer.edit';

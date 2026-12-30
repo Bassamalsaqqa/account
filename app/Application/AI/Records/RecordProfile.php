@@ -13,6 +13,7 @@ enum RecordProfile: string
     case Drafts = 'drafts';
     case Catalog = 'catalog';
     case Directories = 'directories';
+    case Staff = 'staff';
     case Quotes = 'quotes';
     case Purchases = 'purchases';
     case Inventory = 'inventory';
@@ -32,6 +33,7 @@ enum RecordProfile: string
             self::Drafts => 'draft_version',
             self::Catalog => 'catalog_version',
             self::Directories => 'directory_version',
+            self::Staff => 'staff_version',
             self::Quotes => 'quote_version',
             self::Purchases => 'purchase_version',
             self::Inventory => 'inventory_version',
@@ -54,6 +56,7 @@ enum RecordProfile: string
             self::Drafts => ['sale.edit', 'quotation.edit'],
             self::Catalog => ['product.edit'],
             self::Directories => InventoryDirectories::ACTIONS,
+            self::Staff => StaffDirectory::ACTIONS,
             self::Quotes => QuotationStatus::ACTIONS,
             self::Purchases => ['purchase.draft'],
             self::Inventory => StockTransfers::ACTIONS,

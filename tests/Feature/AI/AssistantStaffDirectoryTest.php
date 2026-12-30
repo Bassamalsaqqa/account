@@ -40,7 +40,7 @@ final class AssistantStaffDirectoryTest extends TestCase
         parent::setUp();
         $this->freezeTime();
         $this->startWebAssistant();
-        config(['assistant_platform.staff_enabled' => true]);
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.staff_enabled' => true]);
     }
 
     private function context(): void
@@ -225,7 +225,8 @@ final class AssistantStaffDirectoryTest extends TestCase
             ['code' => 7], ['code' => 'ab01'], ['name' => 'AB01'], ['code' => 'lina'], ['name' => 'LINA'],
             ['code' => str_repeat('0', 33)], ['name' => str_repeat('س', 256)], ['phone' => str_repeat('0', 65)],
             ['job_title' => str_repeat('a', 256)], ['phone' => ' 0'], ['name' => "لينا\u{200f}"], ['job_title' => "a\nb"],
-            ['hire_date' => '2023-02-29'], ['hire_date' => '2024-2-01'], ['hire_date' => '2024-01-01 '],
+            ['code' => "A\u{200b}B"], ['phone' => "00\u{00ad}1"], ['job_title' => "A\u{2060}B"],
+            ['hire_date' => '0999-12-31'], ['hire_date' => '2023-02-29'], ['hire_date' => '2024-2-01'], ['hire_date' => '2024-01-01 '],
             ['default_salary' => '1'], ['salary_currency_code' => 'USD'], ['notes' => null], ['active' => true],
         ] as $invalid) {
             $reject('employee.create', $invalid + self::FORM);

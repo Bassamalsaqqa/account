@@ -31,6 +31,7 @@ final readonly class RecordWorkflows
         private ExistingDrafts $edits,
         private ProductEdits $products,
         private InventoryDirectories $directories,
+        private StaffDirectory $staff,
         private QuotationStatus $quotations,
         private PurchaseDrafts $purchases,
         private StockTransfers $transfers,
@@ -53,7 +54,7 @@ final readonly class RecordWorkflows
     }
 
     /** @param list<string> $permissions */
-    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|PostedRecord
+    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|StaffDirectory|DocumentRecord|PostedRecord
     {
         $service = match ($action) {
             'customer.create', 'vendor.create', 'product.create' => $this->masters,
@@ -72,6 +73,7 @@ final readonly class RecordWorkflows
             'purchase.return' => $this->purchaseReturns,
             'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', StockCorrections::OPENING => $this->corrections,
             'purchase.edit' => $this->amendments,
+            'employee.create', 'employee.edit' => $this->staff,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
             'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
             default => throw AssistantFault::denied(),
@@ -117,6 +119,7 @@ final readonly class RecordWorkflows
             RecordProfile::Drafts => $this->edits->available($who, $permissions),
             RecordProfile::Catalog => $this->products->available($who, $permissions),
             RecordProfile::Directories => $this->directories->available($who, $permissions),
+            RecordProfile::Staff => $this->staff->available($who, $permissions),
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
             RecordProfile::Receiving => $this->receiving->available($who, $permissions),
@@ -282,7 +285,8 @@ final readonly class RecordWorkflows
 
             return;
         }
-        if (in_array($newQuote['action'], InventoryDirectories::ACTIONS, true)) {
+        if (in_array($newQuote['action'], InventoryDirectories::ACTIONS, true)
+            || in_array($newQuote['action'], StaffDirectory::ACTIONS, true)) {
             if ($before['code'] !== $after['code'] || $before['before'] !== $after['before']
                 || $oldQuote['private'] !== $newQuote['private']) {
                 throw AssistantFault::stale();
@@ -459,7 +463,7 @@ final readonly class RecordWorkflows
      * @param  array<mixed>  $evidence
      */
     public static function lifecycle(
-        MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|PostedRecord $service,
+        MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|StaffDirectory|DocumentRecord|PostedRecord $service,
         AssistantIdentity $who, string $action, array $terms, array $record, string $requestKey, array $evidence,
     ): string {
         if ($service instanceof PostedRecord) {

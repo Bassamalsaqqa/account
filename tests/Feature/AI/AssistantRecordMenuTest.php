@@ -43,6 +43,21 @@ final class AssistantRecordMenuTest extends TestCase
         self::assertFalse($uris->contains('api/mobile/assistant/v1/companies/{companyId}/records/menu'));
     }
 
+    public function test_staff_identity_requires_its_own_switch_and_current_grants(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'staff', 'directories']];
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['employee.create', 'employee.edit']);
+        config(['assistant_platform.staff_enabled' => 'true']);
+        $this->api('staff/capabilities', RecordProfile::Staff->version())->assertNotFound();
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', []);
+        config(['assistant_platform.staff_enabled' => true]);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('employees.manage');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', [])
+            ->assertJsonPath('cards.2.actions', ['unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit']);
+    }
+
     public function test_hidden_profiles_are_empty_and_permissions_are_rechecked(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'updates']];

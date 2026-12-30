@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from unicodedata import category
 
 from assistant_wire import digest, mutate, parse, require
 from assistant_stock_wire import (
@@ -9,7 +10,7 @@ from assistant_stock_wire import (
     expect_rejected, payload_digest,
 )
 
-EXPECTED_MANIFEST = "6da90c250a569da0725580a265ef89999d093bcca0ef1a63c3aeac984a3962d6"
+EXPECTED_MANIFEST = "eec3aef3973dee6fcb8df4b41971c23ec8f0316b01bbd6631ef4d9fe46095f51"
 FILES = ("README.md", "examples.json", "invalid.json", "staff.json")
 ACTIONS = {"employee.create", "employee.edit"}
 PARENT = ("operation_ref", "review_ref", "revision")
@@ -28,6 +29,10 @@ def target(record_id, code):
 def check_terms(action, terms):
     form, before = terms["form"], terms["before"]
     require(form["code"] == terms["code"], "Code drift")
+    for fields in (before or {}, terms["after"], {"code": terms["code"]}):
+        for value in fields.values():
+            require(value is None or all(category(c) not in {"Cc", "Cf", "Zl", "Zp"} for c in value),
+                    "Control or separator in employee identity")
     if action == "employee.create":
         require(before is None, "Unexpected creation snapshot")
         expected = {k: v for k, v in form.items() if k != "code"}
@@ -94,7 +99,7 @@ def invalid_messages(body):
                 yield mutate(body, path, value)
             if key in ("code", "name"):
                 yield mutate(body, path, None)
-        for date in ("0000-01-01", "1900-02-29", "2026-04-31", "2025-2-01", "2024-02-29\n"):
+        for date in ("0000-01-01", "0001-01-01", "0999-12-31", "1900-02-29", "2026-04-31", "2025-2-01", "2024-02-29\n"):
             yield mutate(body, prefix + "hire_date", date)
     if "terms" in body:
         for key in ("form", "before", "after"):
@@ -141,7 +146,7 @@ def main():
                     rejected += 1
 
     create = examples["prepare"][0]["request"]
-    for day in ("0001-01-01", "2000-02-29", "2026-04-30", "9999-12-31"):
+    for day in ("1000-01-01", "2000-02-29", "2026-04-30", "9999-12-31"):
         requests["prepare"].validate(create | {"form": {
             "code": "0" * 32, "name": "أ" * 255, "phone": "0" * 64,
             "job_title": "A" * 255, "hire_date": day,
@@ -158,6 +163,10 @@ def main():
         require(any(p["response"] == result for p in examples["status"]), "Missing recovery")
         bad = mutate(save, "response.record.number", result["record"]["number"].lstrip("0"))
         expect_rejected(lambda: check_flow(start, edit, bad), "lost leading zero")
+        semantic += 1
+        invisible = mutate(review["terms"], "form.code", "0\u200b1")
+        invisible["code"] = invisible["form"]["code"]
+        expect_rejected(lambda: check_terms(review["action"], invisible), "invisible code")
         semantic += 1
         if review["action"] == "employee.edit":
             terms = review["terms"]

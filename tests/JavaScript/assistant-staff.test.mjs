@@ -77,13 +77,15 @@ test('identity only, exact text and real calendar dates, with explicit clear dis
     assert.deepEqual(create({}), { code: '001', name: 'سلمى', phone: null, job_title: null, hire_date: null });
     assert.deepEqual(edit({ name: '', phone: null, job_title: '', hire_date: null }), { phone: null, hire_date: null });
     assert.deepEqual(edit({ phone: '0001', hire_date: '2024-02-29' }), { phone: '0001', hire_date: '2024-02-29' });
+    assert.equal(create({ hire_date: '1000-01-01' }).hire_date, '1000-01-01');
     assert.equal(create({ code: '0'.repeat(32), name: '𐐀'.repeat(255) }).code.length, 32);
     for (const fields of [{ code: ' 001' }, { code: '001 ' }, { code: '0'.repeat(33) }, { code: '0\u202e1' },
         { name: '' }, { name: null }, { name: 'a'.repeat(256) }, { job_title: 'x'.repeat(256) },
         { phone: '0'.repeat(65) }, { phone: '00\u00851' }, { job_title: ' A' }, { phone: undefined },
         { salary: '1' }, { currency: 'ILS' }, { notes: 'x' }]) assert.throws(() => create(fields));
     for (const changes of [{}, { name: '' }, { name: null }, { code: '003' }, { name: 'A', notes: '' },
-        { hire_date: '0000-01-01' }, { hire_date: '2025-02-29' }, { hire_date: '2024-2-9' }]) {
+        { hire_date: '0000-01-01' }, { hire_date: '0999-12-31' }, { name: 'A\u200bB' },
+        { phone: '00\u00ad1' }, { job_title: 'A\u2060B' }, { hire_date: '2025-02-29' }, { hire_date: '2024-2-9' }]) {
         assert.throws(() => edit(changes));
     }
     const previous = examples.prepare[1].response;

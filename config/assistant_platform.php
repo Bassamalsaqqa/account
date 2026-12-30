@@ -12,6 +12,7 @@ return [
     'drafts_enabled' => env('ASSISTANT_DRAFTS_ENABLED', false),
     'catalog_enabled' => env('ASSISTANT_CATALOG_ENABLED', false),
     'directories_enabled' => env('ASSISTANT_DIRECTORIES_ENABLED', false),
+    'staff_enabled' => env('ASSISTANT_STAFF_ENABLED', false),
     'quotes_enabled' => env('ASSISTANT_QUOTES_ENABLED', false),
     'purchases_enabled' => env('ASSISTANT_PURCHASES_ENABLED', false),
     'inventory_enabled' => env('ASSISTANT_INVENTORY_ENABLED', false),
