@@ -73,7 +73,9 @@ export function valid(value, rule, definitions = extension.$defs) {
     case 'array':
         return Array.isArray(value) && value.length >= (rule.minItems ?? 0) && value.length <= rule.maxItems
             && (!rule.uniqueItems || new Set(value).size === value.length)
-            && value.every(item => valid(item, rule.items, definitions));
+            // Statement row schemas are supplied per metric by allOf above.
+            && (rule.items ? value.every(item => valid(item, rule.items, definitions))
+                : definitions === statements.$defs && rule === statements.$defs.Statement.properties.rows);
     case 'integer':
         return Number.isSafeInteger(value) && value >= rule.minimum && (rule.maximum === undefined || value <= rule.maximum);
     case 'null':

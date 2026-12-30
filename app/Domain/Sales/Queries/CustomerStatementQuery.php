@@ -88,11 +88,13 @@ class CustomerStatementQuery
         $companyId = $customer->company_id;
 
         // Historical lifecycle follows financial business dates, not today's status.
-        $invoices = $this->documentsAtCutoff(SalesInvoice::query()
+        // Keep each source in ID order. The stable chronological sort below retains this
+        // order and the original source precedence when timestamps tie across pages.
+        $invoices = $this->documentsAtCutoff(SalesInvoice::query()->orderBy('id')
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id), $toDate);
 
-        $returns = $this->documentsAtCutoff(SalesReturn::query()
+        $returns = $this->documentsAtCutoff(SalesReturn::query()->orderBy('id')
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id)
             ->with(['salesInvoice' => fn ($q) => $q->where('company_id', $companyId)->select(['id', 'company_id', 'invoice_number'])]), $toDate);
@@ -100,7 +102,7 @@ class CustomerStatementQuery
         $payments = CustomerPayment::query()
             ->where('company_id', $companyId)
             ->where('customer_id', $customer->id)
-            ->with('reversalPostingBatch')
+            ->orderBy('id')->with('reversalPostingBatch')
             ->get();
 
         $openingItems = OpeningTradeItem::query()
@@ -108,7 +110,7 @@ class CustomerStatementQuery
             ->where('customer_id', $customer->id)
             ->where('side', OpeningTradeItem::SIDE_CUSTOMER)
             ->whereNotNull('posting_batch_id')
-            ->with(['postingBatch', 'reversalPostingBatch'])
+            ->orderBy('id')->with(['postingBatch', 'reversalPostingBatch'])
             ->when($toDate !== null, fn ($q) => $q->where('opening_date', '<=', $toDate))
             ->get();
 

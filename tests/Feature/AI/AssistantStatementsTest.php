@@ -64,8 +64,9 @@ final class AssistantStatementsTest extends TestCase
 
     public function test_customer_pages_carry_opening_value_and_match_the_current_party_without_disclosing_private_fields(): void
     {
+        $numbers = [];
         for ($i = 1; $i <= 6; $i++) {
-            $this->invoice('1.02', '1', 'ILS', ['issue_date' => $this->today]);
+            $numbers[] = $this->invoice('1.0'.$i, '1', 'ILS', ['issue_date' => $this->today])->invoice_number;
         }
         $this->invoice('33.90', '3.50', 'USD', ['issue_date' => $this->today]);
         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertHeader('X-Assistant-Shop-Date', $this->today)
@@ -74,14 +75,16 @@ final class AssistantStatementsTest extends TestCase
         $first = $this->api('statements/read', $request)->assertOk()->assertJsonPath('kind', 'statement')
             ->assertJsonPath('actor.id', $this->owner->public_id)->assertJsonPath('company.id', $this->company->public_id)
             ->assertJsonPath('party.id', $this->customer->public_id)->assertJsonPath('party_code', '001')
-            ->assertJsonPath('total', 6)->assertJsonCount(5, 'rows')->assertJsonPath('rows.0.balance', '145.02')
-            ->assertJsonPath('rows.4.balance', '149.10')->assertJsonPath('summary.opening', '144.00')
-            ->assertJsonPath('summary.debits', '6.12')->assertJsonPath('summary.credits', '0.00')
-            ->assertJsonPath('summary.closing', '150.12')->assertJsonMissingPath('rows.0.description')
+            ->assertJsonPath('total', 6)->assertJsonCount(5, 'rows')->assertJsonPath('rows.0.balance', '145.01')
+            ->assertJsonPath('rows.4.balance', '149.15')->assertJsonPath('summary.opening', '144.00')
+            ->assertJsonPath('summary.debits', '6.21')->assertJsonPath('summary.credits', '0.00')
+            ->assertJsonPath('summary.closing', '150.21')->assertJsonMissingPath('rows.0.description')
             ->assertJsonMissingPath('rows.0.reference')->assertDontSee('5550000000')->assertDontSee('33.90')->json();
+        self::assertSame(array_slice($numbers, 0, 5), array_column($first['rows'], 'number'));
         $second = ['page' => 2, 'party_id' => $first['party']['id']] + $this->requestPage();
         $this->api('statements/read', $second)->assertOk()->assertJsonCount(1, 'rows')
-            ->assertJsonPath('rows.0.balance', '150.12')->assertJsonPath('summary.closing', '150.12');
+            ->assertJsonPath('rows.0.number', $numbers[5])->assertJsonPath('rows.0.balance', '150.21')
+            ->assertJsonPath('summary.closing', '150.21');
         $this->api('statements/read', ['currency' => 'USD'] + $request)->assertConflict();
         $this->api('statements/read', ['party_id' => (string) Str::ulid(), 'page' => 2] + $this->requestPage())
             ->assertUnprocessable()->assertJsonMissingPath('party');
