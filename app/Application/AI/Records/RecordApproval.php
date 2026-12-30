@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
-/** A single use of a specific human-reviewed operation. Never authorizes posting. */
+/** A single human decision. Only the dedicated transfer path can consume a stock approval. */
 final class RecordApproval
 {
     private bool $used = false;
@@ -39,7 +39,20 @@ final class RecordApproval
     /** @param array<string,mixed> $quote */
     public function consume(AssistantIdentity $who, array $quote, string $key): void
     {
-        if ($this->used || ! DB::transactionLevel() || $who !== $this->who || $quote !== $this->quote || $key !== $this->key) {
+        $this->consumeFor($who, $quote, $key, false);
+    }
+
+    /** @param array<string,mixed> $quote */
+    public function consumeTransfer(AssistantIdentity $who, array $quote, string $key): void
+    {
+        $this->consumeFor($who, $quote, $key, true);
+    }
+
+    /** @param array<string,mixed> $quote */
+    private function consumeFor(AssistantIdentity $who, array $quote, string $key, bool $transfer): void
+    {
+        if (($this->quote['action'] === 'stock.transfer') !== $transfer
+            || $this->used || ! DB::transactionLevel() || $who !== $this->who || $quote !== $this->quote || $key !== $this->key) {
             throw AssistantFault::denied();
         }
         $this->used = true;
@@ -69,7 +82,7 @@ final class RecordApproval
             if (! hash_equals($saved['card']['action_ref'], $input['action_ref']) || ! hash_equals($row->review_digest, $input['review_digest'])) {
                 throw AssistantFault::stale();
             }
-            if ($ops->otherEvidence($who, $input) || $ops->claim($who, $profile->value.'/confirm', $input)) {
+            if ($book->otherEvidence($who, $input) || $ops->claim($who, $profile->value.'/confirm', $input)) {
                 throw AssistantFault::conflict();
             }
             try {
@@ -84,21 +97,24 @@ final class RecordApproval
             }
             // Resolving current catalogue data can wait for another writer.
             $ops->checkParent($row, $input);
-            $key = 'assistant-record:'.$input['request_key'];
+            $key = RecordWorkflows::key($input['request_key']);
             $approval = new self($who, $quote, $key);
-            $record = $service->save($who, $quote, $key, $approval);
+            $record = $service instanceof StockTransfers
+                ? $service->post($who, $quote, $key, $approval)
+                : $service->save($who, $quote, $key, $approval);
             if (! $approval->used || ! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $record['id'])
                 || ($record['number'] !== null && ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,120}$/uD', $record['number']))) {
                 throw AssistantFault::unavailable();
             }
             $isDocument = $service instanceof DocumentRecord;
             $evidence = $isDocument ? $service::receiptEvidence($quote) : [];
-            $recordStatus = $isDocument
-                ? $service->lifecycle($who, $row->action_family, $quote['terms'], $record, $evidence)
-                : $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
-            $expected = $service instanceof QuotationStatus
-                ? QuotationStatus::target($row->action_family)
-                : ($isDocument ? 'draft' : 'active');
+            $recordStatus = RecordWorkflows::lifecycle($service, $who, $row->action_family, $quote['terms'], $record, $input['request_key'], $evidence);
+            $expected = match (true) {
+                $service instanceof QuotationStatus => QuotationStatus::target($row->action_family),
+                $service instanceof StockTransfers => 'posted',
+                $isDocument => 'draft',
+                default => 'active',
+            };
             if ($recordStatus !== $expected) {
                 throw AssistantFault::unavailable();
             }

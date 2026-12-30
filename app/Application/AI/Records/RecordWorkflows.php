@@ -33,6 +33,7 @@ final readonly class RecordWorkflows
         private InventoryDirectories $directories,
         private QuotationStatus $quotations,
         private PurchaseDrafts $purchases,
+        private StockTransfers $transfers,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -45,7 +46,7 @@ final readonly class RecordWorkflows
     }
 
     /** @param list<string> $permissions */
-    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord
+    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|StockTransfers
     {
         $service = match ($action) {
             'customer.create', 'vendor.create', 'product.create' => $this->masters,
@@ -55,6 +56,7 @@ final readonly class RecordWorkflows
             'sale.edit', 'quotation.edit' => $this->edits,
             'product.edit' => $this->products,
             'purchase.draft' => $this->purchases,
+            'stock.transfer' => $this->transfers,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
             'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
             default => throw AssistantFault::denied(),
@@ -117,6 +119,7 @@ final readonly class RecordWorkflows
                     RecordProfile::Directories => $this->directories->available($who, $permissions),
                     RecordProfile::Quotes => $this->quotations->available($who, $permissions),
                     RecordProfile::Purchases => $this->purchases->available($who, $permissions),
+                    RecordProfile::Inventory => $this->transfers->available($who, $permissions),
                 };
 
                 return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
@@ -187,6 +190,11 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if ($newQuote['action'] === 'stock.transfer') {
+            StockTransfers::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
         if ($newQuote['action'] === 'purchase.draft') {
             PurchaseDraftMatch::checkSelections($oldQuote, $newQuote);
 
@@ -355,14 +363,48 @@ final readonly class RecordWorkflows
         $service = $this->service($who, $row->action_family, $permissions, true);
         $saved = RecordReceipt::verified($who, $row, $input);
         $card = $saved['card'];
-        $recordStatus = $service instanceof DocumentRecord
-            ? $service->lifecycle($who, $card['action'], $saved['terms'], $card['record'], $saved['line_evidence'] ?? [])
-            : $service->lifecycle($who, $card['action'], $saved['terms'], $card['record']);
+        $recordStatus = self::lifecycle($service, $who, $card['action'], $saved['terms'], $card['record'], $row->request_key, $saved['line_evidence'] ?? []);
         if ($recordStatus === 'draft' && ExistingDrafts::superseded($who, $row->operation_ref)) {
             $recordStatus = 'changed';
         }
 
         return $card;
+    }
+
+    public static function key(string $requestKey): string
+    {
+        return 'assistant-record:'.$requestKey;
+    }
+
+    /**
+     * @param array<string,mixed> $terms
+     * @param array<string,mixed> $record
+     * @param array<mixed> $evidence
+     */
+    public static function lifecycle(
+        MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|StockTransfers $service,
+        AssistantIdentity $who, string $action, array $terms, array $record, string $requestKey, array $evidence,
+    ): string {
+        if ($service instanceof StockTransfers) {
+            if ($service->lifecycle($who, $action, $terms, $record, self::key($requestKey)) !== 'posted') {
+                throw AssistantFault::unavailable();
+            }
+
+            return 'posted';
+        }
+
+        return $service instanceof DocumentRecord
+            ? $service->lifecycle($who, $action, $terms, $record, $evidence)
+            : $service->lifecycle($who, $action, $terms, $record);
+    }
+
+    /** @param array<string,mixed> $input */
+    public function otherEvidence(AssistantIdentity $who, array $input): bool
+    {
+        return $this->operations->otherEvidence($who, $input)
+            || (isset($input['inventory_version']) && DB::table('inventory_operations')
+                ->where('company_id', $who->company->id)->where('idempotency_key', self::key($input['request_key']))
+                ->lockForUpdate()->first() !== null);
     }
 
     /** @param array<string,mixed> $input
@@ -383,7 +425,7 @@ final readonly class RecordWorkflows
         }
         if ($row->state === 'awaiting_confirmation' && ! $row->request_key
             && ! DB::table('assistant_operation_requests')->where($who->ids())->where('request_key', $input['request_key'])->lockForUpdate()->first()
-            && ! $this->operations->otherEvidence($who, $input)) {
+            && ! $this->otherEvidence($who, $input)) {
             $saved = $this->unpack($row, true);
             $base = $version + Arr::except($identity, ['payload_digest']);
             foreach ($saved['retired'] as $proof) {

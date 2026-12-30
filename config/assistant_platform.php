@@ -13,6 +13,7 @@ return [
     'directories_enabled' => env('ASSISTANT_DIRECTORIES_ENABLED', false),
     'quotes_enabled' => env('ASSISTANT_QUOTES_ENABLED', false),
     'purchases_enabled' => env('ASSISTANT_PURCHASES_ENABLED', false),
+    'inventory_enabled' => env('ASSISTANT_INVENTORY_ENABLED', false),
     'attempt_limit' => 2,
     // Dedicated prepaid pool reference. Never point this at a merchant connection.
     'source' => env('ASSISTANT_PLATFORM_SOURCE'),
