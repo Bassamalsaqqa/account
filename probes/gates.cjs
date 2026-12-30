@@ -205,7 +205,7 @@ async function run() {
     await checkUnavailableShare(record,'/share/'+f.links[key],key,['json','pdf','print'])
    },key)
    await test('W120',async record=>{
-    await checkUnavailableShare(record,'/share/'+unknownShareToken,'unavailable',['json'])
+    await checkUnavailableShare(record,'/share/'+unknownShareToken,'unavailable',['json','pdf','print'])
    },'unavailable')
    await test('W120',async record=>{
     await checkUnavailableShare(record,'/share/not-a-valid-token','malformed',[])
@@ -248,10 +248,10 @@ async function run() {
     await checkUnavailableCatalog(record,f.links[key],short,['json','pdf','print'])
    },key.replace('catalog_',''))
    await test('W123',async record=>{
-    await checkUnavailableCatalog(record,f.links.catalog_paused,'paused',['json'])
+    await checkUnavailableCatalog(record,f.links.catalog_paused,'paused',['json','pdf','print'])
    },'paused')
    await test('W123',async record=>{
-    await checkUnavailableCatalog(record,'/catalog/'+unknownCatalogToken,'unavailable',['json'])
+    await checkUnavailableCatalog(record,'/catalog/'+unknownCatalogToken,'unavailable',['json','pdf','print'])
    },'unavailable')
    await test('W123',async record=>{
     await checkUnavailableCatalog(record,'/catalog/not-a-valid-token','malformed',[])
@@ -335,6 +335,12 @@ async function run() {
      assert.equal(reqCheck.hasValidationMessage,true)
      assert.equal(reqCheck.matchesInvalid,true)
      assert.equal(reqCheck.focused,true)
+     assert.equal(await field.getAttribute('aria-invalid'),'true')
+     assert.equal(await field.getAttribute('aria-describedby'),'password-error')
+     assert.equal(await $('#password-error[role=alert]').isVisible(),true)
+     assert.equal(/[؀-ۿ]/.test(await $('#password-error').innerText()),lang==='ar')
+     assert((await $('#password-error').innerText()).length>8)
+     reqCheck.localizedInlineError=true
      assert.equal(posts,0)
      reqCheck.postRequestsSent=posts
      record.requiredCheck=reqCheck
@@ -343,6 +349,8 @@ async function run() {
      if(!isShare){
       stage='minimum-length validation'
       await field.fill(shortCode)
+      assert.equal(await $('#password-error').isVisible(),false)
+      assert.equal(await field.getAttribute('aria-invalid'),null)
       await $('form button[type=submit]').click()
       await ready()
       const shortCheck=await field.evaluate(e=>({
@@ -359,6 +367,12 @@ async function run() {
       assert.equal(shortCheck.hasValidationMessage,true)
       assert.equal(shortCheck.matchesInvalid,true)
       assert.equal(shortCheck.focused,true)
+     assert.equal(await field.getAttribute('aria-invalid'),'true')
+     assert.equal(await field.getAttribute('aria-describedby'),'password-error')
+     assert.equal(await $('#password-error[role=alert]').isVisible(),true)
+     assert.equal(/[؀-ۿ]/.test(await $('#password-error').innerText()),lang==='ar')
+     assert((await $('#password-error').innerText()).length>8)
+     shortCheck.localizedInlineError=true
       assert.equal(posts,0)
       shortCheck.postRequestsSent=posts
       record.shortCheck=shortCheck
