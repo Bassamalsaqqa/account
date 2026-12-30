@@ -3,7 +3,7 @@ import { correctionVersion } from './record-corrections.js';
 import { inventoryVersion } from './record-inventory.js';
 import { check, digest, valid } from './protocol.js';
 import { recoveryStore } from './recovery.js';
-import { amendmentVersion, catalogVersion, directoryVersion, draftVersion, postingVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
+import { amendmentVersion, catalogVersion, directoryVersion, draftVersion, invoicePosting, postingVersion, receivingVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
 
 // Keep existing records and updates in their original namespace. Only open
 // the selected encrypted entry, even when stepping between profiles.
@@ -20,6 +20,7 @@ export function recordRecovery(config, services) {
         ['amendments', services.amendmentStore, [amendmentVersion]],
         ['openings', services.openingStore, [openingVersion]],
         ['corrections', services.correctionStore, [correctionVersion]],
+        ['receiving', services.receivingStore, [receivingVersion]],
         ['posting', services.postingStore, [postingVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
@@ -37,20 +38,20 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     async function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'amendment_version', 'opening_version', 'posting_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version'];
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
             && versions.some(key => data[key] === 1)
             && (data.purchase_version === 1 || data.opening_version === 1 || data.inventory_version === 1 || data.correction_version === 1 ? !Object.hasOwn(data, 'target_digest')
                 : data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
-        if (data.posting_version === 1 || data.opening_version === 1 || data.inventory_version === 1 || data.correction_version === 1 || data.amendment_version === 1) {
+        if (invoicePosting(data) || data.opening_version === 1 || data.inventory_version === 1 || data.correction_version === 1 || data.amendment_version === 1) {
             const ids = [data.request_key, data.client_event_id, data.operation_ref, data.review_ref];
-            if (data.posting_version) {
+            if (invoicePosting(data)) {
                 check(data.revision === 1 && data.scope_digest === await digest({
                     review_digest: data.review_digest, actor: config.actor, company: config.company,
                 }), 'DENIED_WITHOUT_DATA');
             }
-            if (data.posting_version || data.amendment_version) ids.push(data.source_ref);
+            if (invoicePosting(data) || data.amendment_version) ids.push(data.source_ref);
             if (data.opening_version || data.inventory_version || data.correction_version) {
                 check(Array.isArray(data.entity_digests) && data.entity_digests.length === (data.opening_version ? 3 : data.correction_version ? 7 : 8)
                     && data.entity_digests.every(hash => valid(hash, 'Digest')), 'DENIED_WITHOUT_DATA');
@@ -60,7 +61,10 @@ export function recordRecovery(config, services) {
                 check(entity_digests[0] === await digest({ review_digest, id: config.company })
                     && entity_digests[1] === await digest({ review_digest, id: config.actor }), 'DENIED_WITHOUT_DATA');
             }
-            check(data.protocol_version === 1 && Object.keys(data).length === (data.posting_version ? 16 : data.amendment_version ? 15 : 14)
+            // Earlier purchase edits can still be recovered and edited without a saved invoice proof.
+            const hasInvoice = data.amendment_version && Object.hasOwn(data, 'invoice_digest');
+            if (hasInvoice) check(valid(data.invoice_digest, 'Digest'), 'DENIED_WITHOUT_DATA');
+            check(data.protocol_version === 1 && Object.keys(data).length === (invoicePosting(data) || hasInvoice ? 16 : data.amendment_version ? 15 : 14)
                 && ids.every(id => valid(id, 'RequestId')) && new Set(ids).size === ids.length
                 && Number.isInteger(data.revision) && data.revision > 0 && data.revision <= 2147483647
                 && [data.payload_digest, data.action_digest, data.review_digest].every(hash => valid(hash, 'Digest'))

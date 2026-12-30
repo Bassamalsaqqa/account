@@ -1,3 +1,4 @@
+import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
 import posting from '../../../contracts/assistant/posting/v1/posting.json' with { type: 'json' };
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
 import records from '../../../contracts/assistant/records/v1/records.json' with { type: 'json' };
@@ -14,9 +15,9 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting };
+const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving };
 const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting];
-const isRecord = profile => recordContracts.includes(profile);
+const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
     if (!condition) throw new Error(code);
@@ -29,6 +30,7 @@ const encoder = new TextEncoder();
 // Only the closed schema vocabulary of the pinned v1 protocol is supported.
 export function valid(value, rule, definitions = extension.$defs) {
     if (typeof rule === 'string') rule = schemas[rule];
+    if (rule.$ref === '../../purchases/v1/purchases.json#/$defs/PurchaseTerms') return valid(value, purchases.$defs.PurchaseTerms, purchases.$defs);
     if (rule.$ref === '../../records/v1/records.json#/$defs/SaleTerms') return valid(value, records.$defs.SaleTerms, records.$defs);
     if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? definitions[refName(rule)] : refName(rule), definitions);
     if (rule.not) {
@@ -88,7 +90,7 @@ function distinctIds(value) {
     const ids = ['operation_ref', 'request_key', 'client_event_id', 'lookup_id', 'review_ref']
         .filter(key => Object.hasOwn(value, key)).map(key => value[key]);
     if (value.inventory_version === 1 && value.kind === 'record_result' && value.record?.id === value.record?.incoming_id) return false;
-    if (value.posting_version === 1 || value.draft_version === 1 || value.amendment_version === 1) {
+    if (value.receiving_version === 1 || value.posting_version === 1 || value.draft_version === 1 || value.amendment_version === 1) {
         const source = value.form?.source ?? value.terms?.source?.operation_ref;
         if (source) ids.push(source);
     }
@@ -103,7 +105,7 @@ export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule],
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.posting_version === 1 ? posting : value?.opening_version === 1 ? openings : value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
+    const definitions = (value?.receiving_version === 1 ? receiving : value?.posting_version === 1 ? posting : value?.opening_version === 1 ? openings : value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
         : value?.inventory_version === 1 ? inventory : value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes
         : value?.directory_version === 1 ? directories : value?.draft_version === 1 ? drafts : value?.catalog_version === 1 ? catalog
         : value?.update_version === 1 ? updates : records).$defs;
@@ -175,7 +177,7 @@ async function postMenu(path, request, csrf, send) {
     const profiles = request?.profiles;
     check(csrf && menuVersions(request) && Object.keys(request).length === 4
         && Array.isArray(profiles) && profiles[0] === 'records' && profiles.length <= recordContracts.length
-        && profiles.every(name => typeof name === 'string' && isRecord(extensions[name]))
+        && profiles.every(name => typeof name === 'string' && recordContracts.includes(extensions[name]))
         && new Set(profiles).size === profiles.length, 'INVALID_REQUEST');
     const expected = [...profiles];
     const result = await exchange(send, path, csrf, JSON.stringify(request), { 'Content-Type': 'application/json' });

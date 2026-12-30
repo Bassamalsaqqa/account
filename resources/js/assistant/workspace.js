@@ -342,7 +342,7 @@ export function workspace(config, services = {}) {
                     this.focusResult();
                     return;
                 }
-                if (this.pauseCreditIfDisabled()) return;
+                if (this.pausePostingIfDisabled()) return;
                 if (!config.enabled || !config.records || !this.storageReady) {
                     if (this.retainRecordAttempt()) return;
                     // Discovery will not run. A prior review cannot outlive its

@@ -13,6 +13,11 @@ export const postingVersion = { protocol_version: 1, posting_version: 1 };
 export const postingAction = 'sale.post_credit';
 export const postingEnabled = config => config.enabled === true && config.workflows === true
     && config.records === true && config.drafts === true && config.posting === true;
+export const receivingVersion = { protocol_version: 1, receiving_version: 1 };
+export const receivingAction = 'purchase.receive_unpaid';
+export const receivingEnabled = config => config.enabled === true && config.workflows === true
+    && config.records === true && config.purchases === true && config.amendments === true && config.receiving === true;
+export const invoicePosting = card => card?.posting_version === 1 || card?.receiving_version === 1;
 export const purchaseVersion = { protocol_version: 1, purchase_version: 1 };
 export const amendmentVersion = { protocol_version: 1, amendment_version: 1 };
 export const purchaseAction = action => action === 'purchase.draft' || action === 'purchase.edit';
@@ -28,6 +33,7 @@ export const directoryAction = action => validDirectoryField(action, 'Action');
 export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
 export const draftEdit = action => ['sale.edit', 'quotation.edit', 'purchase.edit'].includes(action);
 export function profile(parent) {
+    if (parent.receiving_version === 1 || parent.action === receivingAction) return receivingVersion;
     if (parent.posting_version === 1 || parent.action === postingAction) return postingVersion;
     if (parent.opening_version === 1 || openingAction(parent.action)) return openingVersion;
     if (parent.amendment_version === 1 || parent.action === 'purchase.edit') return amendmentVersion;
@@ -42,9 +48,9 @@ export function profile(parent) {
 }
 export function endpoint(parent, verb) {
     const type = profile(parent);
-    if (type === postingVersion) {
+    if (invoicePosting(type)) {
         check(['capabilities', 'prepare', 'confirm', 'status', 'cancel'].includes(verb));
-        return 'posting/' + verb;
+        return (type === receivingVersion ? 'receiving/' : 'posting/') + verb;
     }
     if (type === openingVersion) return 'openings/' + verb;
     if (type === amendmentVersion) return 'amendments/' + verb;
@@ -268,21 +274,34 @@ export async function checkRecordReview(result, config, request, previous, repla
     checkClock(result);
     check(validRecord(card, 'Review') && matches(card, profile(request)));
     checkScope(card, config);
-    // An exact replay can recover an expired successor for editing or cancellation only.
-    check(card.expires_at > time || (previous && replay), 'STALE_REVIEW');
+    // An exact replay may recover an expired review for withdrawal or revision only.
+    check(card.expires_at > time || (replay && (previous || invoicePosting(card))), 'STALE_REVIEW');
     const { terms, action } = card;
     check(action === request.action && ![card.operation_ref, card.review_ref].includes(request.request_key));
-    if (card.posting_version) {
+    if (invoicePosting(card)) {
+        const receiving = card.receiving_version === 1;
         const { source, invoice, warnings, paid, amount_due, settlement } = terms;
         const receipt = opened?.receipt;
-        check(!previous && card.revision === 1 && postingEnabled(config) && action === postingAction
+        check(!previous && card.revision === 1 && (receiving
+            ? receivingEnabled(config) && action === receivingAction && request.receiving_version === 1
+            : postingEnabled(config) && action === postingAction)
             && validRecord(request, 'PrepareRequest') && receipt && validRecord(receipt, 'Result')
-            && ['sale.draft', 'sale.edit'].includes(receipt.action) && receipt.company_id === config.company
+            && (receiving ? purchaseAction(receipt.action) : ['sale.draft', 'sale.edit'].includes(receipt.action)) && receipt.company_id === config.company
             && receipt.record.number === null && matches(source, receipt.record)
             && source.operation_ref === request.form.source && source.operation_ref === receipt.operation_ref
             && (!config.recordLocales || config.recordLocales.includes(invoice.form.document_locale))
-            && (config.canChangePrice === true || invoice.lines.every(line => line.basis === 'catalogue')));
-        checkAmounts(invoice, shopDate);
+            && (receiving || config.canChangePrice === true || invoice.lines.every(line => line.basis === 'catalogue')));
+        const invoiceDate = receiving ? invoice.purchase_date : invoice.issue_date;
+        checkAmounts(invoice, replay && invoiceDate < shopDate ? invoiceDate : shopDate);
+        if (receiving) {
+            checkClock(result, receipt.saved_at);
+            check(request.form.received_in_full === true && terms.received_in_full === true
+                && settlement === 'unpaid' && paid === '0.00' && invoice.currency === 'ILS' && amount_due === invoice.total);
+            const original = await digest({ action: 'purchase.draft', terms: invoice });
+            check(original === opened.invoiceDigest && (receipt.action !== 'purchase.draft' || original === receipt.review_digest)
+                && await digest({ action, terms }) === card.review_digest);
+            return;
+        }
         check(settlement === 'deferred' && paid === '0.00' && invoice.currency === 'ILS'
             && amount_due === invoice.total && cents(amount_due) > 0n);
         const expected = ['credit_limit_exceeded', 'credit_limit_check_unavailable'].filter(code => warnings.includes(code));
@@ -391,9 +410,9 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ action, terms, posting_version, opening_version, directory_version, quote_version, inventory_version, correction_version, amendment_version,
-    company, actor, review_digest }) {
-    if (posting_version) return {
+export async function targetProof({ action, terms, posting_version, receiving_version, opening_version, directory_version, quote_version, inventory_version, correction_version, amendment_version,
+    company, actor, review_digest }, includePurchaseInvoice = false) {
+    if (posting_version || receiving_version) return {
         target_digest: await digest({ review_digest, id: terms.source.id }),
         scope_digest: await digest({ review_digest, actor: actor.id, company: company.id }),
         source_ref: terms.source.operation_ref,
@@ -412,6 +431,8 @@ export async function targetProof({ action, terms, posting_version, opening_vers
         // An edit digest covers both snapshots. Keep a comparison for the saved side alone.
         ...(action === 'sale.edit' ? { invoice_digest: await digest({ action: 'sale.draft', terms: terms.after }) } : {}),
         ...(amendment_version ? { source_ref: terms.source.operation_ref } : {}),
+        ...(amendment_version && includePurchaseInvoice
+            ? { invoice_digest: await digest({ action: 'purchase.draft', terms: terms.after }) } : {}),
     };
     if (terms.party) return { target_digest: await digest({ id: terms.party.id, number: terms.code }) };
     if (terms.source) return { target_digest: await digest({ id: terms.source.id }) };
@@ -440,9 +461,9 @@ export async function verifyResult(result, parent) {
             client_event_id: card.client_event_id, action_ref: parent.action_ref, review_digest: parent.review_digest };
         check(await digest(command) === card.payload_digest);
     }
-    if (card.posting_version) {
+    if (invoicePosting(card)) {
         const proof = parent.terms ? await targetProof(parent) : parent;
-        check(recordStatus === 'posted' && card.action === postingAction && card.revision === 1
+        check(recordStatus === 'posted' && card.action === (card.receiving_version ? receivingAction : postingAction) && card.revision === 1
             && card.record.number?.trim() && ![card.request_key, card.client_event_id, card.operation_ref, card.review_ref].includes(proof.source_ref)
             && proof.target_digest === await digest({ review_digest: card.review_digest, id: card.record.id }));
         return recordStatus;

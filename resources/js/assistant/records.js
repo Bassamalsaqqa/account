@@ -8,12 +8,12 @@ import {
     actionDigest, amendmentVersion, blankLine, catalogVersion, checkClock, checkDraftSource, checkRecordReview, checkScope,
     directoryAction, directoryVersion, draftEdit, draftVersion, emptyForm, event,
     endpoint, matches, mutation, postingAction, postingEnabled, postingVersion, profile, purchaseAction, purchaseVersion, quoteAction, quoteCurrent, quoteVersion, recordRequest, targetProof,
-    updateVersion, verifyResult, version,
+    invoicePosting, receivingAction, receivingEnabled, receivingVersion, updateVersion, verifyResult, version,
 } from './record-terms.js';
 
 export function recordControls(config, services, call, active, now, workspace) {
     let store, saved, review, replacement, timer, reviewedAt, verified, target;
-    let opened, suspended, invoiceDigest;
+    let opened, suspended, invoiceDigest, receivingSource, acknowledgement;
     const inventoryEnabled = () => config.enabled === true && config.records === true && config.inventory === true;
     const correctionsEnabled = () => inventoryEnabled() && config.corrections === true;
     const amendmentsEnabled = () => config.enabled === true && config.records === true
@@ -48,7 +48,9 @@ export function recordControls(config, services, call, active, now, workspace) {
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'nearest' });
     });
+    const trustedClick = event => event?.isTrusted === true && event.type === 'click';
     function staleOn(date) {
+        if (review?.receiving_version) return review.terms.invoice.purchase_date !== date;
         if (review?.inventory_version || review?.correction_version) return review.terms.movement_date !== date;
         if (review?.posting_version) return review.terms.invoice.issue_date !== date;
         if (review?.opening_version) return review.terms.form.opening_date > date;
@@ -72,8 +74,9 @@ export function recordControls(config, services, call, active, now, workspace) {
         try {
             result = await call(token, endpoint(request, review ? 'revise' : 'prepare'), request);
             await checkRecordReview(result, config, request, review, replay,
-                request.posting_version ? { receipt: verified, invoiceDigest } : opened);
-            nextTarget = await targetProof(result.card);
+                invoicePosting(request) ? { receipt: verified, invoiceDigest } : opened);
+            nextTarget = await targetProof(result.card, receivingEnabled(config));
+            if (request.receiving_version) check(ui.canReceive(), 'DENIED_WITHOUT_DATA');
         } catch (error) {
             if (active(token) && !result && !review && opened && error.message === 'STALE_REVIEW') {
                 // The receipt still identifies the document, but no longer proves edit eligibility.
@@ -90,7 +93,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         }
         if (!active(token)) return;
         replacement = null;
-        if (!request.posting_version) verified = null;
+        if (!invoicePosting(request)) verified = null;
         else {
             ui.recordAction = request.action;
             ui.recordStatus = null;
@@ -99,7 +102,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         target = nextTarget;
         ui.recordDate = result.shopDate;
         ui.recordParent = true;
-        ui.recordForm = request.posting_version ? null : request.form.changes
+        ui.recordForm = invoicePosting(request) ? null : request.form.changes
             ? { ...request.form, changes: { ...emptyForm(request.action).changes, ...request.form.changes } }
             : request.form.proposed ?? request.form;
         review = ui.recordCard = Object.freeze(result.card);
@@ -107,31 +110,69 @@ export function recordControls(config, services, call, active, now, workspace) {
         expire(ui);
         focus(ui);
     }
-    async function finish(ui, token, result) {
+    function canPost(ui, action) {
+        const card = ui.recordCard;
+        return ui.phase === 'recordSaved' && ui.recordStatus === 'draft' && ui.storageReady
+            && ui.recordActions.includes(action) && !!invoiceDigest
+            && !!verified && !!card && validRecord(card, 'Result') && card.company_id === config.company
+            && card.record.number === null && matches(card.record, verified.record)
+            && Object.keys(verified).every(key => key === 'record' || card[key] === verified[key]);
+    }
+    function preparePosting(ui, action) {
+        return ui.run('recordPrepare', async token => {
+            const source = verified.operation_ref;
+            const replay = !!replacement?.request;
+            const request = replacement?.request ?? { ...mutation({ action }), action,
+                form: action === receivingAction ? { source, received_in_full: true } : { source } };
+            check(validRecord(request, 'PrepareRequest') && request.action === action && request.form.source === source);
+            replacement = { request };
+            try {
+                await submitReview(ui, token, request, replay);
+            } catch (error) {
+                if (active(token) && error.message === 'CANNOT_PREPARE') {
+                    replacement = null;
+                    throw Error(action === receivingAction ? 'record_draft_unavailable' : 'credit_unavailable');
+                }
+                if (active(token) && error.message === 'STALE_REVIEW') {
+                    ui.recordStatus = 'unverified';
+                    throw Error('record_draft_unavailable');
+                }
+                throw error;
+            }
+        });
+    }
+    async function finish(ui, token, result, currentDraft = false) {
         const status = result ? await verifyResult(result, saved ?? review) : null;
         if (!active(token)) return;
         clearTimeout(timer);
-        if (!result && review?.posting_version && verified) {
+        if (!result && invoicePosting(review) && verified) {
+            if (review.receiving_version) ui.receiptWarehouse = review.terms.invoice.warehouse.label;
+            acknowledgement = null;
             // Withdrawal returns to the original receipt. Editing still reopens it on the server.
             review = target = null;
             ui.recordAction = '';
+            ui.recordParent = false;
             ui.recordCard = structuredClone(verified);
-            ui.recordStatus = 'draft';
+            // Cancellation proves withdrawal, not that a stale draft became current again.
+            ui.recordStatus = currentDraft ? 'draft' : 'unverified';
+            if (!currentDraft) invoiceDigest = null;
             ui.phase = 'recordSaved';
             focus(ui);
             return;
         }
+        receivingSource = acknowledgement = null;
+        if (status !== 'draft' || !purchaseAction(result.card.action)) ui.receiptWarehouse = '';
         ui.recordCard = result?.card ?? null;
         verified = result ? structuredClone(result.card) : null;
-        invoiceDigest = status !== 'draft' ? null : verified.action === 'sale.draft' ? verified.review_digest
-            : verified.action === 'sale.edit' ? (saved ?? target)?.invoice_digest : null;
+        invoiceDigest = status !== 'draft' ? null : ['sale.draft', 'purchase.draft'].includes(verified.action) ? verified.review_digest
+            : ['sale.edit', 'purchase.edit'].includes(verified.action) ? (saved ?? target)?.invoice_digest : null;
         opened = null;
         ui.recordStatus = status;
         ui.phase = result ? 'recordSaved' : 'recordCancelled';
         review = ui.recordForm = replacement = target = null;
         const attempt = saved;
         saved = null;
-        ui.postingAttempt = ui.openingAttempt = ui.correctionAttempt = ui.inventoryAttempt = false;
+        ui.receivingAttempt = ui.postingAttempt = ui.openingAttempt = ui.correctionAttempt = ui.inventoryAttempt = false;
         if (attempt) {
             try {
                 const count = await store.forget(attempt);
@@ -142,14 +183,24 @@ export function recordControls(config, services, call, active, now, workspace) {
         }
         if (!active(token)) return;
         const edit = draftAction(verified?.action);
-        if (edit && status === 'draft' && ui.storageReady && !ui.recordActions.length) {
-            // Recovery can run without write permission. Discover each grant after proving the save.
-            const types = editEnabled(edit) ? [profile({ action: edit })] : [];
-            if (invoiceDigest && postingEnabled(config)) types.push(postingVersion);
+        if (edit && status === 'draft' && ui.storageReady) {
+            // Receiving is discovered separately, only after a proved purchase save.
+            const types = [];
+            if (!ui.recordActions.length) {
+                if (editEnabled(edit)) types.push(profile({ action: edit }));
+                if (edit === 'sale.edit' && invoiceDigest && postingEnabled(config)) types.push(postingVersion);
+            }
+            if (edit === 'purchase.edit' && invoiceDigest && receivingEnabled(config)) {
+                ui.recordActions = ui.recordActions.filter(action => action !== receivingAction);
+                types.push(receivingVersion);
+            }
             for (const type of types) {
                 try {
                     const result = await discover(token, type);
                     if (!active(token)) return;
+                    if (type === receivingVersion && result.card.actions.includes(receivingAction)) {
+                        receivingSource = verified.operation_ref;
+                    }
                     ui.recordActions = [...ui.recordActions, ...result.card.actions];
                 } catch (error) {
                     if (!active(token)) return;
@@ -162,7 +213,8 @@ export function recordControls(config, services, call, active, now, workspace) {
 
     return {
         recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
-        postingAttempt: false, openingAttempt: false, correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
+        receiptWarehouse: '', receivingAttempt: false, postingAttempt: false, openingAttempt: false,
+        correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
         invalidRecordField(input) {
             // Native constraints fire once per invalid control, before submit.
             if (form(this)?.querySelector('[data-record-field]:invalid') !== input) return;
@@ -202,34 +254,20 @@ export function recordControls(config, services, call, active, now, workspace) {
                 && this.recordCard.company_id === config.company && matches(this.recordCard.record, verified.record) ? action : '';
         },
         canReviewCredit() {
-            const card = this.recordCard;
-            return this.phase === 'recordSaved' && this.recordStatus === 'draft' && this.storageReady
-                && postingEnabled(config) && this.recordActions.includes(postingAction) && !!invoiceDigest
-                && !!verified && !!card && validRecord(card, 'Result') && card.company_id === config.company
-                && card.record.number === null && matches(card.record, verified.record)
-                && Object.keys(verified).every(key => key === 'record' || card[key] === verified[key]);
+            return postingEnabled(config) && ['sale.draft', 'sale.edit'].includes(verified?.action)
+                && canPost(this, postingAction);
         },
         reviewCredit() {
-            if (this.busy || !this.canReviewCredit()) return;
-            return this.run('recordPrepare', async token => {
-                const source = verified.operation_ref;
-                const request = replacement?.request ?? { ...mutation(postingVersion), action: postingAction, form: { source } };
-                check(validRecord(request, 'PrepareRequest') && request.form.source === source);
-                replacement = { request };
-                try {
-                    await submitReview(this, token, request, false);
-                } catch (error) {
-                    if (active(token) && error.message === 'CANNOT_PREPARE') {
-                        replacement = null;
-                        throw Error('credit_unavailable');
-                    }
-                    if (active(token) && error.message === 'STALE_REVIEW') {
-                        this.recordStatus = 'unverified';
-                        throw Error('record_draft_unavailable');
-                    }
-                    throw error;
-                }
-            });
+            if (!this.busy && this.canReviewCredit()) return preparePosting(this, postingAction);
+        },
+        canReceive() {
+            return receivingEnabled(config) && purchaseAction(verified?.action)
+                && receivingSource === verified.operation_ref && canPost(this, receivingAction);
+        },
+        receiveGoods(click) {
+            if (this.busy || !trustedClick(click) || !this.canReceive()) return;
+            acknowledgement = click;
+            return preparePosting(this, receivingAction);
         },
         openDraft() {
             const action = this.reopenAction();
@@ -268,11 +306,12 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         resetRecords() {
             clearTimeout(timer);
-            invoiceDigest = suspended = opened = saved = review = replacement = reviewedAt = verified = target = null;
+            this.receiptWarehouse = '';
+            receivingSource = acknowledgement = invoiceDigest = suspended = opened = saved = review = replacement = reviewedAt = verified = target = null;
             this.recordActions = [];
             this.recordAction = this.recordDate = this.recordProblem = '';
             this.recordCard = this.recordForm = this.recordStatus = null;
-            this.postingAttempt = this.openingAttempt = this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
+            this.receivingAttempt = this.postingAttempt = this.openingAttempt = this.correctionAttempt = this.inventoryAttempt = this.recordParent = false;
         },
         suspendRecord() {
             if (suspended) return true;
@@ -286,8 +325,8 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.phase = 'unavailable';
             return true;
         },
-        pauseCreditIfDisabled() {
-            if (!review?.posting_version || postingEnabled(config)) return false;
+        pausePostingIfDisabled() {
+            if (!invoicePosting(review) || (review.receiving_version ? receivingEnabled(config) : postingEnabled(config))) return false;
             suspended = null;
             this.pauseRecord();
             return true;
@@ -297,7 +336,8 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (this.phase === 'recordInterrupted') return;
             this.recordActions = [];
             this.recordAction = '';
-            invoiceDigest = opened = verified = this.recordCard = this.recordForm = replacement = null;
+            this.receiptWarehouse = '';
+            receivingSource = acknowledgement = invoiceDigest = opened = verified = this.recordCard = this.recordForm = replacement = null;
             if (!review) {
                 this.phase = 'blocked';
                 return;
@@ -313,6 +353,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             saved = attempt;
             this.inventoryAttempt = saved.inventory_version === 1;
             this.correctionAttempt = saved.correction_version === 1;
+            this.receivingAttempt = saved.receiving_version === 1;
             this.postingAttempt = saved.posting_version === 1;
             this.openingAttempt = saved.opening_version === 1;
             this.phase = 'recordPending';
@@ -352,6 +393,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             saved = page.saved;
             this.inventoryAttempt = saved?.inventory_version === 1;
             this.correctionAttempt = saved?.correction_version === 1;
+            this.receivingAttempt = saved?.receiving_version === 1;
             this.postingAttempt = saved?.posting_version === 1;
             this.openingAttempt = saved?.opening_version === 1;
             this.phase = saved ? 'recordPending' : 'recordUnreadable';
@@ -375,6 +417,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (postingEnabled(config)) types.push(postingVersion);
             let found = false;
             const batches = config.recordMenu === true ? [types] : types.map(type => [type]);
+            if (action === receivingAction && receivingEnabled(config)) batches.push([receivingVersion]);
             for (const batch of batches) {
                 try {
                     const single = batch.length === 1;
@@ -433,6 +476,9 @@ export function recordControls(config, services, call, active, now, workspace) {
             }
             if (found) return 'verified';
         },
+        isReceiving() {
+            return this.recordAction === receivingAction || this.recordCard?.receiving_version === 1 || this.receivingAttempt;
+        },
         isPosting() {
             return this.recordAction === postingAction || this.recordCard?.posting_version === 1 || this.postingAttempt;
         },
@@ -444,6 +490,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         isIncrease() { return increase(this.recordAction); },
         stockLabel(key) {
+            if (this.isReceiving()) return this.labels.receiving[key];
             if (this.isPosting()) return this.labels.posting[key];
             if (this.isOpening()) return this.labels.openings[key === 'recordSaved' && this.recordStatus === 'reversed' ? 'reversed' : key];
             if (this.isCorrection()) return this.labels.corrections[key];
@@ -454,14 +501,14 @@ export function recordControls(config, services, call, active, now, workspace) {
                 || this.inventoryAttempt;
         },
         isQuoteStatus() { return quoteAction(this.recordAction); },
-        isPurchase() { return purchaseAction(this.recordAction); },
+        isPurchase() { return purchaseAction(this.recordAction) || this.recordAction === receivingAction; },
         canEditRecord() {
-            return !this.isPosting() && (!this.isDraftEdit() || !!opened)
+            return !this.isReceiving() && !this.isPosting() && (!this.isDraftEdit() || !!opened)
                 && (this.recordAction !== 'purchase.edit' || opened.terms.purchase_date === this.recordDate);
         },
         isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
-        newRecordActions() { return this.recordActions.filter(action => action !== postingAction && !draftEdit(action)); },
+        newRecordActions() { return this.recordActions.filter(action => action !== postingAction && action !== receivingAction && !draftEdit(action)); },
         chooseRecord(action) {
             if (this.busy || this.phase !== 'idle' || !this.newRecordActions().includes(action) || this.workAction
                 || !this.storageReady || this.message.trim() || this.preview || this.media.file || this.media.recording || this.media.loading) return;
@@ -515,7 +562,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         prepareRecord() {
             const action = this.recordAction;
-            if (this.busy || action === postingAction || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
+            if (this.busy || action === postingAction || action === receivingAction || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
             return this.run('recordPrepare', async token => {
                 this.recordProblem = '';
                 let request;
@@ -551,14 +598,20 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         saveRecord(ref, click) {
-            if (review?.posting_version && (click?.isTrusted !== true || click.type !== 'click')) return;
+            if (invoicePosting(review) && !trustedClick(click)) return;
+            if (review?.receiving_version && this.phase === 'recordReview' && !this.busy) {
+                if (click === acknowledgement) return;
+                if (!receivingEnabled(config) || !this.recordActions.includes(receivingAction)
+                    || this.recordCard !== review || this.recordAction !== receivingAction) return this.pauseRecord();
+            }
             if (this.busy || this.phase !== 'recordReview' || !review || ref !== review.review_ref
                 || saved || !this.storageReady || !this.recordActions.includes(review.action) || this.recordAction !== review.action) return;
             return this.run('recordSave', async token => {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
-                if (review.posting_version || review.opening_version || review.inventory_version || review.correction_version || review.amendment_version) {
-                    const enabled = review.posting_version ? postingEnabled(config) : review.opening_version ? openingsEnabled(config) : review.correction_version ? correctionsEnabled()
+                if (invoicePosting(review) || review.opening_version || review.inventory_version || review.correction_version || review.amendment_version) {
+                    const enabled = review.receiving_version ? receivingEnabled(config) : review.posting_version ? postingEnabled(config)
+                        : review.opening_version ? openingsEnabled(config) : review.correction_version ? correctionsEnabled()
                         : review.inventory_version ? inventoryEnabled() : amendmentsEnabled();
                     check(enabled && this.recordCard === review, 'DENIED_WITHOUT_DATA');
                     check(!staleOn(this.recordDate), 'STALE_REVIEW');
@@ -567,7 +620,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 const command = { ...mutation(review), ...references(review), client_event_id: crypto.randomUUID(), action_ref, review_digest };
                 command.payload_digest = await digest(command);
                 check(validRecord(command, 'ConfirmRequest'));
-                if (review.posting_version || draftEdit(action)) check(![command.request_key, command.client_event_id].includes(terms.source.operation_ref));
+                if (invoicePosting(review) || draftEdit(action)) check(![command.request_key, command.client_event_id].includes(terms.source.operation_ref));
                 const action_digest = await actionDigest(review);
                 if (!active(token)) return;
                 const dispatched = now();
@@ -581,6 +634,12 @@ export function recordControls(config, services, call, active, now, workspace) {
                     throw Error('storage');
                 }
                 if (!active(token)) return;
+                if (proof.receiving_version && (!receivingEnabled(config) || !this.recordActions.includes(action)
+                    || this.recordCard !== review || staleOn(this.recordDate))) {
+                    this.pauseRecord();
+                    await store.forget(proof);
+                    return;
+                }
                 if (expires_at <= now()) {
                     expire(this);
                     await store.forget(proof);
@@ -590,9 +649,13 @@ export function recordControls(config, services, call, active, now, workspace) {
                 saved = proof;
                 this.inventoryAttempt = proof.inventory_version === 1;
                 this.correctionAttempt = proof.correction_version === 1;
+                this.receivingAttempt = proof.receiving_version === 1;
                 this.postingAttempt = proof.posting_version === 1;
                 this.openingAttempt = proof.opening_version === 1;
-                verified = invoiceDigest = opened = review = this.recordCard = this.recordForm = null;
+                // Keep the warehouse name only in this workspace, never in recovery storage.
+                this.receiptWarehouse = purchaseAction(action) && receivingEnabled(config)
+                    ? (terms.after ?? terms).warehouse.label : '';
+                receivingSource = acknowledgement = verified = invoiceDigest = opened = review = this.recordCard = this.recordForm = null;
                 this.recordAction = '';
                 this.phase = 'recordPending';
                 const result = await call(token, endpoint(command, 'confirm'), command);
@@ -645,16 +708,20 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.phase = 'idle';
                 return;
             }
+            const withdrawingCurrent = this.phase === 'recordReview' && invoicePosting(review) && this.recordCard === review;
             clearTimeout(timer);
             this.phase = saved ? 'recordPending' : this.phase === 'recordPaused' ? 'recordPaused' : 'recordStale';
             return this.run('recordCancel', async token => {
                 const request = { ...mutation(parent), ...references(parent) };
-                if (parent.posting_version || parent.amendment_version) check(request.request_key !== (parent.source_ref ?? parent.terms.source.operation_ref));
+                if (invoicePosting(parent) || parent.amendment_version) check(request.request_key !== (parent.source_ref ?? parent.terms.source.operation_ref));
                 const result = await call(token, endpoint(parent, 'cancel'), request);
                 checkClock(result, parent.dispatched ?? reviewedAt);
                 if (result.card.kind === 'record_result') return finish(this, token, result);
                 check(validRecord(result.card, 'Cancelled') && matches(result.card, profile(parent)) && matches(result.card, references(parent)));
-                await finish(this, token, null);
+                const currentDraft = withdrawingCurrent && parent.expires_at > result.time && !staleOn(result.shopDate)
+                    && this.recordActions.includes(parent.action)
+                    && (parent.receiving_version ? receivingEnabled(config) : postingEnabled(config));
+                await finish(this, token, null, currentDraft);
             });
         },
     };
