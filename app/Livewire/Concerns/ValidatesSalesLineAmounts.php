@@ -14,6 +14,10 @@ trait ValidatesSalesLineAmounts
     {
         $errors = $this->getErrorBag();
         $message = __('commands.exact_string_required');
+        $prompts = [
+            'quantity' => __('sales.finish_quantity'),
+            'unit_price' => __('sales.finish_unit_price'),
+        ];
         $valid = true;
 
         foreach ($this->lines as $index => $line) {
@@ -21,8 +25,9 @@ trait ValidatesSalesLineAmounts
                 $key = "lines.{$index}.{$field}";
                 $value = $line[$field];
                 if (! is_string($value) || preg_match('/^\d{1,14}(?:\.\d{1,6})?$/D', $value) !== 1) {
-                    if (! $editing || $field === 'discount_value' || ! SalesLineInput::incomplete($value)) {
-                        $this->addError($key, $message);
+                    $incomplete = isset($prompts[$field]) && SalesLineInput::incomplete($value);
+                    if (! $editing || ! $incomplete) {
+                        $this->addError($key, $incomplete ? $prompts[$field] : $message);
                     }
                     $valid = false;
 
@@ -34,7 +39,8 @@ trait ValidatesSalesLineAmounts
                 }
 
                 $previous = $errors->get($key);
-                if (in_array($message, $previous, true)) {
+                $syntaxErrors = [$message, $prompts[$field] ?? $message];
+                if (array_intersect($syntaxErrors, $previous)) {
                     // A refused step can share this error with a malformed decimal.
                     // Validate the selected unit before retiring either warning.
                     if ($field === 'quantity' && ! empty($line['product_id'])) {
@@ -48,7 +54,7 @@ trait ValidatesSalesLineAmounts
 
                     $errors->forget($key);
                     foreach ($previous as $error) {
-                        if ($error !== $message) {
+                        if (! in_array($error, $syntaxErrors, true)) {
                             $errors->add($key, $error);
                         }
                     }

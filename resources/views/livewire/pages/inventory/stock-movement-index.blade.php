@@ -8,7 +8,8 @@
     </div>
     <p class="text-sm text-text-secondary">{{ __('stock_workflow.movement_hint') }}</p>
 
-    <x-refinement-filters :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
+    <x-refinement-filters reset-focus="stock-movement-product-filter" filter-targets="productFilter,warehouseFilter,typeFilter,fromDate,toDate"
+                          :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
             @php
                 $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
@@ -52,7 +53,6 @@
                 <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
             </label>
         </div>
-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action self-end justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
     </x-refinement-filters>
 
     <x-card padding="p-0">

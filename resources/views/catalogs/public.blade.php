@@ -84,13 +84,8 @@
             <form method="POST" action="{{ $path }}" class="grid gap-3">
                 @csrf
                 @php($invalid = session('error') || $errors->has('password'))
-                <label for="catalog-password" class="font-semibold">{{ __('catalogs.enter_password') }}</label>
-                <x-text-input id="catalog-password" name="password" type="password" required minlength="8" maxlength="128"
-                              autocomplete="current-password" :aria-invalid="$invalid ? 'true' : null"
-                              :aria-describedby="$invalid ? 'password-error' : null" />
-                @if($invalid)
-                    <p role="alert" class="text-danger" id="password-error">{{ __('catalogs.invalid_password') }}</p>
-                @endif
+                <x-public-password-field id="catalog-password" :label="__('catalogs.enter_password')" :minimum="8"
+                                         :error="$invalid ? __('catalogs.invalid_password') : null" />
                 <x-primary-button>{{ __('catalogs.unlock_catalog') }}</x-primary-button>
             </form>
         @endif

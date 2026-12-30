@@ -50,6 +50,7 @@
         @if (filled($search) || $categoryFilter || $brandFilter || $lowStockOnly || $expiryOnly || $statusFilter !== 'all')
             <x-slot:reset>
                 <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
+                        wire:target="resetFilters,search,categoryFilter,brandFilter,statusFilter,lowStockOnly,expiryOnly"
                         @click="document.getElementById('products-search')?.focus()"
                         class="touch-action text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
             </x-slot:reset>
@@ -125,7 +126,8 @@
                                              alt="" class="size-10 shrink-0 rounded-control object-cover" />
                                     @endif
                                     <div class="min-w-0 flex-1">
-                                        <a href="{{ route('products.show', $product->public_id) }}" data-row-link
+                                        <a id="product-link-{{ $product->public_id }}" data-restore-focus
+                                           href="{{ route('products.show', $product->public_id) }}" data-row-link
                                            title="{{ $product->name() }}" class="touch-action min-w-0 font-bold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
                                             <bdi>{{ $product->name() }}</bdi>
                                         </a>

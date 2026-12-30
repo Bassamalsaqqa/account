@@ -17,8 +17,7 @@
             <form method="POST" action="{{ route('public.share', ['token' => $token]) }}" class="grid gap-3">
                 @csrf
                 @if($requiresPassword ?? false)
-                    <label for="share-password" class="font-semibold">{{ __('sharing.password') }}</label>
-                    <x-text-input id="share-password" name="password" type="password" required maxlength="128" autocomplete="current-password" />
+                    <x-public-password-field id="share-password" :label="__('sharing.password')" />
                 @endif
                 <x-primary-button>{{ __('sharing.view_document') }}</x-primary-button>
             </form>

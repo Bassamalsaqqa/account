@@ -1,7 +1,9 @@
-@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null, 'statusProperty' => 'statusFilter'])
+@props(['activeCount' => 0, 'statusOptions' => [], 'status' => null, 'statusProperty' => 'statusFilter', 'resetFocus' => null, 'filterTargets' => null])
 @php($hasSecondaryFilters = trim((string) $slot) !== '')
 
-<section x-data="{ filtersOpen: @js($activeCount > 0) }"
+{{-- Only use the initial count on mount. Clearing the last filter must not hide the control in use. --}}
+<section x-data="{ filtersOpen: $el.dataset.initialFilters === '1' }"
+         data-initial-filters="{{ $activeCount > 0 ? '1' : '0' }}"
          x-id="['filter-panel']"
          {{ $attributes->class(['flex min-w-0 flex-col gap-3 rounded-card bg-surface p-3 sm:p-4']) }}>
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2 lg:flex lg:flex-wrap">
@@ -35,13 +37,23 @@
         @isset($statuses)
             <div class="order-3 lg:order-2 col-span-2 flex min-w-0 flex-wrap items-center gap-2" aria-label="{{ __('refinement_lists.status_filters') }}">{{ $statuses }}</div>
         @endisset
-        @isset($reset)
+        @if ($resetFocus)
+            <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
+                    wire:target="resetFilters,{{ $filterTargets }}"
+                    @click="document.getElementById(@js($resetFocus))?.focus()"
+                    class="touch-action order-4 justify-self-start text-sm font-semibold text-primary hover:underline">
+                {{ __('stock_workflow.reset') }}
+            </button>
+        @elseif (isset($reset))
             <div class="order-4 col-span-2">{{ $reset }}</div>
-        @endisset
+        @endif
     </div>
     @if($hasSecondaryFilters)
     <div x-cloak x-show="filtersOpen" :id="$id('filter-panel')" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 [&_input]:text-base [&_select]:text-base md:[&_input]:text-sm md:[&_select]:text-sm">
         {{ $slot }}
     </div>
+    @endif
+    @if ($filterTargets)
+        <p wire:loading.delay wire:target="resetFilters,{{ $filterTargets }}" role="status" class="text-sm text-text-secondary">{{ __('refinement.working') }}</p>
     @endif
 </section>

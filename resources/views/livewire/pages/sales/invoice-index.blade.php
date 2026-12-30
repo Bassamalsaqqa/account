@@ -20,7 +20,7 @@
         </div>
         <div class="grid gap-1">
             <label for="invoices-dateFilter" class="text-sm font-semibold">{{ __('sales.invoice_date') }}</label>
-            <input type="date" id="invoices-dateFilter" dir="ltr" wire:model.change="dateFilter"
+            <input type="date" id="invoices-dateFilter" dir="ltr" wire:model.live.change="dateFilter"
                    @if ($invalidDate) aria-invalid="true" aria-describedby="invoice-date-error" @endif
                    class="min-h-11 min-w-0 w-full rounded-control px-3 lg:min-h-9.5" />
             @if ($invalidDate)

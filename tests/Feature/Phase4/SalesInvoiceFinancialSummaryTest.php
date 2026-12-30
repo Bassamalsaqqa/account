@@ -175,6 +175,7 @@ final class SalesInvoiceFinancialSummaryTest extends TestCase
 
         $filters = ['status' => 'partial', 'customer' => $this->customer->id, 'date' => now()->toDateString()];
         $partialList = Livewire::withQueryParams($filters)->test(InvoiceIndex::class)
+            ->assertSeeHtml('wire:model.live.change="dateFilter"')
             ->assertSet('dateFilter', $filters['date'])->assertSet('statusFilter', 'partial');
         $this->assertSame([$partial->id], $partialList->viewData('invoices')->pluck('id')->all());
         $partialList->set('dateFilter', now()->subDay()->toDateString());

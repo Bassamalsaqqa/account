@@ -74,6 +74,24 @@ class DocumentTouchControlsTest extends Phase5ETestCase
         $form->call('scanCameraBarcode', 'ANY')->assertForbidden();
     }
 
+    public function test_incomplete_sales_lines_name_the_missing_value_and_recover_without_a_write(): void
+    {
+        $before = $this->economicCounts();
+        foreach ([InvoiceForm::class, QuotationForm::class] as $type) {
+            $form = Livewire::test($type)->call('selectProduct', 0, $this->product->id);
+            foreach (['quantity', 'unit_price'] as $field) {
+                $key = 'lines.0.'.$field;
+                $value = $form->get($key);
+                $form->set($key, '')->call('saveDraft')
+                    ->assertHasErrors($key)
+                    ->assertSee(__('sales.finish_'.$field))
+                    ->assertDontSee(__('commands.exact_string_required'))
+                    ->set($key, $value)->call('recalculate')->assertHasNoErrors($key);
+            }
+        }
+        $this->assertSame($before, $this->economicCounts());
+    }
+
     public function test_scan_beside_invalid_line_warns_and_withholds_stale_totals_until_corrected(): void
     {
         $otherProduct = $this->product->replicate(['public_id'])->fill(['sku' => 'MOBILE-OTHER']);

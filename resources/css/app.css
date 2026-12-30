@@ -511,6 +511,15 @@ input[type='radio']:focus {
 
 @media (width < 64rem), (pointer: coarse) {
     :is(.business-app #app-main, .platform-admin #platform-main, .guest-app) :is(button:not(.assistant-icon-button), .touch-action, .app-button, .home-action) { min-height: 44px; }
+    .platform-admin #platform-main :is(a, select, textarea, input:not([type='checkbox'], [type='radio'])) {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .platform-admin #platform-main a:not(.flex, .grid, .block, .hidden) {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+    }
     .guest-app :is(a, label:has(input[type='checkbox'])) { display: inline-flex; align-items: center; min-height: 44px; }
     .app-quick-add-trigger, [data-entry-form] summary,
     :is(.business-app #app-main, .platform-admin #platform-main) :is(details > summary, label:has(input:is([type='checkbox'], [type='radio']))) { min-height: 44px; }
