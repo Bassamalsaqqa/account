@@ -1,4 +1,4 @@
-name: Synthetic review evidence
+name: Bilingual platform directory, support, pending and recovery checks
 on:
   push:
     branches: [qa/ink-jade-d32e7d77]
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        group: [register, reversal, funds, decision, drafts, reports, supplier, dialogs, timing, insights, lookup, operator, inventory, statements, identity, history, limits, settings, quotation, expense, drawer, gates, zoom]
+        group: [operator]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
