@@ -157,6 +157,7 @@ final class AssistantPayrollRecordsTest extends TestCase
         $this->assertDatabaseCount('salary_entries', 1);
 
         $this->travelTo($tomorrow);
+        DB::table('assistant_platform')->where('id', 1)->update(['verified_at' => now()]);
         $this->startAssistantSession();
         $replacement = $this->review('salary.entry')->assertOk()->assertJsonPath('terms.date', $tomorrow->toDateString())->json();
         $this->payroll('confirm', $this->event($replacement))->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
