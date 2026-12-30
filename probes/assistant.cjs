@@ -1,0 +1,136 @@
+'use strict'
+const fs=require('node:fs'),assert=require('node:assert/strict'),out=process.argv[2]
+const log=fs.readFileSync('serve.log','utf8')
+const url='https://127.0.0.1:8443'
+assert.equal(log.match(/URL: (.*)/)[1],'http://127.0.0.1:8088')
+assert(!fs.existsSync('app/.env')&&!fs.existsSync('app/.git'))
+const creds=require(log.match(/STATE_DIR: (.*)/)[1]+'/credentials.json')
+assert(creds.email.endsWith('@example.test'))
+fs.mkdirSync(out)
+const results={candidate:process.env.CANDIDATE,runs:[]}
+const flush=()=>fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2))
+async function run(browser,lang,width,height,large=false){
+ const report={lang,width,height,large,checks:[],captures:[],errors:0,blocked:0,http:[],stage:'login'}
+ results.runs.push(report)
+ const p=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,locale:lang==='ar'?'ar-PS':'en-GB',timezoneId:'Asia/Hebron',colorScheme:'light',reducedMotion:'reduce',serviceWorkers:'block',hasTouch:width<760})
+ p.setDefaultTimeout(8000)
+ p.on('pageerror',()=>report.errors++)
+ p.on('response',r=>{if(r.status()>=400)report.http.push(r.status())})
+ await p.route('**/*',route=>{if(new URL(route.request().url()).origin===url)return route.continue();report.blocked++;return route.abort()})
+ const check=(name,value)=>{report.checks.push({name,pass:!!value});flush()}
+ const phase=stage=>{report.stage=stage;flush()}
+ const box=p.locator('[data-aw-dialog]:visible,.aw-page:visible').first()
+ async function snap(scene){
+  assert.equal(new URL(p.url()).origin,url)
+  assert(await box.isVisible())
+  await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+  const body=await p.locator('body').innerText()
+  assert(!body.includes(creds.password)&&!body.includes(creds.email)&&!/APP_KEY|SQLSTATE|Exception|Stack trace|Bearer /i.test(body))
+  const metrics=await box.evaluate(root=>{
+   const elements=s=>[...root.querySelectorAll(s)].filter(n=>n.getClientRects().length)
+   const buttons=elements('button,input,select,textarea,a[href]')
+   const active=document.activeElement
+   const r=active?.getBoundingClientRect()
+   return {dir:getComputedStyle(root).direction,pageOverflow:document.documentElement.scrollWidth-innerWidth,rootOverflow:root.scrollWidth-root.clientWidth,
+    large:parseFloat(getComputedStyle(document.documentElement).fontSize),focused:root.contains(active),focusVisible:!!r&&r.bottom>0&&r.top<innerHeight,
+    controls:buttons.length,small:buttons.map((el,i)=>[i,el.tagName,...['width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))]).filter(([,t,w,h])=>w<44||h<44),
+    forms:elements('input,select,textarea').map(el=>({label:!!(el.labels?.length||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')),border:getComputedStyle(el).borderTopWidth})),
+    clipped:elements('.aw-history,.aw-record-form,.aw-actions,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
+  })
+  const file=scene+'__'+lang+'__'+width+'x'+height+'.png'
+  await p.screenshot({path:out+'/'+file,animations:'disabled',caret:'hide'})
+  report.captures.push({file,...metrics})
+  check(scene+' direction and page width',metrics.dir===(lang==='ar'?'rtl':'ltr')&&metrics.pageOverflow<=1)
+ }
+ try {
+  await p.goto(url+'/login')
+  await p.fill('#email',creds.email);await p.fill('#password',creds.password)
+  await p.locator('form:has(#email) button[type=submit]').click()
+  await p.waitForURL(u=>u.origin===url&&!u.pathname.endsWith('/login'))
+  await p.goto(url+'/dashboard')
+  if(await p.locator('html').getAttribute('lang')!==lang){
+   await p.locator('form.app-locale-switch:has(input[value='+lang+']) button').first().evaluate(e=>e.click())
+   await p.waitForSelector('html[lang='+lang+']')
+  }
+  phase('dialog')
+  const launcher=p.locator('button.aw-trigger:visible').first()
+  check('dashboard launcher',await launcher.count())
+  if(await launcher.count()){
+   await launcher.focus();await p.keyboard.press('Enter')
+   await p.locator('[data-aw-dialog]:visible').first().waitFor()
+   await p.waitForTimeout(500)
+   await snap('dashboard-dialog')
+   await p.keyboard.press('Escape')
+   await p.locator('[data-aw-dialog]:visible').first().waitFor({state:'hidden'})
+   check('escape restores trigger',await launcher.evaluate(el=>el===document.activeElement))
+  }
+  phase('workspace')
+  const res=await p.goto(url+'/assistant')
+  assert(res.ok())
+  if(large)await p.addStyleTag({content:'html{font-size:200%!important}'})
+  await p.waitForSelector('.aw-page')
+  const customer=p.locator('[data-record-action="customer.create"]:visible')
+  await customer.waitFor({timeout:5000}).catch(()=>{})
+  await snap('workspace')
+  check('customer action',await customer.count()===1)
+  phase('customer')
+  await customer.click()
+  const form=p.locator('form.aw-record-form')
+  const submit=form.locator('button[type=submit]')
+  await form.waitFor()
+  await submit.click()
+  const invalid=form.locator('[aria-invalid=true]').first()
+  await invalid.waitFor({timeout:2000}).catch(()=>{})
+  check('blank submission marked and focused',await invalid.count()&&await invalid.evaluate(el=>el===document.activeElement&&!!document.getElementById(el.getAttribute('aria-describedby'))?.textContent.trim()))
+  await snap('required')
+  const code='DEMO-'+lang.toUpperCase()+'-'+width
+  await form.locator('[data-record-field=name_ar]').fill('زبون تجريبي '+width)
+  await form.locator('[data-record-field=name_en]').fill('Sample Customer '+width)
+  await form.locator('[data-record-field=code]').fill(code)
+  await snap('filled')
+  phase('prepare')
+  await submit.click()
+  const review=p.locator('.aw-record-details:visible')
+  await review.waitFor()
+  check('code in review',(await review.innerText()).includes(code))
+  await snap('review')
+  phase('revise')
+  await review.locator('.aw-actions button').last().click()
+  const codeField=form.locator('[data-record-field=code]')
+  check('editing retains data',await codeField.inputValue()===code)
+  await codeField.fill(code+'-R')
+  await submit.click()
+  await review.waitFor()
+  const revised=(await review.innerText()).includes(code+'-R')
+  check('correction in review',revised)
+  assert(revised)
+  await snap('revised')
+  if(large){
+   phase('cancel')
+   await p.locator('.aw-records button.aw-cancel:visible').first().click()
+   await review.waitFor({state:'hidden'})
+   check('review dismissed',!await review.count())
+  } else {
+   phase('save')
+   await review.locator('.aw-actions button').first().click()
+   const saved=p.locator('.aw-records a.aw-link[href]:visible').first()
+   await saved.waitFor()
+   await snap('saved')
+   phase('open')
+   const link=new URL(await saved.getAttribute('href'),url)
+   assert(link.origin===url && link.pathname.includes('/customers/'))
+   await saved.click();await p.waitForURL(link.href);await p.reload()
+   check('revised code persists on real customer page',(await p.locator('main').innerText()).includes(code+'-R'))
+  }
+  phase('done')
+ } catch(e) {
+  report.failure={type:e.name,line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
+  if(await box.isVisible())await snap('stopped').catch(()=>{})
+ } finally {await p.close();flush()}
+}
+;(async()=>{
+ const b=await require('./browser.cjs')()
+ try{for(const lang of ['en','ar'])for(const size of [[1363,936],[390,844],[320,740,true]])await run(b,lang,...size)}
+ finally{await b.close()}
+ if(results.runs.some(r=>r.failure||r.errors||r.blocked||r.checks.some(c=>!c.pass)))process.exitCode=1
+})().catch(()=>{console.log('WARNING synthetic assistant setup failed');process.exitCode=1})
