@@ -96,6 +96,7 @@ final class AssistantWorkspaceViewTest extends TestCase
                 self::assertStringContainsString(__('assistant_workspace.cash_guide.today'), $cash);
                 self::assertStringContainsString('@submit.prevent="reviewCash()"', $cash);
                 self::assertStringNotContainsString('if (document.hidden) clearCash()', $cash);
+                self::assertStringNotContainsString('@offline.window="clearCash()"', $cash);
                 self::assertStringContainsString('@pagehide.window="invalidate()"', $cash);
                 foreach (['amount', 'account', 'other', 'allocation', 'invoice'] as $field) {
                     self::assertSame(1, substr_count($cash, 'id="aw-cash-'.$field.'"'));

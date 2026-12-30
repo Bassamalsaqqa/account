@@ -1,5 +1,5 @@
 <section class="aw-work" x-cloak :class="{ 'aw-split': isWide && !workAction, 'aw-workflow': isWide && workAction }" aria-label="{{ __('assistant_workspace.title') }}">
-    <div class="aw-chat" @offline.window="clearCash()">
+    <div class="aw-chat">
         <div class="aw-identity">
             <x-icon name="store" aria-hidden="true" />
             <strong><bdi>{{ $shop }}</bdi></strong>
@@ -141,6 +141,9 @@
                 <span x-show="!useTransactionLabels">{{ __('assistant_workspace.check') }}</span>
                 <span x-show="useTransactionLabels">{{ __('assistant_workspace.work_check') }}</span>
             </x-primary-button>
+            <button type="button" class="aw-link" x-show="phase === 'pending' && cashInputs" @click="clearCash()" :disabled="!!busy">
+                {{ __('assistant_workspace.cash_guide.reset') }}
+            </button>
             <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})" x-bind:disabled="!!busy">{{ __('assistant_workspace.refresh') }}</x-primary-button>
             <button type="button" class="aw-cancel" x-show="!workAction && canCancel && !canReview && phase !== 'choice'" @click="cancel()" :disabled="!!busy">{{ __('assistant_workspace.cancel_proposal') }}</button>
             <button type="button" class="aw-cancel" x-show="workAction && canCancel && !canReview" @click="cancel()">{{ __('assistant_workspace.work_cancel') }}</button>

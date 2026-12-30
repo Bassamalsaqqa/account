@@ -478,7 +478,7 @@ test('unsubmitted guide data never follows another approval or a record across s
             store,
             recordStore: {
                 count: async () => Number(record),
-                browse: async () => ({ saved: { record_version: 1 }, count: 1, position: 1 }),
+                browse: async () => ({ saved: { protocol_version: 1, record_version: 1, company_id: sale.enabled.company.id }, count: 1, position: 1 }),
             },
             send: async (path, body) => {
                 const reply = f.replies[path];
@@ -500,6 +500,44 @@ test('unsubmitted guide data never follows another approval or a record across s
         assert.equal(ui.cashInputs, null);
         assert.equal(ui.workAction, '');
         assert.equal(ui.phase, record ? 'recordPending' : 'pending');
+        ui.invalidate();
+    }
+});
+
+test('a lost correction on a saved payment stays scoped and must pass lookup before a fresh review', async () => {
+    for (const failure of ['lost', 'CANNOT_PREPARE']) {
+        const { create, replies, proof, calls } = await interrupted();
+        const pending = proof();
+        const ui = create();
+        await ui.start();
+        await ui.checkStatus();
+        assert.equal(ui.phase, 'refresh');
+        ui.resetCash();
+        const terms = card('prepare').terms;
+        Object.assign(ui.cashInputs, {
+            amount: terms.amount, account: terms.account.label, other: terms.counterparty.label, allocation: 'unallocated',
+        });
+        replies['workflows/revise'] = () => { throw Error(failure); };
+        await ui.reviewCash();
+        const failed = calls.at(-1);
+        assert.equal(failed.path, 'workflows/revise');
+        assert.equal(ui.phase, 'pending');
+        assert.equal(ui.ready, false);
+        assert.equal(ui.guidingCash, false);
+        assert.deepEqual(proof(), pending);
+        assert.doesNotMatch(JSON.stringify(proof()), /Al Nada|Cash - ILS/);
+        await ui.reviewCash();
+        assert.equal(failed, calls.at(-1));
+        await ui.checkStatus();
+        assert.equal(ui.phase, 'refresh', ui.error);
+        assert.equal(ui.cashInputs.other, terms.counterparty.label);
+        assert.equal(ui.guidingCash, true);
+        replies['workflows/revise'] = { ...card('prepare'), revision: 3, review_ref: crypto.randomUUID() };
+        await ui.reviewCash();
+        assert.equal(ui.phase, 'review', ui.error);
+        assert.deepEqual(calls.at(-1), failed);
+        assert.equal(proof(), undefined);
+        assert.equal(calls.filter(call => call.path === 'workflows/confirm').length, 1);
         ui.invalidate();
     }
 });

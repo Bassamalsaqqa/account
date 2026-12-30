@@ -221,7 +221,7 @@ export function workspace(config, services = {}) {
                 const code = userErrors.has(error.message) ? error.message : 'UNAVAILABLE';
                 // A refused or lost correction may be edited in the same workspace.
                 // Only a new server review can make it approvable again.
-                if (['STOPPED', 'STALE_REVIEW', 'CONFLICT'].includes(code) || saved) this.clearCash();
+                if (['STOPPED', 'STALE_REVIEW', 'CONFLICT'].includes(code)) this.clearCash();
                 if (code === 'STALE_REVIEW' && name === 'turn') {
                     this.media.uploaded = null;
                     this.clearPreview();
@@ -465,7 +465,7 @@ export function workspace(config, services = {}) {
             this.focusCash();
         },
         reviewCash() {
-            if (this.busy || this.composing || !this.cashInputs || this.cashText) return;
+            if (this.busy || this.composing || !this.cashInputs || this.cashText || this.phase === 'pending') return;
             if (!this.writingWork || !this.storageReady || !config.enabled || !config.workflows) return this.clearCash();
             const { text, field } = composeCash(this.workAction, this.cashInputs, config.locale);
             this.cashField = field ?? '';
@@ -765,6 +765,7 @@ export function workspace(config, services = {}) {
                 retained: Boolean(command && parent && parent.review_ref === saved.review_ref),
             });
             if (decision === 'show_original' || decision === 'stop') {
+                this.clearCash();
                 await this.finishAttempt();
                 if (!active(token)) return;
                 this.workAction = workAction;
