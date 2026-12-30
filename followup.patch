@@ -78,7 +78,7 @@ index 00000000..11fa4b9b
 +    }
 +}
 diff --git a/app/Domain/Purchasing/Queries/VendorStatementQuery.php b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
-index cf3d5bd9..62574017 100644
+index cf3d5bd9..7c0788a7 100644
 --- a/app/Domain/Purchasing/Queries/VendorStatementQuery.php
 +++ b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
 @@ -6,6 +6,7 @@
@@ -89,6 +89,15 @@ index cf3d5bd9..62574017 100644
  use App\Exceptions\NoActiveCompanyException;
  use App\Models\Company;
  use App\Models\OpeningTradeItem;
+@@ -122,7 +123,7 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+             ->where('status', Purchase::STATUS_POSTED)
+             ->get();
+ 
+-        $payments = VendorPayment::query()->with('reversalPostingBatch')
++        $payments = VendorPayment::query()->with(['postingBatch:id,company_id,posted_at', 'reversalPostingBatch'])
+             ->where('company_id', $companyId)
+             ->where('vendor_id', $vendor->id)
+             ->whereNotNull('posting_batch_id')
 @@ -154,7 +155,8 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
                  'currency' => $curr,
                  'debit' => BigDecimal::zero(),
@@ -132,7 +141,7 @@ index cf3d5bd9..62574017 100644
                  'debit' => BigDecimal::of((string) $pay->amount),
                  'credit' => BigDecimal::zero(),
 -                'created_at' => $pay->created_at,
-+                'created_at' => $pay->posted_at ?? $pay->created_at,
++                'created_at' => $pay->postingBatch?->posted_at ?? $pay->created_at,
 +                'batch' => $pay->posting_batch_id,
              ];
  
@@ -831,10 +840,41 @@ index 711a414f..00c89c37 100644
      {
          $this->travelTo(Carbon::parse('2026-10-05 12:00:00', 'UTC'));
 diff --git a/tests/Feature/Phase6/CrossCurrencyConvergenceTest.php b/tests/Feature/Phase6/CrossCurrencyConvergenceTest.php
-index bbbd6ffd..c6e7fd7a 100644
+index bbbd6ffd..e74ea9a8 100644
 --- a/tests/Feature/Phase6/CrossCurrencyConvergenceTest.php
 +++ b/tests/Feature/Phase6/CrossCurrencyConvergenceTest.php
-@@ -96,6 +96,70 @@ public static function advances(): array
+@@ -18,6 +18,7 @@
+ use App\Domain\Sales\Queries\CustomerBalanceQuery;
+ use App\Domain\Sales\Queries\CustomerStatementQuery;
+ use App\Models\LedgerAccount;
++use App\Models\PostingBatch;
+ use App\Services\Money\MoneyReconciliationService;
+ use App\Services\Money\MoneyTransferHistory;
+ use App\Services\Purchasing\PayablesReconciliationService;
+@@ -71,6 +72,11 @@ public function test_document_and_payment_currencys_clear_independently_and_stat
+         $data = [($vendor ? 'vendor_id' : 'customer_id') => $party->id, 'money_account_id' => $this->ilsCashAccount->id,
+             'payment_method' => 'cash', 'payment_date' => '2026-10-03', 'amount' => $paid, 'exchange_rate' => '1', 'idempotency_key' => 'dual-settle',
+             'allocations' => [[($vendor ? 'purchase_id' : 'sales_invoice_id') => $document->id, 'allocated_amount' => '100', 'payment_currency_amount' => $paid]]];
++        // Simulate the clock ticking between journal insertion and payment finalization.
++        $this->freezeTime();
++        PostingBatch::created(function (): void {
++            $this->travel(1)->second();
++        });
+         $payment = app($vendor ? PostVendorPaymentAction::class : PostCustomerPaymentAction::class)->execute($this->company, $this->owner, $data);
+         $this->assertSame($delta, $payment->allocations->sole()->realized_fx_gain_loss_base);
+         $this->assertSame(1, $payment->postingBatch->lines()->where('ledger_account_id', LedgerAccount::where('system_key', $fxAccount)->sole()->id)->count());
+@@ -81,6 +87,10 @@ public function test_document_and_payment_currencys_clear_independently_and_stat
+         $statement = $vendor ? app(VendorStatementQuery::class)->execute($party, null, '2026-10-03') : app(CustomerStatementQuery::class)->execute($party, null, '2026-10-03');
+         $this->assertTrue(BigDecimal::of($statement['currencies']['USD']['closing_balance'])->isZero());
+         $this->assertTrue(BigDecimal::of($statement['currencies']['ILS']['closing_balance'])->isZero());
++        if ($vendor) {
++            $this->assertTrue($payment->posted_at->gt($payment->postingBatch->posted_at));
++        }
++        $this->assertSame(['-'.$paid.'.00', '0.00'], array_column($statement['currencies']['ILS']['entries'], 'balance'));
+         $vendor ? app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05')
+             : app(ReverseCustomerPaymentAction::class)->execute($payment, $this->owner, 'Correction', '2026-10-05');
+         $past = $vendor ? app(VendorStatementQuery::class)->execute($party, null, '2026-10-04') : app(CustomerStatementQuery::class)->execute($party, null, '2026-10-04');
+@@ -96,6 +106,70 @@ public static function advances(): array
          return [['vendor'], ['customer']];
      }
  
