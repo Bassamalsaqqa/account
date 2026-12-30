@@ -41,9 +41,17 @@ export function checkReturn({ company, actor, action, terms }, previous) {
         check(validReturnText(terms[key].label, 200) && (!previous || (terms[key].id === previous[key].id
             && terms[key].label === previous[key].label)));
     }
-    if (previous) check(invoice.id === previous.invoice.id && invoice.date === previous.invoice.date
-        && line_id === previous.line_id && unit_label === previous.unit_label && sold === previous.sold
-        && returned === previous.returned && outstanding_before === previous.outstanding_before);
+    if (previous) {
+        check(invoice.id === previous.invoice.id && invoice.date === previous.invoice.date
+            && terms.return_date === previous.return_date && line_id === previous.line_id
+            && unit_label === previous.unit_label && sold === previous.sold
+            && returned === previous.returned && outstanding_before === previous.outstanding_before);
+        if (form.quantity === previous.form.quantity) {
+            for (const key of ['remaining', 'quantity_base', 'subtotal', 'discount', 'tax', 'total', 'outstanding_after']) {
+                check(terms[key] === previous[key]);
+            }
+        }
+    }
     check(millionths(sold) > 0n && millionths(quantity_base) > 0n
         && millionths(sold) - millionths(returned) - millionths(form.quantity) === millionths(remaining));
     check(cents(total) > 0n && cents(discount) <= cents(subtotal)

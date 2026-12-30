@@ -105,6 +105,20 @@ test('review and correction bind the exact invoice line, customer, stock destina
     }
 });
 
+test('editing only the reason cannot change the source day, base quantity or balanced amounts', async () => {
+    const previous = fixtures.prepare[1].response;
+    const { response, request } = fixtures.revise[1];
+    assert.equal(response.terms.form.quantity, previous.terms.form.quantity);
+    assert.notEqual(response.terms.form.reason, previous.terms.form.reason);
+    for (const patch of [{ quantity_base: '9.000000' }, { return_date: '2026-12-29' },
+        { subtotal: '30.00', tax: '4.80', total: '34.80', outstanding_after: '52.20' },
+        { subtotal: '16.00', discount: '1.00' }]) {
+        const terms = { ...response.terms, ...patch };
+        const changed = { ...response, terms, review_digest: await digest({ action, terms }) };
+        await assert.rejects(checkRecordReview(reply(changed), config, request, previous));
+    }
+});
+
 test('a valid digest cannot mask a one-millionth or one-cent discrepancy beyond Number precision', async () => {
     const form = { ...first.terms.form, quantity: '0.000001' };
     const request = recordRequest(action, form, null, shopDate);
@@ -222,7 +236,7 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
         assert.equal(items.size, 1);
     }
     for (const invalid of [{ ...reply(receipt, 'posted'), started: '2026-12-30T09:01:59Z' }, reply(receipt), reply(receipt, 'draft'), reply({ ...receipt, request_key: crypto.randomUUID() }, 'posted'),
-        ...[{ number: null }, { number: ' R' }, { number: 'x'.repeat(101) }, { id: first.terms.line_id }]
+        ...[{ number: null }, { number: ' R' }, { number: 'R\uE000' }, { number: 'R\u2800' }, { number: 'x'.repeat(101) }, { id: first.terms.line_id }]
             .map(patch => reply({ ...receipt, record: { ...receipt.record, ...patch } }, 'posted'))]) {
         status = invalid;
         await restored.checkRecord();

@@ -113,7 +113,7 @@ function distinctIds(value) {
 export const validStatement = (value, name) => valid(value, statements.$defs[name], statements.$defs);
 
 export const validReturnText = (value, limit) => valid(value, limit === 100 ? returns.$defs.Reference100 : returns.$defs.Text200)
-    && value.normalize('NFC') === value && !/[\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(value);
+    && value.normalize('NFC') === value && !/[\p{C}\p{Default_Ignorable_Code_Point}\u2800]/u.test(value);
 export const validOpeningCode = value => valid(value, openings.$defs.PartyCode);
 export const openingActions = openings.$defs.Action.enum;
 export const correctionActions = corrections.$defs.Action.enum;
