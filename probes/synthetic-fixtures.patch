@@ -1,0 +1,60 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -142,10 +142,45 @@
+         $customer = Customer::create([
+             'company_id' => $company->id,
+             'name_ar' => 'شركة التجارة الحديثة',
+-            'name_en' => 'Modern Trade Customer',
++            'name_en' => 'Modern Trade Customer', 'code' => 'CUST-BASE',
+             'preferred_locale' => 'ar',
+             'created_by' => $user->id,
+         ]);
++
++        // Synthetic fixture extension, only in the disposable test checkout.
++        if (!str_starts_with((string) \Illuminate\Support\Facades\DB::connection()->getDatabaseName(), 'accounting_p8_tmp_') ||
++            getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1' || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1') {
++            throw new \RuntimeException('Disposable fixture required.');
++        }
++        $ij = json_decode(file_get_contents(base_path('../fixture.json')), true, 512, JSON_THROW_ON_ERROR);
++        $ijVendor = $vendorService->save($company, $user, [
++            'name_ar' => $ij['suppliers'][0][0], 'name_en' => $ij['suppliers'][0][1],
++        ]);
++        Customer::create([
++            'company_id' => $company->id, 'name_ar' => $ij['customers'][0][0],
++            'name_en' => $ij['customers'][0][1], 'preferred_locale' => 'ar', 'created_by' => $user->id,
++        ]);
++        $ijLines = [];
++        foreach (array_slice($ij['products'],0,3) as $spec) {
++            $ijProduct = $catalogService->createProduct($company, [
++                'name_ar' => $spec['ar'], 'name_en' => $spec['en'], 'sku' => $spec['code'],
++                'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false,
++                'base_unit_id' => $pieceUnit->id,
++            ], $user->id);
++            if ($spec['code'] === 'ST-301') {
++                $pack = Unit::create(['company_id' => $company->id, 'code'=>'packij', 'name_ar'=>'حزمة','name_en'=>'Pack','symbol_ar'=>'ح','symbol_en'=>'PK','allows_fraction'=>false,'decimal_places'=>0,'active'=>true]);
++                $catalogService->addOrUpdateAlternateUnit($ijProduct, $pack->id, '5', false, false);
++            }
++            $ijLines[] = ['product_id' => $ijProduct->id,
++                'product_unit_id' => ProductUnit::where('product_id',$ijProduct->id)->firstOrFail()->id,
++                'item_description' => $spec['ar'], 'quantity' => $spec['available'], 'unit_cost' => $spec['buy']];
++        }
++        $ijReceipt = app(CreatePurchaseDraftAction::class)->execute($company,$user,[
++            'vendor_id' => $ijVendor->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
++            'vendor_invoice_number' => 'SYNTHETIC-IJ-01', 'purchase_date' => now()->toDateString(),
++            'warehouse_id' => $warehouse->id, 'lines' => $ijLines,
++        ]);
++        app(PostPurchaseAction::class)->execute($ijReceipt, $user);
+ 
+         // 10. Cash money account and Bank money account
+         $cashAccount = MoneyAccount::where('company_id', $company->id)->where('currency_code', 'ILS')->where('account_type', MoneyAccount::TYPE_CASH)->firstOrFail();
+@@ -343,6 +378,10 @@
+ 
+         return [
+             'user_email' => $email,
++            'customer' => ['public_id' => $customer->public_id],
++            'product' => ['public_id' => $product->public_id],
++            'account' => ['public_id' => $cashAccount->public_id],
++            'vendor' => ['public_id' => $vendor->public_id],
+             'company_id' => $company->id,
+             'purchase' => [
+                 'id' => $purchase->id,
