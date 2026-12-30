@@ -331,7 +331,12 @@ async function localeRun(browser, session, lang, output, flush) {
         const field = document.querySelector('#invoice-customer-id')
         const unit = document.querySelector('.invoice-line .line-unit select')
         const style = getComputedStyle(unit)
-        return { customer:field.title.includes(field.value) && !!field.value && (document.activeElement===field || getComputedStyle(field).textOverflow==='ellipsis'),
+        const cs = getComputedStyle(field)
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.font = cs.font
+        const available = field.clientWidth - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd)
+        const measured = ctx.measureText(field.value).width
+        return { available, measured, customer: (innerWidth < 1200 || measured <= available) && field.title.includes(field.value) && !!field.value && (document.activeElement===field || getComputedStyle(field).textOverflow==='ellipsis'),
           unit:style.appearance==='none' && style.backgroundImage.includes('svg') && parseFloat(style.paddingInlineEnd)>=24 &&
             (style.direction==='rtl'? style.backgroundPositionX==='8px':style.backgroundPositionX.includes('100%')) }
       })

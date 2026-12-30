@@ -205,7 +205,7 @@ async function run() {
     await checkUnavailableShare(record,'/share/'+f.links[key],key,['json','pdf','print'])
    },key)
    await test('W120',async record=>{
-    await checkUnavailableShare(record,'/share/'+unknownShareToken,'unavailable',['json'])
+    await checkUnavailableShare(record,'/share/'+unknownShareToken,'unavailable',['json','pdf','print'])
    },'unavailable')
    await test('W120',async record=>{
     await checkUnavailableShare(record,'/share/not-a-valid-token','malformed',[])
@@ -248,10 +248,10 @@ async function run() {
     await checkUnavailableCatalog(record,f.links[key],short,['json','pdf','print'])
    },key.replace('catalog_',''))
    await test('W123',async record=>{
-    await checkUnavailableCatalog(record,f.links.catalog_paused,'paused',['json'])
+    await checkUnavailableCatalog(record,f.links.catalog_paused,'paused',['json','pdf','print'])
    },'paused')
    await test('W123',async record=>{
-    await checkUnavailableCatalog(record,'/catalog/'+unknownCatalogToken,'unavailable',['json'])
+    await checkUnavailableCatalog(record,'/catalog/'+unknownCatalogToken,'unavailable',['json','pdf','print'])
    },'unavailable')
    await test('W123',async record=>{
     await checkUnavailableCatalog(record,'/catalog/not-a-valid-token','malformed',[])

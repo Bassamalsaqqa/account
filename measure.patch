@@ -1,0 +1,188 @@
+diff --git a/app/Support/TradeRegisterReturn.php b/app/Support/TradeRegisterReturn.php
+index 556d82ea914ba24d3f3d8d496816d339f1569745..9bce66de435cdf38f0b17753602a8cb7c87ca586 100644
+--- a/app/Support/TradeRegisterReturn.php
++++ b/app/Support/TradeRegisterReturn.php
+@@ -10,7 +10,7 @@ final class TradeRegisterReturn
+ {
+     public static function sales(string $id): string
+     {
+-        return self::target('invoices.index', $id, ['customer'], ['draft', 'posted', 'void', 'outstanding']);
++        return self::target('invoices.index', $id, ['customer'], ['draft', 'posted', 'void', 'outstanding', 'partial']);
+     }
+ 
+     public static function purchases(string $id): string
+@@ -50,6 +50,10 @@ private static function target(string $route, string $id, array $filterIds, arra
+         if (in_array($query['status'] ?? null, $states, true)) {
+             $filters['status'] = $query['status'];
+         }
++        if ($route === 'invoices.index' && is_string($query['date'] ?? null)
++            && validator(['date' => $query['date']], ['date' => 'required|date_format:Y-m-d'])->passes()) {
++            $filters['date'] = $query['date'];
++        }
+         foreach ([...$filterIds, 'per_page', 'page'] as $key) {
+             $value = $query[$key] ?? null;
+             if (! is_string($value) || ! ctype_digit($value) || (int) $value < 1) {
+diff --git a/resources/css/app.css b/resources/css/app.css
+index a5675a7741e96a95b7ecfc372ded535769d848e4..cc14eb76a8b471837feab4efb4448d689b2764c8 100644
+--- a/resources/css/app.css
++++ b/resources/css/app.css
+@@ -900,6 +900,8 @@ @media (prefers-contrast: more) and (forced-colors: none) {
+ 
+ /* The available cart width varies with the navigation rail and the summary. */
+ .trade-party {
++    --party-label-height: 44px;
++    @media (min-width: 64rem) and (pointer: fine) { --party-label-height: 36px; }
+     container-type: inline-size;
+     display: grid;
+     column-gap: .875rem;
+@@ -913,6 +915,27 @@ @container (min-width: 37rem) {
+     .trade-party > :first-child { grid-column: 1; }
+     .trade-party > .trade-dates { grid-area: 1 / 2; }
+ }
++/* Let the name use the whole field, preserving the keyboard order of the picker and action. */
++.trade-party > div:has(> .party-picker > .party-create-button) {
++    display: grid;
++    grid-template-columns: minmax(0, 1fr) fit-content(60%);
++    align-items: center;
++    align-content: start;
++    & > :first-child { margin: 0; }
++    & .party-picker { display: contents; }
++    & .party-picker > div { grid-area: 2 / 1 / auto / -1; }
++    & .party-create-button { grid-area: 1 / 2; min-height: var(--party-label-height); padding-block: .25rem; }
++    & > [role="alert"] { grid-column: 1 / -1; }
++}
++@container (min-width: 37rem) {
++    .trade-party:has(.party-create-button) .trade-date-fields label {
++        display: flex;
++        align-items: center;
++        gap: .25rem;
++        min-height: var(--party-label-height);
++        margin: 0;
++    }
++}
+ .trade-date-summary { display: none; }
+ @container (width < 37rem) {
+     .trade-date-summary:has(+ .trade-date-fields:not(.is-editing)) {
+@@ -1094,6 +1117,7 @@ @container (min-width: 36rem) {
+         overflow: hidden;
+         clip-path: inset(50%);
+     }
++    .trade-headings > :first-child { padding-inline-start: .5rem; }
+     .trade-headings > :last-child { padding-inline-end: 2.75rem; }
+     .invoice-line .line-total { min-height: 48px; align-items: center; }
+     .invoice-line .line-total output { padding-block: .75rem; }
+diff --git a/resources/views/components/icon.blade.php b/resources/views/components/icon.blade.php
+index 5dd11cce75f4a6ffacf2b46633b1cc45fc826ecb..6dff11dbf8f2925c583acff2ce3fb95307a8fe61 100644
+--- a/resources/views/components/icon.blade.php
++++ b/resources/views/components/icon.blade.php
+@@ -31,6 +31,7 @@
+     'plus' => '<path d="M12 5v14M5 12h14"/>',
+     'message' => '<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/>',
+     'microphone' => '<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>',
++    'external-link' => '<path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/>',
+     'arrow-up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+     'arrow-right' => '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+     'close' => '<path d="M6 6l12 12M18 6 6 18"/>',
+diff --git a/resources/views/livewire/ai/assistant-launcher.blade.php b/resources/views/livewire/ai/assistant-launcher.blade.php
+index 5d55a4e3ceb1a6cf69cf37f7abbc7aed69f8016a..2ac0f1eb83def8b731d8f549fedde47fdcbe274c 100644
+--- a/resources/views/livewire/ai/assistant-launcher.blade.php
++++ b/resources/views/livewire/ai/assistant-launcher.blade.php
+@@ -71,9 +71,14 @@ class="ai-suggestion font-semibold"
+                                             @if (!empty($reportResult['is_current']))
+                                                 {{ __('assistant_v2.as_of') }} <span class="num" dir="ltr">{{ $reportResult['as_of'] ?? $reportResult['generated_at'] }}</span> ({{ $reportResult['timezone'] }})
+                                             @else
+-                                                {{ __('assistant_v2.preset_'.($reportResult['period_label'] ?? '')) }}
+                                                 @if (!empty($reportResult['period']))
+-                                                    (<span class="num" dir="ltr">{{ $reportResult['period']['start_date'] }}</span> – <span class="num" dir="ltr">{{ $reportResult['period']['end_date'] }}</span>)
++                                                    {{ __('reports.options.period') }}
++                                                    <bdi class="num" dir="ltr">
++                                                        {{ $reportResult['period']['start_date'] }}
++                                                        @if ($reportResult['period']['end_date'] !== $reportResult['period']['start_date'])
++                                                            – {{ $reportResult['period']['end_date'] }}
++                                                        @endif
++                                                    </bdi>
+                                                 @endif
+                                                 ({{ $reportResult['timezone'] }})
+                                             @endif
+@@ -86,9 +91,9 @@ class="ai-suggestion font-semibold"
+                                     </div>
+                                     @if (!empty($reportResult['source_url']))
+                                         <a href="{{ $reportResult['source_url'] }}" target="_blank" rel="noopener noreferrer"
+-                                            class="inline-flex min-h-9 items-center gap-1 rounded-control border border-border bg-surface px-2.5 py-1 text-sm font-semibold text-primary hover:bg-primary-50">
++                                            class="inline-flex min-h-11 items-center gap-1 rounded-control border border-border bg-surface px-2.5 py-1 text-sm font-semibold text-primary hover:bg-primary-50 lg:min-h-9">
+                                             {{ __('assistant_v2.view_full_report') }}
+-                                            <x-icon name="share" class="h-3.5 w-3.5" aria-hidden="true" />
++                                            <x-icon name="external-link" class="h-3.5 w-3.5" aria-hidden="true" />
+                                         </a>
+                                     @endif
+                                 </div>
+diff --git a/resources/views/livewire/pages/purchasing/purchase-index.blade.php b/resources/views/livewire/pages/purchasing/purchase-index.blade.php
+index 224a04f904d6300c49c7c0dc04791256a3746fca..829a26646a0e191953435da01f3eb487eb7c30a2 100644
+--- a/resources/views/livewire/pages/purchasing/purchase-index.blade.php
++++ b/resources/views/livewire/pages/purchasing/purchase-index.blade.php
+@@ -8,13 +8,16 @@
+         <x-slot:search>
+             <x-list-search id="purchases-search" :label="__('refinement_lists.find_purchase')" />
+         </x-slot:search>
+-        <select id="purchases-vendorFilter" aria-label="{{ __('purchasing.vendor') }}" wire:model.live="vendorFilter"
+-                class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
+-            <option value="">{{ __('purchasing.all_vendors') }}</option>
+-            @foreach ($vendors as $vendor)
+-                <option value="{{ $vendor->id }}">{{ $vendor->displayName() }}</option>
+-            @endforeach
+-        </select>
++        <div class="grid min-w-0 gap-1">
++            <label for="purchases-vendorFilter" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
++            <select id="purchases-vendorFilter" aria-label="{{ __('purchasing.vendor') }}" wire:model.live="vendorFilter"
++                    class="min-h-11 min-w-0 rounded-control bg-surface px-3 lg:min-h-9.5">
++                <option value="">{{ __('purchasing.all_vendors') }}</option>
++                @foreach ($vendors as $vendor)
++                    <option value="{{ $vendor->id }}">{{ $vendor->displayName() }}</option>
++                @endforeach
++            </select>
++        </div>
+     </x-refinement-filters>
+ 
+     @if(session()->has('success'))<p role="status" class="text-sm text-success font-semibold bg-success-bg p-3 rounded-control border border-success/20">{{ session('success') }}</p>@endif
+diff --git a/tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php b/tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php
+index a782e08f04c52eefa2fcecb956e45fb4987cfaf9..a0c6168377f274bc2dcbfd5ee09e2ee2295e7449 100644
+--- a/tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php
++++ b/tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php
+@@ -224,6 +224,8 @@ public function test_report_only_staff_can_ask_deterministic_question(): void
+             ->call('prepare')
+             ->assertSet('error', null)
+             ->assertSet('reportResult.report_key', 'sales.summary')
++            ->assertSee(__('reports.options.period'))
++            ->assertDontSee('assistant_v2.preset_')
+             ->assertSee(__('assistant_v2.view_full_report'));
+     }
+ 
+diff --git a/tests/Unit/TradeRegisterReturnTest.php b/tests/Unit/TradeRegisterReturnTest.php
+index cb8f6125222e56c82496be1186d96f0d3fc3f8b4..d3c12bc02d0de17c01276191defcaa14a37fd618 100644
+--- a/tests/Unit/TradeRegisterReturnTest.php
++++ b/tests/Unit/TradeRegisterReturnTest.php
+@@ -9,6 +9,24 @@
+ 
+ final class TradeRegisterReturnTest extends TestCase
+ {
++    public function test_only_sales_retain_partial_status_and_a_valid_issue_date(): void
++    {
++        $filters = ['q' => 'ABC', 'status' => 'partial', 'date' => '2028-02-29', 'customer' => 3, 'page' => 2];
++        request()->headers->set('referer', route('invoices.index', $filters));
++        $this->assertSame(route('invoices.index', $filters).'#return-trade-ABC', TradeRegisterReturn::sales('ABC'));
++
++        foreach (['2026-02-29', ['2026-01-01'], ''] as $invalid) {
++            request()->headers->set('referer', route('invoices.index', ['date' => $invalid]));
++            $this->assertSame(route('invoices.index').'#return-trade-ABC', TradeRegisterReturn::sales('ABC'));
++        }
++
++        request()->headers->set('referer', route('purchases.index', $filters));
++        $this->assertSame(
++            route('purchases.index', ['q' => 'ABC', 'page' => 2]).'#return-trade-ABC',
++            TradeRegisterReturn::purchases('ABC'),
++        );
++    }
++
+     public function test_payment_returns_preserve_only_their_own_filters_and_the_selected_row(): void
+     {
+         $filters = ['q' => 'A ١٢', 'customer' => 3, 'account' => 5, 'per_page' => 100, 'page' => 2];

@@ -1012,6 +1012,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       (await panel.locator('.ai-thread').innerText()).includes('ILS') &&
       (await panel.locator('.ai-thread span.num[dir=ltr]').allTextContents()).some(v => /(^|\s)0\.00(\s|$)/.test(v)),
       'Localized sales summary shows zero sales for the empty tenant in ILS')
+    const headingPeriod = heading.locator('xpath=following-sibling::p[1]')
+    const caption = (await headingPeriod.innerText()).trim().replace(/\s+/g, ' ')
+    check(!caption.includes('assistant_v2.') && caption.startsWith(lang === 'ar' ? 'الفترة ' : 'Period ') &&
+      /^\d{4}-\d{2}-\d{2}$/.test((await headingPeriod.locator('bdi[dir=ltr]').innerText()).trim()) &&
+      (caption.match(/\d{4}-\d{2}-\d{2}/g) || []).length === 1,
+      'Today appears once with a localized label and an isolated date')
     check(requests() === initialRequests && before.split('\t').every(n => n === '0'), 'Empty fixture and no inference for the report')
     unchanged()
     await capture(p, 'J33-sales-report', { panel: true, assistant: true })
