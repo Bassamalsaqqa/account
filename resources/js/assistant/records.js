@@ -1,5 +1,5 @@
 import { checkOpeningActions, openingAction, openingInput, openingsEnabled, openingVersion } from './record-openings.js';
-import { checkCorrectionActions, correctionAction, correctionInput, correctionVersion, increase, singleWarehouseAction, stockOpeningAction, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
+import { checkCorrectionActions, correctionAction, correctionInput, correctionVersion, increase, singleWarehouseAction, stockOpeningAction, stockOpeningPosts, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
 import { inventoryVersion, transferAction } from './record-inventory.js';
 import { check, checkRecordMenu, digest, validRecord } from './protocol.js';
 import { recordRecovery } from './record-recovery.js';
@@ -510,6 +510,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         isOpening() {
             return openingAction(this.recordAction) || this.recordCard?.opening_version === 1 || this.openingAttempt;
         },
+        stockOpeningPosts,
         isStockOpening() {
             return this.recordAction === stockOpeningAction || this.recordCard?.stock_opening_version === 1 || this.stockOpeningAttempt;
         },

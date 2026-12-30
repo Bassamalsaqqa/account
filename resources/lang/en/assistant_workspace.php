@@ -121,7 +121,7 @@ return [
         'stock_opening_lot' => 'New lot balance',
         'stock_opening_reason' => 'Reason for opening stock',
         'stock_opening_effect' => 'Approval records the first stock movement here today, debits Inventory and credits Opening Balance Equity. No payment is made.',
-        'stock_opening_zero' => 'You entered zero cost. Approval records the first stock movement here today without a journal entry or payment.',
+        'stock_opening_zero' => 'The opening value is zero at ledger precision. Approval records the first stock movement here today without a journal entry or payment.',
         'stock_opening_confirm' => 'Approve opening stock at this cost',
         'check_stock_opening' => 'Check opening stock status',
         'recordRejected' => 'Opening stock was rejected. No movement was recorded.',

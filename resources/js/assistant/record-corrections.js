@@ -1,6 +1,6 @@
 import { check, correctionActions, valid } from './protocol.js';
 import { checkStock, retained, stockForm } from './record-inventory.js';
-import { decimalInput, millionths } from './sale.js';
+import { cents, decimalInput, millionths } from './sale.js';
 
 export const stockOpeningVersion = { protocol_version: 1, stock_opening_version: 1 };
 export const stockOpeningAction = 'stock.opening';
@@ -11,6 +11,11 @@ export const correctionAction = action => correctionActions.includes(action);
 export const singleWarehouseAction = action => action === stockOpeningAction || correctionAction(action);
 const priced = action => action === 'stock.increase_priced' || action === stockOpeningAction;
 export const increase = action => action === 'stock.increase' || priced(action);
+
+// The movement engine rounds positive value half-up to six places before journaling.
+export function stockOpeningPosts(terms) {
+    return millionths(terms.quantity_base) * cents(terms.form.unit_cost_base) >= 50n;
+}
 
 export function checkCorrectionActions(grants) {
     const expected = correctionActions.filter(action => grants.includes(action));

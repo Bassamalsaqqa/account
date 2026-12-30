@@ -72,8 +72,8 @@
                         <p x-show="review.inventory_version">{{ $r['transfer_effect'] }}</p>
                         <template x-if="review.stock_opening_version">
                             <div>
-                                <p x-show="review.terms.form.unit_cost_base === '0.00'">{{ $r['stock_opening_zero'] }}</p>
-                                <p x-show="review.terms.form.unit_cost_base !== '0.00'">{{ $r['stock_opening_effect'] }}</p>
+                                <p x-show="!stockOpeningPosts(review.terms)">{{ $r['stock_opening_zero'] }}</p>
+                                <p x-show="stockOpeningPosts(review.terms)">{{ $r['stock_opening_effect'] }}</p>
                             </div>
                         </template>
                         <p x-show="review.correction_version">{{ $r['correction_effect'] }}</p>

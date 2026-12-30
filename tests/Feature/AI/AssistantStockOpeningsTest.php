@@ -97,6 +97,20 @@ final class AssistantStockOpeningsTest extends TestCase
         $this->lookup($event, 'stock_openings')->assertStatus(503)->assertJsonMissingPath('record');
     }
 
+    public function test_tiny_positive_cost_records_only_stock_when_the_value_rounds_to_zero(): void
+    {
+        DB::table('units')->where('id', $this->products[1]->base_unit_id)
+            ->update(['allows_fraction' => true, 'decimal_places' => 6]);
+        $this->opening(['quantity' => '9999999999999', 'unit_cost_base' => '100.00'])->assertUnprocessable();
+        $review = $this->opening(['quantity' => '0.000001', 'unit_cost_base' => '0.49'])
+            ->assertOk()->assertJsonPath('terms.quantity_base', '0.000001')->json();
+        $before = DB::table('posting_batches')->count();
+        $this->api('stock_openings/confirm', $this->event($review, 'stock_openings'))->assertOk();
+        $this->assertDatabaseCount('posting_batches', $before);
+        $this->assertDatabaseHas('stock_movements', ['warehouse_id' => $this->shop->id,
+            'quantity_delta_base' => '0.000001', 'value_delta_base' => '0.000000']);
+    }
+
     public function test_tracked_opening_requires_a_new_dated_lot_and_explicit_zero_posts_no_empty_journal(): void
     {
         $unit = $this->products[1]->base_unit_id;

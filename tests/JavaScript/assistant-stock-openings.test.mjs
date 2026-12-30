@@ -4,7 +4,7 @@ import fixtures from '../../contracts/assistant/stock_openings/v1/examples.json'
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
-import { correctionInput } from '../../resources/js/assistant/record-corrections.js';
+import { correctionInput, stockOpeningPosts } from '../../resources/js/assistant/record-corrections.js';
 import { recordControls } from '../../resources/js/assistant/records.js';
 import { checkRecordReview, event, recordRequest, verifyResult } from '../../resources/js/assistant/record-terms.js';
 import { recoveryStore } from '../../resources/js/assistant/recovery.js';
@@ -198,4 +198,14 @@ test('a paused opening review can only be withdrawn and no longer displays costs
     assert.ok(!calls.includes('stock_openings/confirm'));
     await ui.cancelRecord();
     assert.equal(ui.phase, 'recordCancelled', ui.error);
+});
+
+test('opening stock previews the journal only from half a millionth of value', () => {
+    const preview = (quantity_base, unit_cost_base) => stockOpeningPosts({ quantity_base, form: { unit_cost_base } });
+    assert.equal(preview('0.000001', '0.49'), false);
+    assert.equal(preview('0.000001', '0.50'), true);
+    assert.equal(preview('0.000003', '0.17'), true);
+    assert.equal(preview('0.000007', '0.07'), false);
+    assert.equal(preview('99999999999999.999999', '0.00'), false);
+    assert.equal(preview('99999999999999.999999', '0.01'), true);
 });
