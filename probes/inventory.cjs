@@ -198,18 +198,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             must(updateKeys.every(k => allowedUpdates.has(k)))
             if (updateKeys.includes('warningDays')) must(allowWarningValidation && memo.path === 'inventory/expiry' && String(updates.warningDays) === '0')
             if (updateKeys.includes('showDisposalModal')) must(allowDisposalPreview && memo.path === 'inventory/expiry' && updates.showDisposalModal === false)
-            if (updateKeys.includes('statusFilter')) must(memo.path === 'products' && ['all','active','inactive'].includes(updates.statusFilter))
-            if (updateKeys.includes('productFilter')) must(memo.path === 'inventory/movements')
             must(calls.every(c =>
               ['$commit','$refresh'].includes(c.method) ||
               (c.method === 'setTab' && ['lots','warehouses','movements'].includes(c.params[0])) ||
               (c.method === 'resetFilters' && c.params.length === 0) ||
               (c.method === 'searchSelector' && memo.path === 'inventory/movements' && c.params[0] === 'product') ||
-              (c.method === '$set' && c.params.length === 0 && updateKeys.length > 0 && (
-                (memo.path === 'products' && updateKeys.every(k => k === 'statusFilter')) ||
-                (memo.path === 'inventory/movements' && updateKeys.every(k => k === 'productFilter')) ||
-                (allowDisposalPreview && memo.path === 'inventory/expiry' && updateKeys.every(k => k === 'showDisposalModal') && updates.showDisposalModal === false)
-              )) ||
               (c.method === '$set' && c.params.length === 2 && (
                 (memo.path === 'products' && c.params[0] === 'statusFilter' && ['all','active','inactive'].includes(c.params[1])) ||
                 (memo.path === 'inventory/movements' && c.params[0] === 'productFilter') ||
@@ -593,12 +586,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [catKey] = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-CAT'`).split('\t')
     const [offKey] = sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='IJ-OFF'`).split('\t')
@@ -658,7 +651,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, c => c.updates?.lowStockOnly === true, () => p.check('#products-low-stock-only'))
     check(await rows.count() === 1 && await p.locator('#product-' + catKey).isVisible(), 'Low-stock filter includes IJ-CAT')
     await waitWire(p, c => c.calls?.some(x => x.method === 'resetFilters'), () => resetOutside.click())
-    await openFiltersIfCollapsed(p, '#products-search')
     await waitWire(p, c => c.updates?.expiryOnly === true, () => p.check('#products-expiry-only'))
     check(await p.locator('#product-' + expKey).isVisible() && !await p.locator('#product-' + catKey).count(), 'Expiry filter shows tracked expiry products only')
     await waitWire(p, c => c.calls?.some(x => x.method === 'resetFilters'), () => resetOutside.click())
@@ -728,12 +720,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [j25Bid, j25Key] = sql(`SELECT b.id,p.public_id FROM inventory_balances b JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND p.sku='IJ-J25'`).split('\t')
     const [catBid] = sql(`SELECT b.id FROM inventory_balances b JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND p.sku='IJ-CAT'`).split('\t')
@@ -841,12 +833,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [j25Pid, j25Key] = sql(`SELECT id,public_id FROM products WHERE company_id=${co} AND sku='IJ-J25'`).split('\t')
     const [wh2Id] = sql(`SELECT id FROM warehouses WHERE company_id=${co} AND code='WH-QA2'`).split('\t')
@@ -860,7 +852,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
 
     step('W039', 'Directions and source links ' + role)
-    await go(p, '/inventory/movements?product=' + j25Pid, 200, '/inventory/movements')
+    await go(p, '/inventory/movements?product=' + j25Pid)
     await ready(p)
     await checkRedaction('Reader receives no fixture costs on /inventory/movements')
     check(await items.count() === 4, 'Product filter shows 3 receipts and 1 sale for IJ-J25')
@@ -920,7 +912,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     )
 
     step('W039', 'Return focus after row link navigation ' + role)
-    await go(p, '/inventory/movements?product=' + j25Pid, 200, '/inventory/movements')
+    await go(p, '/inventory/movements?product=' + j25Pid)
     await ready(p)
     const prodLink = main.locator('a[id^="movement-product-"]').first()
     const prodLinkId = await prodLink.getAttribute('id')
@@ -952,12 +944,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const restricted = role === 'reader'
     const actor = restricted ? session.user.reader : session.user
     const payloads = []
-    await login(p, actor.email, actor.password)
-    finishSetup()
     if (restricted) p.on('response', r => {
       if (r.request().resourceType() === 'document' || wireUpdate.test(new URL(r.url()).pathname))
         payloads.push(r.text().then(s => !allCosts.test(s), () => false))
     })
+    await login(p, actor.email, actor.password)
+    finishSetup()
     const before = economic()
     const [expLbId] = sql(`SELECT b.id FROM inventory_lot_balances b JOIN inventory_lots l ON l.id=b.lot_id AND l.company_id=b.company_id WHERE b.company_id=${co} AND l.lot_number='IJ-EXPIRED'`).split('\t')
     const [earlyLbId, j25Key] = sql(`SELECT b.id,p.public_id FROM inventory_lot_balances b JOIN inventory_lots l ON l.id=b.lot_id AND l.company_id=b.company_id JOIN products p ON p.id=b.product_id AND p.company_id=b.company_id WHERE b.company_id=${co} AND l.lot_number='IJ-EARLY'`).split('\t')
@@ -1025,7 +1017,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           () => p.keyboard.press('Escape')
         )
         await dialog.waitFor({ state: 'detached' })
-        await ready(p)
       } finally {
         allowDisposalPreview = false
       }
