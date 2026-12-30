@@ -49,18 +49,22 @@ final class AssistantWire
             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
         }
 
-        if (str_starts_with($action, 'statements/')) {
-            self::check(is_int($message['statement_version'] ?? null));
-            if ($message['statement_version'] !== 1) {
+        $staffReport = str_starts_with($action, 'staff_reports/');
+        if ($staffReport || str_starts_with($action, 'statements/')) {
+            $version = $staffReport ? 'staff_report_version' : 'statement_version';
+            self::check(is_int($message[$version] ?? null));
+            if ($message[$version] !== 1) {
                 throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
             }
             $fields = match ($action) {
-                'statements/capabilities' => [],
-                'statements/read' => ['request_key', 'metric', 'party_code', 'party_id', 'page', 'currency', 'from', 'to'],
+                'statements/capabilities', 'staff_reports/capabilities' => [],
+                'staff_reports/search' => ['request_key', 'query'],
+                'statements/read', 'staff_reports/read' => ['request_key', 'metric', 'party_code', 'party_id', 'page', 'currency', 'from', 'to'],
                 default => throw new AssistantFault(404, 'NOT_FOUND'),
             };
-            self::fields($message, ['protocol_version', 'statement_version', ...$fields]);
-            if ($action === 'statements/read') {
+            self::fields($message, ['protocol_version', $version, ...$fields]);
+            if (str_ends_with($action, '/read')) {
+                self::check($staffReport === ($message['metric'] === StatementPolicy::STAFF_KEY));
                 self::check($message['page'] === 1 || $message['party_id'] !== null);
                 $utc = new DateTimeZone('UTC');
                 $start = new DateTimeImmutable($message['from'], $utc);
@@ -249,9 +253,12 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'statement_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
                 'metric' => in_array($value, StatementPolicy::KEYS, true),
-                'party_code' => StatementPolicy::reference($value, 64),
+                'query' => StatementPolicy::staffReference($value, 64) && mb_strlen($value) >= 2,
+                'party_code' => isset($data['staff_report_version'])
+                    ? StatementPolicy::staffReference($value, 32)
+                    : StatementPolicy::reference($value, 64),
                 'party_id' => $value === null || (is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value)),
                 'page' => is_int($value) && $value >= 1 && $value <= 10000,
                 'currency' => is_string($value) && preg_match('/\A[A-Z]{3}\z/', $value),

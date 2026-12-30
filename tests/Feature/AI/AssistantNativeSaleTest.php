@@ -120,7 +120,7 @@ final class AssistantNativeSaleTest extends TestCase
 
             $version = ['statement_version' => 1];
             $this->api('statements/capabilities', $version)->assertOk()
-                ->assertJsonPath('kind', 'statement_capabilities')->assertJsonPath('metrics', StatementPolicy::KEYS)
+                ->assertJsonPath('kind', 'statement_capabilities')->assertJsonPath('metrics', StatementPolicy::TRADE_KEYS)
                 ->assertJsonPath('company.id', $this->company->public_id)->assertJsonPath('actor.id', $this->owner->public_id);
 
             $today = now($this->company->timezone);

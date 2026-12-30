@@ -71,7 +71,7 @@ final class AssistantStatementsTest extends TestCase
         }
         $this->invoice('33.90', '3.50', 'USD', ['issue_date' => $this->today]);
         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertHeader('X-Assistant-Shop-Date', $this->today)
-            ->assertJsonPath('metrics', StatementPolicy::KEYS)->assertJsonPath('kind', 'statement_capabilities');
+            ->assertJsonPath('metrics', StatementPolicy::TRADE_KEYS)->assertJsonPath('kind', 'statement_capabilities');
         $request = $this->requestPage();
         $first = $this->api('statements/read', $request)->assertOk()->assertJsonPath('kind', 'statement')
             ->assertJsonPath('actor.id', $this->owner->public_id)->assertJsonPath('company.id', $this->company->public_id)

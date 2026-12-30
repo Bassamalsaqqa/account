@@ -6,6 +6,7 @@ return [
     'enabled' => env('ASSISTANT_PLATFORM_ENABLED', false),
     'profiles_enabled' => env('ASSISTANT_PROFILES_ENABLED', false),
     'statements_enabled' => env('ASSISTANT_STATEMENTS_ENABLED', false),
+    'staff_reports_enabled' => env('ASSISTANT_STAFF_REPORTS_ENABLED', false),
     'workflows_enabled' => env('ASSISTANT_WORKFLOWS_ENABLED', false),
     'records_enabled' => env('ASSISTANT_RECORDS_ENABLED', false),
     'updates_enabled' => env('ASSISTANT_UPDATES_ENABLED', false),

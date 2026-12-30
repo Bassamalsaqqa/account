@@ -165,6 +165,29 @@ final class AssistantWireTest extends TestCase
         }
     }
 
+    public function test_employee_reports_reject_cross_profile_inputs_and_unbound_pages(): void
+    {
+        $pairs = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/staff_reports/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($pairs as $verb => $examples) {
+            foreach ($examples as $example) {
+                $wire = json_encode($example['request'], JSON_THROW_ON_ERROR);
+                self::assertEquals($example['request'], AssistantWire::parse('staff_reports/'.$verb, $wire));
+                $this->reject('statements/'.$verb, $wire);
+                $this->reject('staff_reports/'.$verb, json_encode(['statement_version' => 1] + $example['request'], JSON_THROW_ON_ERROR));
+            }
+        }
+        $read = $pairs['read'][0]['request'];
+        foreach ([['metric' => 'customers.statement'], ['page' => 2, 'party_id' => null], ['party_code' => str_repeat('0', 33)],
+            ['from' => '2025-02-29'], ['party_code' => "A\u{200b}"], ['staff_report_version' => 2]] as $change) {
+            $this->reject('staff_reports/read', json_encode($change + $read, JSON_THROW_ON_ERROR));
+        }
+        unset($read['staff_report_version']);
+        $this->reject('statements/read', json_encode(['statement_version' => 1] + $read, JSON_THROW_ON_ERROR));
+        foreach (['A', "بي\u{200f}", ' 001', "A\nB", str_repeat('س', 65), 12] as $bad) {
+            $this->reject('staff_reports/search', json_encode(['query' => $bad] + $pairs['search'][0]['request'], JSON_THROW_ON_ERROR));
+        }
+    }
+
     public function test_return_requests_require_an_original_document_and_a_distinct_posting_profile(): void
     {
         $dir = __DIR__.'/../../../contracts/assistant/returns/v1/';
