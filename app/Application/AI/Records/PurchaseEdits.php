@@ -56,7 +56,7 @@ final readonly class PurchaseEdits implements DocumentRecord
      * The operation lock precedes the successor check. Rebuild even removed lines so
      * a replacement cannot hide a changed conversion, identity snapshot or selector.
      *
-     * @return array{purchase:Purchase,source:array{id:string,number:null,operation_ref:string},original:array<string,mixed>,digest:string}
+     * @return array{purchase:Purchase,source:array{id:string,number:null,operation_ref:string},original:array<string,mixed>,digest:string,receipt_hash:string}
      */
     private function loadSource(AssistantIdentity $who, string $action, string $source): array
     {
@@ -64,13 +64,63 @@ final readonly class PurchaseEdits implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $company = $this->drafts->authorizeEdit($who);
+        $receipt = $this->sourceReceipt($who, $source, true);
+        $record = $receipt['record'];
+        $terms = $receipt['terms'];
+        $purchase = Purchase::where('company_id', $company->id)->where('created_by', $who->actor->id)
+            ->where('public_id', $record['id'])->lockForUpdate()->first();
+        if (! $purchase || $purchase->public_id !== $record['id']
+            || ($purchase->updated_by !== null && $purchase->updated_by !== $who->actor->id)) {
+            throw new AuthorizationException;
+        }
+        $today = now($company->timezone)->toDateString();
+        if ($purchase->getRawOriginal('purchase_date') !== $today || ($terms['purchase_date'] ?? null) !== $today) {
+            throw AssistantFault::stale();
+        }
+        $evidence = $receipt['evidence'];
+        if (! $purchase->isDraft() || $purchase->currency_code !== 'ILS' || ! is_array($terms['form'] ?? null)
+            || PurchaseDraftMatch::status($purchase, $terms, $evidence) !== 'draft') {
+            throw new InvalidArgumentException;
+        }
+        $original = $this->drafts->prepareForEdit($who, $purchase, $terms['form']);
+        if ($original['terms'] !== $terms || PurchaseDrafts::receiptEvidence($original) !== $evidence) {
+            throw AssistantFault::stale();
+        }
+
+        return ['purchase' => $purchase, 'original' => $original, 'digest' => $receipt['digest'], 'receipt_hash' => $receipt['receipt_hash'],
+            'source' => ['id' => $purchase->public_id, 'number' => null, 'operation_ref' => $source]];
+    }
+
+    /** @return array{purchase:Purchase,source:array{id:string,number:null,operation_ref:string},original:array<string,mixed>,digest:string,receipt_hash:string} */
+    public function forReceiving(AssistantIdentity $who, string $source): array
+    {
+        return $this->loadSource($who, self::ACTION, $source);
+    }
+
+    /** @return array{record:array<string,mixed>,terms:array<string,mixed>,digest:string,evidence:array<mixed>,receipt_hash:string} */
+    public function postedSource(AssistantIdentity $who, string $source): array
+    {
+        if (! preg_match(self::UUID_V4, $source)) {
+            throw new InvalidArgumentException;
+        }
+        $receipt = $this->sourceReceipt($who, $source, false);
+        if ($this->drafts->lifecycle($who, self::DRAFT, $receipt['terms'], $receipt['record'], $receipt['evidence']) !== 'posted') {
+            throw AssistantFault::unavailable();
+        }
+
+        return $receipt;
+    }
+
+    /** @return array{record:array<string,mixed>,terms:array<string,mixed>,digest:string,evidence:array<mixed>,receipt_hash:string} */
+    private function sourceReceipt(AssistantIdentity $who, string $source, bool $latest): array
+    {
         $row = DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
             ->where('channel', $who->channel)->where('operation_ref', $source)->where('state', 'committed')
             ->whereIn('action_family', [self::DRAFT, self::ACTION])->lockForUpdate()->first();
         if (! $row || $row->operation_ref !== $source) {
             throw new AuthorizationException;
         }
-        if (ExistingDrafts::superseded($who, $source)) {
+        if ($latest && ExistingDrafts::superseded($who, $source)) {
             throw AssistantFault::stale();
         }
         $saved = RecordReceipt::verified($who, $row);
@@ -86,28 +136,9 @@ final readonly class PurchaseEdits implements DocumentRecord
                 throw new InvalidArgumentException;
             }
         }
-        $purchase = Purchase::where('company_id', $company->id)->where('created_by', $who->actor->id)
-            ->where('public_id', $record['id'])->lockForUpdate()->first();
-        if (! $purchase || $purchase->public_id !== $record['id']
-            || ($purchase->updated_by !== null && $purchase->updated_by !== $who->actor->id)) {
-            throw new AuthorizationException;
-        }
-        $today = now($company->timezone)->toDateString();
-        if ($purchase->getRawOriginal('purchase_date') !== $today || ($terms['purchase_date'] ?? null) !== $today) {
-            throw AssistantFault::stale();
-        }
-        $evidence = $saved['line_evidence'] ?? [];
-        if (! $purchase->isDraft() || $purchase->currency_code !== 'ILS' || ! is_array($terms['form'] ?? null)
-            || PurchaseDraftMatch::status($purchase, $terms, $evidence) !== 'draft') {
-            throw new InvalidArgumentException;
-        }
-        $original = $this->drafts->prepareForEdit($who, $purchase, $terms['form']);
-        if ($original['terms'] !== $terms || PurchaseDrafts::receiptEvidence($original) !== $evidence) {
-            throw AssistantFault::stale();
-        }
 
-        return ['purchase' => $purchase, 'original' => $original, 'digest' => $row->review_digest,
-            'source' => ['id' => $purchase->public_id, 'number' => null, 'operation_ref' => $source]];
+        return ['record' => $record, 'terms' => $terms, 'digest' => $row->review_digest,
+            'evidence' => $saved['line_evidence'] ?? [], 'receipt_hash' => hash('sha256', json_encode($saved, JSON_THROW_ON_ERROR))];
     }
 
     /**
