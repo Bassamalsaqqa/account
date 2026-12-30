@@ -23,9 +23,10 @@
                 </div>
             </div>
         </template>
-        <template x-if="isInventory() || isCorrection()">
+        <template x-if="isInventory() || isCorrection() || isStockOpening()">
             <div>
                 <p x-show="isInventory()">{{ $r['transfer_hint'] }}</p>
+                <p x-show="isStockOpening()">{{ $r['stock_opening_hint'] }}</p>
                 <p x-show="isCorrection()">{{ $r['correction_hint'] }}</p>
                 <p x-show="recordAction === 'stock.increase'">{{ $r['average_hint'] }}</p>
                 <p x-show="recordAction === 'stock.dispose'">{{ $r['dispose_hint'] }}</p>
@@ -36,7 +37,7 @@
                         </label>
                     @endforeach
                     @foreach (['source', 'destination', 'warehouse'] as $key)
-                        <template x-if="{{ $key === 'warehouse' ? 'isCorrection()' : 'isInventory()' }}">
+                        <template x-if="{{ $key === 'warehouse' ? 'isCorrection() || isStockOpening()' : 'isInventory()' }}">
                             <label>{{ $r[$key === 'warehouse' ? 'warehouse_code' : $key] }}
                                 <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off" spellcheck="false" />
                             </label>
@@ -50,10 +51,10 @@
                     </label>
                     <template x-if="isIncrease()">
                         <label>{{ $r['new_expiry'] }}
-                            <x-assistant.record-input field="expiry_date" type="date" dir="ltr" x-bind:min="recordDate" />
+                            <x-assistant.record-input field="expiry_date" type="date" dir="ltr" x-bind:min="recordDate" x-bind:required="isStockOpening() && !!recordForm.lot_number" />
                         </label>
                     </template>
-                    <template x-if="recordAction === 'stock.increase_priced'">
+                    <template x-if="isStockOpening() || recordAction === 'stock.increase_priced'">
                         <label>{{ $r['base_cost'] }}
                             <x-assistant.record-input field="unit_cost_base" required dir="ltr" class="tabular-nums" inputmode="decimal" />
                         </label>
@@ -61,6 +62,7 @@
                 </div>
                 <div class="aw-fields">
                     <label><span x-show="isInventory()">{{ $r['reason'] }}</span>
+                        <span x-show="isStockOpening()">{{ $r['stock_opening_reason'] }}</span>
                         <span x-show="isCorrection()">{{ $r['correction_reason'] }}</span>
                         <x-assistant.record-input field="reason" required dir="auto" />
                     </label>

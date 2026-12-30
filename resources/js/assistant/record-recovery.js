@@ -1,5 +1,5 @@
 import { openingVersion } from './record-openings.js';
-import { correctionVersion } from './record-corrections.js';
+import { correctionVersion, stockOpeningVersion } from './record-corrections.js';
 import { inventoryVersion } from './record-inventory.js';
 import { check, digest, valid } from './protocol.js';
 import { recoveryStore } from './recovery.js';
@@ -22,6 +22,7 @@ export function recordRecovery(config, services) {
         ['corrections', services.correctionStore, [correctionVersion]],
         ['receiving', services.receivingStore, [receivingVersion]],
         ['posting', services.postingStore, [postingVersion]],
+        ['stock_openings', services.stockOpeningStore, [stockOpeningVersion]],
     ].map(([name, supplied, profiles]) => ({
         profiles, store: supplied ?? (config.key && typeof localStorage !== 'undefined'
             ? recoveryStore(config.key, localStorage, 'assistant.web.' + name + '.v1') : null),
@@ -38,13 +39,15 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     async function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version'];
+        const entityProof = data.opening_version === 1 || data.inventory_version === 1
+            || data.correction_version === 1 || data.stock_opening_version === 1;
         check(group.profiles.includes(profile(data)) && data.company_id === config.company
             && versions.filter(key => Object.hasOwn(data, key)).length === 1
             && versions.some(key => data[key] === 1)
-            && (data.purchase_version === 1 || data.opening_version === 1 || data.inventory_version === 1 || data.correction_version === 1 ? !Object.hasOwn(data, 'target_digest')
+            && (data.purchase_version === 1 || entityProof ? !Object.hasOwn(data, 'target_digest')
                 : data.record_version === 1 || /^sha256:[0-9a-f]{64}$/.test(data.target_digest)), 'DENIED_WITHOUT_DATA');
-        if (invoicePosting(data) || data.opening_version === 1 || data.inventory_version === 1 || data.correction_version === 1 || data.amendment_version === 1) {
+        if (invoicePosting(data) || entityProof || data.amendment_version === 1) {
             const ids = [data.request_key, data.client_event_id, data.operation_ref, data.review_ref];
             if (invoicePosting(data)) {
                 check(data.revision === 1 && data.scope_digest === await digest({
@@ -52,11 +55,11 @@ export function recordRecovery(config, services) {
                 }), 'DENIED_WITHOUT_DATA');
             }
             if (invoicePosting(data) || data.amendment_version) ids.push(data.source_ref);
-            if (data.opening_version || data.inventory_version || data.correction_version) {
-                check(Array.isArray(data.entity_digests) && data.entity_digests.length === (data.opening_version ? 3 : data.correction_version ? 7 : 8)
+            if (entityProof) {
+                check(Array.isArray(data.entity_digests) && data.entity_digests.length === (data.opening_version ? 3 : data.inventory_version ? 8 : 7)
                     && data.entity_digests.every(hash => valid(hash, 'Digest')), 'DENIED_WITHOUT_DATA');
             }
-            if (data.opening_version) {
+            if (data.opening_version || data.stock_opening_version) {
                 const { review_digest, entity_digests } = data;
                 check(entity_digests[0] === await digest({ review_digest, id: config.company })
                     && entity_digests[1] === await digest({ review_digest, id: config.actor }), 'DENIED_WITHOUT_DATA');

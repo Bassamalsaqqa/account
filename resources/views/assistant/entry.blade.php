@@ -30,7 +30,7 @@
         'issue_date', 'purchase_date', 'unit_cost', 'before', 'after', 'yes', 'no', 'en', 'ar', 'automatic', 'none', 'catalogue', 'manual', 'quotation', 'inclusive', 'exclusive',
     ]));
     $workspace['labels']['state'] += array_intersect_key(__('assistant_workspace.records'), array_flip([
-        'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled',
+        'recordPending', 'recordAbsent', 'recordStale', 'recordUnreadable', 'recordSaved', 'recordCancelled', 'recordRejected',
         'recordPaused', 'recordInterrupted',
     ]));
     $shop = $company->displayName();

@@ -105,7 +105,7 @@ export function workspace(config, services = {}) {
         get hasReview() { return this.card?.kind === 'review' && this.canReview; },
         get canEdit() { return !this.busy && this.phase === 'review'; },
         get ready() { return this.canReview && !this.edit && !this.busy && this.storageReady; },
-        get terminal() { return ['cancelled', 'committed', 'rejected', 'recordSaved', 'recordCancelled'].includes(this.phase); },
+        get terminal() { return ['cancelled', 'committed', 'rejected', 'recordSaved', 'recordCancelled', 'recordRejected'].includes(this.phase); },
         get paymentReversed() { return this.card?.kind === 'receipt' && this.documentStatus === 'reversed'; },
         get canCancel() {
             return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
