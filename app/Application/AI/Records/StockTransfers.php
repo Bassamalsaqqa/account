@@ -18,6 +18,7 @@ use App\Domain\Inventory\Services\UnitConversionService;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\Company;
 use App\Models\InventoryBalance;
+use App\Models\InventoryCostState;
 use App\Models\InventoryLot;
 use App\Models\InventoryLotBalance;
 use App\Models\InventoryOperation;
@@ -149,6 +150,14 @@ final class StockTransfers
             throw new InvalidArgumentException;
         }
 
+        // The canonical transfer snapshots company quantity and average cost on
+        // both legs. Reject an inconsistent source before offering approval.
+        $state = InventoryCostState::where('company_id', $company->id)->where('product_id', $product->id)
+            ->lockForUpdate()->first();
+        if (! $state || BigDecimal::of($state->quantity_base)->isLessThan($quantity)
+            || BigDecimal::of($state->average_cost_base)->isNegative()) {
+            throw new InvalidArgumentException;
+        }
         $terms = ['form' => $form, 'movement_date' => $date];
         $ids = [];
         $versions = [];
@@ -187,6 +196,17 @@ final class StockTransfers
             }
         }
         $terms['lot'] = $lot ? ['id' => $lot->public_id, 'number' => $lot->lot_number, 'expiry_date' => $lot->getRawOriginal('expiry_date')] : null;
+
+        $entities = [$product->public_id, $source->public_id, $destination->public_id, $unit->public_id];
+        if ($unit->id !== $base->id) {
+            $entities[] = $base->public_id;
+        }
+        if ($lot) {
+            $entities[] = $lot->public_id;
+        }
+        if (count(array_unique($entities)) !== count($entities)) {
+            throw new InvalidArgumentException;
+        }
 
         return ['action' => $action, 'terms' => $terms, 'private' => ['company' => $company->id] + compact('ids', 'versions', 'after')];
     }
@@ -293,6 +313,11 @@ final class StockTransfers
             self::requireId($record['incoming_id'] ?? null);
             if (count($record) !== 3 || ! array_key_exists('number', $record) || $record['number'] !== null
                 || $record['id'] === $record['incoming_id']) {
+                throw AssistantFault::unavailable();
+            }
+            $entities = [$company->public_id, $who->actor->public_id, $terms['product']['id'], $terms['source']['id'],
+                $terms['destination']['id'], $terms['unit']['id'], $terms['base_unit']['id'], $terms['lot']['id'] ?? null];
+            if (in_array($record['id'], $entities, true) || in_array($record['incoming_id'], $entities, true)) {
                 throw AssistantFault::unavailable();
             }
             // Historical identity survives renames, deactivation and soft deletion.

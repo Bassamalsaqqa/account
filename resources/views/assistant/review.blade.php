@@ -122,7 +122,7 @@
                     <span x-text="labels.edit[edit.field]"></span>
                     <bdi x-text="edit.line?.product.label ?? card.terms.currency"></bdi>
                 </label>
-                <x-text-input dir="ltr" inputmode="decimal" id="aw-amount" autocomplete="off" maxlength="21"
+                <x-text-input dir="ltr" inputmode="decimal" id="aw-amount" autocomplete="off"
                               x-ref="amount" x-model="edit.value" x-bind:disabled="!!busy"
                               x-bind:aria-invalid="!!error" aria-describedby="aw-amount-error" />
                 <p id="aw-amount-error" class="aw-error" role="alert" x-show="error" x-text="labels.error[error]"></p>

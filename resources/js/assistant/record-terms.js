@@ -341,8 +341,13 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ terms, directory_version, quote_version, inventory_version, amendment_version }) {
-    if (inventory_version) return {};
+export async function targetProof({ terms, directory_version, quote_version, inventory_version, amendment_version,
+    company, actor, review_digest }) {
+    if (inventory_version) {
+        // Keep only per-review comparisons inside the encrypted pending proof.
+        const entities = [company, actor, terms.product, terms.source, terms.destination, terms.unit, terms.base_unit, terms.lot];
+        return { entity_digests: await Promise.all(entities.map(entity => digest({ review_digest, id: entity?.id ?? null }))) };
+    }
     if (quote_version) return { target_digest: await digest({ id: terms.source.id, number: terms.form.quotation_number }) };
     if (directory_version) return { target_digest: await digest({ id: terms.before?.id ?? null, number: terms.code }) };
     if (terms.product) return { target_digest: await digest({ id: terms.product.id, number: terms.sku }) };
@@ -379,6 +384,11 @@ export async function verifyResult(result, parent) {
     }
     if (card.inventory_version) {
         check(recordStatus === 'posted');
+        const { entity_digests } = parent.dispatched ? parent : await targetProof(parent);
+        check(Array.isArray(entity_digests) && entity_digests.length === 8);
+        for (const id of [card.record.id, card.record.incoming_id]) {
+            check(!entity_digests.includes(await digest({ review_digest: parent.review_digest, id })));
+        }
         return recordStatus;
     }
     if (card.quote_version) return validQuoteField(recordStatus, 'CurrentStatus') ? recordStatus : 'unverified';

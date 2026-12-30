@@ -95,6 +95,11 @@ test('accepts both Arabic digit sets and exact decimal edits without rounding', 
         assert.throws(() => decimalInput(value, 'unit_price'));
     }
     assert.throws(() => decimalInput('0', 'quantity'));
+    for (const field of ['sale_price', 'unit_cost', 'unit_price', 'cash_received']) {
+        assert.throws(() => decimalInput('12345678901234.123', field), /amount_error/);
+        assert.throws(() => decimalInput('١٢٣٤٥٦٧٨٩٠١٢٣٤٫١٢٣', field), /amount_error/);
+    }
+    assert.throws(() => decimalInput('12345678901234.1234567', 'quantity'), /quantity_error/);
 });
 
 import recovery from '../../contracts/assistant/v1/fixtures/recovery.json' with { type: 'json' };

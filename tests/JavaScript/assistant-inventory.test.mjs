@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
-import { checkRecordReview, recordRequest } from '../../resources/js/assistant/record-terms.js';
+import { checkRecordReview, recordRequest, verifyResult } from '../../resources/js/assistant/record-terms.js';
 import { recoveryStore } from '../../resources/js/assistant/recovery.js';
 import { workspace } from '../../resources/js/assistant/workspace.js';
 
@@ -60,7 +60,8 @@ test('exact selectors, explicit units, reasons and positive ASCII quantities onl
         for (const value of values) assert.throws(() => recordRequest(action, { ...form, [field]: value }, null, shopDate), { field });
     }
     for (const [field, value] of [['source', 'Wh-Transit'], ['destination', 'WH-TRANSIT'],
-        ['destination', form.source.toLowerCase()], ['reason', '\u200bRestock'], ['unit_code', 'b\u061cx']]) {
+        ['destination', form.source.toLowerCase()], ['reason', '\u200bRestock'], ['unit_code', 'b\u061cx'],
+        ['reason', '\u{1d159}Restock'], ['unit_code', 'A\u{1d176}'], ['source', '\u{e0020}A']]) {
         assert.throws(() => recordRequest(action, { ...form, [field]: value }, null, shopDate), { field });
     }
     assert.throws(() => recordRequest(action, { ...form, cost: '0' }, null, shopDate));
@@ -119,6 +120,22 @@ test('both switches and inventory discovery are required', async () => {
     }
 });
 
+test('both movement identities must differ from every entity even when a late cancel returns the result', async () => {
+    const parent = await review();
+    const request = { ...version, operation_ref: parent.operation_ref, review_ref: parent.review_ref,
+        revision: parent.revision, review_digest: parent.review_digest, request_key: crypto.randomUUID(),
+        client_event_id: crypto.randomUUID(), action_ref: parent.action_ref };
+    const { action_ref, ...event } = request;
+    const result = { ...event, payload_digest: await digest(request), kind: 'record_result', state: 'saved',
+        action, company_id: company.id, record, saved_at: time };
+    assert.equal(await verifyResult(reply(result, 'posted'), parent), 'posted');
+    for (const entity of [company, actor, terms.product, terms.source, terms.destination, terms.unit, terms.base_unit, terms.lot]) {
+        for (const key of ['id', 'incoming_id']) {
+            await assert.rejects(verifyResult(reply({ ...result, record: { ...record, [key]: entity.id } }, 'posted'), parent));
+        }
+    }
+});
+
 test('one deliberate transfer survives a lost reply and paused recovery until both movements are verified', async () => {
     const items = new Map();
     const storage = { get length() { return items.size; }, key: i => [...items.keys()][i],
@@ -159,14 +176,19 @@ test('one deliberate transfer survives a lost reply and paused recovery until bo
     assert.equal(ui.phase, 'recordPending', ui.error);
     assert.equal(ui.recordForm, null);
     assert.deepEqual(Object.keys(await inventoryStore.read()).sort(), ['action_digest', 'client_event_id', 'company_id',
-        'dispatched', 'expires_at', 'inventory_version', 'operation_ref', 'payload_digest', 'protocol_version',
+        'dispatched', 'entity_digests', 'expires_at', 'inventory_version', 'operation_ref', 'payload_digest', 'protocol_version',
         'request_key', 'review_digest', 'review_ref', 'revision']);
+    const retained = await inventoryStore.read();
+    assert.equal(retained.entity_digests.length, 8);
+    assert.ok(retained.entity_digests.every(hash => /^sha256:[a-f0-9]{64}$/.test(hash)));
+    assert.ok(!JSON.stringify(retained).includes(terms.lot.id));
     const restored = workspace({ ...config, enabled: false, records: false, inventory: false }, services);
     await restored.start();
     assert.equal(restored.phase, 'recordPending');
     for (const invalid of [reply(receipt), reply(receipt, 'draft'), reply({ ...receipt, request_key: crypto.randomUUID() }, 'posted'),
         reply({ ...receipt, company_id: actor.id }, 'posted'), ...[{ id: record.id, number: null },
             { ...record, incoming_id: record.id }, { ...record, incoming_id: '123' }, { ...record, number: '1' },
+            { ...record, id: terms.product.id }, { ...record, incoming_id: terms.lot.id },
             { ...record, cost: '0' }].map(record => reply({ ...receipt, record }, 'posted'))]) {
         status = invalid;
         await restored.checkRecord();

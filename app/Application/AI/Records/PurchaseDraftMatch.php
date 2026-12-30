@@ -121,7 +121,8 @@ final class PurchaseDraftMatch
         if (! is_string($evidence['snapshot'] ?? null) || ! preg_match('/\A[a-f0-9]{64}\z/', $evidence['snapshot'])) {
             return 'unverified';
         }
-        if ($purchase->is_staged || array_filter($purchase->only(Purchase::RESERVED_FIELDS), static fn ($value) => $value !== null)
+        if ($purchase->is_staged || $purchase->getRawOriginal('response_snapshot') !== null
+            || array_filter($purchase->only(Purchase::RESERVED_FIELDS), static fn ($value) => $value !== null)
             || $purchase->landedCostAllocations()->lockForUpdate()->first() || $purchase->goodsReceiptNotes()->lockForUpdate()->first()
             || $purchase->paymentAllocations()->lockForUpdate()->first()) {
             return 'changed';

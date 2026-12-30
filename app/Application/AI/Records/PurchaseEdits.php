@@ -116,17 +116,6 @@ final readonly class PurchaseEdits implements DocumentRecord
      */
     public function prepare(AssistantIdentity $who, string $action, array $form): array
     {
-        return $this->review($who, $action, $form)[1];
-    }
-
-    /**
-     * Keep the locked model local. Only the scalar quote goes into sealed review storage.
-     *
-     * @param  array<string,mixed>  $form
-     * @return array{Purchase,array<string,mixed>}
-     */
-    private function review(AssistantIdentity $who, string $action, array $form): array
-    {
         if (count($form) !== 2 || ! is_string($form['source'] ?? null) || ! is_array($form['proposed'] ?? null)) {
             throw new InvalidArgumentException;
         }
@@ -144,15 +133,13 @@ final readonly class PurchaseEdits implements DocumentRecord
         self::checkProposal($original, $proposed);
 
         $purchase->load(['landedCostAllocations' => fn ($costs) => $costs->lockForUpdate()]);
-        $quote = ['action' => $action, 'terms' => ['source' => $loaded['source'], 'before' => $before, 'after' => $after],
+        return ['action' => $action, 'terms' => ['source' => $loaded['source'], 'before' => $before, 'after' => $after],
             'private' => ['target_id' => $purchase->id, 'source_operation_ref' => $form['source'],
                 'source_receipt_digest' => $loaded['digest'], 'source_revision' => hash('sha256', json_encode([
                     $purchase->getRawOriginal(), $purchase->lines->map(fn ($line) => $line->getRawOriginal())->all(),
                 ], JSON_THROW_ON_ERROR)),
                 'draft_revision' => app(PurchaseDraftBuilder::class)->revision($purchase),
                 'original' => $original['private'], 'proposed' => $proposed]];
-
-        return [$purchase, $quote];
     }
 
     /**
@@ -208,14 +195,16 @@ final readonly class PurchaseEdits implements DocumentRecord
             || ! is_array($quote['terms']['after']['form'] ?? null)) {
             throw new InvalidArgumentException;
         }
-        [$purchase, $fresh] = $this->review($who, self::ACTION, [
-            'source' => $quote['terms']['source']['operation_ref'], 'proposed' => $quote['terms']['after']['form'],
-        ]);
-        if ($quote !== $fresh) {
+        // RecordApproval already re-resolved the complete source and proposal
+        // under these locks. Consume that exact quote, then let the ordinary
+        // action recheck permission, mutability and the expected draft revision.
+        $approval->consume($who, $quote, $key);
+        $private = $quote['private'];
+        $purchase = Purchase::where('company_id', $who->company->id)->where('created_by', $who->actor->id)
+            ->whereKey($private['target_id'])->lockForUpdate()->first();
+        if (! $purchase || $purchase->public_id !== $quote['terms']['source']['id']) {
             throw AssistantFault::stale();
         }
-        $private = $fresh['private'];
-        $approval->consume($who, $quote, $key);
         $saved = app(UpdatePurchaseDraftAction::class)->execute(
             $purchase, $who->actor, $private['proposed']['private']['data'], $private['draft_revision'],
         );

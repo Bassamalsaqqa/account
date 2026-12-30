@@ -105,6 +105,8 @@ final class AssistantStockTransfersTest extends TestCase
         $invalid = [Arr::except($form, 'lot_number'), ['cost' => '2'] + $form, ['reason' => ''] + $form,
             ['lot_number' => false] + $form, ['source' => 'WH-TRANSIT'] + $form, ['destination' => 'Wh-Transit'] + $form,
             ['source' => 'shop'] + $form, ['unit_code' => "b\u{061c}x"] + $form, ['reason' => "\u{200b}Restock"] + $form,
+            ['reason' => "\u{1d159}Restock"] + $form, ['unit_code' => "A\u{1d176}"] + $form,
+            ['source' => "\u{e0020}A"] + $form, ['destination' => "Shop\u{2060}"] + $form,
             ['reason' => "a\u{202e}b"] + $form, ['source' => "a\nb"] + $form,
             ['reason' => "restock\u{00a0}"] + $form, ['unit_code' => str_repeat('x', 33)] + $form,
             ['product' => str_repeat('x', 101)] + $form, ['reason' => str_repeat('x', 201)] + $form];
@@ -190,6 +192,16 @@ final class AssistantStockTransfersTest extends TestCase
         $this->assertDatabaseMissing('inventory_operations', ['operation_type' => 'transfer']);
     }
 
+    public function test_insufficient_company_snapshot_cannot_offer_a_transfer_even_with_enough_warehouse_stock(): void
+    {
+        $event = $this->event($this->reviewTransfer()->assertOk()->json());
+        DB::table('inventory_cost_states')->where('company_id', $this->company->id)
+            ->where('product_id', $this->products[1]->id)->update(['quantity_base' => '1.999999']);
+        $this->reviewTransfer()->assertUnprocessable()->assertJsonMissingPath('terms');
+        $this->sendInventory('confirm', $event)->assertConflict()->assertJsonMissingPath('record');
+        $this->assertDatabaseMissing('inventory_operations', ['operation_type' => 'transfer']);
+    }
+
     public function test_a_competing_transfer_invalidates_both_revision_and_confirmation(): void
     {
         $review = $this->reviewTransfer()->assertOk()->json();
@@ -198,6 +210,13 @@ final class AssistantStockTransfersTest extends TestCase
         $this->reviewTransfer(['reason' => 'Refill'], $review)->assertConflict();
         $this->sendInventory('confirm', $this->event($review))->assertConflict();
         self::assertSame(1, DB::table('inventory_operations')->where('operation_type', 'transfer')->count());
+    }
+
+    public function test_a_warehouse_cannot_share_an_identity_with_the_transferred_item(): void
+    {
+        DB::table('warehouses')->where('id', $this->destination->id)->update(['public_id' => $this->products[1]->public_id]);
+        $this->reviewTransfer()->assertUnprocessable()->assertJsonMissingPath('terms');
+        $this->assertDatabaseMissing('inventory_operations', ['operation_type' => 'transfer']);
     }
 
     public function test_an_existing_operation_key_cannot_be_adopted_by_a_first_confirmation(): void

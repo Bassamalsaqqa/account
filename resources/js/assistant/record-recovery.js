@@ -41,7 +41,11 @@ export function recordRecovery(config, services) {
         if (data.inventory_version === 1 || data.amendment_version === 1) {
             const ids = [data.request_key, data.client_event_id, data.operation_ref, data.review_ref];
             if (data.amendment_version) ids.push(data.source_ref);
-            check(data.protocol_version === 1 && Object.keys(data).length === (data.amendment_version ? 15 : 13)
+            if (data.inventory_version) {
+                check(Array.isArray(data.entity_digests) && data.entity_digests.length === 8
+                    && data.entity_digests.every(hash => valid(hash, 'Digest')), 'DENIED_WITHOUT_DATA');
+            }
+            check(data.protocol_version === 1 && Object.keys(data).length === (data.amendment_version ? 15 : 14)
                 && ids.every(id => valid(id, 'RequestId')) && new Set(ids).size === ids.length
                 && Number.isInteger(data.revision) && data.revision > 0 && data.revision <= 2147483647
                 && [data.payload_digest, data.action_digest, data.review_digest].every(hash => valid(hash, 'Digest'))

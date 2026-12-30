@@ -39,7 +39,10 @@ export function checkTransfer(terms, previous) {
     for (const value of [conversion_to_base, quantity_base, terms.source_after, terms.destination_after]) {
         check(typeof value === 'string' && /^(?:0|[1-9][0-9]{0,13})[.][0-9]{6}$/.test(value));
     }
-    check(terms.source.id !== terms.destination.id && form.lot_number === (lot?.number ?? null)
+    const entities = [terms.product.id, terms.source.id, terms.destination.id, unit.id];
+    if (unit.id !== base_unit.id) entities.push(base_unit.id);
+    if (lot) entities.push(lot.id);
+    check(new Set(entities).size === entities.length && form.lot_number === (lot?.number ?? null)
         && (!lot || lot.expiry_date >= movement_date));
     check(millionths(form.quantity) * millionths(conversion_to_base) === millionths(quantity_base) * 1000000n
         && millionths(quantity_base) > 0n && balance(terms, 'destination') >= 0n

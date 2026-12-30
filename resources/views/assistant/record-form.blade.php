@@ -69,7 +69,7 @@
                     @endforeach
                     <template x-if="recordAction === 'product.edit'">
                         <label>{{ $r['sale_price'] }}
-                            <x-assistant.record-input field="sale_price" :change="true" dir="ltr" maxlength="17" inputmode="decimal" />
+                            <x-assistant.record-input field="sale_price" :change="true" dir="ltr" inputmode="decimal" />
                         </label>
                     </template>
                     <template x-if="recordAction !== 'product.edit' && !isDirectory()">
@@ -149,7 +149,7 @@
                         </label>
                         @foreach (['barcode', 'sale_price'] as $key)
                             <label>{{ $r[$key] }} <small>({{ $r['optional'] }})</small>
-                                <x-assistant.record-input field="{{ $key }}" dir="ltr" maxlength="{{ $key === 'sale_price' ? 17 : 64 }}"
+                                <x-assistant.record-input field="{{ $key }}" dir="ltr" :maxlength="$key === 'barcode' ? 64 : null"
                                     inputmode="{{ $key === 'sale_price' ? 'decimal' : 'text' }}" />
                             </label>
                         @endforeach
@@ -208,20 +208,20 @@
                                 <x-assistant.record-input field="product" :line="true" required maxlength="200" dir="auto" />
                             </label>
                             <label>{{ $r['quantity'] }}
-                                <x-assistant.record-input field="quantity" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" maxlength="21" />
+                                <x-assistant.record-input field="quantity" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" />
                             </label>
                             <label>{{ $r['unit_code'] }}
                                 <x-assistant.record-input field="unit_code" :line="true" maxlength="32" dir="auto" placeholder="{{ $r['automatic'] }}" />
                             </label>
                             <template x-if="isPurchase()">
                                 <label>{{ $r['unit_cost'] }}
-                                    <x-assistant.record-input field="unit_cost" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" maxlength="17" />
+                                    <x-assistant.record-input field="unit_cost" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" />
                                 </label>
                             </template>
                             @if ($workspace['canChangePrice'])
                                 <template x-if="!isPurchase()">
                                     <label>{{ $r['unit_price'] }}
-                                        <x-assistant.record-input field="unit_price" :line="true" inputmode="decimal" dir="ltr" maxlength="17" placeholder="{{ $r['catalogue'] }}" />
+                                        <x-assistant.record-input field="unit_price" :line="true" inputmode="decimal" dir="ltr" placeholder="{{ $r['catalogue'] }}" />
                                     </label>
                                 </template>
                             @endif

@@ -19,7 +19,7 @@ from assistant_wire import digest, parse, require
 ACTION = "stock.transfer"
 VERBS = {"capabilities", "prepare", "revise", "confirm", "status", "cancel"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")
-EXPECTED_MANIFEST = "b24d3fb5248d7fd75e90cdf6be48e11f5b4d345cdb3ea464d790ff161d4275f6"
+EXPECTED_MANIFEST = "3d008eafb9ee7f959ea48643a767c6429854807a08d858d3fd58ab924b789f50"
 MANIFEST_FILES = ["README.md", "examples.json", "inventory.json"]
 FORBIDDEN_DISCRIMINATORS = (
     "record_version",
@@ -372,16 +372,16 @@ def main():
     invalid_code100 = (
         "", "   ", " A", "A ", "\u00a0A", "A\u00a0", "\u2003A", "A\u2003",
         "\ufeffA", "A\ufeff", "A" * 101, "A\u0000B", "A\n", "A\tB",
-        "A\u0085B", "A\u061cB", "A\u200eB", "A\u200fB", "\u200bA", "A\u2060", "A\u202eB", "A\u2066B", 123, True, None,
+        "A\u0085B", "A\u061cB", "A\u200eB", "A\u200fB", "\u200bA", "A\u2060", "A\u202eB", "A\u2066B", "\U0001d159A", "A\U0001d173", "\U0001d17aA", "A\U000e0020", 123, True, None,
     )
     invalid_warehouses = (*invalid_code100, "WH-TRANSIT", "wh-transit", "Wh-Transit")
     invalid_unit_codes = (
         "", "   ", " U", "U ", "\u00a0U", "U\u00a0", "\ufeffU", "U\ufeff",
-        "U" * 33, "U\n", "U\u0085", "U\u202e", 1, None, True,
+        "U" * 33, "U\n", "U\u0085", "U\u202e", "\U0001d179U", 1, None, True,
     )
     invalid_reasons = (
         "", "   ", " R", "R ", "\u00a0R", "R\u00a0", "\ufeffR", "R\ufeff",
-        "R" * 201, "R\u0000", "R\n", "R\u0085", "R\u202e", "R\u2069", 1, None, True,
+        "R" * 201, "R\u0000", "R\n", "R\u0085", "R\u202e", "R\u2069", "R\U000e0020", 1, None, True,
     )
     invalid_quantities = (
         "0", "0.0", "0.000000", "-1", "+1", "01", "00.5", "1.", ".5",

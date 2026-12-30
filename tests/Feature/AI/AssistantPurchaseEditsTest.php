@@ -217,6 +217,17 @@ final class AssistantPurchaseEditsTest extends TestCase
         self::assertSame('00024', DB::table('purchases')->sole()->vendor_invoice_number);
     }
 
+    public function test_an_unexpected_frozen_response_blocks_every_edit_of_an_apparent_draft(): void
+    {
+        $saved = $this->original();
+        $review = $this->propose($saved['operation_ref'], ['vendor_invoice_number' => '00024'])->assertOk()->json();
+        DB::table('purchases')->where('company_id', $this->company->id)->update(['response_snapshot' => '{}']);
+        $this->api('amendments/confirm', $this->confirmation($review))->assertConflict();
+        $this->openSource($saved['operation_ref'])->assertUnprocessable()->assertJsonMissingPath('terms');
+        $this->lookup($saved)->assertOk()->assertHeader('X-Assistant-Record-Status', 'changed')->assertExactJson($saved);
+        self::assertSame('00023', DB::table('purchases')->sole()->vendor_invoice_number);
+    }
+
     public function test_private_base_amount_drift_cannot_be_overwritten_or_reopened(): void
     {
         $saved = $this->original();
