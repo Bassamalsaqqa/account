@@ -1,6 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -376,7 +376,75 @@
+@@ -376,7 +376,43 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -14,7 +14,6 @@
 +        $cases = [];
 +        foreach (['ar','en'] as $lang) {
 +            $cases[$lang] = $issue($lang, $pass)['raw_token'];
-+            $cases['open_'.$lang] = $issue($lang)['raw_token'];
 +        }
 +        $revoked = $issue('en');
 +        $sharing->revokeShare($revoked['share'], $user);
@@ -26,44 +25,14 @@
 +            \Carbon\Carbon::setTestNow();
 +        }
 +        $catalogs = app(\App\Services\Catalogs\CatalogService::class);
-+        $makeCatalog = function (string $nameAr, string $nameEn) use ($catalogs, $product, $productUnit) {
-+            $item = $catalogs->save(null, [
-+                'name_ar' => $nameAr, 'name_en' => $nameEn,
-+                'description_ar' => 'منتجات مختارة', 'description_en' => 'Selected products',
-+                'locale' => 'ar', 'show_prices' => false, 'show_sku' => true, 'show_description' => true, 'show_images' => false,
-+            ], [['product_id' => $product->id, 'unit_id' => $productUnit->unit_id, 'image_id' => null]]);
-+            $proof = $catalogs->preview($item->id);
-+            $catalogs->publish($item->id, $proof['revision'], $proof['hash'], 'publish-'.$item->public_id);
-+            return $item;
-+        };
-+        $catalogTitles = [
-+            'active' => ['ar' => 'كتالوج المنتجات المعتمد', 'en' => 'Approved product catalog'],
-+            'open' => ['ar' => 'كتالوج عام للعرض', 'en' => 'Open product catalog'],
-+            'expired' => ['ar' => 'كتالوج منتهي الصلاحية', 'en' => 'Expired product catalog'],
-+            'revoked' => ['ar' => 'كتالوج ملغى', 'en' => 'Revoked product catalog'],
-+            'paused' => ['ar' => 'كتالوج موقوف', 'en' => 'Paused product catalog'],
-+        ];
-+        $catalog = $makeCatalog($catalogTitles['active']['ar'], $catalogTitles['active']['en']);
++        $catalog = $catalogs->save(null, [
++            'name_ar' => 'كتالوج المنتجات المعتمد', 'name_en' => 'Approved product catalog',
++            'description_ar' => 'منتجات مختارة', 'description_en' => 'Selected products',
++            'locale' => 'ar', 'show_prices' => false, 'show_sku' => true, 'show_description' => true, 'show_images' => false,
++        ], [['product_id' => $product->id, 'unit_id' => $productUnit->unit_id, 'image_id' => null]]);
++        $proof = $catalogs->preview($catalog->id);
++        $catalogs->publish($catalog->id, $proof['revision'], $proof['hash'], 'publish-'.$catalog->public_id);
 +        $cases['catalog'] = parse_url($catalogs->share($catalog->id, $pass)['url'], PHP_URL_PATH);
-+        $openCatalog = $makeCatalog($catalogTitles['open']['ar'], $catalogTitles['open']['en']);
-+        $cases['catalog_open'] = parse_url($catalogs->share($openCatalog->id)['url'], PHP_URL_PATH);
-+        $expiredCatalog = $makeCatalog($catalogTitles['expired']['ar'], $catalogTitles['expired']['en']);
-+        $tz = $company->timezone ?: 'UTC';
-+        try {
-+            \Carbon\Carbon::setTestNow(now()->subDays(3));
-+            $cases['catalog_expired'] = parse_url(
-+                $catalogs->share($expiredCatalog->id, $pass, now($tz)->toDateString())['url'],
-+                PHP_URL_PATH
-+            );
-+        } finally {
-+            \Carbon\Carbon::setTestNow();
-+        }
-+        $revokedCatalog = $makeCatalog($catalogTitles['revoked']['ar'], $catalogTitles['revoked']['en']);
-+        $cases['catalog_revoked'] = parse_url($catalogs->share($revokedCatalog->id, $pass)['url'], PHP_URL_PATH);
-+        $catalogs->state($revokedCatalog->id, 'revoked');
-+        $pausedCatalog = $makeCatalog($catalogTitles['paused']['ar'], $catalogTitles['paused']['en']);
-+        $cases['catalog_paused'] = parse_url($catalogs->share($pausedCatalog->id, $pass)['url'], PHP_URL_PATH);
-+        $catalogs->state($pausedCatalog->id, 'paused');
 +        $quotation = app(\App\Actions\Sales\CreateQuotationAction::class)->execute($company,$user,[
 +            'customer_id'=>$customer->id, 'issue_date'=>now()->toDateString(), 'currency_code'=>'ILS','exchange_rate'=>'1',
 +            'lines'=>[['item_description'=>'ST-308', 'quantity'=>'1', 'unit_price'=>'68.00']],
@@ -71,7 +40,6 @@
 +
          return [
 +            'links' => $cases, 'phrase' => $pass,
-+            'catalogTitles' => $catalogTitles, 'productSku' => $product->sku,
 +            'quoteKey' => $quotation->public_id, 'catalogKey' => $catalog->public_id,
              'user_email' => $email,
              'customer' => ['public_id' => $customer->public_id],

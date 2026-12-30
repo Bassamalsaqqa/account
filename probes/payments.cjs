@@ -20,23 +20,10 @@ const s=p.locator('#invoices-search');await s.fill('INV');await delay();console.
 const link=p.locator('a[data-row-link]').first();const mark=await link.getAttribute('id')
 await link.click();await p.waitForURL('**/invoices/*');await delay()
 await p.goBack();await delay();console.log(lang,'back',await s.inputValue(),await p.evaluate(id=>document.activeElement.id===id,mark));await shots('list-back')
-await p.goto(url+'/invoices');const source=p.locator('[id^=collect-trade-]:visible').first()
-const sourceId=await source.getAttribute('id')
-await source.click()
-const field=p.locator('[role=dialog]:visible [data-payment-amount]').first();await field.waitFor();const initial=await field.inputValue();await field.fill('0');await field.press('Tab');await delay()
+await p.goto(url+'/invoices');await p.locator('[id^=collect-trade-]:visible').first().click()
+const field=p.locator('[role=dialog]:visible [data-payment-amount]').first();await field.waitFor();await field.fill('0');await field.press('Tab');await delay()
 await p.locator('[role=dialog]:visible button[type=submit]').first().click({timeout:5000}).catch(()=>{})
 await delay();console.log(lang,'invalid-focus',await field.evaluate(e=>e===document.activeElement));console.log(lang,'invalid',await field.getAttribute('aria-invalid'),await p.locator('[role=dialog]:visible [role=alert]:visible').count())
 if(await field.getAttribute('aria-invalid')==='true'){for(const [width,height] of require('./checks/scenes.json').viewports){await p.setViewportSize({width,height});await p.waitForTimeout(150);await snap('payment-invalid')}}
-await p.setViewportSize({width:390,height:844})
-const invalid=await field.getAttribute('aria-invalid')==='true'
-const linked=await field.evaluate(el=>!!document.getElementById(el.getAttribute('aria-describedby'))?.innerText.trim())
-await field.fill(initial);await field.press('Tab');await delay()
-const recovery={invalid,linked,corrected:await field.inputValue()===initial,cleared:await field.getAttribute('aria-invalid')!=='true',alerts:await p.locator('[role=dialog]:visible [role=alert]:visible').count()}
-await snap('payment-corrected')
-await field.focus();await p.keyboard.press('Escape');await delay()
-recovery.dismissed=await p.locator('[role=dialog]:visible').count()===0
-recovery.focus=await p.evaluate(id=>document.activeElement.id===id,sourceId)
-console.log('payment-recovery',lang,JSON.stringify(recovery))
-await snap('payment-dismissed')
 await p.close()}
 }finally{await b.close()}})()

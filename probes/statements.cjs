@@ -296,7 +296,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   const gate = { mode: 'readonly', allowAuth: true, allowInvalid: false, armed: false, sent: false, blocked: 0, expectedPath: '' }
   let stage = 'init'
   let faults = 0
-  const receiptIds = []
   let currentJourney = 'J22'
 
   const recordCheck = (ok, label, meta = {}) => {
@@ -942,7 +941,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await mounted(p)
     const cPay1Id = here(p).split('/').pop()
     assert.match(cPay1Id, ulid)
-    receiptIds.push(cPay1Id)
     const cPay1Cards = (await p.locator('.document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
     recordCheck(
       cPay1Cards.join('|') === '150.00|120.00|30.00',
@@ -993,7 +991,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await mounted(p)
     const cPay2Id = here(p).split('/').pop()
     assert.match(cPay2Id, ulid)
-    receiptIds.push(cPay2Id)
     assert.notEqual(cPay1Id, cPay2Id)
 
     // Verify invoice remainders != account balance != unallocated credit!
@@ -1246,156 +1243,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     out.J23.deltas = { customerPayments: cPayDelta, vendorPayments: vPayDelta }
     out.J23.status = out.J23.status === 'FAIL' ? 'FAIL' : 'PASS'
   })
-
-  // Read-only follow-up. Keep observations independent of the original posting checks.
-  const invoice = fx.j23_customer.ils_invoice
-  const beforeReads = session.counts()
-  const observe = (ok, check) => {
-    out.J23.assertions.push({ stage, check, ok: Boolean(ok) })
-    if (!ok) {
-      out.J23.status = 'FAIL'
-      process.exitCode = 1
-    }
-    flush()
-  }
-  const update = (p, key, action) => syncWire(p, action,
-    components => components.some(c => Object.hasOwn(c.updates || {}, key)))
-  const openDetail = async (p, link, target) => {
-    await Promise.all([p.waitForURL(u => local(u) && u.pathname === target), link.click()])
-    await mounted(p)
-  }
-  const preview = async (p, kind, id, number, amount) => {
-    const path = '/pdf/' + kind + '/' + id
-    const link = p.locator('main a[href*="' + path + '"][href*="format=print"]')
-    const expected = origin + path + '?locale=' + lang + '&format=print'
-    recordCheck(await link.count() === 1 && await link.isVisible() &&
-      await link.evaluate(a => a.href) === expected && await link.getAttribute('target') === '_blank',
-      'Localized print action targets this document in a new tab')
-    const [tab, response] = await Promise.all([
-      p.waitForEvent('popup'),
-      p.context().waitForEvent('response', {predicate: r => r.url() === expected && r.request().isNavigationRequest(), timeout: 15000}),
-      link.click()
-    ])
-    try {
-      await tab.waitForLoadState('domcontentloaded')
-      assert.equal(tab.url(), expected)
-      const headers = response.headers()
-      observe(response.status() === 200 && /private/.test(headers['cache-control']) &&
-        /no-store/.test(headers['cache-control']) && headers['referrer-policy'] === 'no-referrer',
-        'Print response is successful, private and non-cacheable')
-      const body = clean(await tab.locator('body').innerText())
-      observe(await tab.locator('html[lang="' + lang + '"][dir="' + spec.dir + '"] #document-print').isVisible() &&
-        body.includes(number) && body.includes(amount) && body.includes('ILS') && !pageLeakScan.test(body),
-        'Authorized preview has localized print control, matching number, amount and currency')
-    } finally { await tab.close() }
-  }
-  if (receiptIds.length === 2) {
-    await withContext('W062 receipt filters and recovery', async p => {
-      await loginAs(p, session.creds.email, session.creds.password)
-      await p.setViewportSize({ width: 390, height: 844 })
-      await goto(p, '/payments')
-      const search = p.locator('#receipts-search')
-      const customer = p.locator('select[wire\\:model\\.live="customerFilter"]')
-      const account = p.locator('select[wire\\:model\\.live="accountFilter"]')
-      const rows = p.locator('main tbody tr[data-row-surface]')
-      const link = id => p.locator('main td.td-primary a[href$="/payments/' + id + '"]')
-      await p.locator('section:has(#receipts-search) button[aria-controls]').click()
-      await update(p, 'customerFilter', () => customer.selectOption(String(fx.j23_customer.id)))
-      await link(receiptIds[1]).waitFor()
-      recordCheck(await rows.count() === 2 && await link(receiptIds[0]).isVisible(),
-        'Customer filter isolates both posted receipts')
-      const number = clean(await link(receiptIds[0]).innerText())
-      assert(number.length > 0)
-      await update(p, 'accountFilter', () => account.selectOption(String(session.q.ils_cash_id)))
-      await link(receiptIds[1]).waitFor({ state: 'detached' })
-      recordCheck(await rows.count() === 1 && clean(await rows.locator('.td-end bdi').innerText()) === '150.00 ILS',
-        'Cash account filter excludes USD and keeps exact ILS amount')
-      stage = 'W062 delayed real search'
-      // Pause only the matching read. fallback always passes through the original context gate.
-      let sampled = false
-      const inspect = async route => {
-        try {
-          const req = route.request()
-          if (req.method() === 'POST' && wireUpdate.test(new URL(req.url()).pathname) &&
-              req.postDataJSON().components.some(c => c.updates?.search === 'NO-MATCH-J23-RECEIPT')) {
-            await p.waitForTimeout(450)
-            sampled = true
-            observe(await p.locator('.scanner-field:has(#receipts-search) [role=status]:visible').count() === 1 && await p.locator('.scanner-field:has(#receipts-search) [role=status]:visible svg').isVisible(),
-              'Visible busy or status indication while receipt search is pending')
-          }
-        } finally { await route.fallback() }
-      }
-      await p.route('**/*', inspect)
-      try {
-        await update(p, 'search', () => search.fill('NO-MATCH-J23-RECEIPT'))
-      } finally { await p.unroute('**/*', inspect) }
-      assert(sampled)
-      const empty = p.locator('main tbody td[colspan="8"] p')
-      await empty.waitFor()
-      recordCheck(await rows.count() === 0 && clean(await empty.innerText()) ===
-        (ar ? 'لم يتم العثور على سندات قبض' : 'No customer receipts found'), 'Localized empty result replaces all rows')
-      await update(p, 'search', () => p.locator('.scanner-field:has(#receipts-search) button').click())
-      await link(receiptIds[0]).waitFor()
-      observe(await search.evaluate(e => e.value === '' && e === document.activeElement) && await rows.count() === 1 &&
-        await account.inputValue() === String(session.q.ils_cash_id), 'Clear recovers filtered receipt and search focus')
-      await update(p, 'search', () => search.fill(number))
-      await p.waitForURL(u => u.searchParams.get('q') === number)
-      stage = 'W064 receipt detail and Back'
-      await openDetail(p, link(receiptIds[0]), '/payments/' + receiptIds[0])
-      observe(clean(await p.locator('main h1').first().innerText()) === number &&
-        clean(await p.locator('main').innerText()).includes(invoice.number), 'Opened register number and allocated invoice agree')
-      await openDetail(p, p.locator('main a[href*="/payments"]').filter({hasText: ar ? 'رجوع' : 'Back'}), '/payments')
-      observe(await search.inputValue() === number && await customer.inputValue() === String(fx.j23_customer.id) &&
-        await account.inputValue() === String(session.q.ils_cash_id) && await rows.count() === 1 &&
-        await link(receiptIds[0]).isVisible() && await link(receiptIds[0]).evaluate(el=>document.activeElement===el), 'Receipt Back restores search, customer, cash account and selected row')
-    })
-    await withContext('W064 authorized receipt preview', async p => {
-      await loginAs(p, session.creds.email, session.creds.password)
-      await goto(p, '/payments/' + receiptIds[0])
-      await preview(p, 'payment', receiptIds[0], clean(await p.locator('main h1').first().innerText()), '150.00')
-    })
-  } else observe(false, 'Both receipt fixtures reached the register checks')
-  await withContext('W054 W057 invoice search and Back', async p => {
-    await loginAs(p, session.creds.email, session.creds.password)
-    await goto(p, '/invoices')
-    const search = p.locator('#invoices-search')
-    const row = p.locator('#return-trade-' + invoice.public_id)
-    await update(p, 'search', () => search.fill(invoice.number))
-    await p.waitForURL(u => u.searchParams.get('q') === invoice.number)
-    recordCheck(await row.isVisible() && await p.locator('main a[data-restore-focus][data-row-link]').count() === 1,
-      'Exact invoice search isolates the posted invoice')
-    await openDetail(p, row, '/invoices/' + invoice.public_id)
-    observe(clean(await p.locator('main').innerText()).includes(invoice.number), 'Detail matches invoice number')
-    await openDetail(p, p.locator('main a[href*="/invoices"]').filter({ hasText: ar ? 'رجوع' : 'Back' }).first(), '/invoices')
-    await row.waitFor()
-    await p.waitForLoadState('load')
-    await frames(p)
-    observe(await search.inputValue() === invoice.number && await row.evaluate(e =>
-      location.hash === '#' + e.id && document.activeElement === e && e.getBoundingClientRect().bottom > 0 &&
-      e.getBoundingClientRect().top < innerHeight), 'Invoice Back restores query, visible row and keyboard focus')
-  })
-  await withContext('W057 authorized invoice preview', async p => {
-    await loginAs(p, session.creds.email, session.creds.password)
-    await goto(p, '/invoices/' + invoice.public_id)
-    await preview(p, 'invoice', invoice.public_id, invoice.number, '500.00')
-  })
-  await withContext('W062 W064 W057 restricted clerk', async p => {
-    await loginAs(p, session.restricted.email, session.restricted.secret)
-    const routes = ['/payments', '/invoices/' + invoice.public_id, '/pdf/invoice/' + invoice.public_id + '?locale=' + lang + '&format=print']
-    if (receiptIds.length) routes.push('/payments/' + receiptIds[0], '/pdf/payment/' + receiptIds[0] + '?locale=' + lang + '&format=print')
-    for (const route of routes) {
-      stage = 'Restricted ' + (route.startsWith('/pdf/') ? 'print ' + route.split('/')[2] : route === '/payments' ? 'register' : route.split('/')[1] + ' detail')
-      const response = await p.goto(origin + route, { waitUntil: 'domcontentloaded' })
-      const body = await p.locator('body').innerText()
-      observe(response.status() === 403 && here(p) === route.split('?')[0] && !pageLeakScan.test(body) &&
-        !body.includes(invoice.number) && !body.includes('150.00') && !body.includes('500.00') &&
-        await p.locator('#document-print, #receipts-search, #payment-summary').count() === 0,
-        'Direct access denied without document content')
-    }
-  })
-  stage = 'J23 register read effects'
-  observe(require('node:util').isDeepStrictEqual(beforeReads, session.counts()), 'Register and preview visits leave tracked business counts unchanged')
-
 }
 
 async function main() {

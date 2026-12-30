@@ -294,22 +294,11 @@ async function localeRun(browser, session, lang, output, flush) {
     check(await textOf(p,'[data-entry-form] h1') === title, 'Localized edit heading')
     if (bill) {
       const qty = revised ? '4' : '3', amount = revised ? '205.00' : '153.75'
-      const expected = {vendor, ref:'QA-W076-'+lang, date:d.purchaseDate, due:d.due, store:String(d.warehouse), language:ar?'en':'ar'}
-      const snapshot = async () => p.evaluate(e=>{
-        const value = id=>document.getElementById(id)?.value
-        return { vendor:value('purchase-vendor')?.includes(e.vendor)===true,
-          reference:value('supplier-number')===e.ref, date:value('purchase-purchase_date')===e.date,
-          due:value('purchase-due_date')===e.due, warehouse:value('purchase-warehouse')===e.store,
-          currency:value('purchase-currency')==='ILS', language:value('purchase-locale')===e.language,
-          notes:value('purchase-notes')==='QA-W076', visible:!!document.getElementById('purchase-notes')?.getClientRects().length }
-      },expected)
-      const atRender=await snapshot()
-      const startTime=Date.now()
-      await p.waitForFunction(()=>!!document.getElementById('purchase-vendor')?.value &&
-        !!document.getElementById('purchase-notes')?.getClientRects().length,undefined,{timeout:2500}).catch(()=>{})
-      const actual=await snapshot()
-      check(Object.values(actual).every(Boolean),'Saved supplier, reference, dates, warehouse, notes, currency and opposite document language',
-        {atRender,actual,waitMs:Date.now()-startTime})
+      check((await value('#purchase-vendor')).includes(vendor) && await value('#supplier-number') === 'QA-W076-' + lang &&
+        await value('#purchase-purchase_date') === d.purchaseDate && await value('#purchase-due_date') === d.due &&
+        await value('#purchase-warehouse') === String(d.warehouse) && await value('#purchase-currency') === 'ILS' &&
+        await value('#purchase-locale') === (ar ? 'en' : 'ar') && await value('#purchase-notes') === 'QA-W076' &&
+        await p.isVisible('#purchase-notes'), 'Saved supplier, reference, dates, warehouse, notes, currency and opposite document language')
       const item = await textOf(p,'.purchase-entry .line-product summary')
       check(await p.locator('[data-document-row]').count() === 1 && item.includes(oil) && item.includes('PRD-OIL-01') &&
         await value('#line-unit-0') === String(d.unit) && await value('#line-description-0') === 'QA-OIL' &&
