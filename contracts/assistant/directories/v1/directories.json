@@ -1,0 +1,1591 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant directories v1",
+  "$defs": {
+    "DirectoryCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069](?:[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]*[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069])?(?![\\s\\S])"
+    },
+    "WarehouseCode": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/DirectoryCode"
+        },
+        {
+          "not": {
+            "type": "string",
+            "pattern": "^[Ww][Hh]-[Tt][Rr][Aa][Nn][Ss][Ii][Tt](?![\\s\\S])"
+          }
+        }
+      ]
+    },
+    "UnitName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069](?:[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]*[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069])?(?![\\s\\S])"
+    },
+    "WarehouseName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069](?:[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]*[^\\s\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069])?(?![\\s\\S])"
+    },
+    "NullableUnitName": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/UnitName"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "NullableWarehouseName": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WarehouseName"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "DecimalPlaces": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "Action": {
+      "type": "string",
+      "enum": [
+        "unit.create",
+        "unit.edit",
+        "warehouse.create",
+        "warehouse.edit"
+      ]
+    },
+    "UnitCreateForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "name_ar",
+        "name_en",
+        "allows_fraction",
+        "decimal_places"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/DirectoryCode"
+        },
+        "name_ar": {
+          "$ref": "#/$defs/UnitName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableUnitName"
+        },
+        "allows_fraction": {
+          "type": "boolean"
+        },
+        "decimal_places": {
+          "$ref": "#/$defs/DecimalPlaces"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "allows_fraction": {
+                "const": false
+              }
+            },
+            "required": [
+              "allows_fraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decimal_places": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UnitSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name_ar",
+        "name_en",
+        "allows_fraction",
+        "decimal_places"
+      ],
+      "properties": {
+        "name_ar": {
+          "$ref": "#/$defs/UnitName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableUnitName"
+        },
+        "allows_fraction": {
+          "type": "boolean"
+        },
+        "decimal_places": {
+          "$ref": "#/$defs/DecimalPlaces"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "allows_fraction": {
+                "const": false
+              }
+            },
+            "required": [
+              "allows_fraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decimal_places": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UnitBefore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_ar",
+        "name_en",
+        "allows_fraction",
+        "decimal_places"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "name_ar": {
+          "$ref": "#/$defs/UnitName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableUnitName"
+        },
+        "allows_fraction": {
+          "type": "boolean"
+        },
+        "decimal_places": {
+          "$ref": "#/$defs/DecimalPlaces"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "allows_fraction": {
+                "const": false
+              }
+            },
+            "required": [
+              "allows_fraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "decimal_places": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "UnitChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "minProperties": 1,
+      "properties": {
+        "name_ar": {
+          "$ref": "#/$defs/UnitName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/UnitName"
+        }
+      }
+    },
+    "UnitEditForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "changes"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/DirectoryCode"
+        },
+        "changes": {
+          "$ref": "#/$defs/UnitChanges"
+        }
+      }
+    },
+    "WarehouseCreateForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "name_ar",
+        "name_en"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/WarehouseCode"
+        },
+        "name_ar": {
+          "$ref": "#/$defs/WarehouseName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableWarehouseName"
+        }
+      }
+    },
+    "WarehouseSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name_ar",
+        "name_en"
+      ],
+      "properties": {
+        "name_ar": {
+          "$ref": "#/$defs/WarehouseName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableWarehouseName"
+        }
+      }
+    },
+    "WarehouseBefore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name_ar",
+        "name_en"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "name_ar": {
+          "$ref": "#/$defs/WarehouseName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/NullableWarehouseName"
+        }
+      }
+    },
+    "WarehouseChanges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "minProperties": 1,
+      "properties": {
+        "name_ar": {
+          "$ref": "#/$defs/WarehouseName"
+        },
+        "name_en": {
+          "$ref": "#/$defs/WarehouseName"
+        }
+      }
+    },
+    "WarehouseEditForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "changes"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/WarehouseCode"
+        },
+        "changes": {
+          "$ref": "#/$defs/WarehouseChanges"
+        }
+      }
+    },
+    "UnitCreateTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "code",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/UnitCreateForm"
+        },
+        "code": {
+          "$ref": "#/$defs/DirectoryCode"
+        },
+        "before": {
+          "type": "null"
+        },
+        "after": {
+          "$ref": "#/$defs/UnitSnapshot"
+        }
+      }
+    },
+    "UnitEditTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "code",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/UnitEditForm"
+        },
+        "code": {
+          "$ref": "#/$defs/DirectoryCode"
+        },
+        "before": {
+          "$ref": "#/$defs/UnitBefore"
+        },
+        "after": {
+          "$ref": "#/$defs/UnitSnapshot"
+        }
+      }
+    },
+    "WarehouseCreateTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "code",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/WarehouseCreateForm"
+        },
+        "code": {
+          "$ref": "#/$defs/WarehouseCode"
+        },
+        "before": {
+          "type": "null"
+        },
+        "after": {
+          "$ref": "#/$defs/WarehouseSnapshot"
+        }
+      }
+    },
+    "WarehouseEditTerms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "code",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/WarehouseEditForm"
+        },
+        "code": {
+          "$ref": "#/$defs/WarehouseCode"
+        },
+        "before": {
+          "$ref": "#/$defs/WarehouseBefore"
+        },
+        "after": {
+          "$ref": "#/$defs/WarehouseSnapshot"
+        }
+      }
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "company",
+        "actor",
+        "actions"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_capabilities"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      }
+    },
+    "PrepareUnitCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "action": {
+          "const": "unit.create"
+        },
+        "form": {
+          "$ref": "#/$defs/UnitCreateForm"
+        }
+      }
+    },
+    "PrepareUnitEditRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "action": {
+          "const": "unit.edit"
+        },
+        "form": {
+          "$ref": "#/$defs/UnitEditForm"
+        }
+      }
+    },
+    "PrepareWarehouseCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "action": {
+          "const": "warehouse.create"
+        },
+        "form": {
+          "$ref": "#/$defs/WarehouseCreateForm"
+        }
+      }
+    },
+    "PrepareWarehouseEditRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "action": {
+          "const": "warehouse.edit"
+        },
+        "form": {
+          "$ref": "#/$defs/WarehouseEditForm"
+        }
+      }
+    },
+    "PrepareRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PrepareUnitCreateRequest"
+        },
+        {
+          "$ref": "#/$defs/PrepareUnitEditRequest"
+        },
+        {
+          "$ref": "#/$defs/PrepareWarehouseCreateRequest"
+        },
+        {
+          "$ref": "#/$defs/PrepareWarehouseEditRequest"
+        }
+      ]
+    },
+    "ReviseUnitCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "action": {
+          "const": "unit.create"
+        },
+        "form": {
+          "$ref": "#/$defs/UnitCreateForm"
+        }
+      }
+    },
+    "ReviseUnitEditRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "action": {
+          "const": "unit.edit"
+        },
+        "form": {
+          "$ref": "#/$defs/UnitEditForm"
+        }
+      }
+    },
+    "ReviseWarehouseCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "action": {
+          "const": "warehouse.create"
+        },
+        "form": {
+          "$ref": "#/$defs/WarehouseCreateForm"
+        }
+      }
+    },
+    "ReviseWarehouseEditRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "action",
+        "form"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "action": {
+          "const": "warehouse.edit"
+        },
+        "form": {
+          "$ref": "#/$defs/WarehouseEditForm"
+        }
+      }
+    },
+    "ReviseRequest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ReviseUnitCreateRequest"
+        },
+        {
+          "$ref": "#/$defs/ReviseUnitEditRequest"
+        },
+        {
+          "$ref": "#/$defs/ReviseWarehouseCreateRequest"
+        },
+        {
+          "$ref": "#/$defs/ReviseWarehouseEditRequest"
+        }
+      ]
+    },
+    "UnitCreateReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "state",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_review"
+        },
+        "state": {
+          "const": "awaiting_confirmation"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "const": "unit.create"
+        },
+        "terms": {
+          "$ref": "#/$defs/UnitCreateTerms"
+        }
+      }
+    },
+    "UnitEditReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "state",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_review"
+        },
+        "state": {
+          "const": "awaiting_confirmation"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "const": "unit.edit"
+        },
+        "terms": {
+          "$ref": "#/$defs/UnitEditTerms"
+        }
+      }
+    },
+    "WarehouseCreateReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "state",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_review"
+        },
+        "state": {
+          "const": "awaiting_confirmation"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "const": "warehouse.create"
+        },
+        "terms": {
+          "$ref": "#/$defs/WarehouseCreateTerms"
+        }
+      }
+    },
+    "WarehouseEditReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "state",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_review"
+        },
+        "state": {
+          "const": "awaiting_confirmation"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "const": "warehouse.edit"
+        },
+        "terms": {
+          "$ref": "#/$defs/WarehouseEditTerms"
+        }
+      }
+    },
+    "Review": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/UnitCreateReview"
+        },
+        {
+          "$ref": "#/$defs/UnitEditReview"
+        },
+        {
+          "$ref": "#/$defs/WarehouseCreateReview"
+        },
+        {
+          "$ref": "#/$defs/WarehouseEditReview"
+        }
+      ]
+    },
+    "ConfirmRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "review_digest",
+        "action_ref",
+        "directory_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "directory_version",
+        "kind",
+        "state",
+        "action",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "company_id",
+        "request_key",
+        "client_event_id",
+        "payload_digest",
+        "review_digest",
+        "record",
+        "saved_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_result"
+        },
+        "state": {
+          "const": "saved"
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "number"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+            },
+            "number": {
+              "$ref": "#/$defs/DirectoryCode"
+            }
+          }
+        },
+        "saved_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "enum": [
+                  "warehouse.create",
+                  "warehouse.edit"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "record": {
+                "properties": {
+                  "number": {
+                    "$ref": "#/$defs/WarehouseCode"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "StatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "lookup_id",
+        "directory_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "kind",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "company_id",
+        "state",
+        "checked_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "in_progress",
+            "unknown",
+            "rejected",
+            "cancelled"
+          ]
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      }
+    },
+    "ProvenAbsence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "kind",
+        "directory_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "company_id",
+        "state",
+        "checked_at",
+        "expires_at",
+        "review_digest",
+        "lookup_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "const": "known_absent"
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "CancelRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "directory_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "kind",
+        "directory_version",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "record_status"
+        },
+        "directory_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "state": {
+          "type": "string",
+          "const": "cancelled"
+        }
+      }
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Capabilities"
+          }
+        ]
+      }
+    },
+    "prepare": {
+      "request": {
+        "$ref": "#/$defs/PrepareRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Review"
+          }
+        ]
+      }
+    },
+    "revise": {
+      "request": {
+        "$ref": "#/$defs/ReviseRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Review"
+          }
+        ]
+      }
+    },
+    "confirm": {
+      "request": {
+        "$ref": "#/$defs/ConfirmRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Result"
+          }
+        ]
+      }
+    },
+    "status": {
+      "request": {
+        "$ref": "#/$defs/StatusRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Result"
+          },
+          {
+            "$ref": "#/$defs/Status"
+          },
+          {
+            "$ref": "#/$defs/ProvenAbsence"
+          }
+        ]
+      }
+    },
+    "cancel": {
+      "request": {
+        "$ref": "#/$defs/CancelRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Cancelled"
+          },
+          {
+            "$ref": "#/$defs/Result"
+          }
+        ]
+      }
+    }
+  }
+}
