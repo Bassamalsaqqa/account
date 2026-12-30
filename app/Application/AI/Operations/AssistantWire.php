@@ -12,7 +12,6 @@ use App\Application\AI\Records\PurchaseDraftForm;
 use App\Application\AI\Records\QuotationConversion;
 use App\Application\AI\Records\QuotationStatus;
 use App\Application\AI\Records\RecordProfile;
-use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Records\SalesDraftForm;
 use App\Application\AI\Records\StockCorrectionForm;
 use App\Application\AI\Records\StockTransferForm;
@@ -98,7 +97,7 @@ final class AssistantWire
 
                 return $message;
             }
-            self::check(in_array($action, RecordWorkflows::VERBS, true));
+            self::check(in_array($action, $profile->verbs(), true));
             if (in_array($action, ['prepare', 'revise'], true)) {
                 self::check(($object->form ?? null) instanceof stdClass && is_string($message['action'] ?? null));
                 self::check(in_array($message['action'], $profile->actions(), true));
@@ -106,6 +105,8 @@ final class AssistantWire
                 self::check(! property_exists($object->form, 'lines') || is_array($object->form->lines));
                 try {
                     match ($message['action']) {
+                        'sale.post_credit' => self::check(count($message['form']) === 1 && self::uuid($object->form->source ?? null)
+                            && $object->form->source !== ($message['request_key'] ?? null)),
                         'sale.edit', 'quotation.edit', 'purchase.edit' => self::checkDraftForm($object->form, $message),
                         'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => InventoryDirectories::normalize($message['action'], $message['form']),
                         'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => QuotationStatus::normalize($message['form']),
@@ -211,7 +212,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'opening_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'opening_version', 'posting_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

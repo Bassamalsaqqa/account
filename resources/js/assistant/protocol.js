@@ -29,6 +29,7 @@ const encoder = new TextEncoder();
 // Only the closed schema vocabulary of the pinned v1 protocol is supported.
 export function valid(value, rule, definitions = extension.$defs) {
     if (typeof rule === 'string') rule = schemas[rule];
+    if (rule.$ref === '../../records/v1/records.json#/$defs/SaleTerms') return valid(value, records.$defs.SaleTerms, records.$defs);
     if (rule.$ref) return valid(value, rule.$ref.startsWith('#/$defs/') ? definitions[refName(rule)] : refName(rule), definitions);
     if (rule.not) {
         if (valid(value, rule.not, definitions)) return false;
@@ -45,6 +46,8 @@ export function valid(value, rule, definitions = extension.$defs) {
         && Object.entries(rule.properties).every(([key, field]) => Object.hasOwn(value, key) && valid(value[key], field, definitions));
     if (rule.oneOf) return rule.oneOf.filter(branch => valid(value, branch, definitions)).length === 1;
     if ('const' in rule) return value === rule.const;
+    if (rule.enum && Array.isArray(value)) return rule.enum.some(choice => Array.isArray(choice)
+        && choice.length === value.length && choice.every((item, index) => value[index] === item));
     if (rule.enum) return rule.enum.includes(value);
 
     switch (rule.type) {

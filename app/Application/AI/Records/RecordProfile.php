@@ -19,6 +19,7 @@ enum RecordProfile: string
     case Amendments = 'amendments';
     case Corrections = 'corrections';
     case Openings = 'openings';
+    case Posting = 'posting';
 
     public function field(): string
     {
@@ -34,6 +35,7 @@ enum RecordProfile: string
             self::Amendments => 'amendment_version',
             self::Corrections => 'correction_version',
             self::Openings => 'opening_version',
+            self::Posting => 'posting_version',
         };
     }
 
@@ -51,13 +53,14 @@ enum RecordProfile: string
             self::Inventory => StockTransfers::ACTIONS,
             self::Corrections => StockCorrections::ACTIONS,
             self::Openings => TradeOpenings::ACTIONS,
+            self::Posting => InvoicePosting::ACTIONS,
             self::Amendments => ['purchase.edit'],
         };
     }
 
     public function posts(): bool
     {
-        return in_array($this, [self::Inventory, self::Corrections, self::Openings], true);
+        return in_array($this, [self::Inventory, self::Corrections, self::Openings, self::Posting], true);
     }
 
     public function editsDraft(): bool
@@ -65,11 +68,26 @@ enum RecordProfile: string
         return $this === self::Drafts || $this === self::Amendments;
     }
 
+    public function usesDraftSource(): bool
+    {
+        return $this->editsDraft() || $this === self::Posting;
+    }
+
+    /** @return list<string> */
+    public function verbs(): array
+    {
+        // A changed sale needs a saved draft and a new posting review.
+        return $this === self::Posting
+            ? array_values(array_diff(RecordWorkflows::VERBS, ['revise']))
+            : RecordWorkflows::VERBS;
+    }
+
     public function enabled(): bool
     {
         return config('assistant_platform.workflows_enabled') === true
             && config('assistant_platform.records_enabled') === true
             && ($this !== self::Corrections || config('assistant_platform.inventory_enabled') === true)
+            && ($this !== self::Posting || config('assistant_platform.drafts_enabled') === true)
             && ($this !== self::Amendments || config('assistant_platform.purchases_enabled') === true)
             && ($this === self::Records || config('assistant_platform.'.$this->value.'_enabled') === true);
     }

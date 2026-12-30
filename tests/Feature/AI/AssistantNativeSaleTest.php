@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Support\AssistantInvoiceApproval;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantSaleFixture;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
@@ -33,6 +34,7 @@ use Tests\TestCase;
 
 final class AssistantNativeSaleTest extends TestCase
 {
+    use AssistantInvoiceApproval;
     use AssistantSaleFixture;
     use EnforcesDisposableDatabaseOwnership;
 
@@ -99,6 +101,37 @@ final class AssistantNativeSaleTest extends TestCase
 
         return Arr::only($event, ['client_event_id', 'device_id', 'captured_at'])
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_credit_invoice_requires_the_current_device_and_can_recover_after_a_funding_stop(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+                'assistant_platform.posting_enabled' => true]);
+            $draft = $this->draft();
+            $event = $this->event($this->posting($draft)->assertOk()->assertJsonPath('terms.amount_due', '50.00')->json());
+            $before = DB::table('stock_movements')->count();
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('posting/confirm', $event)->assertUnauthorized()->assertJsonMissingPath('record');
+            $this->signIn();
+            $this->api('posting/confirm', $event)->assertConflict();
+            $this->assertDatabaseCount('stock_movements', $before);
+            $fresh = $this->event($this->posting($draft)->assertOk()->json());
+            $saved = $this->api('posting/confirm', $fresh)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')
+                ->assertJsonPath('record.id', $draft['record']['id'])->assertJsonMissingPath('terms')->json();
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->lookup($fresh)->assertUnauthorized();
+            $this->signIn();
+            config(['assistant_platform.enabled' => false, 'assistant_platform.posting_enabled' => false]);
+            $this->lookup($fresh)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')->assertExactJson($saved);
+            $this->assertDatabaseCount('stock_movements', $before + 1);
+            $this->assertDatabaseCount('customer_payments', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
     }
 
     public function test_bearer_stock_correction_rechecks_revocation_before_approval_and_recovery(): void

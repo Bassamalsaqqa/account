@@ -37,6 +37,7 @@ final readonly class RecordWorkflows
         private PurchaseEdits $amendments,
         private StockCorrections $corrections,
         private TradeOpenings $openings,
+        private InvoicePosting $posting,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -56,6 +57,8 @@ final readonly class RecordWorkflows
             'sale.draft', 'quotation.draft' => $this->drafts,
             'quotation.convert' => $this->conversion,
             'customer.edit', 'vendor.edit' => $this->parties,
+            // Keep the single-use command proof inside this approval or recovery.
+            'sale.post_credit' => clone $this->posting,
             'sale.edit', 'quotation.edit' => $this->edits,
             'product.edit' => $this->products,
             'purchase.draft' => $this->purchases,
@@ -81,7 +84,7 @@ final readonly class RecordWorkflows
             ->where('channel', $who->channel)->where('operation_ref', $ref)
             ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
-        if ($profile->editsDraft()) {
+        if ($profile->usesDraftSource()) {
             // The source ID is absent from confirmation, cancellation and recovery.
             // Keep collision checks after cancellation has erased the private form.
             $digest = $row->draft_source_ref === null ? $row->draft_source_digest : hash('sha256', $row->draft_source_ref);
@@ -110,6 +113,7 @@ final readonly class RecordWorkflows
             RecordProfile::Directories => $this->directories->available($who, $permissions),
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
+            RecordProfile::Posting => $this->posting->available($who, $permissions),
             RecordProfile::Openings => $this->openings->available($who, $permissions),
             RecordProfile::Corrections => $this->corrections->available($who, $permissions),
             RecordProfile::Inventory => $this->transfers->available($who, $permissions),
@@ -130,6 +134,11 @@ final readonly class RecordWorkflows
             return RecordApproval::confirm($who, $input, $recordStatus);
         }
         $profile = RecordProfile::of($input);
+        if (! in_array($verb, $profile->verbs(), true)
+            && ! ($verb === 'open' && $profile->editsDraft())
+            && ! ($verb === 'menu' && $profile === RecordProfile::Records)) {
+            throw new AssistantFault;
+        }
         $work = ! in_array($verb, ['cancel', 'status'], true);
         if ($work) {
             $this->requireEnabled($who, $profile);
@@ -341,7 +350,7 @@ final readonly class RecordWorkflows
         $values = $identity + ['binding' => $who->binding, 'action_family' => $quote['action'], 'authority' => $authority,
             'updated_at' => now(), 'expires_at' => $expires, 'sealed_review' => Crypt::encryptString(json_encode(
                 compact('form', 'quote', 'card', 'retired'), JSON_THROW_ON_ERROR))];
-        if ($profile->editsDraft()) {
+        if ($profile->usesDraftSource()) {
             $values['draft_source_digest'] = hash('sha256', $card['terms']['source']['operation_ref']);
         }
         if ($row) {
@@ -388,7 +397,7 @@ final readonly class RecordWorkflows
         $this->operations->checkParent($row, $card, $expiredAllowed);
         $profile = RecordProfile::forAction($row->action_family);
         if (RecordProfile::of($card) !== $profile
-            || ($profile->editsDraft() && $row->draft_source_digest !== hash('sha256', $card['terms']['source']['operation_ref']))
+            || ($profile->usesDraftSource() && $row->draft_source_digest !== hash('sha256', $card['terms']['source']['operation_ref']))
             || $card['operation_ref'] !== $row->operation_ref || $card['action'] !== $row->action_family
             || $card['review_digest'] !== $row->review_digest || $card['terms'] !== $saved['quote']['terms']
             || $card['action'] !== $saved['quote']['action'] || $card['kind'] !== 'record_review'
@@ -437,7 +446,12 @@ final readonly class RecordWorkflows
             if (! $service instanceof TradeOpenings && TradeOpenings::hasEvidence($who->company->id, $key)) {
                 throw AssistantFault::unavailable();
             }
-            $status = $service->lifecycle($who, $action, $terms, $record, $key);
+            if (! $service instanceof InvoicePosting && InvoicePosting::hasEvidence($who->company->id, $key)) {
+                throw AssistantFault::unavailable();
+            }
+            $status = $service instanceof InvoicePosting
+                ? $service->lifecycle($who, $action, $terms, $record, $key, $evidence)
+                : $service->lifecycle($who, $action, $terms, $record, $key);
             if ($status !== 'posted' && ! ($service instanceof TradeOpenings && $status === 'reversed')) {
                 throw AssistantFault::unavailable();
             }
@@ -463,7 +477,9 @@ final readonly class RecordWorkflows
         // Claims are per actor, but all posting profiles share the company key space.
         $key = self::key($input['request_key']);
 
-        return TradeOpenings::hasEvidence($who->company->id, $key) || StockEvidence::exists($who->company->id, $key);
+        return InvoicePosting::hasEvidence($who->company->id, $key)
+            || TradeOpenings::hasEvidence($who->company->id, $key)
+            || StockEvidence::exists($who->company->id, $key);
     }
 
     /** @param array<string,mixed> $input

@@ -236,15 +236,19 @@ final class InvoicePosting implements PostedRecord
      */
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, string $key, array $evidence = []): string
     {
+        $executionHash = $this->executionHash;
+        $this->executionHash = null;
+        $this->proof = null;
         $this->authorize($who, $action, true);
         try {
             $source = $this->sources->postedSource($who, $terms['source']['operation_ref']);
-            $proof = PostedInvoiceMatch::verify($who, $source, $terms, $record, $key, $this->executionHash);
-            if ($this->executionHash === null && $evidence !== [$proof]) {
+            $proof = PostedInvoiceMatch::verify($who, $source, $terms, $record, $key, $executionHash);
+            if ($executionHash === null && $evidence !== [$proof]) {
                 throw AssistantFault::unavailable();
             }
-            $this->executionHash = null;
-            $this->proof = $proof;
+            if ($executionHash !== null) {
+                $this->proof = $proof;
+            }
 
             return 'posted';
         } catch (InvalidArgumentException|AuthorizationException) {

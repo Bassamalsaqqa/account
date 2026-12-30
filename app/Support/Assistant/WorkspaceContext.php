@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, openings:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, openings:bool, posting:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -64,6 +64,7 @@ final class WorkspaceContext
             'inventory' => RecordProfile::Inventory->enabled(),
             'amendments' => RecordProfile::Amendments->enabled(),
             'corrections' => RecordProfile::Corrections->enabled(),
+            'posting' => RecordProfile::Posting->enabled(),
             'openings' => RecordProfile::Openings->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,

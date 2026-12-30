@@ -36,6 +36,8 @@ The [opening trade balance](../../contracts/assistant/openings/v1/README.md) pro
 
 The [purchase amendment](../../contracts/assistant/amendments/v1/README.md) profile binds each edit to the latest saved draft and its current revision. A changed warehouse requires an explicit choice. Saving never receives goods or creates a liability. Keep the original receipt available to a currently authorized actor.
 
+The [credit invoice profile](../../contracts/assistant/posting/v1/README.md) requires a separate human approval for the latest unchanged sale draft in its original workspace. Show the customer, each stock reduction, unpaid total, due date and credit warnings before that decision. An edit or changed dependency invalidates the review. The canonical invoice command numbers and posts the original document. It makes no collection, applies no advance and sends nothing. Recovery verifies the sealed source, command, stock movements, lot allocations and journal. The original unpaid amount says nothing about the balance after subsequent payments.
+
 Keep the deployment switches off. Suspending funded work must block new suggestions, approvals and delivery, including shortcuts. Preserve authenticated lookup of an existing outcome, suppression and withdrawal where supported. Keep ordinary checkout and offline work independent. A rollback of application availability must retain operation evidence, keys, documents and pending reservations. Do not drop the evidence tables or treat a provider timeout as a refund.
 
 ## Verification

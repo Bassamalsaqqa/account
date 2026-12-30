@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Records\RecordProfile;
-use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Http\Controllers\AssistantController;
 use App\Http\Middleware\AssistantSession;
@@ -20,7 +19,7 @@ foreach (RecordProfile::cases() as $profile) {
     if ($profile->editsDraft()) {
         $records[] = $profile->value.'/open';
     }
-    foreach (RecordWorkflows::VERBS as $verb) {
+    foreach ($profile->verbs() as $verb) {
         $records[] = $profile->value.'/'.$verb;
     }
 }

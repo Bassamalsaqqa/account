@@ -48,8 +48,8 @@ final class PostedInvoiceMatch
             throw AssistantFault::unavailable();
         }
         $commands = CommandReceipt::where('company_id', $company)->where(fn ($query) => $query->where('idempotency_key', $key)
-            ->orWhere(['action' => 'sales_invoice.execute', 'sales_invoice_id' => $invoice->id])
-            ->orWhere(['action' => 'sales_invoice.execute', 'target_invoice_id' => $invoice->id]))
+            ->orWhere(fn ($execute) => $execute->where('action', 'sales_invoice.execute')
+                ->where(fn ($target) => $target->where('sales_invoice_id', $invoice->id)->orWhere('target_invoice_id', $invoice->id))))
             ->limit(2)->lockForUpdate()->get();
         $command = $commands->first();
         if (! $command || $commands->count() !== 1 || $command->user_id !== $who->actor->id

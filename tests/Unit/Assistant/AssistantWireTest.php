@@ -101,14 +101,14 @@ final class AssistantWireTest extends TestCase
 
     public function test_reopening_and_catalogue_commands_have_distinct_closed_envelopes(): void
     {
-        foreach (['drafts' => 'draft_version', 'catalog' => 'catalog_version', 'directories' => 'directory_version', 'quotes' => 'quote_version', 'purchases' => 'purchase_version', 'inventory' => 'inventory_version', 'amendments' => 'amendment_version', 'corrections' => 'correction_version', 'openings' => 'opening_version'] as $profile => $key) {
+        foreach (['drafts' => 'draft_version', 'catalog' => 'catalog_version', 'directories' => 'directory_version', 'quotes' => 'quote_version', 'purchases' => 'purchase_version', 'inventory' => 'inventory_version', 'amendments' => 'amendment_version', 'corrections' => 'correction_version', 'openings' => 'opening_version', 'posting' => 'posting_version'] as $profile => $key) {
             $data = json_decode(file_get_contents(__DIR__.'/../../../contracts/assistant/'.$profile.'/v1/examples.json'), true, flags: JSON_THROW_ON_ERROR);
             foreach ($data as $verb => $examples) {
                 foreach ($examples as $example) {
                     $input = $example['request'];
                     $message = json_encode($input, JSON_THROW_ON_ERROR);
                     self::assertEquals($input, AssistantWire::parse($profile.'/'.$verb, $message));
-                    foreach (['records', 'updates', 'catalog', 'drafts', 'directories', 'quotes', 'purchases', 'inventory', 'amendments', 'corrections', 'openings'] as $wrong) {
+                    foreach (['records', 'updates', 'catalog', 'drafts', 'directories', 'quotes', 'purchases', 'inventory', 'amendments', 'corrections', 'openings', 'posting'] as $wrong) {
                         if ($wrong !== $profile) {
                             $this->reject($wrong.'/'.$verb, $message);
                         }
@@ -119,7 +119,7 @@ final class AssistantWireTest extends TestCase
                 }
             }
             $request = $data['prepare'][0]['request'];
-            if (in_array($profile, ['directories', 'quotes', 'purchases', 'inventory', 'corrections', 'openings'], true)) {
+            if (in_array($profile, ['directories', 'quotes', 'purchases', 'inventory', 'corrections', 'openings', 'posting'], true)) {
                 foreach (['active', 'send', 'warehouse_id', 'payment', 'status'] as $forbidden) {
                     $this->reject($profile.'/prepare', json_encode(['form' => [$forbidden => true] + $request['form']] + $request, JSON_THROW_ON_ERROR));
                 }

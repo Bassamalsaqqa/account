@@ -22,6 +22,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
+use Tests\Support\AssistantInvoiceApproval;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantWebFixture;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
@@ -30,6 +31,7 @@ use Tests\TestCase;
 
 final class AssistantConcurrencyTest extends TestCase
 {
+    use AssistantInvoiceApproval;
     use AssistantWebFixture;
     use EnforcesDisposableDatabaseOwnership;
 
@@ -205,6 +207,45 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertTrue(app(PayablesReconciliationService::class)->reconcile($this->company)->isHealthy);
         self::assertTrue(app(MoneyReconciliationService::class)->reconcile($this->company)->isHealthy);
         self::assertTrue(app(Phase7ReconciliationService::class)->reconcile($this->company)->isHealthy);
+    }
+
+    public function test_approval_of_a_credit_invoice_and_an_edit_cannot_both_consume_the_same_draft(): void
+    {
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+            'assistant_platform.posting_enabled' => true]);
+        $draft = $this->draft();
+        $posting = $this->posting($draft)->assertOk()->json();
+        $proposed = $posting['terms']['invoice']['form'];
+        $proposed['lines'][0]['quantity'] = '3';
+        $edit = $this->review('drafts', 'sale.edit', ['source' => $draft['operation_ref'], 'proposed' => $proposed])->assertOk()->json();
+        $job = ['csrf' => $this->token, 'cookies' => $this->prepareCookiesForRequest(),
+            'workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, '')];
+        $issue = $this->event($posting);
+        $revise = $this->event($edit, 'drafts');
+        $batches = DB::table('posting_batches')->count();
+        $movements = DB::table('stock_movements')->count();
+        $results = $this->race('companies', $this->company->id,
+            ['issue' => $job + ['confirm' => $issue], 'edit' => $job + ['confirm' => $revise]]);
+        $codes = array_map(static fn (string $result): string => explode(':', $result)[0], $results);
+        self::assertEqualsCanonicalizing(['200', '409'], array_values($codes));
+        $posted = $codes['issue'] === '200';
+        $invoice = DB::table('sales_invoices')->where('public_id', $draft['record']['id'])->sole();
+        self::assertSame($posted ? 'posted' : 'draft', $invoice->status);
+        self::assertSame($posted, $invoice->invoice_number !== null);
+        self::assertSame($posted ? '50.000000' : '75.000000', $invoice->grand_total_currency);
+        $this->assertDatabaseCount('stock_movements', $movements + (int) $posted);
+        $this->assertDatabaseCount('posting_batches', $batches + (int) $posted);
+        $this->assertDatabaseCount('customer_payments', 0);
+        $this->assertDatabaseHas('assistant_operations', ['operation_ref' => ($posted ? $issue : $revise)['operation_ref'],
+            'state' => 'committed', 'draft_source_ref' => $draft['operation_ref']]);
+        $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => ($posted ? $revise : $issue)['request_key']]);
+        if ($posted) {
+            $result = $this->lookup($issue)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted');
+            self::assertSame('200:'.hash('sha256', $result->getContent()).':posted', $results['issue']);
+        } else {
+            $this->lookup($issue)->assertOk()->assertJsonPath('state', 'known_absent');
+        }
     }
 
     public function test_identical_stock_correction_approvals_return_one_posted_movement_and_journal(): void

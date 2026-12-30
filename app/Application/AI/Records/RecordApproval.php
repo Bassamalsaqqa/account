@@ -129,11 +129,11 @@ final class RecordApproval
                 'action' => $row->action_family, 'record' => $record, 'saved_at' => now('UTC')->toIso8601ZuluString(),
             ];
             $receipt = ['card' => $card, 'terms' => $quote['terms']];
-            if ($isDocument) {
-                $receipt['line_evidence'] = $evidence;
+            if ($isDocument || $service instanceof InvoicePosting) {
+                $receipt['line_evidence'] = $service instanceof InvoicePosting ? $service->receiptEvidence() : $evidence;
             }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
-            $link = $profile->editsDraft() ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];
+            $link = $profile->usesDraftSource() ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];
             $changed = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('state', 'awaiting_confirmation')->where('review_ref', $row->review_ref)->whereNull('request_key')
                 ->update($proof + $link + ['state' => 'committed', 'sealed_review' => null, 'updated_at' => now(), 'sealed_receipt' => $sealed]);

@@ -10,23 +10,20 @@ use App\Models\CompanyMobileSetting;
 use App\Models\SalesInvoice;
 use App\Models\TaxRate;
 use App\Models\User;
-use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\AssistantInvoiceApproval;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
 final class AssistantInvoicePostingTest extends TestCase
 {
+    use AssistantInvoiceApproval;
     use AssistantWebFixture;
     use RefreshDatabase;
-
-    private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'posting' => 'posting_version'];
 
     protected function setUp(): void
     {
@@ -41,49 +38,6 @@ final class AssistantInvoicePostingTest extends TestCase
     {
         $this->actingAs($this->owner);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-    }
-
-    /** @param array<string,mixed> $form */
-    private function review(string $profile, string $action, array $form): TestResponse
-    {
-        return $this->api($profile.'/prepare', [self::VERSION[$profile] => 1, 'request_key' => (string) Str::uuid(),
-            'action' => $action, 'form' => $form]);
-    }
-
-    /**
-     * @param  array<string,mixed>  $review
-     * @return array<string,mixed>
-     */
-    private function event(array $review, string $profile = 'posting'): array
-    {
-        self::assertSame(Json::computeDigest(Arr::only($review, ['action', 'terms'])), $review['review_digest']);
-        $input = ['protocol_version' => 1, self::VERSION[$profile] => 1, 'request_key' => (string) Str::uuid(),
-            'client_event_id' => (string) Str::uuid()] + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
-
-        return $input + ['payload_digest' => Json::computeDigest($input)];
-    }
-
-    /** @return array<string,mixed> */
-    private function draft(string $quantity = '2', ?string $price = null, ?string $tax = null, ?string $due = null): array
-    {
-        $form = ['customer' => 'Al Nada Books', 'document_locale' => 'en', 'warehouse' => null, 'due_date' => $due,
-            'lines' => [['product' => 'ST-301', 'unit_code' => 'test-ream', 'quantity' => $quantity, 'unit_price' => $price, 'tax_code' => $tax]]];
-        $review = $this->review('records', 'sale.draft', $form)->assertOk()->json();
-
-        return $this->api('records/confirm', $this->event($review, 'records'))->assertOk()->json();
-    }
-
-    /** @param array<string,mixed> $draft */
-    private function posting(array $draft): TestResponse
-    {
-        return $this->review('posting', 'sale.post_credit', ['source' => $draft['operation_ref']]);
-    }
-
-    /** @param array<string,mixed> $event */
-    private function lookup(array $event): TestResponse
-    {
-        return $this->api('posting/status', ['posting_version' => 1, 'lookup_id' => (string) Str::uuid()]
-            + Arr::only($event, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']));
     }
 
     /** @return array<string,mixed> */
@@ -143,6 +97,24 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->customer->update(['name_en' => 'Renamed customer']);
         config(['assistant_platform.posting_enabled' => false]);
         $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+    }
+
+    public function test_command_history_is_limited_to_this_key_and_invoice(): void
+    {
+        $receipts = [];
+        foreach (['1', '2'] as $quantity) {
+            $draft = $this->draft($quantity);
+            $event = $this->event($this->posting($draft)->assertOk()->json());
+            $saved = $this->api('posting/confirm', $event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')
+                ->assertJsonPath('record.id', $draft['record']['id'])->json();
+            $receipts[] = [$event, $saved];
+        }
+        self::assertNotSame($receipts[0][1]['record']['number'], $receipts[1][1]['record']['number']);
+        foreach ($receipts as [$event, $saved]) {
+            $this->lookup($event)->assertOk()->assertExactJson($saved);
+            $this->api('posting/confirm', $event)->assertOk()->assertExactJson($saved);
+        }
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_latest_edit_preserves_fractional_price_tax_and_due_date(): void

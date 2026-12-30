@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import posting from '../../contracts/assistant/posting/v1/examples.json' with { type: 'json' };
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import drafts from '../../contracts/assistant/drafts/v1/examples.json' with { type: 'json' };
 import { digest, validRecord } from '../../resources/js/assistant/protocol.js';
@@ -16,6 +17,24 @@ const config = { enabled: true, workflows: true, records: true, drafts: true, po
 const memory = pending => ({
     pending, read() { return this.pending; }, save(data) { this.pending = structuredClone(data); },
     forget() { this.pending = null; return 0; },
+});
+
+test('posting accepts all pinned warnings only for matching invoice terms', () => {
+    assert.equal(posting.prepare.length, 6);
+    for (const { response } of posting.prepare) {
+        assert.ok(validRecord(response, 'Review'));
+        const card = structuredClone(response);
+        const hasDueDate = card.terms.invoice.form.due_date !== null;
+        for (const warnings of [hasDueDate ? ['no_due_date'] : [],
+            ['credit_limit_exceeded', 'credit_limit_check_unavailable'], ['no_due_date', 'credit_limit_exceeded'],
+            ['no_due_date', 'no_due_date'], ['unrecognized']]) {
+            card.terms.warnings = warnings;
+            assert.equal(validRecord(card, 'Review'), false);
+        }
+        const malformed = structuredClone(response);
+        delete malformed.terms.invoice.form.due_date;
+        assert.equal(validRecord(malformed, 'Review'), false);
+    }
 });
 
 async function fixture(edit = false, legacy = false) {

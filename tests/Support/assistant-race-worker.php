@@ -49,7 +49,16 @@ if (isset($input['confirm'])) {
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.inventory_enabled' => true,
             'assistant_platform.corrections_enabled' => true]);
     }
+    $posting = is_array($confirm) && array_key_exists('posting_version', $confirm);
+    if ($posting) {
+        if ($draftEdit || $correction || $confirm['posting_version'] !== 1) {
+            throw new RuntimeException('Expected invoice posting protocol version 1.');
+        }
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+            'assistant_platform.posting_enabled' => true]);
+    }
     $path = match (true) {
+        $posting => '/api/assistant/v1/posting/confirm',
         $draftEdit => '/api/assistant/v1/drafts/confirm',
         $correction => '/api/assistant/v1/corrections/confirm',
         default => '/api/assistant/v1/confirm',
@@ -66,7 +75,7 @@ if (isset($input['confirm'])) {
     $kernel->terminate($request, $response);
     // Compare the complete response with authenticated status recovery without emitting a receipt.
     echo $response->getStatusCode().':'.hash('sha256', $response->getContent())
-        .(($draftEdit || $correction) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
+        .(($draftEdit || $correction || $posting) ? ':'.(string) $response->headers->get('X-Assistant-Record-Status', '') : '');
 } else {
     $company = Company::findOrFail($input['company']);
     $actor = User::findOrFail($input['actor']);
