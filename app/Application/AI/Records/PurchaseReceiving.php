@@ -8,8 +8,6 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\Commands\ImmediatePurchaseCommands;
 use App\Application\Platform\SupportViewContext;
-use App\Application\Platform\TenantWriteAccess;
-use App\Models\CommandReceipt;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\LedgerAccount;
@@ -20,17 +18,11 @@ use App\Models\TaxRate;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Purchasing\PurchaseDraftBuilder;
 use Brick\Math\BigDecimal;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use InvalidArgumentException;
 
-final class PurchaseReceiving implements PostedRecord
+final class PurchaseReceiving extends DocumentPosting
 {
     public const ACTIONS = ['purchase.receive_unpaid'];
-
-    private ?string $executionHash = null;
-
-    private ?string $proof = null;
 
     public function __construct(
         private readonly PurchaseEdits $sources,
@@ -51,21 +43,6 @@ final class PurchaseReceiving implements PostedRecord
         }
 
         return self::ACTIONS;
-    }
-
-    private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false): void
-    {
-        if (! in_array($action, $this->available($who, $who->lock(! $viewOnly), $viewOnly), true)) {
-            throw new AuthorizationException;
-        }
-        if (! $viewOnly) {
-            app(TenantWriteAccess::class)->assertWritable($who->company->id);
-        }
-    }
-
-    public static function hasEvidence(int $company, string $key): bool
-    {
-        return CommandReceipt::where('company_id', $company)->where('idempotency_key', $key)->lockForUpdate()->first() !== null;
     }
 
     /**
@@ -116,8 +93,9 @@ final class PurchaseReceiving implements PostedRecord
     {
         $company = $purchase->company_id;
         $products = $purchase->lines->pluck('product_id')->unique();
-        if (Product::where('company_id', $company)->whereKey($products->all())->where('track_stock', true)
-            ->where('track_expiry', false)->lockForUpdate()->get()->count() !== $products->count()) {
+        $eligible = Product::where('company_id', $company)->whereKey($products->all())->where('track_stock', true)
+            ->where('track_expiry', false)->lockForUpdate()->pluck('id');
+        if ($products->diff($eligible)->isNotEmpty()) {
             throw new InvalidArgumentException;
         }
         $balances = InventoryBalance::where('company_id', $company)->where('warehouse_id', $purchase->warehouse_id)
@@ -143,12 +121,10 @@ final class PurchaseReceiving implements PostedRecord
 
     /**
      * @param  array<string,mixed>  $quote
-     * @return array{id:string,number:string}
+     * @return array{array{id:string,number:string}, string}
      */
-    public function post(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
+    protected function issue(AssistantIdentity $who, array $quote, string $key): array
     {
-        $approval->consumePost($who, $quote, $key, RecordProfile::Receiving);
-        $this->proof = $this->executionHash = null;
         [$fresh, $purchase, $token] = $this->preview($who, $quote['action'], $quote['terms']['source']['operation_ref']);
         if ($fresh !== $quote || self::hasEvidence($who->company->id, $key) || StockEvidence::exists($who->company->id, $key)) {
             throw AssistantFault::stale();
@@ -160,42 +136,12 @@ final class PurchaseReceiving implements PostedRecord
             || $posted->returns()->lockForUpdate()->first()) {
             throw AssistantFault::unavailable();
         }
-        $this->executionHash = hash('sha256', $purchase->id.'|'.$token);
 
-        return ['id' => $posted->public_id, 'number' => $posted->purchase_number];
+        return [['id' => $posted->public_id, 'number' => $posted->purchase_number], hash('sha256', $purchase->id.'|'.$token)];
     }
 
-    /** @return list<string> */
-    public function receiptEvidence(): array
+    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): string
     {
-        return [$this->proof ?? throw AssistantFault::unavailable()];
-    }
-
-    /**
-     * @param  array<string,mixed>  $terms
-     * @param  array<string,mixed>  $record
-     * @param  array<mixed>  $evidence
-     */
-    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, string $key, array $evidence = []): string
-    {
-        $this->authorize($who, $action, true);
-        $hash = $this->executionHash;
-        $this->proof = $this->executionHash = null;
-        try {
-            $ref = $terms['source']['operation_ref'] ?? null;
-            if (! is_string($ref)) {
-                throw AssistantFault::unavailable();
-            }
-            $source = $this->sources->postedSource($who, $ref);
-            $proof = PostedPurchaseMatch::verify($who, $source, $terms, $record, $key, $hash);
-            if ($hash === null && $evidence !== [$proof]) {
-                throw AssistantFault::unavailable();
-            }
-            $this->proof = $proof;
-
-            return 'posted';
-        } catch (InvalidArgumentException|AuthorizationException|ModelNotFoundException) {
-            throw AssistantFault::unavailable();
-        }
+        return PostedPurchaseMatch::verify($who, $this->sources->postedSource($who, $source), $terms, $record, $key, $executionHash);
     }
 }

@@ -105,6 +105,9 @@ final class AssistantWire
                 self::check(! property_exists($object->form, 'lines') || is_array($object->form->lines));
                 try {
                     match ($message['action']) {
+                        'purchase.receive_unpaid' => count($message['form']) === 2 && ($object->form->received_in_full ?? null) === true
+                            && self::uuid($object->form->source ?? null) && $object->form->source !== ($message['request_key'] ?? null)
+                            ? true : throw new InvalidArgumentException,
                         'sale.post_credit' => self::check(count($message['form']) === 1 && self::uuid($object->form->source ?? null)
                             && $object->form->source !== ($message['request_key'] ?? null)),
                         'sale.edit', 'quotation.edit', 'purchase.edit' => self::checkDraftForm($object->form, $message),
@@ -212,7 +215,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'opening_version', 'posting_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'opening_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
                 'allowed' => is_bool($value),
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),

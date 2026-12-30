@@ -105,13 +105,13 @@ final class PostedPurchaseMatch
             if ($line->lots->isNotEmpty() || $movement->lot_id !== null || $movement->id !== $line->stock_movement_id
                 || $movement->idempotency_key !== $key || $operation->idempotency_key !== $key
                 || $operation->operation_type !== InventoryOperation::TYPE_MOVEMENT || $operation->line_count !== 1
-                || $operation->created_by !== $purchase->posted_by || $purchase->posted_by === null
+                || $operation->created_by !== $purchase->posted_by
                 || $movement->source_type !== 'purchase' || $movement->source_id !== $purchase->id || $movement->source_line_id !== $line->id
                 || $line->landed_cost_allocated_base === null || ! BigDecimal::of($line->landed_cost_allocated_base)->isZero()) {
                 throw AssistantFault::unavailable();
             }
-            $part = new StockMovementLineCommand($line->product_id, $purchase->warehouse_id, Quantity::of($line->quantity),
-                $movement->unit_id, $line->inventory_unit_cost_base, valueDeltaBase: $movement->value_delta_base);
+            $part = new StockMovementLineCommand($line->product_id, $purchase->warehouse_id, Quantity::of($line->getRawOriginal('quantity')),
+                $movement->unit_id, $line->getRawOriginal('inventory_unit_cost_base'), valueDeltaBase: $movement->getRawOriginal('value_delta_base'));
             $expected = new StockMovementCommand($purchase->company_id, StockMovement::TYPE_PURCHASE,
                 $purchase->getRawOriginal('purchase_date'), [$part], 'purchase', $purchase->id, $key, $purchase->posted_by, $line->id);
             if ($operation->request_hash !== app(InventoryMovementService::class)->computeMovementRequestHash($expected)) {

@@ -14,6 +14,7 @@ return [
     'quotes_enabled' => env('ASSISTANT_QUOTES_ENABLED', false),
     'purchases_enabled' => env('ASSISTANT_PURCHASES_ENABLED', false),
     'inventory_enabled' => env('ASSISTANT_INVENTORY_ENABLED', false),
+    'receiving_enabled' => env('ASSISTANT_RECEIVING_ENABLED', false),
     'posting_enabled' => env('ASSISTANT_POSTING_ENABLED', false),
     'openings_enabled' => env('ASSISTANT_OPENINGS_ENABLED', false),
     'corrections_enabled' => env('ASSISTANT_CORRECTIONS_ENABLED', false),

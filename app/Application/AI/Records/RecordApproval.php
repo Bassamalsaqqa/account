@@ -129,8 +129,8 @@ final class RecordApproval
                 'action' => $row->action_family, 'record' => $record, 'saved_at' => now('UTC')->toIso8601ZuluString(),
             ];
             $receipt = ['card' => $card, 'terms' => $quote['terms']];
-            if ($isDocument || $service instanceof InvoicePosting) {
-                $receipt['line_evidence'] = $service instanceof InvoicePosting ? $service->receiptEvidence() : $evidence;
+            if ($isDocument || $service instanceof DocumentPosting) {
+                $receipt['line_evidence'] = $service instanceof DocumentPosting ? $service->receiptEvidence() : $evidence;
             }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
             $link = $profile->usesDraftSource() ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];

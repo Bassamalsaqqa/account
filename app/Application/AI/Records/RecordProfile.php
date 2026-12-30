@@ -20,6 +20,7 @@ enum RecordProfile: string
     case Corrections = 'corrections';
     case Openings = 'openings';
     case Posting = 'posting';
+    case Receiving = 'receiving';
 
     public function field(): string
     {
@@ -36,6 +37,7 @@ enum RecordProfile: string
             self::Corrections => 'correction_version',
             self::Openings => 'opening_version',
             self::Posting => 'posting_version',
+            self::Receiving => 'receiving_version',
         };
     }
 
@@ -54,13 +56,14 @@ enum RecordProfile: string
             self::Corrections => StockCorrections::ACTIONS,
             self::Openings => TradeOpenings::ACTIONS,
             self::Posting => InvoicePosting::ACTIONS,
+            self::Receiving => PurchaseReceiving::ACTIONS,
             self::Amendments => ['purchase.edit'],
         };
     }
 
     public function posts(): bool
     {
-        return in_array($this, [self::Inventory, self::Corrections, self::Openings, self::Posting], true);
+        return in_array($this, [self::Inventory, self::Corrections, self::Openings, self::Posting, self::Receiving], true);
     }
 
     public function editsDraft(): bool
@@ -70,14 +73,14 @@ enum RecordProfile: string
 
     public function usesDraftSource(): bool
     {
-        return $this->editsDraft() || $this === self::Posting;
+        return $this->editsDraft() || $this === self::Posting || $this === self::Receiving;
     }
 
     /** @return list<string> */
     public function verbs(): array
     {
-        // A changed sale needs a saved draft and a new posting review.
-        return $this === self::Posting
+        // A changed document needs a saved draft and a new posting review.
+        return $this === self::Posting || $this === self::Receiving
             ? array_values(array_diff(RecordWorkflows::VERBS, ['revise']))
             : RecordWorkflows::VERBS;
     }
@@ -87,6 +90,7 @@ enum RecordProfile: string
         return config('assistant_platform.workflows_enabled') === true
             && config('assistant_platform.records_enabled') === true
             && ($this !== self::Corrections || config('assistant_platform.inventory_enabled') === true)
+            && ($this !== self::Receiving || self::Amendments->enabled())
             && ($this !== self::Posting || config('assistant_platform.drafts_enabled') === true)
             && ($this !== self::Amendments || config('assistant_platform.purchases_enabled') === true)
             && ($this === self::Records || config('assistant_platform.'.$this->value.'_enabled') === true);

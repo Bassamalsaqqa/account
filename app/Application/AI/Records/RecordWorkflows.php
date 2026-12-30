@@ -38,6 +38,7 @@ final readonly class RecordWorkflows
         private StockCorrections $corrections,
         private TradeOpenings $openings,
         private InvoicePosting $posting,
+        private PurchaseReceiving $receiving,
     ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
@@ -58,6 +59,7 @@ final readonly class RecordWorkflows
             'quotation.convert' => $this->conversion,
             'customer.edit', 'vendor.edit' => $this->parties,
             // Keep the single-use command proof inside this approval or recovery.
+            'purchase.receive_unpaid' => clone $this->receiving,
             'sale.post_credit' => clone $this->posting,
             'sale.edit', 'quotation.edit' => $this->edits,
             'product.edit' => $this->products,
@@ -113,6 +115,7 @@ final readonly class RecordWorkflows
             RecordProfile::Directories => $this->directories->available($who, $permissions),
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
+            RecordProfile::Receiving => $this->receiving->available($who, $permissions),
             RecordProfile::Posting => $this->posting->available($who, $permissions),
             RecordProfile::Openings => $this->openings->available($who, $permissions),
             RecordProfile::Corrections => $this->corrections->available($who, $permissions),
@@ -446,10 +449,10 @@ final readonly class RecordWorkflows
             if (! $service instanceof TradeOpenings && TradeOpenings::hasEvidence($who->company->id, $key)) {
                 throw AssistantFault::unavailable();
             }
-            if (! $service instanceof InvoicePosting && InvoicePosting::hasEvidence($who->company->id, $key)) {
+            if (! $service instanceof DocumentPosting && DocumentPosting::hasEvidence($who->company->id, $key)) {
                 throw AssistantFault::unavailable();
             }
-            $status = $service instanceof InvoicePosting
+            $status = $service instanceof DocumentPosting
                 ? $service->lifecycle($who, $action, $terms, $record, $key, $evidence)
                 : $service->lifecycle($who, $action, $terms, $record, $key);
             if ($status !== 'posted' && ! ($service instanceof TradeOpenings && $status === 'reversed')) {
@@ -477,7 +480,7 @@ final readonly class RecordWorkflows
         // Claims are per actor, but all posting profiles share the company key space.
         $key = self::key($input['request_key']);
 
-        return InvoicePosting::hasEvidence($who->company->id, $key)
+        return DocumentPosting::hasEvidence($who->company->id, $key)
             || TradeOpenings::hasEvidence($who->company->id, $key)
             || StockEvidence::exists($who->company->id, $key);
     }

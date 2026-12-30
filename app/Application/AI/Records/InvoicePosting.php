@@ -8,13 +8,11 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\Commands\SalesInvoiceCommands;
 use App\Application\Platform\SupportViewContext;
-use App\Application\Platform\TenantWriteAccess;
 use App\Models\CommandReceipt;
 use App\Models\CompanyMobileSetting;
 use App\Models\InventoryBalance;
 use App\Models\InventoryCostState;
 use App\Models\InventoryLotBalance;
-use App\Models\InventoryOperation;
 use App\Models\LedgerAccount;
 use App\Models\PlatformOperatorGrant;
 use App\Models\PostingBatch;
@@ -23,16 +21,11 @@ use App\Models\StockMovement;
 use App\Models\TaxRate;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use Brick\Math\BigDecimal;
-use Illuminate\Auth\Access\AuthorizationException;
 use InvalidArgumentException;
 
-final class InvoicePosting implements PostedRecord
+final class InvoicePosting extends DocumentPosting
 {
     public const ACTIONS = ['sale.post_credit'];
-
-    private ?string $executionHash = null;
-
-    private ?string $proof = null;
 
     public function __construct(
         private readonly ExistingDrafts $sources,
@@ -55,21 +48,6 @@ final class InvoicePosting implements PostedRecord
         }
 
         return self::ACTIONS;
-    }
-
-    private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false): void
-    {
-        if (! in_array($action, $this->available($who, $who->lock(! $viewOnly), $viewOnly), true)) {
-            throw new AuthorizationException;
-        }
-        if (! $viewOnly) {
-            app(TenantWriteAccess::class)->assertWritable($who->company->id);
-        }
-    }
-
-    public static function hasEvidence(int $company, string $key): bool
-    {
-        return CommandReceipt::where('company_id', $company)->where('idempotency_key', $key)->lockForUpdate()->first() !== null;
     }
 
     /**
@@ -100,7 +78,7 @@ final class InvoicePosting implements PostedRecord
         if (! $invoice || $invoice->public_id !== $saved['record']['id'] || ! $invoice->isDraft()
             || $invoice->invoice_number !== null || $invoice->posted_at !== null || $invoice->posted_by !== null
             || ! BigDecimal::of($terms['total'])->isPositive()
-            || CompanyMobileSetting::where('company_id', $company)->lockForUpdate()->value('walk_in_customer_id') === $invoice->customer_id
+            || CompanyMobileSetting::where('company_id', $company)->where('walk_in_customer_id', $invoice->customer_id)->lockForUpdate()->first()
             || app(CurrencyMinorUnitsResolver::class)->resolveFreshForCompany($who->company, 'ILS', lockForUpdate: true) !== 2
             || $invoice->paymentAllocations()->lockForUpdate()->first() || $invoice->returns()->lockForUpdate()->first()) {
             throw new InvalidArgumentException;
@@ -108,17 +86,16 @@ final class InvoicePosting implements PostedRecord
 
         // Refuse partial history instead of replaying an existing stock or journal key.
         if ($invoice->lotAllocations()->lockForUpdate()->first()
-            || InventoryOperation::where('company_id', $company)->where('idempotency_key', "sales_invoice_{$invoice->id}_stock")
-                ->lockForUpdate()->first()
+            || StockEvidence::exists($company, "sales_invoice_{$invoice->id}_stock")
+            || StockEvidence::exists($company, "sales_invoice_{$invoice->id}_posting")
             || CommandReceipt::where('company_id', $company)->where('action', 'sales_invoice.execute')
                 ->where(fn ($query) => $query->where('sales_invoice_id', $invoice->id)->orWhere('target_invoice_id', $invoice->id))
                 ->lockForUpdate()->first()) {
             throw AssistantFault::unavailable();
         }
-        foreach ([StockMovement::class => 'stock', PostingBatch::class => 'posting'] as $model => $suffix) {
-            if ($model::where('company_id', $company)
-                ->where(fn ($query) => $query->where(['source_type' => 'sales_invoice', 'source_id' => $invoice->id])
-                    ->orWhere('idempotency_key', "sales_invoice_{$invoice->id}_{$suffix}"))->lockForUpdate()->first()) {
+        foreach ([StockMovement::class, PostingBatch::class] as $model) {
+            if ($model::where('company_id', $company)->where('source_type', 'sales_invoice')
+                ->where('source_id', $invoice->id)->lockForUpdate()->first()) {
                 throw AssistantFault::unavailable();
             }
         }
@@ -133,7 +110,10 @@ final class InvoicePosting implements PostedRecord
         foreach ($invoice->lines as $line) {
             $product = $line->product;
             $unit = $line->productUnit?->unit;
-            if (! $product?->track_stock || ! $unit || $product->sku !== $line->product_sku
+            if ($product && ! $product->track_stock) {
+                throw new InvalidArgumentException;
+            }
+            if (! $product || ! $unit || $product->sku !== $line->product_sku
                 || $product->name_en !== $line->product_name_en || $product->name_ar !== $line->product_name_ar
                 || $unit->name_en !== $line->unit_name_en || $unit->name_ar !== $line->unit_name_ar) {
                 throw AssistantFault::stale();
@@ -198,15 +178,12 @@ final class InvoicePosting implements PostedRecord
 
     /**
      * @param  array<string,mixed>  $quote
-     * @return array{id:string,number:string}
+     * @return array{array{id:string,number:string}, string}
      */
-    public function post(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
+    protected function issue(AssistantIdentity $who, array $quote, string $key): array
     {
-        $approval->consumePost($who, $quote, $key, RecordProfile::Posting);
-        $this->proof = null;
-        $this->executionHash = null;
         [$fresh, $invoice, $token] = $this->preview($who, $quote['action'], $quote['terms']['source']['operation_ref']);
-        if ($fresh !== $quote || self::hasEvidence($who->company->id, $key)) {
+        if ($fresh !== $quote || self::hasEvidence($who->company->id, $key) || StockEvidence::exists($who->company->id, $key)) {
             throw AssistantFault::stale();
         }
         $posted = $this->commands->execute($invoice, $who->actor, $token, $key);
@@ -215,44 +192,12 @@ final class InvoicePosting implements PostedRecord
             || $posted->paymentAllocations()->lockForUpdate()->first() || $posted->returns()->lockForUpdate()->first()) {
             throw AssistantFault::unavailable();
         }
-        $this->executionHash = hash('sha256', $invoice->id.'|'.$token);
 
-        return ['id' => $posted->public_id, 'number' => $posted->invoice_number];
+        return [['id' => $posted->public_id, 'number' => $posted->invoice_number], hash('sha256', $invoice->id.'|'.$token)];
     }
 
-    /** Seal in the private receipt after lifecycle has verified the command and all its effects.
-     *
-     * @return list<string>
-     */
-    public function receiptEvidence(): array
+    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): string
     {
-        return [$this->proof ?? throw AssistantFault::unavailable()];
-    }
-
-    /**
-     * @param  array<string,mixed>  $terms
-     * @param  array<string,mixed>  $record
-     * @param  array<mixed>  $evidence
-     */
-    public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, string $key, array $evidence = []): string
-    {
-        $executionHash = $this->executionHash;
-        $this->executionHash = null;
-        $this->proof = null;
-        $this->authorize($who, $action, true);
-        try {
-            $source = $this->sources->postedSource($who, $terms['source']['operation_ref']);
-            $proof = PostedInvoiceMatch::verify($who, $source, $terms, $record, $key, $executionHash);
-            if ($executionHash === null && $evidence !== [$proof]) {
-                throw AssistantFault::unavailable();
-            }
-            if ($executionHash !== null) {
-                $this->proof = $proof;
-            }
-
-            return 'posted';
-        } catch (InvalidArgumentException|AuthorizationException) {
-            throw AssistantFault::unavailable();
-        }
+        return PostedInvoiceMatch::verify($who, $this->sources->postedSource($who, $source), $terms, $record, $key, $executionHash);
     }
 }
