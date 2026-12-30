@@ -12,7 +12,7 @@
                 </button>
             </template>
         </div>
-        <div class="aw-history" x-show="busy !== 'capabilities' && !(isWide && workAction) && (!inRecords || (recovering && privacyAvailable))" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
+        <div class="aw-history" x-show="phase !== 'statement' && busy !== 'capabilities' && !(isWide && workAction) && (!inRecords || (recovering && privacyAvailable))" role="log" aria-live="polite" aria-label="{{ __('assistant_workspace.conversation') }}">
             <div class="aw-welcome" x-show="!workAction && canSend && !lines.length">
                 <h2>{{ __('assistant_workspace.welcome') }}</h2>
                 <p x-show="actions.includes('sale.cash.partial')">{{ __('assistant_workspace.sale_help') }}</p>
@@ -23,6 +23,20 @@
                     {{ __('assistant_workspace.ask_balance') }}
                 </x-secondary-button>
             </div>
+            @if ($workspace['statements'] ?? false)
+                <template x-if="phase === 'idle' && !preview && !workAction && statementMetrics.length">
+                    <div class="aw-actions">
+                        @foreach (['customers.statement', 'vendors.statement'] as $metric)
+                            <template x-if="statementMetrics.includes('{{ $metric }}')">
+                                <x-secondary-button x-ref="{{ $metric }}" @click="chooseStatement('{{ $metric }}')"
+                                    x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
+                                    <span x-text="labels.statementTitle['{{ $metric }}']"></span>
+                                </x-secondary-button>
+                            </template>
+                        @endforeach
+                    </div>
+                </template>
+            @endif
             <template x-if="!preview && phase === 'idle' && workActions.length && !workAction">
                 <div class="aw-actions">
                     <template x-for="action in workActions" :key="action">
@@ -102,6 +116,9 @@
                 </p>
             </template>
         </div>
+        @if ($workspace['statements'] ?? false)
+            @include('assistant.statements')
+        @endif
         @include('assistant.records')
         <div class="aw-feedback" x-ref="result" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
              :aria-describedby="paymentReversed ? 'aw-payment-reversed' : null">

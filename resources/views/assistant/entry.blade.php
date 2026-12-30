@@ -37,6 +37,7 @@
 @endphp
 <div class="aw-root" x-data="assistantWorkspace(@js($workspace))"
      @ai-open-assistant.window="launch($event.target)" @pagehide.window="invalidate()"
+     @offline.window="if (statementMetrics.length || phase === 'statement') resetStatements()"
      @pageshow.window="if ($event.persisted && open) start()"
      @visibilitychange.document="if (document.hidden && (media.recording || media.loading)) media.clear()">
     @if ($workspace['full'])

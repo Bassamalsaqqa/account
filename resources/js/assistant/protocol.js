@@ -1,3 +1,4 @@
+import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
 import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
 import posting from '../../../contracts/assistant/posting/v1/posting.json' with { type: 'json' };
 import extension from '../../../contracts/assistant/profiles/v1/profiles.json' with { type: 'json' };
@@ -16,7 +17,7 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings };
+const extensions = { statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings };
 const recordContracts = [records, updates, drafts, catalog, directories, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings];
 const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
@@ -38,7 +39,12 @@ export function valid(value, rule, definitions = extension.$defs) {
         if (valid(value, rule.not, definitions)) return false;
         if (!rule.type) return true;
     }
-    if (rule.if) return !valid(value, rule.if, definitions) || valid(value, rule.then, definitions);
+    if (rule.if) {
+        const branch = valid(value, rule.if, definitions) ? rule.then : rule.else;
+        if (branch && !valid(value, branch, definitions)) return false;
+        if (!rule.type) return true;
+    }
+    if (!rule.type && rule.items) return Array.isArray(value) && value.every(item => valid(item, rule.items, definitions));
     if (rule.allOf) {
         if (!rule.allOf.every(branch => valid(value, branch, definitions))) return false;
         if (!rule.type) return true;
@@ -66,7 +72,7 @@ export function valid(value, rule, definitions = extension.$defs) {
             && (!rule.uniqueItems || new Set(value).size === value.length)
             && value.every(item => valid(item, rule.items, definitions));
     case 'integer':
-        return Number.isSafeInteger(value) && value >= rule.minimum && value <= rule.maximum;
+        return Number.isSafeInteger(value) && value >= rule.minimum && (rule.maximum === undefined || value <= rule.maximum);
     case 'null':
         return value === null;
     case 'boolean':
@@ -97,6 +103,8 @@ function distinctIds(value) {
     }
     return new Set(ids).size === ids.length;
 }
+
+export const validStatement = (value, name) => valid(value, statements.$defs[name], statements.$defs);
 
 export const validOpeningCode = value => valid(value, openings.$defs.PartyCode);
 export const openingActions = openings.$defs.Action.enum;
@@ -214,6 +222,10 @@ export async function post(action, request, csrf, send = fetch) {
     check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
+    if (contract === statements) {
+        check(valid(shopDate, 'BusinessDate'));
+        return { card, started, time, shopDate };
+    }
     if (isRecord(contract)) {
         check(valid(shopDate, 'BusinessDate'));
         return { card, started, time, shopDate, recordStatus: result.recordStatus };

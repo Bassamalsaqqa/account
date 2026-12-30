@@ -27,6 +27,7 @@ export function profileControls(config, call, active, now) {
                 && this.profile.consent.some(entry => entry.purpose === purpose && entry.allowed);
         },
         resetProfiles() {
+            this.resetStatements();
             clearTimeout(expiry);
             retries.clear();
             handoff = this.profile = this.unfinished = this.preview = null;

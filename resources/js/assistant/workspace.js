@@ -1,4 +1,5 @@
 import { recordControls } from './records.js';
+import { statementControls } from './statements.js';
 import { profileControls } from './profiles.js';
 import { cashInstruction, checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
 import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
@@ -12,7 +13,7 @@ const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PR
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
     'record_product_change', 'record_manual_price', 'credit_unavailable', 'receiving_unavailable', 'record_draft_unavailable', 'record_change',
     'purchase_reference', 'quote_number', 'directory_code', 'directory_change', 'record_fields', 'record_date',
-    'opening_amount', 'opening_date', 'opening_due']);
+    'opening_amount', 'opening_date', 'opening_due', 'statement_unavailable']);
 
 function shopClock(locale, timezone) {
     const options = {
@@ -55,6 +56,7 @@ export function workspace(config, services = {}) {
 
     return {
         ...recordControls(config, services, call, active, now, () => root),
+        ...statementControls(config, call, active),
         ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
@@ -144,6 +146,7 @@ export function workspace(config, services = {}) {
             await this.start();
         },
         close() {
+            if (this.busy === 'statementRead') this.invalidate();
             if (this.busy) return;
             this.open = false;
             if (this.phase === 'recordSaved') {
@@ -222,6 +225,7 @@ export function workspace(config, services = {}) {
                         this.focusRecordField();
                     } else this.focusResult();
                 } else if (code === 'STOPPED') {
+                    this.resetStatements();
                     this.resetRecords();
                     this.clearPreview();
                     this.unfinished = null;
@@ -327,6 +331,7 @@ export function workspace(config, services = {}) {
         },
         async start() {
             return this.run('capabilities', async token => {
+                this.resetStatements();
                 try {
                     store ??= services.store ?? recoveryStore(config.key);
                     await this.loadAttempt(token);
@@ -364,6 +369,10 @@ export function workspace(config, services = {}) {
                     this.phase = 'blocked';
                     return;
                 }
+                if (config.statements === true && ['idle', 'blocked', 'unavailable'].includes(this.phase) && !this.workAction) {
+                    await this.loadStatements(token);
+                    if (!active(token)) return;
+                }
                 await this.negotiate(token);
                 if (config.records === true && this.storageReady && active(token)) {
                     const result = await this.loadRecords(token);
@@ -379,7 +388,7 @@ export function workspace(config, services = {}) {
                 }
                 if (['unavailable', 'blocked'].includes(this.phase)) this.phase = 'idle';
                 if (this.phase === 'idle' && !this.canSend && !this.workActions.length && !this.newRecordActions().length
-                    && !this.supports('consent') && !this.supports('forget')) this.phase = 'blocked';
+                    && !this.statementMetrics.length && !this.supports('consent') && !this.supports('forget')) this.phase = 'blocked';
                 if (!config.full && this.canSend) this.$nextTick?.(() => this.$refs.composer?.focus());
             });
         },
@@ -389,7 +398,7 @@ export function workspace(config, services = {}) {
             try {
                 result = await call(token, 'capabilities', { protocol_version: 1, card_versions: [1] });
             } catch (error) {
-                if ((this.profile || config.workflows === true || config.records === true) && !saved && (!parent || parent.kind === 'work_review')
+                if ((this.profile || this.statementMetrics.length || config.workflows === true || config.records === true) && !saved && (!parent || parent.kind === 'work_review')
                     && ((error.status === 503 && error.message === 'STOPPED')
                         || (error.status === 403 && error.message === 'DENIED_WITHOUT_DATA'))) {
                     this.lines = [];
