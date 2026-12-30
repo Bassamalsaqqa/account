@@ -1,0 +1,115 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -341,7 +341,58 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! str_starts_with(\Illuminate\Support\Facades\DB::connection()->getDatabaseName(), 'accounting_p8_tmp_')) {
++            throw new \RuntimeException('Disposable fixture required.');
++        }
++        \Tests\Support\AssistantPlatformFixture::enable($company);
++        \App\Models\AiCompanyPolicy::where('company_id', $company->id)->sole()->update(['settings' => [
++            'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'],
++                'statement_reports' => ['customers.statement']],
++        ]]);
++        $today = now($company->timezone);
++        $cases = [];
++        foreach (['en390', 'en320', 'ar390', 'ar320'] as $index => $key) {
++            $code = '00'.($index + 1);
++            $party = Customer::create([
++                'company_id' => $company->id, 'name_en' => 'Paper shop '.$code, 'name_ar' => 'مكتبة '.$code,
++                'code' => $code, 'phone' => '5550000000', 'preferred_locale' => substr($key, 0, 2), 'created_by' => $user->id,
++            ]);
++            $sku = 'ST-30'.($index + 1);
++            $paper = $catalogService->createProduct($company, [
++                'name_ar' => 'ورق تصوير '.$code, 'name_en' => 'Copy paper '.$code, 'sku' => $sku,
++                'product_type' => Product::TYPE_STOCK, 'track_stock' => true, 'track_expiry' => false,
++                'base_unit_id' => $pieceUnit->id,
++            ], $user->id);
++            app(\App\Actions\Inventory\PostOpeningStockAction::class)->execute(company: $company, product: $paper,
++                warehouse: $warehouse, quantity: \App\Domain\Inventory\ValueObjects\Quantity::of(50),
++                unitCostBase: '4', user: $user, idempotencyKey: (string) \Illuminate\Support\Str::ulid(),
++                unitId: $pieceUnit->id, movementDate: $today->copy()->subDays(10)->toDateString());
++            $post = static function (string $date, array $line) use ($company, $user, $party, $warehouse) {
++                $draft = app(CreateSalesInvoiceDraftAction::class)->execute($company, $user, [
++                    'customer_id' => $party->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
++                    'warehouse_id' => $warehouse->id, 'issue_date' => $date, 'lines' => [$line],
++                ]);
++                return app(PostSalesInvoiceAction::class)->execute($draft, $user);
++            };
++            $prior = $post($today->copy()->subDays(5)->toDateString(), [
++                'product_id' => $paper->id, 'item_description' => 'Copy paper', 'quantity' => '6', 'unit_price' => '24',
++            ]);
++            $numbers = [];
++            for ($i = 1; $i <= 6; ++$i) {
++                $numbers[] = $post($today->toDateString(), [
++                    'item_description' => 'Service', 'quantity' => '1', 'unit_price' => '1.0'.$i,
++                ])->invoice_number;
++            }
++            $cases[$key] = compact('code', 'sku', 'numbers') + [
++                'date' => $today->toDateString(), 'invoice' => $prior->invoice_number,
++                'party' => $party->public_id, 'product' => $paper->id, 'warehouse' => $warehouse->id,
++            ];
++        }
++
+         return [
++            'cases' => $cases,
+             'user_email' => $email,
+             'company_id' => $company->id,
+             'purchase' => [
+--- a/tests/Support/ReleaseUi/router.php
++++ b/tests/Support/ReleaseUi/router.php
+@@ -11,4 +11,10 @@
+     return;
+ }
+ 
++// Local TLS terminates at the private test proxy. Keep readiness on the PHP socket.
++if (($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1:8443') {
++    http_response_code(421);
++    return;
++}
++$_SERVER['HTTPS'] = 'on';
+ return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+--- a/tests/Support/ReleaseUi/serve.php
++++ b/tests/Support/ReleaseUi/serve.php
+@@ -129,6 +129,16 @@
+         'APP_NAME' => 'SmallTraderAccounting',
+         'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
+         'APP_ENV' => 'local',
++        'ASSISTANT_INVENTORY_ENABLED' => 'true',
++        'ASSISTANT_RETURNS_ENABLED' => 'true',
++        'ASSISTANT_STATEMENTS_ENABLED' => 'true',
++        'AI_ASSISTANT_ENABLED' => 'true',
++        'AI_QUESTIONS_ENABLED' => 'true',
++        'ASSISTANT_PLATFORM_ENABLED' => 'true',
++        'ASSISTANT_PROFILES_ENABLED' => 'true',
++        'ASSISTANT_WORKFLOWS_ENABLED' => 'true',
++        'ASSISTANT_RECORDS_ENABLED' => 'true',
++        'ASSISTANT_PLATFORM_SOURCE' => 'synthetic',
+         'APP_KEY' => $env['APP_KEY'],
+         'APP_DEBUG' => 'false',
+         'APP_URL' => "http://127.0.0.1:{$port}",
+@@ -245,6 +255,21 @@
+                 break;
+             }
+         }
++        // Fixed, read-only CLI observer. No HTTP endpoint or credentials on disk.
++        $signal = dirname($root).'/observe.request';
++        if (is_file($signal)) {
++            $case = file_get_contents($signal);
++            unlink($signal);
++            if (! isset($fixtures['cases'][$case])) {
++                throw new RuntimeException('Unknown synthetic case.');
++            }
++            $observer = new Process([PHP_BINARY, dirname($root).'/observe.php', $case], $root, $env);
++            $observer->setInput(json_encode($fixtures, JSON_THROW_ON_ERROR));
++            $observer->setTimeout(15)->run();
++            $answer = $observer->isSuccessful() ? $observer->getOutput() : '{}';
++            file_put_contents($signal.'.tmp', $answer);
++            rename($signal.'.tmp', $signal.'.done');
++        }
+         usleep(250000);
+     }
+ } finally {

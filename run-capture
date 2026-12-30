@@ -3,7 +3,9 @@ set -euo pipefail
 umask 077
 repo=$PWD
 work=$(mktemp -d /tmp/jade.XXXXXXXX)
-cp -R probes/. "$work/"
+mkdir "$work/checks"
+cp probes/{assistant.cjs,assistant-fixtures.patch,browser.cjs,observe.php,start-local,end-local,tls.cjs} "$work/"
+cp probes/checks/package{,-lock}.json "$work/checks/"
 cd "$work"
 npm ci --prefix checks --ignore-scripts --no-audit --no-fund
 export CHROME_BIN
@@ -11,111 +13,32 @@ CHROME_BIN=$(command -v google-chrome)
 test -x "$CHROME_BIN"
 mkdir "$repo/out"
 { echo "$CANDIDATE"; echo "$GROUP"; node -v; php -v | head -1; "$CHROME_BIN" --version; sha256sum "$repo/candidate/public/build/manifest.json" | cut -d' ' -f1; } > "$repo/out/runtime-$GROUP.txt"
-node -e 'require("./browser.cjs")().then(b=>b.close())'
-if [[ "$GROUP" == history ]];then
-  cd "$repo/candidate"
-  rc=0
-  bash "$work/journeys/reproduce" "$CANDIDATE" > "$work/history.log" 2>&1 || rc=$?
-  if [[ "$GROUP" == history && "$rc" -ne 0 ]];then grep -E "(Error|failed|missing|denied|terminated|Traceback|Could not|^node:)" "$work/history.log" |grep -v -i -E "password|token|credentials|heading|key=|json|: *[{]" | cut -c1-122 | tail -12 || true; fi
-  python3 "$repo/collect.py" "$work" "$repo/out"
-  exit "$rc"
-fi
-mkdir app rendered
+mkdir app
 git -C "$repo/candidate" archive "$CANDIDATE" | tar x -C app
-(cd app && git apply "$repo/followup.patch")
 cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
-(cd app; git apply ../synthetic-fixtures.patch)
-case "$GROUP" in
-  zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
-  gates)
-    (cd app && git apply --check ../gates.patch && git apply ../gates.patch)
-    (cd app && patch -F0 -p1 < ../long.patch)
-    scripts=(gates);;
-  identity)
-    (cd app && git apply --check ../identity-fixtures.patch && git apply ../identity-fixtures.patch)
-    scripts=(identity);;
-  funds)
-    (cd app && git apply --check ../funds-fixtures.patch && git apply ../funds-fixtures.patch)
-    scripts=(funds);;
-  inventory)
-    (cd app && git apply --check ../inventory-fixtures.patch && git apply ../inventory-fixtures.patch)
-    scripts=(inventory);;
-  statements)
-    (cd app && git apply --check ../statements-fixtures.patch && git apply ../statements-fixtures.patch)
-    scripts=(statements);;
-  quotation)
-    (cd app && git apply --check ../quotation-fixtures.patch && git apply ../quotation-fixtures.patch)
-    scripts=(quotation);;
-  insights)
-    (cd app && git apply --check ../insights-fixtures.patch && git apply ../insights-fixtures.patch)
-    scripts=(insights);;
-  drafts)
-    (cd app && git apply --check ../drafts-fixtures.patch && git apply ../drafts-fixtures.patch)
-    scripts=(drafts);;
-  limits)
-    (cd app && git apply --check ../settings-fixtures.patch && git apply ../settings-fixtures.patch)
-    scripts=(limits);;
-  settings)
-    (cd app && git apply --check ../settings-fixtures.patch && git apply ../settings-fixtures.patch)
-    scripts=(settings);;
-  operator)
-    (cd app && git apply --check ../operator-fixtures.patch && git apply ../operator-fixtures.patch)
-    scripts=(operator);;
-  supplier)
-    (cd app && git apply --check ../supplier-fixtures.patch && git apply ../supplier-fixtures.patch)
-    scripts=(supplier);;
-  lookup)
-    (cd app; git apply ../extended-fixtures.patch)
-    export CHECKOUT_BARCODE=0000000301 CHECKOUT_FRACTION_SKU=ST-975
-    scripts=(checkout-flows);;
-  drawer) scripts=(drawer);;
-  expense)
-    (cd app && git apply --check ../expense-fixtures.patch && git apply ../expense-fixtures.patch)
-    scripts=(expense);;
-  decision) scripts=(decision);;
-  register) (cd app; APP_ENV=testing php ../fields.php ../rendered); scripts=(register payments controls);;
-  dialogs) scripts=(sheets lifecycle deeper interactions);;
-  reports) scripts=(business reports);;
-  timing)
-    mkdir -p base/app
-    cp start-local end-local fixture.json base/
-    git -C "$repo/original" archive "$BASE" | tar x -C base/app
-    cp -a "$repo/original/vendor" base/app/
-    cp -a "$repo/original/public/build" base/app/public/
-    (cd base/app; git apply ../../synthetic-fixtures.patch)
-    for entry in app base/app;do
-      router="$entry/tests/Support/ReleaseUi/router.php"
-      sed -i "/^declare(strict_types=1);/r immutable.inc" "$router"
-      php -l "$router"
-    done
-    sed -i 's/3342/3393/g' base/start-local
-    sed -i 's/3342/3393/g;s/8088/8096/g;s/8099/8096/g' base/app/tests/Support/ReleaseUi/serve.php
-    bash base/start-local > base/supervisor.log 2>&1 &
-    before=$!
-    until grep -qs '^SERVER_STARTED_OK' base/serve.log;do kill -0 "$before";sleep 1;done
-    scripts=(paired);;
-  *) exit 2;;
-esac
+[[ $GROUP == assistant-returns && $CANDIDATE == f90866cdecf5e0964edcaf80f0699d839f9a2079 ]]
+(cd app && git apply --check ../assistant-fixtures.patch && git apply ../assistant-fixtures.patch)
 bash start-local > supervisor.log 2>&1 &
 owner=$!
 cleanup() {
   if grep -qs '^SERVER_STARTED_OK' serve.log; then bash end-local || return 1;fi
-  if [[ "$GROUP" == timing ]];then
-    bash base/end-local
-    wait "$before"
-    grep -q 'Release UI session cleanly terminated' base/serve.log
-  fi
   wait "$owner"
   grep -q 'Release UI session cleanly terminated' serve.log
 }
 trap cleanup EXIT
 until grep -qs '^SERVER_STARTED_OK' serve.log;do kill -0 "$owner";sleep 1;done
+export HOME="$work/browser-home"
+mkdir -p "$HOME/.pki/nssdb"
+certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+export CAROOT="$work/issuer"
+mkcert -cert-file localhost.pem -key-file localhost.key 127.0.0.1
+certutil -A -d "sql:$HOME/.pki/nssdb" -n test-invoice-loopback -t 'C,,' -i "$CAROOT/rootCA.pem"
+node tls.cjs &
+front=$!
+trap 'kill "$front" || true; wait "$front" || true; cleanup' EXIT
+until test -e tls-ready;do kill -0 "$front";sleep 0.2;done
 rc=0
-for script in "${scripts[@]}";do
- echo "Running $script"
- node "$script.cjs" "$script-final" > "$script-final.log" 2>&1 || { rc=1; grep -E "^Error: (unexpected|invoice|wrong)" "$script-final.log" | head -1 || true; }
-done
-  if [[ "$GROUP" == history && "$rc" -ne 0 ]];then grep -E "(Error|failed|missing|denied|terminated|Traceback|Could not|^node:)" "$work/history.log" |grep -v -i -E "password|token|credentials|heading|key=|json|: *[{]" | cut -c1-122 | tail -12 || true; fi
+node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
 python3 "$repo/collect.py" "$work" "$repo/out"
 exit "$rc"
