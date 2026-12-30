@@ -2,7 +2,7 @@ import { checkReturn, returnAction, returnAllowed, returnEntities, returnForm, r
 import { checkOpening, openingAction, openingForm, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrection, correctionAction, correctionForm, correctionVersion, singleWarehouseAction, stockOpeningAction, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
 import { checkTransfer, inventoryVersion, transferAction, transferForm } from './record-inventory.js';
-import { check, digest, valid, validDirectoryField, validInvoiceNumber, validQuoteField, validRecord, validReturnText } from './protocol.js';
+import { check, digest, valid, validDirectoryField, validInvoiceNumber, validQuoteField, validRecord, validReturnText, staffAction, validStaffField } from './protocol.js';
 import { cents, decimalInput, lineAmounts, millionths, references } from './sale.js';
 
 export const version = { protocol_version: 1, record_version: 1 };
@@ -29,6 +29,8 @@ export function quoteCurrent({ action, terms }, date) {
     return issue_date <= date && (!expiry_date || expiry_date >= date
         || ['quotation.reopen', 'quotation.reject'].includes(action));
 }
+export const staffVersion = { protocol_version: 1, staff_version: 1 };
+export const staffEnabled = config => config.enabled === true && config.records === true && config.staff === true;
 export const directoryVersion = { protocol_version: 1, directory_version: 1 };
 export const directoryAction = action => validDirectoryField(action, 'Action');
 export const catalogVersion = { protocol_version: 1, catalog_version: 1 };
@@ -44,6 +46,7 @@ export function profile(parent) {
     if (parent.inventory_version === 1 || parent.action === transferAction) return inventoryVersion;
     if (parent.purchase_version === 1 || parent.action === 'purchase.draft') return purchaseVersion;
     if (parent.quote_version === 1 || quoteAction(parent.action)) return quoteVersion;
+    if (parent.staff_version === 1 || staffAction(parent.action)) return staffVersion;
     if (parent.directory_version === 1 || directoryAction(parent.action)) return directoryVersion;
     if (parent.draft_version === 1 || draftEdit(parent.action)) return draftVersion;
     if (parent.catalog_version === 1 || parent.action === 'product.edit') return catalogVersion;
@@ -65,6 +68,7 @@ export function endpoint(parent, verb) {
     if (type === inventoryVersion) return 'inventory/' + verb;
     if (type === purchaseVersion) return 'purchases/' + verb;
     if (type === quoteVersion) return 'quotes/' + verb;
+    if (type === staffVersion) return 'staff/' + verb;
     if (type === directoryVersion) return 'directories/' + verb;
     return (type === draftVersion ? 'drafts/' : type === catalogVersion ? 'catalog/'
         : type === updateVersion ? 'updates/' : 'records/') + verb;
@@ -81,6 +85,10 @@ export function emptyForm(action, locale) {
         expiry_date: null, unit_cost_base: null, reason: '' };
     if (action === transferAction) return { product: '', source: '', destination: '', unit_code: '', quantity: '', lot_number: '', reason: '' };
     if (quoteAction(action)) return { quotation_number: '' };
+    if (staffAction(action)) {
+        const details = { name: '', phone: '', job_title: '', hire_date: '' };
+        return action === 'employee.edit' ? { code: '', changes: details } : { code: '', ...details };
+    }
     if (directoryAction(action)) {
         const names = { name_ar: '', name_en: '' };
         if (action.endsWith('.edit')) return { code: '', changes: names };
@@ -133,6 +141,28 @@ function normalize(form, date, row) {
     }));
 }
 
+function staffForm(action, fields, previous) {
+    requireField(validStaffField(fields.code, 'code')
+        && (!previous || (previous.action === action && previous.terms.code === fields.code)), 'code', 'directory_code');
+    const form = { ...fields };
+    const keys = ['name', 'phone', 'job_title', 'hire_date'];
+    const edit = action === 'employee.edit';
+    if (edit) {
+        check(fields.changes && Object.keys(fields.changes).every(key => keys.includes(key)), 'record_fields');
+        // Empty inputs preserve current values. Only the clear control supplies null.
+        form.changes = Object.fromEntries(Object.entries(fields.changes).filter(([, value]) => value !== ''));
+        requireField(Object.keys(form.changes).length, 'name', 'staff_change');
+    }
+    const details = edit ? form.changes : form;
+    for (const key of keys) {
+        if (edit && !Object.hasOwn(details, key)) continue;
+        if (!edit && key !== 'name' && details[key] === '') details[key] = null;
+        requireField(validStaffField(details[key], key), key, key === 'hire_date' ? 'staff_date' : 'staff_text');
+        if (previous?.terms.before) requireField(details[key] !== previous.terms.before[key], key, 'staff_change');
+    }
+    return form;
+}
+
 function directoryForm(action, fields, previous) {
     const unit = action.startsWith('unit.');
     requireField(validDirectoryField(fields.code, unit ? 'DirectoryCode' : 'WarehouseCode')
@@ -164,9 +194,10 @@ export function recordRequest(action, fields, previous, date, source) {
         : openingAction(action) ? openingForm(fields, date, previous?.terms)
         : singleWarehouseAction(action) ? correctionForm(action, fields, date)
         : action === transferAction ? transferForm(fields)
+        : staffAction(action) ? staffForm(action, fields, previous)
         : quote ? { ...fields } : directoryAction(action) ? directoryForm(action, fields, previous) : normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (!returnAction(action) && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (!returnAction(action) && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !staffAction(action) && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
     if (action === 'product.create') requireField(form.unit_code, 'unit_code');
     const body = { ...mutation({ action }), action,
         form: draftEdit(action) ? { source, proposed: form } : form, ...(previous ? references(previous) : {}) };
@@ -382,14 +413,18 @@ export async function checkRecordReview(result, config, request, previous, repla
         await checkSelections(before, after, !!card.amendment_version);
     }
     const echoed = draftEdit(action) ? { source: terms.source.operation_ref, proposed: terms.after.form } : terms.form ?? terms;
-    const submitted = card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
+    const submitted = card.staff_version || card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));
     check(await digest(submitted) === await digest(request.form));
     if (card.quote_version) {
         const { issue_date, expiry_date } = terms.source;
         check(!expiry_date || expiry_date >= issue_date);
         check(quoteCurrent(card, shopDate) || (previous && replay), 'STALE_REVIEW');
     }
-    if (card.directory_version) {
+    if (card.directory_version || card.staff_version) {
+        if (card.staff_version) {
+            check(staffEnabled(config) && validRecord(request, previous ? 'ReviseRequest' : 'PrepareRequest'));
+            if (previous) check(previous.staff_version === 1 && matches(request, references(previous)));
+        }
         const { form, code, before, after } = terms;
         check(form.code === code);
         if (previous) check(previous.terms.code === code && await digest(previous.terms.before) === await digest(before));
@@ -430,7 +465,7 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 
 // A saved operation may change a party in place or create a distinct draft.
 // Store only the target digest so a later lookup can check that distinction.
-export async function targetProof({ action, terms, posting_version, receiving_version, return_version, opening_version, directory_version, quote_version, inventory_version, correction_version, stock_opening_version, amendment_version,
+export async function targetProof({ action, terms, posting_version, receiving_version, return_version, opening_version, directory_version, staff_version, quote_version, inventory_version, correction_version, stock_opening_version, amendment_version,
     company, actor, review_digest }, includePurchaseInvoice = false) {
     if (posting_version || receiving_version) return {
         target_digest: await digest({ review_digest, id: terms.source.id }),
@@ -445,7 +480,7 @@ export async function targetProof({ action, terms, posting_version, receiving_ve
         return { entity_digests: await Promise.all(entities.map(entity => digest({ review_digest, id: entity?.id ?? null }))) };
     }
     if (quote_version) return { target_digest: await digest({ id: terms.source.id, number: terms.form.quotation_number }) };
-    if (directory_version) return { target_digest: await digest({ id: terms.before?.id ?? null, number: terms.code }) };
+    if (directory_version || staff_version) return { target_digest: await digest({ id: terms.before?.id ?? null, number: terms.code }) };
     if (terms.product) return { target_digest: await digest({ id: terms.product.id, number: terms.sku }) };
     if (terms.after?.lines) return {
         target_digest: await digest({ id: terms.source.id, number: terms.source.number }),
@@ -465,7 +500,7 @@ export async function verifyResult(result, parent) {
     check(validRecord(card, 'Result') && matches(card, profile(parent)) && matches(card, references(parent))
         && card.review_digest === parent.review_digest && card.saved_at <= time
         && (card.action !== 'quotation.draft' || card.record.number !== null));
-    if (card.directory_version) {
+    if (card.directory_version || card.staff_version) {
         const target = parent.target_digest ?? (await targetProof(parent)).target_digest;
         check(target === await digest({ id: card.action.endsWith('.edit') ? card.record.id : null, number: card.record.number }));
     } else if (card.quote_version || card.update_version || card.draft_version || card.amendment_version || card.catalog_version) {

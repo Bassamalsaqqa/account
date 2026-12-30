@@ -6,6 +6,7 @@ const families = {
     vendor: 'purchases', vendors: 'purchases', purchase: 'purchases',
     quotation: 'quotes', stock: 'stock',
     product: 'catalogue', unit: 'catalogue', warehouse: 'catalogue',
+    employee: 'staff',
     expense: 'money', account: 'money',
 };
 

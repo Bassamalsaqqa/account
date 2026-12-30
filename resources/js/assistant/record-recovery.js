@@ -4,7 +4,7 @@ import { correctionVersion, stockOpeningVersion } from './record-corrections.js'
 import { inventoryVersion } from './record-inventory.js';
 import { check, digest, valid } from './protocol.js';
 import { recoveryStore } from './recovery.js';
-import { amendmentVersion, catalogVersion, directoryVersion, draftVersion, invoicePosting, postingVersion, receivingVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
+import { amendmentVersion, catalogVersion, directoryVersion, staffVersion, draftVersion, invoicePosting, postingVersion, receivingVersion, profile, purchaseVersion, quoteVersion, updateVersion, version } from './record-terms.js';
 
 // Keep existing records and updates in their original namespace. Only open
 // the selected encrypted entry, even when stepping between profiles.
@@ -13,6 +13,7 @@ export function recordRecovery(config, services) {
         ['records', services.recordStore, [version, updateVersion]],
         ['drafts', services.draftStore, [draftVersion]],
         ['catalog', services.catalogStore, [catalogVersion]],
+        ['staff', services.staffStore, [staffVersion]],
         ['directories', services.directoryStore, [directoryVersion]],
         // A rollout pause must preserve lookup of an uncertain outcome.
         ['purchases', services.purchaseStore, [purchaseVersion]],
@@ -41,7 +42,7 @@ export function recordRecovery(config, services) {
         return { ...page, count: total, position: offset + (page.position ?? 1) };
     }
     async function verify(group, data) {
-        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version', 'return_version'];
+        const versions = ['record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'quote_version', 'purchase_version', 'inventory_version', 'correction_version', 'stock_opening_version', 'amendment_version', 'opening_version', 'posting_version', 'receiving_version', 'return_version'];
         const entityProof = data.return_version === 1 || data.opening_version === 1 || data.inventory_version === 1
             || data.correction_version === 1 || data.stock_opening_version === 1;
         check(group.profiles.includes(profile(data)) && data.company_id === config.company

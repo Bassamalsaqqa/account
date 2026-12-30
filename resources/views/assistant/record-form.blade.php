@@ -121,7 +121,44 @@
                 <p x-show="recordAction === 'unit.edit'">{{ $r['unit_limit'] }}</p>
             </div>
         </template>
-        <template x-if="recordForm.changes">
+        @foreach ([false, true] as $edit)
+            <template x-if="recordAction === 'employee.{{ $edit ? 'edit' : 'create' }}'">
+                <div>
+                    <p>{{ $r['staff_access'] }}</p>
+                    @if ($edit)
+                        <p>{{ $r['staff_edit'] }}</p>
+                    @endif
+                    <div class="aw-fields">
+                        <label>{{ $r['staff_code'] }}
+                            <x-assistant.record-input field="code" required dir="ltr" autocapitalize="off"
+                                spellcheck="false" class="tabular-nums" x-bind:readonly="recordParent" />
+                        </label>
+                        @foreach (['name', 'phone', 'job_title', 'hire_date'] as $key)
+                            <div>
+                                <label>{{ $r[$key] }}
+                                    @if (!$edit && $key !== 'name')
+                                        <small>({{ $r['optional'] }})</small>
+                                    @endif
+                                    <x-assistant.record-input :field="$key" :change="$edit"
+                                        :type="match ($key) { 'hire_date' => 'date', 'phone' => 'tel', default => 'text' }"
+                                        :required="!$edit && $key === 'name'"
+                                        dir="{{ in_array($key, ['phone', 'hire_date'], true) ? 'ltr' : 'auto' }}"
+                                        class="tabular-nums" x-bind:disabled="{{ $edit ? 'recordForm.changes.'.$key.' === null' : 'false' }}" />
+                                </label>
+                                @if ($edit && $key !== 'name')
+                                    <label class="aw-permission min-h-11">
+                                        <x-checkbox x-bind:checked="recordForm.changes.{{ $key }} === null"
+                                            @change="recordForm.changes.{{ $key }} = $event.target.checked ? null : ''; clearRecordProblem('{{ $key }}')" />
+                                        {{ $r['clear_'.$key] }}
+                                    </label>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </template>
+        @endforeach
+        <template x-if="recordForm.changes && !isStaff()">
             <div>
                 <template x-if="recordAction === 'product.edit'">
                     <label>{{ $r['sku'] }}
@@ -163,7 +200,7 @@
                 </div>
             </div>
         </template>
-        <template x-if="recordAction.endsWith('.create')">
+        <template x-if="recordAction.endsWith('.create') && !isStaff()">
             <div>
                 <p x-show="!isDirectory()">{{ $r['names'] }}</p>
                 <div class="aw-fields">

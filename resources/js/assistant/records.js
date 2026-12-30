@@ -2,12 +2,12 @@ import { purchaseReturn, returnAction, returnAllowed, returnInput, returnsEnable
 import { checkOpeningActions, openingAction, openingInput, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrectionActions, correctionAction, correctionInput, correctionVersion, increase, singleWarehouseAction, stockOpeningAction, stockOpeningPosts, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
 import { inventoryVersion, transferAction } from './record-inventory.js';
-import { check, checkRecordMenu, digest, validRecord } from './protocol.js';
+import { check, checkRecordMenu, digest, staffAction, validRecord } from './protocol.js';
 import { recordRecovery } from './record-recovery.js';
 import { references } from './sale.js';
 import {
     actionDigest, amendmentVersion, blankLine, catalogVersion, checkClock, checkDraftSource, checkRecordReview, checkScope,
-    directoryAction, directoryVersion, draftEdit, draftVersion, emptyForm, event,
+    directoryAction, directoryVersion, staffEnabled, staffVersion, draftEdit, draftVersion, emptyForm, event,
     endpoint, matches, mutation, postingAction, postingEnabled, postingVersion, profile, purchaseAction, purchaseVersion, quoteAction, quoteCurrent, quoteVersion, recordRequest, targetProof,
     invoicePosting, receivingAction, receivingEnabled, receivingVersion, updateVersion, verifyResult, version,
 } from './record-terms.js';
@@ -243,6 +243,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.recordProblem = input.dataset.recordField;
             this.error = this.isOpening() && input.type === 'date'
                 ? (this.recordProblem === 'opening_date' ? 'opening_date' : 'opening_due')
+                : this.isStaff() && input.type === 'date' ? 'staff_date'
                 : input.type === 'date' ? 'record_date' : input.validity.valueMissing ? 'record_required' : 'record_fields';
             this.focusRecordField(input);
         },
@@ -254,7 +255,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         clearRecordProblem(field) {
-            if (field === this.recordProblem || (this.recordProblem === 'name_ar' && field === 'name_en')
+            if (field === this.recordProblem || this.error === 'staff_change' || (this.recordProblem === 'name_ar' && field === 'name_en')
                 || (this.error === 'record_product_change' && field === 'sale_price')) {
                 this.error = this.recordProblem = '';
             }
@@ -437,6 +438,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (config.updates === true) types.push(updateVersion);
             if (config.drafts === true) types.push(draftVersion);
             if (config.catalog === true) types.push(catalogVersion);
+            if (staffEnabled(config)) types.push(staffVersion);
             if (config.directories === true) types.push(directoryVersion);
             if (config.records === true && config.quotes === true) types.push(quoteVersion);
             if (config.records === true && config.purchases === true) types.push(purchaseVersion);
@@ -555,6 +557,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             return !this.isReceiving() && !this.isPosting() && (!this.isDraftEdit() || !!opened)
                 && (this.recordAction !== 'purchase.edit' || opened.terms.purchase_date === this.recordDate);
         },
+        isStaff() { return staffAction(this.recordAction); },
         isDirectory() { return directoryAction(this.recordAction); },
         isDraftEdit() { return draftEdit(this.recordAction); },
         newRecordActions() { return this.recordActions.filter(action => action !== postingAction && action !== receivingAction && !draftEdit(action)); },
@@ -620,6 +623,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 this.recordProblem = '';
                 let request;
                 try {
+                    if (staffAction(action)) check(staffEnabled(config), 'DENIED_WITHOUT_DATA');
                     if (openingAction(action)) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
                     if (returnAction(action)) check(returnAllowed(config, action), 'DENIED_WITHOUT_DATA');
                     const fields = returnAction(action) ? returnInput(this.recordForm)
@@ -654,7 +658,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         saveRecord(ref, click) {
-            if ((invoicePosting(review) || review?.return_version || review?.stock_opening_version) && !trustedClick(click)) return;
+            if ((invoicePosting(review) || review?.staff_version || review?.return_version || review?.stock_opening_version) && !trustedClick(click)) return;
             if ((review?.stock_opening_version || review?.return_version) && this.phase === 'recordReview' && !this.busy
                 && !(review.return_version ? returnAllowed(config, review.action) : stockOpeningsEnabled(config))) return this.pauseRecord();
             if (review?.receiving_version && this.phase === 'recordReview' && !this.busy) {
@@ -667,6 +671,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             return this.run('recordSave', async token => {
                 const { action, terms, action_ref, review_digest, expires_at } = review;
                 checkScope(review, config);
+                if (review.staff_version) check(staffEnabled(config) && this.recordCard === review, 'DENIED_WITHOUT_DATA');
                 if (invoicePosting(review) || review.return_version || review.opening_version || review.inventory_version || review.correction_version || review.stock_opening_version || review.amendment_version) {
                     const enabled = review.receiving_version ? receivingEnabled(config) : review.posting_version ? postingEnabled(config)
                         : review.return_version ? returnAllowed(config, review.action)
@@ -694,8 +699,8 @@ export function recordControls(config, services, call, active, now, workspace) {
                     throw Error('storage');
                 }
                 if (!active(token)) return;
-                if ((proof.receiving_version || proof.stock_opening_version || proof.return_version)
-                    && (!(proof.receiving_version ? receivingEnabled(config)
+                if ((proof.staff_version || proof.receiving_version || proof.stock_opening_version || proof.return_version)
+                    && (!(proof.staff_version ? staffEnabled(config) : proof.receiving_version ? receivingEnabled(config)
                         : proof.return_version ? returnAllowed(config, action) : stockOpeningsEnabled(config)) || !this.recordActions.includes(action)
                     || this.recordCard !== review || staleOn(this.recordDate))) {
                     this.pauseRecord();
