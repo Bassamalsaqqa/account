@@ -28,9 +28,10 @@ final class StockCorrectionValue
         }
         $last = (clone $rows)->latest('id')->first();
         $totals = $rows->toBase()->selectRaw('SUM(quantity_delta_base) AS qty, SUM(value_delta_base) AS amount,
+            COUNT(CASE WHEN warehouse_id = ? THEN 1 END) AS warehouse_movements,
             SUM(CASE WHEN warehouse_id = ? THEN quantity_delta_base ELSE 0 END) AS warehouse_qty,
             SUM(CASE WHEN warehouse_id = ? AND lot_id = ? THEN quantity_delta_base ELSE 0 END) AS lot_qty',
-            [$warehouse, $warehouse, $lot])->first();
+            [$warehouse, $warehouse, $warehouse, $lot])->first() ?? throw new InvalidArgumentException;
         $quantity = self::decimal(BigDecimal::of($totals->qty ?? '0'));
         $average = self::decimal(BigDecimal::of($last?->getRawOriginal('average_cost_after') ?? '0'));
         $value = self::decimal(BigDecimal::of($totals->amount ?? '0'));
@@ -42,7 +43,7 @@ final class StockCorrectionValue
             throw new InvalidArgumentException;
         }
 
-        return ['last' => $last?->id] + compact('quantity', 'average', 'value', 'stock', 'tracked');
+        return ['last' => $last?->id, 'first_in_warehouse' => (int) $totals->warehouse_movements === 0] + compact('quantity', 'average', 'value', 'stock', 'tracked');
     }
 
     /**

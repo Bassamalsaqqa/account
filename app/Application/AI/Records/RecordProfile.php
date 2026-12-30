@@ -18,6 +18,7 @@ enum RecordProfile: string
     case Inventory = 'inventory';
     case Amendments = 'amendments';
     case Corrections = 'corrections';
+    case StockOpenings = 'stock_openings';
     case Openings = 'openings';
     case Posting = 'posting';
     case Receiving = 'receiving';
@@ -35,6 +36,7 @@ enum RecordProfile: string
             self::Inventory => 'inventory_version',
             self::Amendments => 'amendment_version',
             self::Corrections => 'correction_version',
+            self::StockOpenings => 'stock_opening_version',
             self::Openings => 'opening_version',
             self::Posting => 'posting_version',
             self::Receiving => 'receiving_version',
@@ -54,6 +56,7 @@ enum RecordProfile: string
             self::Purchases => ['purchase.draft'],
             self::Inventory => StockTransfers::ACTIONS,
             self::Corrections => StockCorrections::ACTIONS,
+            self::StockOpenings => [StockCorrections::OPENING],
             self::Openings => TradeOpenings::ACTIONS,
             self::Posting => InvoicePosting::ACTIONS,
             self::Receiving => PurchaseReceiving::ACTIONS,
@@ -63,7 +66,7 @@ enum RecordProfile: string
 
     public function posts(): bool
     {
-        return in_array($this, [self::Inventory, self::Corrections, self::Openings, self::Posting, self::Receiving], true);
+        return in_array($this, [self::Inventory, self::Corrections, self::StockOpenings, self::Openings, self::Posting, self::Receiving], true);
     }
 
     public function editsDraft(): bool
@@ -89,7 +92,7 @@ enum RecordProfile: string
     {
         return config('assistant_platform.workflows_enabled') === true
             && config('assistant_platform.records_enabled') === true
-            && ($this !== self::Corrections || config('assistant_platform.inventory_enabled') === true)
+            && (! in_array($this, [self::Corrections, self::StockOpenings], true) || self::Inventory->enabled())
             && ($this !== self::Receiving || self::Amendments->enabled())
             && ($this !== self::Posting || config('assistant_platform.drafts_enabled') === true)
             && ($this !== self::Amendments || config('assistant_platform.purchases_enabled') === true)

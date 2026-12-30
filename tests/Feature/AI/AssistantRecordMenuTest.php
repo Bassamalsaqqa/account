@@ -85,6 +85,20 @@ final class AssistantRecordMenuTest extends TestCase
             ->assertJsonPath('cards.2.actions', []);
     }
 
+    public function test_opening_inventory_is_separate_from_adjustments_and_requires_cost_access(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'stock_openings', 'corrections']];
+        config(['assistant_platform.corrections_enabled' => false]);
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['stock.opening'])
+            ->assertJsonPath('cards.2.actions', []);
+        config(['assistant_platform.corrections_enabled' => true]);
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('inventory.cost.view');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', [])
+            ->assertJsonPath('cards.2.actions', ['stock.increase', 'stock.decrease', 'stock.damage', 'stock.dispose']);
+    }
+
     public function test_openings_require_separate_current_party_and_accounting_authority(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'openings']];

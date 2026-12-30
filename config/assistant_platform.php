@@ -17,6 +17,7 @@ return [
     'receiving_enabled' => env('ASSISTANT_RECEIVING_ENABLED', false),
     'posting_enabled' => env('ASSISTANT_POSTING_ENABLED', false),
     'openings_enabled' => env('ASSISTANT_OPENINGS_ENABLED', false),
+    'stock_openings_enabled' => env('ASSISTANT_STOCK_OPENINGS_ENABLED', false),
     'corrections_enabled' => env('ASSISTANT_CORRECTIONS_ENABLED', false),
     'amendments_enabled' => env('ASSISTANT_AMENDMENTS_ENABLED', false),
     'attempt_limit' => 2,

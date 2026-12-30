@@ -15,6 +15,7 @@ trait AssistantInvoiceApproval
     private const VERSION = [
         'records' => 'record_version', 'drafts' => 'draft_version', 'posting' => 'posting_version',
         'purchases' => 'purchase_version', 'amendments' => 'amendment_version', 'receiving' => 'receiving_version',
+        'stock_openings' => 'stock_opening_version',
     ];
 
     /** @param array<string,mixed> $form */

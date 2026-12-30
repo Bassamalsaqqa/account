@@ -16,7 +16,7 @@ final class StockCorrectionForm
      */
     public static function normalize(string $action, array $form): array
     {
-        if (! in_array($action, StockCorrections::ACTIONS, true) || count($form) !== count(self::FIELDS)
+        if (! in_array($action, [...StockCorrections::ACTIONS, StockCorrections::OPENING], true) || count($form) !== count(self::FIELDS)
             || array_diff(self::FIELDS, array_keys($form))) {
             throw new InvalidArgumentException;
         }
@@ -24,10 +24,11 @@ final class StockCorrectionForm
         $expiry = $form['expiry_date'];
         $warehouse = StockTransferForm::text($form['warehouse'], 100);
         if (strcasecmp($warehouse, 'WH-TRANSIT') === 0
-            || (($action === 'stock.increase_priced') !== ($price !== null))
+            || (in_array($action, ['stock.increase_priced', StockCorrections::OPENING], true) !== ($price !== null))
+            || ($action === StockCorrections::OPENING && (($form['lot_number'] === null) !== ($expiry === null)))
             || ($price !== null && (! is_string($price) || ! preg_match('/\A(?:0|[1-9][0-9]{0,13})\.[0-9]{2}\z/', $price)))
             || ($expiry !== null && ($form['lot_number'] === null || ! self::validDate($expiry)
-                || ! in_array($action, ['stock.increase', 'stock.increase_priced'], true)))
+                || ! in_array($action, ['stock.increase', 'stock.increase_priced', StockCorrections::OPENING], true)))
             || ($action === 'stock.dispose' && $form['lot_number'] === null)) {
             throw new InvalidArgumentException;
         }

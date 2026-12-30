@@ -38,7 +38,7 @@ final class StockCorrectionMatch
         $line = new StockMovementLineCommand($product, $warehouse, Quantity::of($form['quantity']), $unit,
             $form['unit_cost_base'], $new ? null : $lot, $new ? $form['lot_number'] : null, $form['expiry_date']);
         $command = new StockMovementCommand($company, $type, $terms['movement_date'], [$line],
-            $action === 'stock.dispose' ? 'expiry_disposal' : 'stock_adjustment', $company, $key.':inv',
+            StockCorrections::source($action), $company, $key.':inv',
             $who->actor->id, reason: $form['reason']);
         $operation = StockEvidence::operation($company, $key);
         if ($operation->idempotency_key !== $command->idempotencyKey
@@ -49,7 +49,7 @@ final class StockCorrectionMatch
         }
         $row = StockEvidence::movements($operation, $key, 1)->firstOrFail();
         $quantity = $line->quantity->toBigDecimal()->multipliedBy($terms['conversion_to_base'])->toScale(6);
-        $delta = $type === StockMovement::TYPE_ADJUSTMENT_INCREASE ? $quantity : $quantity->negated();
+        $delta = StockCorrections::increases($type) ? $quantity : $quantity->negated();
         if ($row->public_id !== $id || $row->idempotency_key !== $command->idempotencyKey || $row->movement_type !== $type
             || $row->created_by !== $command->createdBy || $row->getRawOriginal('movement_date') !== $command->movementDate
             || $row->source_type !== $command->sourceType || $row->source_id !== $company || $row->source_line_id !== null
@@ -67,6 +67,9 @@ final class StockCorrectionMatch
             throw AssistantFault::unavailable();
         }
         $history = StockCorrectionValue::history($company, $product, $warehouse, $lot, $row->id);
+        if ($action === StockCorrections::OPENING && ! $history['first_in_warehouse']) {
+            throw AssistantFault::unavailable();
+        }
         $expected = StockCorrectionValue::expected($history, $delta, $line->unitCostBase);
         if ($row->getRawOriginal('unit_cost_base') !== $expected['unit_cost_base'] || $row->getRawOriginal('value_delta_base') !== $expected['value_delta_base']
             || $row->getRawOriginal('quantity_after_product_company') !== $expected['quantity_after_product_company']
@@ -101,8 +104,8 @@ final class StockCorrectionMatch
         if ($lines->count() !== 2) {
             throw AssistantFault::unavailable();
         }
-        $loss = $row->movement_type === StockMovement::TYPE_EXPIRY_DISPOSAL ? 'expiry_loss' : 'inventory_loss';
-        $accounts = $row->movement_type === StockMovement::TYPE_ADJUSTMENT_INCREASE ? ['inventory', $loss] : [$loss, 'inventory'];
+        $offset = StockCorrections::offset($row->movement_type);
+        $accounts = StockCorrections::increases($row->movement_type) ? ['inventory', $offset] : [$offset, 'inventory'];
         foreach ($lines as $index => $line) {
             $account = LedgerAccount::where('company_id', $row->company_id)->whereKey($line->ledger_account_id)
                 ->lockForUpdate()->value('system_key');

@@ -6,6 +6,7 @@ namespace App\Application\AI\Records;
 
 use App\Actions\Inventory\AdjustStockAction;
 use App\Actions\Inventory\DisposeExpiredStockAction;
+use App\Actions\Inventory\PostOpeningStockAction;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Platform\AssistantAccess;
@@ -40,6 +41,8 @@ final class StockCorrections implements PostedRecord
 
     public const ACTIONS = ['stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose'];
 
+    public const OPENING = 'stock.opening';
+
     private const GRANTS = ['inventory.stock.view', 'inventory.stock.adjust', 'ai.assistant.use'];
 
     /**
@@ -51,13 +54,20 @@ final class StockCorrections implements PostedRecord
         if (! in_array($who->channel, ['web', 'native'], true)
             || ($who->channel === 'native' && config('mobile.merchant_api_enabled') !== true)
             || array_diff($viewOnly ? [self::GRANTS[0]] : self::GRANTS, $permissions)
-            || (! $viewOnly && ($who->company->base_currency_code !== 'ILS' || ! RecordProfile::Corrections->enabled()))) {
+            || (! $viewOnly && $who->company->base_currency_code !== 'ILS')) {
             return [];
         }
 
-        return $viewOnly || in_array('inventory.cost.view', $permissions, true)
-            ? self::ACTIONS
-            : array_values(array_diff(self::ACTIONS, ['stock.increase_priced']));
+        $cost = in_array('inventory.cost.view', $permissions, true);
+        $actions = [];
+        if ($viewOnly || RecordProfile::Corrections->enabled()) {
+            $actions = $viewOnly || $cost ? self::ACTIONS : array_values(array_diff(self::ACTIONS, ['stock.increase_priced']));
+        }
+        if ($cost && ($viewOnly || RecordProfile::StockOpenings->enabled())) {
+            $actions[] = self::OPENING;
+        }
+
+        return $actions;
     }
 
     private function authorize(AssistantIdentity $who, string $action, bool $viewOnly = false): Company
@@ -78,9 +88,33 @@ final class StockCorrections implements PostedRecord
         return $company;
     }
 
+    public static function increases(string $type): bool
+    {
+        return in_array($type, [StockMovement::TYPE_OPENING_BALANCE, StockMovement::TYPE_ADJUSTMENT_INCREASE], true);
+    }
+
+    public static function source(string $action): string
+    {
+        return match ($action) {
+            self::OPENING => 'opening_stock',
+            'stock.dispose' => 'expiry_disposal',
+            default => 'stock_adjustment',
+        };
+    }
+
+    public static function offset(string $type): string
+    {
+        return match ($type) {
+            StockMovement::TYPE_OPENING_BALANCE => 'opening_balance_equity',
+            StockMovement::TYPE_EXPIRY_DISPOSAL => 'expiry_loss',
+            default => 'inventory_loss',
+        };
+    }
+
     public static function type(string $action): string
     {
         return match ($action) {
+            self::OPENING => StockMovement::TYPE_OPENING_BALANCE,
             'stock.increase', 'stock.increase_priced' => StockMovement::TYPE_ADJUSTMENT_INCREASE,
             'stock.decrease' => StockMovement::TYPE_ADJUSTMENT_DECREASE,
             'stock.damage' => StockMovement::TYPE_DAMAGE_OR_LOSS,
@@ -159,7 +193,11 @@ final class StockCorrections implements PostedRecord
             || ($lotBalance?->getRawOriginal('quantity_base') ?? '0.000000') !== $history['tracked']) {
             throw new InvalidArgumentException;
         }
-        $delta = self::type($action) === StockMovement::TYPE_ADJUSTMENT_INCREASE ? $quantity : $quantity->negated();
+        // Depleting or reversing prior inventory never reopens the warehouse for another opening.
+        if ($action === self::OPENING && ! $history['first_in_warehouse']) {
+            throw new InvalidArgumentException;
+        }
+        $delta = self::increases(self::type($action)) ? $quantity : $quantity->negated();
         $expected = StockCorrectionValue::expected($history, $delta, $form['unit_cost_base']);
         $terms = ['form' => $form, 'movement_date' => $date];
         $ids = ['lot' => $lot?->id];
@@ -184,7 +222,7 @@ final class StockCorrections implements PostedRecord
             'lot' => self::version($lot), 'balance' => self::version($balance), 'lot_balance' => self::version($lotBalance),
             'state' => self::version($state), 'last' => $history['last']];
         if ($expected['value_delta_base'] !== '0.000000') {
-            foreach (['inventory', $action === 'stock.dispose' ? 'expiry_loss' : 'inventory_loss'] as $account) {
+            foreach (['inventory', self::offset(self::type($action))] as $account) {
                 $ledger = self::exact(LedgerAccount::where('company_id', $company->id)->where('active', true), 'system_key', $account);
                 $versions[$account] = self::version($ledger);
             }
@@ -229,7 +267,7 @@ final class StockCorrections implements PostedRecord
      */
     public function post(AssistantIdentity $who, array $quote, string $key, RecordApproval $approval): array
     {
-        $approval->consumePost($who, $quote, $key, RecordProfile::Corrections);
+        $approval->consumePost($who, $quote, $key, RecordProfile::forAction($quote['action']));
         $company = $who->company;
         $terms = $quote['terms'];
         $ids = $quote['private']['ids'];
@@ -240,13 +278,18 @@ final class StockCorrections implements PostedRecord
         if (now($company->timezone)->toDateString() !== $terms['movement_date']) {
             throw AssistantFault::stale();
         }
-        $result = $quote['action'] === 'stock.dispose'
-            ? app(DisposeExpiredStockAction::class)->execute($company, $product, $warehouse, $ids['lot'], $quantity,
-                $form['reason'], $who->actor, $key, $ids['unit'], $terms['movement_date'])
-            : app(AdjustStockAction::class)->execute($company, $product, $warehouse, self::type($quote['action']), $quantity,
+        $unit = ['base_unit_id' => $ids['base_unit'], 'conversion_to_base' => $terms['conversion_to_base']];
+        $result = match ($quote['action']) {
+            self::OPENING => app(PostOpeningStockAction::class)->execute(
+                $company, $product, $warehouse, $quantity, $form['unit_cost_base'], $who->actor, $key, $ids['unit'],
+                $form['lot_number'], $form['expiry_date'], $terms['movement_date'], $form['reason'], $unit,
+            ),
+            'stock.dispose' => app(DisposeExpiredStockAction::class)->execute($company, $product, $warehouse, $ids['lot'], $quantity,
+                $form['reason'], $who->actor, $key, $ids['unit'], $terms['movement_date']),
+            default => app(AdjustStockAction::class)->execute($company, $product, $warehouse, self::type($quote['action']), $quantity,
                 $form['reason'], $who->actor, $key, $form['unit_cost_base'], $ids['unit'], $ids['lot'],
-                $form['expiry_date'] === null ? null : $form['lot_number'], $form['expiry_date'], $terms['movement_date'],
-                ['base_unit_id' => $ids['base_unit'], 'conversion_to_base' => $terms['conversion_to_base']]);
+                $form['expiry_date'] === null ? null : $form['lot_number'], $form['expiry_date'], $terms['movement_date'], $unit),
+        };
         $movement = $result['movement'];
         $expected = $quote['private']['expected'];
         $scope = ['company_id' => $company->id, 'product_id' => $product->id];
@@ -296,7 +339,7 @@ final class StockCorrections implements PostedRecord
                 self::requireId($lot->public_id);
                 if (in_array($lot->public_id, $entities, true) || $lot->lot_number !== $terms['lot']['number']
                     || $lot->getRawOriginal('expiry_date') !== $terms['lot']['expiry_date']
-                    || ($new && ($lot->source_type !== 'stock_adjustment' || $lot->source_id !== $company->id
+                    || ($new && ($lot->source_type !== self::source($action) || $lot->source_id !== $company->id
                         || $lot->source_line_id !== null || $lot->getRawOriginal('received_date') !== $terms['movement_date']))) {
                     throw AssistantFault::unavailable();
                 }

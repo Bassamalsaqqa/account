@@ -66,7 +66,7 @@ final readonly class RecordWorkflows
             'purchase.draft' => $this->purchases,
             'stock.transfer' => $this->transfers,
             'customer.opening', 'vendor.opening' => $this->openings,
-            'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose' => $this->corrections,
+            'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', StockCorrections::OPENING => $this->corrections,
             'purchase.edit' => $this->amendments,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
             'quotation.mark_sent', 'quotation.reopen', 'quotation.accept', 'quotation.reject' => $this->quotations,
@@ -118,7 +118,9 @@ final readonly class RecordWorkflows
             RecordProfile::Receiving => $this->receiving->available($who, $permissions),
             RecordProfile::Posting => $this->posting->available($who, $permissions),
             RecordProfile::Openings => $this->openings->available($who, $permissions),
-            RecordProfile::Corrections => $this->corrections->available($who, $permissions),
+            RecordProfile::Corrections, RecordProfile::StockOpenings => array_values(array_intersect(
+                $profile->actions(), $this->corrections->available($who, $permissions),
+            )),
             RecordProfile::Inventory => $this->transfers->available($who, $permissions),
             RecordProfile::Amendments => $this->amendments->available($who, $permissions),
         };
@@ -237,7 +239,7 @@ final readonly class RecordWorkflows
 
             return;
         }
-        if (in_array($newQuote['action'], StockCorrections::ACTIONS, true)) {
+        if (in_array($newQuote['action'], [...StockCorrections::ACTIONS, StockCorrections::OPENING], true)) {
             StockCorrections::checkSelections($oldQuote, $newQuote);
 
             return;
