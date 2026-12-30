@@ -365,6 +365,7 @@ return [
             'cash_received' => 'Change cash received',
         ],
         'error' => [
+            'record_draft_unavailable' => 'This draft may have changed or belong to an earlier shop day. Open the saved document to check its current status.',
             'record_manual_price' => 'Cannot open this draft. Drafts with manual prices require permission to change prices.',
             'record_product_change' => 'Enter a new name or sale price.',
             'record_change' => 'Enter a new name, phone number or language.',

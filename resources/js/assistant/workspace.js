@@ -10,7 +10,8 @@ const mutation = () => ({ protocol_version: 1, request_key: crypto.randomUUID() 
 const userErrors = new Set(['INVALID_REQUEST', 'UNSUPPORTED_VERSION', 'CANNOT_PREPARE', 'RATE_LIMITED',
     'UNVERIFIED', 'CONFLICT', 'STALE_REVIEW', 'STOPPED', 'DENIED_WITHOUT_DATA', 'storage', 'amount_error', 'quantity_error',
     'media_invalid', 'TOO_LARGE', 'UNSUPPORTED_MEDIA_TYPE', 'cash_error', 'record_name',
-    'record_product_change', 'record_manual_price', 'record_change', 'record_fields', 'record_date']);
+    'record_product_change', 'record_manual_price', 'record_draft_unavailable', 'record_change',
+    'record_fields', 'record_date']);
 
 function shopClock(locale, timezone) {
     const options = {
@@ -251,8 +252,7 @@ export function workspace(config, services = {}) {
                     this.phase = 'stale';
                     this.edit = null;
                 }
-                this.error = name === 'recordOpen' && code === 'DENIED_WITHOUT_DATA'
-                    ? 'record_manual_price' : code;
+                this.error = code;
                 if (saved) this.focusResult();
             } finally {
                 if (active(token)) this.busy = '';

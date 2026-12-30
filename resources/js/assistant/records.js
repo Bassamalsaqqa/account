@@ -56,6 +56,7 @@ export function recordControls(config, services, call, active, now) {
         }
         if (!active(token)) return;
         replacement = null;
+        verified = null;
         reviewedAt = result.time;
         target = nextTarget;
         ui.recordDate = result.shopDate;
@@ -152,7 +153,11 @@ export function recordControls(config, services, call, active, now) {
                 try {
                     result = await call(token, 'drafts/open', request);
                 } catch (error) {
-                    if (active(token) && error.message === 'STALE_REVIEW') this.recordStatus = 'unverified';
+                    if (active(token) && ((error.status === 409 && error.message === 'STALE_REVIEW')
+                        || (error.status === 422 && error.message === 'CANNOT_PREPARE'))) {
+                        this.recordStatus = 'unverified';
+                        throw Error('record_draft_unavailable');
+                    }
                     throw error;
                 }
                 checkDraftSource(result, config, request, receipt);
@@ -165,7 +170,7 @@ export function recordControls(config, services, call, active, now) {
                 this.recordDate = result.shopDate;
                 this.recordParent = false;
                 this.recordProblem = '';
-                this.recordCard = this.recordStatus = verified = null;
+                this.recordCard = this.recordStatus = null;
                 this.phase = 'recordEdit';
                 focus(this);
             });
@@ -398,7 +403,18 @@ export function recordControls(config, services, call, active, now) {
             if (this.busy || !['recordEdit', 'recordReview', 'recordStale', 'recordAbsent', 'recordPaused'].includes(this.phase)) return;
             const parent = saved ?? review;
             if (!parent) {
+                // Recovered receipts may have discovered only draft editing. Back
+                // returns to the receipt and its pending-attempt navigation.
+                const receipt = opened && verified;
                 opened = this.recordForm = replacement = null;
+                if (receipt) {
+                    this.error = this.recordAction = this.recordProblem = '';
+                    this.recordCard = structuredClone(receipt);
+                    this.recordStatus = 'draft';
+                    this.phase = 'recordSaved';
+                    focus(this);
+                    return;
+                }
                 this.error = this.recordAction = '';
                 this.phase = 'idle';
                 return;

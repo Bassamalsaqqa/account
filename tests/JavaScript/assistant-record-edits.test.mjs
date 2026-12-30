@@ -60,11 +60,13 @@ for (const [i, { request, response }] of drafts.prepare.entries()) {
         opened.source.operation_ref = receipt.operation_ref;
         opened.terms = drafts.revise[i].response.terms.after;
         const calls = [];
+        let failure;
         const ui = workspace({ ...scope, enabled: true, records: true, drafts: true, canChangePrice: true }, {
             store: { read: async () => null }, recordStore: { read: async () => null },
-            draftStore: { read: async () => proof, forget: async () => 0 },
+            draftStore: { read: async () => proof, forget: async () => i ? 2 : 0 },
             send: async (path, body) => {
                 calls.push([path, body]);
+                if (failure && path === 'drafts/open') throw failure;
                 return result({ 'drafts/status': receipt, 'drafts/capabilities': drafts.capabilities[0].response,
                     'drafts/open': opened }[path]);
             },
@@ -76,6 +78,30 @@ for (const [i, { request, response }] of drafts.prepare.entries()) {
         assert.equal(ui.phase, 'recordEdit');
         assert.deepEqual(calls.at(-1), ['drafts/open', { ...drafts.open[i].request, source: receipt.operation_ref }]);
         assert.deepEqual(ui.recordForm, opened.terms.form);
+        ui.recordForm.due_date = '2027-01-20';
+        let focused = false;
+        ui.$nextTick = callback => callback();
+        ui.$refs = { recordTitle: { closest: () => null, focus: () => focused = true, scrollIntoView() {} } };
+        ui.cancelRecord();
+        assert.ok(focused);
+        assert.ok(ui.terminal);
+        assert.equal(ui.attemptCount, i ? 2 : 0);
+        assert.deepEqual(ui.recordCard, receipt);
+        assert.equal(ui.recordForm, null);
+        assert.equal(ui.reopenAction(), request.action);
+        failure = Object.assign(Error('CANNOT_PREPARE'), { status: 422 });
+        await ui.openDraft();
+        assert.equal(ui.error, 'record_draft_unavailable');
+        assert.equal(ui.reopenAction(), '');
+        assert.deepEqual(ui.recordCard, receipt);
+        await ui.newConversation();
+        assert.equal(ui.phase, 'recordPending');
+        await ui.checkRecord();
+        failure = Object.assign(Error('DENIED_WITHOUT_DATA'), { status: i ? 403 : 401 });
+        await ui.openDraft();
+        assert.equal(ui.phase, 'blocked');
+        assert.equal(ui.error, 'DENIED_WITHOUT_DATA');
+        assert.equal(ui.recordCard, null);
     });
 }
 
@@ -238,7 +264,7 @@ test('a sale draft can be edited twice only from the latest receipt, without man
     await stale.checkRecord();
     await stale.openDraft();
     assert.equal(sources.at(-1), initial);
-    assert.equal(stale.error, 'STALE_REVIEW');
+    assert.equal(stale.error, 'record_draft_unavailable');
     assert.equal(stale.phase, 'recordSaved');
     assert.equal(stale.reopenAction(), '');
     assert.equal(stale.recordForm, null);
