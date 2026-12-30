@@ -23,15 +23,19 @@ final class CheckAssistantSchema extends Command
 
     public function handle(): int
     {
-        $files = glob(database_path('migrations/2026_12_29_*assistant*.php')) ?: [];
+        $files = array_merge(
+            glob(database_path('migrations/2026_12_29_*assistant*.php')) ?: [],
+            glob(database_path('migrations/2026_12_30_*assistant*.php')) ?: [],
+        );
         $required = array_map(static fn (string $file): string => basename($file, '.php'), $files);
-        if (count($required) !== 9 || ! Schema::hasTable('migrations')
+        if (count($required) !== 10 || ! Schema::hasTable('migrations')
             || DB::table('migrations')->whereIn('migration', $required)->distinct()->count('migration') !== count($required)
             || array_diff(self::TABLES, Schema::getTableListing(null, false))
             || ! Schema::hasColumns('assistant_platform', ['authority_revision', 'legacy_cutover_at'])
             || ! Schema::hasColumn('assistant_entitlements', 'authority_revision')
             || ! Schema::hasColumns('assistant_media', ['sealed_review', 'owner_scope', 'channel', 'sealed_read'])
-            || ! Schema::hasColumns('assistant_operations', ['action_family', 'sealed_receipt'])
+            || ! Schema::hasColumns('assistant_operations', ['action_family', 'sealed_receipt', 'draft_source_ref'])
+            || ! Schema::hasIndex('assistant_operations', ['draft_source_ref'], 'unique')
             || Schema::getColumnType('assistant_operations', 'sealed_receipt') !== 'longtext'
             || ! Schema::hasIndex('assistant_operations', ['company_id', 'client_event_id'], 'unique')) {
             $this->error('Incomplete assistant schema. Keep maintenance in place and verify the approved forward migrations.');

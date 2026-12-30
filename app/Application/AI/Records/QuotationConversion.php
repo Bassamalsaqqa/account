@@ -30,6 +30,7 @@ use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Sales\SalesDocumentRules;
+use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
@@ -41,7 +42,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-final class QuotationConversion
+final class QuotationConversion implements DocumentRecord
 {
     private const string ACTION = 'quotation.convert';
 
@@ -474,7 +475,7 @@ final class QuotationConversion
         }
 
         $record = ['id' => $invoice->public_id, 'number' => null];
-        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record, self::lineEvidence($fresh)) !== 'draft') {
+        if ($this->lifecycle($who, $quote['action'], $fresh['terms'], $record, self::receiptEvidence($fresh)) !== 'draft') {
             throw new InvalidArgumentException;
         }
 
@@ -488,17 +489,21 @@ final class QuotationConversion
 
     /**
      * @param  array<string,mixed>  $quote
-     * @return list<array<string,mixed>>
+     * @return array{lines:list<array<string,mixed>>,identity:string}
      */
-    public static function lineEvidence(array $quote): array
+    public static function receiptEvidence(array $quote): array
     {
-        return $quote['private']['lines'];
+        $source = $quote['private'];
+
+        return ['lines' => $source['lines'], 'identity' => Json::computeDigest([
+            'customer' => $source['customer_snapshot'], 'company' => $source['company_snapshot'],
+        ])];
     }
 
     /**
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
-     * @param  list<array<string,mixed>>  $evidence
+     * @param  array<mixed>  $evidence
      */
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string
     {
@@ -525,7 +530,12 @@ final class QuotationConversion
             throw new AuthorizationException;
         }
 
-        if (! QuotationConversionMatch::matches($invoice, $quotation, $terms, $evidence)) {
+        if (! is_array($evidence['lines'] ?? null) || ! array_is_list($evidence['lines'])
+            || ! is_array($quotation->customer_snapshot) || ! is_array($quotation->company_snapshot)
+            || ($evidence['identity'] ?? null) !== Json::computeDigest([
+                'customer' => $quotation->customer_snapshot, 'company' => $quotation->company_snapshot,
+            ])
+            || ! QuotationConversionMatch::matches($invoice, $quotation, $terms, $evidence['lines'])) {
             return 'changed';
         }
 

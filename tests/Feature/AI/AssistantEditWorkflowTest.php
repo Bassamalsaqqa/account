@@ -156,6 +156,12 @@ final class AssistantEditWorkflowTest extends TestCase
         self::assertSame('50.000000', $row->grand_total_currency);
         self::assertSame($before, $this->effects());
         $this->assertDatabaseCount('assistant_delivery_intents', 3);
+        foreach ([[$a, $b], [$b, $c]] as [$prior, $latest]) {
+            $this->assertDatabaseHas('assistant_operations', [
+                'operation_ref' => $latest['operation_ref'], 'draft_source_ref' => $prior['operation_ref'],
+                'company_id' => $this->company->id, 'actor_id' => $this->owner->id, 'state' => 'committed',
+            ]);
+        }
     }
 
     #[TestWith(['sale'])]

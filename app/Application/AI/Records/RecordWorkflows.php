@@ -20,18 +20,21 @@ final readonly class RecordWorkflows
 {
     public const VERBS = ['capabilities', 'prepare', 'revise', 'confirm', 'cancel', 'status'];
 
-    private const MASTERS = ['customer.create', 'vendor.create', 'product.create'];
-
-    private const DRAFTS = ['sale.draft', 'quotation.draft'];
-
     private const PARENT = ['operation_ref', 'review_ref', 'revision'];
 
-    public function __construct(private AssistantOperations $operations, private MasterRecords $masters, private SalesDrafts $drafts, private QuotationConversion $conversion, private PartyEdits $parties) {}
+    public function __construct(
+        private AssistantOperations $operations,
+        private MasterRecords $masters,
+        private SalesDrafts $drafts,
+        private QuotationConversion $conversion,
+        private PartyEdits $parties,
+        private ExistingDrafts $edits,
+        private ProductEdits $products,
+    ) {}
 
     public function requireEnabled(AssistantIdentity $who, RecordProfile $profile): void
     {
-        if (config('assistant_platform.records_enabled') !== true || config('assistant_platform.workflows_enabled') !== true
-            || ($profile === RecordProfile::Updates && config('assistant_platform.updates_enabled') !== true)
+        if (! $profile->enabled()
             || ($who->channel === 'native' && config('mobile.merchant_api_enabled') !== true)
             || ! in_array($who->channel, ['web', 'native'], true)) {
             throw new AssistantFault(404, 'NOT_FOUND');
@@ -39,13 +42,15 @@ final readonly class RecordWorkflows
     }
 
     /** @param list<string> $permissions */
-    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|SalesDrafts|QuotationConversion|PartyEdits
+    public function service(AssistantIdentity $who, string $action, array $permissions, bool $view = false): MasterRecords|PartyEdits|ProductEdits|DocumentRecord
     {
-        $service = match (true) {
-            $action === 'quotation.convert' => $this->conversion,
-            in_array($action, ['customer.edit', 'vendor.edit'], true) => $this->parties,
-            in_array($action, self::MASTERS, true) => $this->masters,
-            in_array($action, self::DRAFTS, true) => $this->drafts,
+        $service = match ($action) {
+            'customer.create', 'vendor.create', 'product.create' => $this->masters,
+            'sale.draft', 'quotation.draft' => $this->drafts,
+            'quotation.convert' => $this->conversion,
+            'customer.edit', 'vendor.edit' => $this->parties,
+            'sale.edit', 'quotation.edit' => $this->edits,
+            'product.edit' => $this->products,
             default => throw AssistantFault::denied(),
         };
         if (! in_array($action, $service->available($who, $permissions, $view), true)) {
@@ -59,7 +64,7 @@ final readonly class RecordWorkflows
     {
         return DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
             ->where('channel', $who->channel)->where('operation_ref', $ref)
-            ->whereIn('action_family', $profile === RecordProfile::Updates ? ['quotation.convert', 'customer.edit', 'vendor.edit'] : [...self::MASTERS, ...self::DRAFTS])
+            ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
     }
 
@@ -73,20 +78,29 @@ final readonly class RecordWorkflows
         if ($verb === 'confirm') {
             return RecordApproval::confirm($who, $input, $recordStatus);
         }
+        $profile = RecordProfile::of($input);
         $work = ! in_array($verb, ['cancel', 'status'], true);
         if ($work) {
-            $this->requireEnabled($who, RecordProfile::of($input));
+            $this->requireEnabled($who, $profile);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $work, &$recordStatus) {
-            $profile = RecordProfile::of($input);
+        return DB::transaction(function () use ($who, $verb, $input, $work, $profile, &$recordStatus) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
-                $actions = $profile === RecordProfile::Updates
-                    ? [...$this->conversion->available($who, $permissions), ...$this->parties->available($who, $permissions)]
-                    : [...$this->masters->available($who, $permissions), ...$this->drafts->available($who, $permissions)];
+                $actions = match ($profile) {
+                    RecordProfile::Records => [...$this->masters->available($who, $permissions), ...$this->drafts->available($who, $permissions)],
+                    RecordProfile::Updates => [...$this->conversion->available($who, $permissions), ...$this->parties->available($who, $permissions)],
+                    RecordProfile::Drafts => $this->edits->available($who, $permissions),
+                    RecordProfile::Catalog => $this->products->available($who, $permissions),
+                };
 
                 return $profile->version() + $who->labels() + ['kind' => 'record_capabilities', 'actions' => $actions];
+            }
+            if ($profile === RecordProfile::Drafts && $verb === 'open') {
+                $this->service($who, $input['action'], $permissions);
+
+                return $profile->version() + ['kind' => 'draft_source', 'company_id' => $who->company->public_id]
+                    + $this->edits->open($who, $input['action'], $input['source']);
             }
             $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref'], $profile) : null;
             if ($verb === 'status' && $row) {
@@ -149,6 +163,23 @@ final readonly class RecordWorkflows
     {
         $before = $oldQuote['terms'];
         $after = $newQuote['terms'];
+        if ($newQuote['action'] === 'product.edit') {
+            if ($before['sku'] !== $after['sku'] || $oldQuote['private'] !== $newQuote['private']) {
+                throw AssistantFault::stale();
+            }
+
+            return;
+        }
+        if (in_array($newQuote['action'], ['sale.edit', 'quotation.edit'], true)) {
+            if ($before['source'] !== $after['source']
+                || Arr::except($oldQuote['private'], 'proposed') !== Arr::except($newQuote['private'], 'proposed')) {
+                throw AssistantFault::stale();
+            }
+            // Apply the same line identity checks used for creating a new draft.
+            $this->checkSelections($oldQuote['private']['proposed'], $newQuote['private']['proposed']);
+
+            return;
+        }
         if (in_array($newQuote['action'], ['customer.edit', 'vendor.edit'], true)) {
             $same = ['party', 'code', 'before', 'currency'];
             if (Arr::only($before, $same) !== Arr::only($after, $same)
@@ -262,28 +293,14 @@ final readonly class RecordWorkflows
     public function result(AssistantIdentity $who, stdClass $row, array $input, array $permissions, ?string &$recordStatus): array
     {
         $service = $this->service($who, $row->action_family, $permissions, true);
-        if ($row->state !== 'committed' || ! $row->sealed_receipt) {
-            throw AssistantFault::unavailable();
-        }
-        $saved = json_decode(Crypt::decryptString($row->sealed_receipt), true, flags: JSON_THROW_ON_ERROR);
+        $saved = RecordReceipt::verified($who, $row, $input);
         $card = $saved['card'];
-        foreach (['request_key', 'client_event_id', 'payload_digest', 'review_digest', ...self::PARENT] as $key) {
-            if (isset($input[$key]) && $input[$key] !== $row->$key) {
-                throw AssistantFault::conflict();
-            }
-            if ($card[$key] !== $row->$key) {
-                throw AssistantFault::unavailable();
-            }
-        }
-        if (RecordProfile::of($card) !== RecordProfile::forAction($row->action_family)
-            || $card['company_id'] !== $who->company->public_id || $card['action'] !== $row->action_family
-            || $card['state'] !== 'saved' || $card['kind'] !== 'record_result'
-            || Json::computeDigest(['action' => $card['action'], 'terms' => $saved['terms']]) !== $row->review_digest) {
-            throw AssistantFault::unavailable();
-        }
-        $recordStatus = $service instanceof SalesDrafts || $service instanceof QuotationConversion
+        $recordStatus = $service instanceof DocumentRecord
             ? $service->lifecycle($who, $card['action'], $saved['terms'], $card['record'], $saved['line_evidence'] ?? [])
             : $service->lifecycle($who, $card['action'], $saved['terms'], $card['record']);
+        if ($recordStatus === 'draft' && ExistingDrafts::superseded($who, $row->operation_ref)) {
+            $recordStatus = 'changed';
+        }
 
         return $card;
     }

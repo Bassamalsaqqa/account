@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-final class SalesDrafts
+final class SalesDrafts implements DocumentRecord
 {
     private const ACTIONS = ['sale.draft' => 'sales.invoice', 'quotation.draft' => 'sales.quote'];
 
@@ -201,7 +201,7 @@ final class SalesDrafts
      * @param  array<string,mixed>  $quote
      * @return list<array<string,mixed>>
      */
-    public static function lineEvidence(array $quote): array
+    public static function receiptEvidence(array $quote): array
     {
         $lines = [];
         foreach ($quote['private']['data']['lines'] as $i => $line) {
@@ -214,7 +214,7 @@ final class SalesDrafts
 
     /**
      * @param  array<string,mixed>  $terms
-     * @param  list<array<string,mixed>>  $evidence
+     * @param  array<mixed>  $evidence
      * @param  array<string,mixed>  $record
      */
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string
@@ -243,7 +243,7 @@ final class SalesDrafts
             };
         }
 
-        if (count($evidence) !== count($terms['lines'])) {
+        if (! array_is_list($evidence) || count($evidence) !== count($terms['lines']) || ! array_all($evidence, static fn (mixed $line): bool => is_array($line))) {
             // Older receipts do not prove the original base quantity.
             return 'unverified';
         }

@@ -175,8 +175,8 @@ final class AssistantExistingDraftsTest extends TestCase
             self::assertSame('7.23', $prepared['terms']['after']['tax_amount']);
             self::assertSame('52.37', $prepared['terms']['after']['total']);
             self::assertSame(
-                SalesDrafts::lineEvidence($prepared['private']['proposed']),
-                ExistingDrafts::lineEvidence($prepared),
+                SalesDrafts::receiptEvidence($prepared['private']['proposed']),
+                ExistingDrafts::receiptEvidence($prepared),
             );
             self::assertSame($prepared, $service->prepare($who, 'sale.edit', [
                 'source' => $sale['saved']['operation_ref'],
@@ -537,7 +537,7 @@ final class AssistantExistingDraftsTest extends TestCase
             'source' => $sale['saved']['operation_ref'],
             'proposed' => $sale['review']['terms']['form'],
         ]));
-        $evidence = ExistingDrafts::lineEvidence($prepared);
+        $evidence = ExistingDrafts::receiptEvidence($prepared);
         $record = $sale['saved']['record'];
 
         $role = $this->owner->roles()->firstOrFail();

@@ -8,6 +8,8 @@ return [
     'workflows_enabled' => env('ASSISTANT_WORKFLOWS_ENABLED', false),
     'records_enabled' => env('ASSISTANT_RECORDS_ENABLED', false),
     'updates_enabled' => env('ASSISTANT_UPDATES_ENABLED', false),
+    'drafts_enabled' => env('ASSISTANT_DRAFTS_ENABLED', false),
+    'catalog_enabled' => env('ASSISTANT_CATALOG_ENABLED', false),
     'attempt_limit' => 2,
     // Dedicated prepaid pool reference. Never point this at a merchant connection.
     'source' => env('ASSISTANT_PLATFORM_SOURCE'),

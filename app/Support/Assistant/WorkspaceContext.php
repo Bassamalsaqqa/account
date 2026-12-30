@@ -9,6 +9,7 @@ use App\Application\AI\Messaging\MessagingChannel;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Profiles\Preferences;
 use App\Application\Platform\SupportViewContext;
+use App\Application\AI\Records\RecordProfile;
 use App\Models\User;
 use App\Services\Purchasing\VendorFinancialRead;
 use App\Support\Tenancy\CompanyContext;
@@ -20,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, privacy:bool, workflows:bool, records:bool, updates:bool, drafts:bool, catalog:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -52,9 +53,10 @@ final class WorkspaceContext
             'messaging' => MessagingChannel::enabled(),
             'linkedReview' => $full ? self::linkedReview($request) : null,
             'workflows' => config('assistant_platform.workflows_enabled') === true,
-            'records' => config('assistant_platform.workflows_enabled') === true && config('assistant_platform.records_enabled') === true,
-            'updates' => config('assistant_platform.workflows_enabled') === true
-                && config('assistant_platform.records_enabled') === true && config('assistant_platform.updates_enabled') === true,
+            'records' => RecordProfile::Records->enabled(),
+            'updates' => RecordProfile::Updates->enabled(),
+            'drafts' => RecordProfile::Drafts->enabled(),
+            'catalog' => RecordProfile::Catalog->enabled(),
             'profiles' => config('assistant_platform.profiles_enabled') === true,
             'full' => $full,
             'company' => $company->public_id,
@@ -98,9 +100,11 @@ final class WorkspaceContext
             $actions[] = 'customer.edit';
             if ($actor->can('sales.invoice.view')) {
                 $actions[] = 'sale.draft';
+                $actions[] = 'sale.edit';
             }
             if ($actor->can('sales.quote.view')) {
                 $actions[] = 'quotation.draft';
+                $actions[] = 'quotation.edit';
                 if ($actor->can('sales.invoice.view')) {
                     $actions[] = 'quotation.convert';
                 }
@@ -112,6 +116,7 @@ final class WorkspaceContext
         }
         if ($actor->can('inventory.stock.view')) {
             $actions[] = 'product.create';
+            $actions[] = 'product.edit';
         }
 
         return $actions !== [] && DB::table('assistant_operations')->where('company_id', $companyId)

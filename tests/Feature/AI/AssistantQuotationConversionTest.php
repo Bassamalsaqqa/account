@@ -315,13 +315,13 @@ final class AssistantQuotationConversionTest extends TestCase
         $record = $this->updateRequest('confirm', $event)->assertOk()->json('record');
         $invoice = SalesInvoice::where('public_id', $record['id'])->firstOrFail();
 
-        $status = fn (?array $terms = null, ?array $rec = null) => $service->lifecycle($who, 'quotation.convert', $terms ?? $prepared['terms'], $rec ?? $record, QuotationConversion::lineEvidence($prepared));
+        $status = fn (?array $terms = null, ?array $rec = null) => $service->lifecycle($who, 'quotation.convert', $terms ?? $prepared['terms'], $rec ?? $record, QuotationConversion::receiptEvidence($prepared));
         self::assertSame('draft', $status());
 
-        $evidence = QuotationConversion::lineEvidence($prepared);
+        $evidence = QuotationConversion::receiptEvidence($prepared);
         $otherMapping = ProductUnit::where('product_id', $this->products[1]->id)->sole()->id;
         self::assertNotSame($quote->lines->sole()->product_unit_id, $otherMapping);
-        $evidence[0]['product_unit_id'] = $otherMapping;
+        $evidence['lines'][0]['product_unit_id'] = $otherMapping;
         foreach ([[], $evidence] as $invalidEvidence) {
             self::assertSame('changed', $service->lifecycle($who, 'quotation.convert', $prepared['terms'], $record, $invalidEvidence));
         }

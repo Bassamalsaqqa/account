@@ -9,6 +9,7 @@ use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
 use App\Application\AI\Operations\SaleReceipt;
 use App\Application\AI\Profiles\ProfileCommands;
+use App\Application\AI\Records\RecordProfile;
 use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Http\Middleware\AssistantBoundary;
@@ -23,7 +24,7 @@ final class AssistantController
         $action = (string) $request->route('assistantAction');
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
-        if (str_starts_with($action, 'records/') || str_starts_with($action, 'updates/')) {
+        if (RecordProfile::tryFrom(explode('/', $action, 2)[0]) !== null) {
             $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
             if ($card['kind'] === 'record_result' && $recordStatus !== null) {

@@ -51,7 +51,7 @@ final class ProductEdits
         if ($action !== self::ACTION) {
             throw new InvalidArgumentException;
         }
-        if (app(SupportViewContext::class)->active()) {
+        if (! DB::transactionLevel() || app(SupportViewContext::class)->active()) {
             throw new AuthorizationException;
         }
         $company = app(SalesActorGuard::class)->lockAndAuthorize($who->company->id, $who->actor, self::GRANTS[0]);

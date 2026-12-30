@@ -89,8 +89,8 @@ final class RecordApproval
                 || ($record['number'] !== null && ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,120}$/uD', $record['number']))) {
                 throw AssistantFault::unavailable();
             }
-            $isDocument = $service instanceof SalesDrafts || $service instanceof QuotationConversion;
-            $evidence = $isDocument ? $service::lineEvidence($quote) : [];
+            $isDocument = $service instanceof DocumentRecord;
+            $evidence = $isDocument ? $service::receiptEvidence($quote) : [];
             $recordStatus = $isDocument
                 ? $service->lifecycle($who, $row->action_family, $quote['terms'], $record, $evidence)
                 : $service->lifecycle($who, $row->action_family, $quote['terms'], $record);
@@ -108,9 +108,10 @@ final class RecordApproval
                 $receipt['line_evidence'] = $evidence;
             }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+            $link = $service instanceof ExistingDrafts ? ['draft_source_ref' => $quote['terms']['source']['operation_ref']] : [];
             $changed = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('state', 'awaiting_confirmation')->where('review_ref', $row->review_ref)->whereNull('request_key')
-                ->update($proof + ['state' => 'committed', 'sealed_review' => null, 'updated_at' => now(), 'sealed_receipt' => $sealed]);
+                ->update($proof + $link + ['state' => 'committed', 'sealed_review' => null, 'updated_at' => now(), 'sealed_receipt' => $sealed]);
             if ($changed !== 1) {
                 throw AssistantFault::conflict();
             }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Records;
 
 use App\Actions\Sales\UpdateQuotationAction;
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Sales\SaleCandidates;
 use App\Application\Commands\SalesInvoiceCommands;
@@ -14,16 +15,12 @@ use App\Exceptions\NoActiveCompanyException;
 use App\Models\Company;
 use App\Models\Quotation;
 use App\Models\SalesInvoice;
-use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use JsonException;
 
-final class ExistingDrafts
+final class ExistingDrafts implements DocumentRecord
 {
     private const ACTIONS = [
         'sale.edit' => ['draft' => 'sale.draft', 'edit' => 'sales.invoice.edit_draft'],
@@ -33,16 +30,6 @@ final class ExistingDrafts
     private const UUID_V4 = '/\A[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\z/';
 
     private const ULID = '/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/';
-
-    private const RECEIPT_FIELDS = [
-        'request_key',
-        'client_event_id',
-        'payload_digest',
-        'review_digest',
-        'operation_ref',
-        'review_ref',
-        'revision',
-    ];
 
     public function __construct(private readonly SalesDrafts $drafts) {}
 
@@ -76,9 +63,7 @@ final class ExistingDrafts
      */
     public function open(AssistantIdentity $who, string $action, string $source): array
     {
-        $this->authorize($who, $action);
-        $company = $this->lockCompany($who);
-        $loaded = $this->loadSource($who, $company, $action, $source);
+        $loaded = $this->loadSource($who, $action, $source);
 
         return [
             'action' => $action,
@@ -97,17 +82,15 @@ final class ExistingDrafts
      */
     public function prepare(AssistantIdentity $who, string $action, array $form): array
     {
-        $this->authorize($who, $action);
         if (count($form) !== 2 || ! array_key_exists('source', $form) || ! array_key_exists('proposed', $form)
             || ! is_string($form['source']) || ! is_array($form['proposed'])) {
             throw new InvalidArgumentException;
         }
-        $company = $this->lockCompany($who);
-        $loaded = $this->loadSource($who, $company, $action, $form['source']);
+        $loaded = $this->loadSource($who, $action, $form['source']);
         $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed']);
         $before = $loaded['terms'];
         $after = $proposed['terms'];
-        if ($after['issue_date'] !== $before['issue_date']
+        if ($before === $after || $after['issue_date'] !== $before['issue_date']
             || $after['currency'] !== 'ILS'
             || $after['customer']['id'] !== $before['customer']['id']
             || ($action === 'sale.edit' && $after['form']['document_locale'] !== $before['form']['document_locale'])) {
@@ -207,15 +190,15 @@ final class ExistingDrafts
      * @param  array<string,mixed>  $quote
      * @return list<array<string,mixed>>
      */
-    public static function lineEvidence(array $quote): array
+    public static function receiptEvidence(array $quote): array
     {
-        return SalesDrafts::lineEvidence($quote['private']['proposed']);
+        return SalesDrafts::receiptEvidence($quote['private']['proposed']);
     }
 
     /**
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
-     * @param  list<array<string,mixed>>  $evidence
+     * @param  array<mixed>  $evidence
      */
     public function lifecycle(AssistantIdentity $who, string $action, array $terms, array $record, array $evidence): string
     {
@@ -253,6 +236,13 @@ final class ExistingDrafts
         return $permissions;
     }
 
+    /** The source row is locked before looking for a committed successor. */
+    public static function superseded(AssistantIdentity $who, string $source): bool
+    {
+        return DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
+            ->where('channel', $who->channel)->where('draft_source_ref', $source)->lockForUpdate()->first(['operation_ref']) !== null;
+    }
+
     private function lockCompany(AssistantIdentity $who): Company
     {
         $company = Company::whereKey($who->company->id)->where('status', 'active')->lockForUpdate()->first();
@@ -275,8 +265,10 @@ final class ExistingDrafts
      *     evidence:list<array<string,mixed>>
      * }
      */
-    private function loadSource(AssistantIdentity $who, Company $company, string $action, string $source): array
+    private function loadSource(AssistantIdentity $who, string $action, string $source): array
     {
+        $permissions = $this->authorize($who, $action);
+        $company = $this->lockCompany($who);
         if (preg_match(self::UUID_V4, $source) !== 1) {
             throw new InvalidArgumentException;
         }
@@ -294,38 +286,15 @@ final class ExistingDrafts
         if (! $row) {
             throw new AuthorizationException;
         }
-        if (! is_string($row->sealed_receipt) || ! is_string($row->review_digest)) {
-            throw new InvalidArgumentException;
+        if (self::superseded($who, $source)) {
+            throw AssistantFault::stale();
         }
-        foreach (self::RECEIPT_FIELDS as $field) {
-            if ($row->$field === null) {
-                throw new InvalidArgumentException;
-            }
-        }
-        try {
-            $saved = json_decode(Crypt::decryptString($row->sealed_receipt), true, flags: JSON_THROW_ON_ERROR);
-        } catch (DecryptException|JsonException) {
-            throw new InvalidArgumentException;
-        }
-        if (! is_array($saved) || ! is_array($saved['card'] ?? null) || ! is_array($saved['terms'] ?? null)
-            || ! is_array($saved['line_evidence'] ?? null) || ! array_is_list($saved['line_evidence'])) {
+        $saved = RecordReceipt::verified($who, $row);
+        if (! isset($saved['line_evidence']) || ! array_is_list($saved['line_evidence'])
+            || ! array_all($saved['line_evidence'], static fn (mixed $line): bool => is_array($line))) {
             throw new InvalidArgumentException;
         }
         $card = $saved['card'];
-        foreach (self::RECEIPT_FIELDS as $field) {
-            if (! array_key_exists($field, $card) || $card[$field] !== $row->$field) {
-                throw new InvalidArgumentException;
-            }
-        }
-        if (($card['protocol_version'] ?? null) !== 1
-            || ($card['record_version'] ?? null) !== 1
-            || ($card['company_id'] ?? null) !== $company->public_id
-            || ($card['action'] ?? null) !== $row->action_family
-            || ($card['state'] ?? null) !== 'saved'
-            || ($card['kind'] ?? null) !== 'record_result'
-            || Json::computeDigest(['action' => $card['action'], 'terms' => $saved['terms']]) !== $row->review_digest) {
-            throw new InvalidArgumentException;
-        }
         $rawRecord = $card['record'] ?? null;
         if (! is_array($rawRecord)
             || ! is_string($rawRecord['id'] ?? null)
@@ -363,7 +332,11 @@ final class ExistingDrafts
             || preg_match(self::ULID, $originalTerms['customer']['id']) !== 1) {
             throw new InvalidArgumentException;
         }
-        SalesDraftForm::normalize($originalTerms['form'], $sale);
+        $original = SalesDraftForm::normalize($originalTerms['form'], $sale);
+        if (! in_array('sales.invoice.change_price', $permissions, true)
+            && array_any($original['lines'], static fn (array $line): bool => $line['unit_price'] !== null)) {
+            throw new AuthorizationException;
+        }
         if ($this->drafts->lifecycle($who, $draftAction, $originalTerms, $record, $evidence) !== 'draft') {
             throw new InvalidArgumentException;
         }

@@ -10,29 +10,67 @@ enum RecordProfile: string
 {
     case Records = 'records';
     case Updates = 'updates';
+    case Drafts = 'drafts';
+    case Catalog = 'catalog';
+
+    public function field(): string
+    {
+        return match ($this) {
+            self::Records => 'record_version',
+            self::Updates => 'update_version',
+            self::Drafts => 'draft_version',
+            self::Catalog => 'catalog_version',
+        };
+    }
+
+    /** @return list<string> */
+    public function actions(): array
+    {
+        return match ($this) {
+            self::Records => ['customer.create', 'vendor.create', 'product.create', 'sale.draft', 'quotation.draft'],
+            self::Updates => ['quotation.convert', 'customer.edit', 'vendor.edit'],
+            self::Drafts => ['sale.edit', 'quotation.edit'],
+            self::Catalog => ['product.edit'],
+        };
+    }
+
+    public function enabled(): bool
+    {
+        return config('assistant_platform.workflows_enabled') === true
+            && config('assistant_platform.records_enabled') === true
+            && ($this === self::Records || config('assistant_platform.'.$this->value.'_enabled') === true);
+    }
 
     /** @param array<string,mixed> $input */
     public static function of(array $input): self
     {
-        return match (true) {
-            ($input['record_version'] ?? null) === 1 && ! array_key_exists('update_version', $input) => self::Records,
-            ($input['update_version'] ?? null) === 1 && ! array_key_exists('record_version', $input) => self::Updates,
-            default => throw new AssistantFault,
-        };
+        $matched = null;
+        foreach (self::cases() as $profile) {
+            if (array_key_exists($profile->field(), $input)) {
+                if ($matched !== null || $input[$profile->field()] !== 1) {
+                    throw new AssistantFault;
+                }
+                $matched = $profile;
+            }
+        }
+
+        return $matched ?? throw new AssistantFault;
     }
 
     public static function forAction(string $action): self
     {
-        return match ($action) {
-            'customer.create', 'vendor.create', 'product.create', 'sale.draft', 'quotation.draft' => self::Records,
-            'quotation.convert', 'customer.edit', 'vendor.edit' => self::Updates,
-            default => throw new AssistantFault,
-        };
+        foreach (self::cases() as $profile) {
+            if (in_array($action, $profile->actions(), true)) {
+                return $profile;
+            }
+        }
+
+        throw new AssistantFault;
     }
 
     /** @return array<string,int> */
     public function version(): array
     {
-        return ['protocol_version' => 1, ($this === self::Updates ? 'update_version' : 'record_version') => 1];
+        return ['protocol_version' => 1, $this->field() => 1];
     }
 }

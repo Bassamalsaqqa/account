@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Application\AI\Profiles\ProfileCommands;
+use App\Application\AI\Records\RecordProfile;
 use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Workflows\CashWorkflows;
 use App\Http\Controllers\AssistantController;
@@ -14,9 +15,13 @@ use Illuminate\Support\Facades\Route;
 
 $profiles = array_map(static fn (string $verb): string => 'profiles/'.$verb, ProfileCommands::ACTIONS);
 $workflows = array_map(static fn (string $verb): string => 'workflows/'.$verb, CashWorkflows::VERBS);
-$records = array_map(static fn (string $verb): string => 'records/'.$verb, RecordWorkflows::VERBS);
-$updates = array_map(static fn (string $verb): string => 'updates/'.$verb, RecordWorkflows::VERBS);
-foreach ([...$workflows, ...$records, ...$updates, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+$records = ['drafts/open'];
+foreach (RecordProfile::cases() as $profile) {
+    foreach (RecordWorkflows::VERBS as $verb) {
+        $records[] = $profile->value.'/'.$verb;
+    }
+}
+foreach ([...$workflows, ...$records, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
         ->withoutMiddleware(SetCompanyContext::class)
