@@ -1,8 +1,21 @@
 diff --git a/resources/css/app.css b/resources/css/app.css
-index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..4ea43734b4bb6fc93f77f9837b8691aef76aa166 100644
+index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..a5675a7741e96a95b7ecfc372ded535769d848e4 100644
 --- a/resources/css/app.css
 +++ b/resources/css/app.css
-@@ -849,7 +849,8 @@ @container (min-width: 19rem) {
+@@ -839,17 +839,17 @@ @container (min-width: 19rem) {
+         grid-template-columns: repeat(12,minmax(0,1fr));
+         align-items: end;
+         & > * { min-width: 0; grid-column: 1 / -1; }
+-        & > :has(> #settlement-method) { grid-column: span 5; }
+-        & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
+-        & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
+-                 > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
++        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
++        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
++        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+         /* Bank names include the currency. Give both controls their own row so
+            similar account names remain distinguishable before posting. */
+         &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
              > #settlement-method, > #settlement-account,
              > #purchase-settlement-payment_method, > #purchase-settlement-money_account_id
          ) { grid-column: 1 / -1; }
@@ -12,7 +25,7 @@ index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..4ea43734b4bb6fc93f77f9837b8691ae
      }
  }
  @media (width >= 857px) {
-@@ -1027,8 +1028,8 @@ @container (21rem <= width < 36rem) {
+@@ -1027,8 +1027,8 @@ @container (21rem <= width < 36rem) {
      .invoice-line:not(:has(.line-tax, details[open])) {
          /* Share part of the price column with the unit in the row above.
             This keeps the stepper and amount widths independent of the label. */
@@ -23,7 +36,7 @@ index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..4ea43734b4bb6fc93f77f9837b8691ae
          & :is(.line-product, .line-unit, .line-price) { grid-column: span 2; }
          /* Keep the unit in reading order. Let long names and errors take their own line. */
          & .line-unit:has(select) {
-@@ -1036,13 +1037,15 @@ @container (21rem <= width < 36rem) {
+@@ -1036,13 +1036,15 @@ @container (21rem <= width < 36rem) {
              align-items: center;
              flex-wrap: wrap;
              column-gap: .25rem;
@@ -40,7 +53,7 @@ index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..4ea43734b4bb6fc93f77f9837b8691ae
              }
              & [role] { flex-basis: 100%; }
          }
-@@ -1095,7 +1098,7 @@ @container (min-width: 36rem) {
+@@ -1095,7 +1097,7 @@ @container (min-width: 36rem) {
      .trade-headings > :last-child { padding-inline-end: 2.75rem; }
      .invoice-line .line-total { min-height: 48px; align-items: center; }
      .invoice-line .line-total output { padding-block: .75rem; }
@@ -49,3 +62,47 @@ index 57f0f6440d02c2ca95d607e4b115ed343ff702cd..4ea43734b4bb6fc93f77f9837b8691ae
      .invoice-line .line-product bdi[dir="ltr"] { display: block; }
  
      .document-entry-lines:has(.line-tax) {
+diff --git a/resources/lang/ar/money.php b/resources/lang/ar/money.php
+index 22cdbec4b50e6b94ebbd626318f616d71a4545aa..2fc050641ed52f5d379abba3fc1c2fc2ab0d52e7 100644
+--- a/resources/lang/ar/money.php
++++ b/resources/lang/ar/money.php
+@@ -17,7 +17,7 @@
+     'no_accounts' => 'لا توجد حسابات متاحة.',
+     'empty' => 'لا توجد سجلات بعد.',
+     'outstanding_checks' => 'الشيكات القائمة',
+-    'due_soon' => 'مستحقة خلال ٧ أيام أو متأخرة',
++    'due_soon' => 'مستحقة خلال 7 أيام أو متأخرة',
+     'incoming' => 'شيك وارد',
+     'outgoing' => 'شيك صادر',
+     'movements' => 'حركات الحساب',
+@@ -39,7 +39,7 @@
+     'notes' => 'ملاحظات',
+     'select_account' => 'اختر حساباً',
+     'transfer_help' => 'أدخل المبلغين وسعر صرف كل منهما. لنفس العملة، استخدم نفس المبلغ والسعر.',
+-    'rate_help' => 'السعر = :currency لكل وحدة. سعر العملة الأساسية يجب أن يكون ١.',
++    'rate_help' => 'السعر = :currency لكل وحدة. سعر العملة الأساسية يجب أن يكون 1.',
+     'post_transfer' => 'تسجيل التحويل',
+     'realized_fx' => 'فرق الصرف المحقق (+ ربح / − خسارة)',
+     'posted' => 'مسجل',
+@@ -120,7 +120,7 @@
+     'as_of_date' => 'لتاريخ',
+     'today' => 'اليوم',
+     'overdue' => 'متأخرة',
+-    'next_7_days' => 'خلال ٧ أيام',
++    'next_7_days' => 'خلال 7 أيام',
+     'open' => 'قائمة',
+     'reset_filters' => 'إعادة ضبط التصفية',
+     'quick_filters' => 'تصفية سريعة',
+diff --git a/resources/views/livewire/pages/money/transfer-index.blade.php b/resources/views/livewire/pages/money/transfer-index.blade.php
+index 282683e87c998099a002a0806dfa830934d7b4f2..afd66bba328b76114d4dc76ffc615501d0e2ee39 100644
+--- a/resources/views/livewire/pages/money/transfer-index.blade.php
++++ b/resources/views/livewire/pages/money/transfer-index.blade.php
+@@ -31,7 +31,7 @@
+                                 @foreach (['from', 'to'] as $side)
+                                     <div class="min-w-0">
+                                         <div class="text-sm font-medium text-text-secondary">
+-                                            {{ __('money.'.$side.'_account') }}
++                                            {{ __('money.'.$side.'_account') }} <span aria-hidden="true">·</span>
+                                             @include('livewire.pages.money.check-transfer-account-name', ['snapshot' => $transfer->{$side.'_account_snapshot'} ?? null])
+                                         </div>
+                                         <span class="sr-only">{{ __('money.'.$side.'_amount') }}</span>
