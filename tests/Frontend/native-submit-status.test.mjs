@@ -8,6 +8,7 @@ const script = source.slice(source.indexOf('    (() =>'), source.indexOf('</scri
 
 function setup() {
     const form = new EventTarget();
+    form.closest = () => null;
     const button = { classList: new Set() };
     button.classList.remove = button.classList.delete;
     for (const element of [form, button]) {
@@ -54,3 +55,18 @@ for (const reason of ['pageshow', 'navigateerror']) {
         assert.ok(submit());
     });
 }
+
+test('cancelling a dirty-page prompt restores the active drawer without the Navigation API', () => {
+    const { form, button, status, window, submit } = setup();
+    delete window.navigation;
+    const live = { textContent: '' };
+    form.closest = selector => selector === 'dialog' && { querySelector: () => live };
+    window.addEventListener('beforeunload', event => event.preventDefault());
+    assert.ok(submit());
+    assert.equal(status.textContent, '');
+    assert.equal(live.textContent, 'Processing');
+    window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    assert.equal(live.textContent, '');
+    assert.equal(button.classList.size, 0);
+    assert.ok(submit());
+});

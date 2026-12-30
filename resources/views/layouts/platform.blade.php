@@ -146,6 +146,7 @@
     <!-- Mobile Navigation Drawer (<dialog> Modal Sheet) -->
     <dialog aria-label="{{ __('platform.title') }}" id="platform-mobile-drawer" style="display: none;" class="fixed inset-0 z-50 p-0 m-0 h-full max-h-none w-full max-w-none bg-black/40 backdrop-blur-xs backdrop:bg-black/40 border-0 outline-none">
         <div id="platform-drawer-content" class="w-[min(320px,88vw)] max-w-[88vw] h-full max-h-dvh overflow-y-auto bg-surface flex flex-col outline-none ms-0 me-auto">
+            <span data-submit-announcement aria-live="polite" aria-atomic="true" class="sr-only"></span>
             <!-- Drawer Header -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-border/70 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
