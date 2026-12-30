@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\AI;
+
+use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
+use App\Support\Tenancy\CompanyContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\AssistantWebFixture;
+use Tests\TestCase;
+
+final class AssistantEditWorkflowTest extends TestCase
+{
+    use AssistantWebFixture;
+    use RefreshDatabase;
+
+    private const VERSION = ['records' => 'record_version', 'drafts' => 'draft_version', 'catalog' => 'catalog_version'];
+
+    private const STATUS = 'X-Assistant-Record-Status';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->freezeTime();
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+            'assistant_platform.catalog_enabled' => true]);
+    }
+
+    /** @param array<string,mixed> $input */
+    private function sendProfile(string $profile, string $verb, array $input): TestResponse
+    {
+        return $this->api($profile.'/'.$verb, [self::VERSION[$profile] => 1] + $input);
+    }
+
+    /**
+     * @param  array<string,mixed>  $review
+     * @return array<string,mixed>
+     */
+    private function event(string $profile, array $review): array
+    {
+        self::assertSame(Json::computeDigest(Arr::only($review, ['action', 'terms'])), $review['review_digest']);
+        $input = ['protocol_version' => 1, self::VERSION[$profile] => 1,
+            'request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
+            + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
+
+        return $input + ['payload_digest' => Json::computeDigest($input)];
+    }
+
+    /** @param array<string,mixed> $event */
+    private function statusOf(string $profile, array $event): TestResponse
+    {
+        return $this->sendProfile($profile, 'status', ['lookup_id' => (string) Str::uuid()]
+            + Arr::only($event, ['operation_ref', 'request_key', 'client_event_id', 'payload_digest']));
+    }
+
+    /** @return array{array<string,mixed>,array<string,mixed>} */
+    private function createDraft(string $family, ?string $price = null): array
+    {
+        $form = ['customer' => 'Al Nada Books', 'document_locale' => 'en', 'lines' => [[
+            'product' => 'ST-301', 'unit_code' => 'test-ream', 'quantity' => '2', 'unit_price' => $price, 'tax_code' => null,
+        ]]] + ($family === 'sale' ? ['warehouse' => null, 'due_date' => null] : ['expiry_date' => null]);
+        $review = $this->sendProfile('records', 'prepare', ['action' => $family.'.draft',
+            'request_key' => (string) Str::uuid(), 'form' => $form])->assertOk()->json();
+        $event = $this->event('records', $review);
+
+        return [$event, $this->sendProfile('records', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')->json()];
+    }
+
+    private function openDraft(string $family, string $source): TestResponse
+    {
+        return $this->sendProfile('drafts', 'open', ['action' => $family.'.edit', 'source' => $source]);
+    }
+
+    /**
+     * @param  array<string,mixed>  $opened
+     * @param  array<string,mixed>  $parent
+     */
+    private function propose(array $opened, string $quantity, array $parent = []): TestResponse
+    {
+        $form = $opened['terms']['form'];
+        $form['lines'][0]['quantity'] = $quantity;
+
+        return $this->sendProfile('drafts', $parent ? 'revise' : 'prepare', [
+            'action' => $opened['action'], 'request_key' => (string) Str::uuid(),
+            'form' => ['source' => $opened['source']['operation_ref'], 'proposed' => $form],
+        ] + Arr::only($parent, ['operation_ref', 'review_ref', 'revision']));
+    }
+
+    /** @return array<string,mixed> */
+    private function effects(): array
+    {
+        $state = ['numbers' => DB::table('document_sequences')->orderBy('id')->get()->toJson()];
+        foreach (['sales_invoices', 'quotations', 'products', 'posting_batches', 'posting_lines', 'stock_movements', 'customer_payments'] as $table) {
+            $state[$table] = DB::table($table)->count();
+        }
+
+        return $state;
+    }
+
+    #[TestWith(['sale', 'sales_invoices', 'invoice_number'])]
+    #[TestWith(['quotation', 'quotations', 'quotation_number'])]
+    public function test_only_the_latest_receipt_can_edit_even_after_restoring_the_original_terms(string $family, string $table, string $number): void
+    {
+        [$original, $a] = $this->createDraft($family);
+        $before = $this->effects();
+        $record = $a['record'];
+        if ($family === 'sale') {
+            self::assertNull($record['number']);
+        } else {
+            self::assertNotEmpty($record['number']);
+        }
+        $document = DB::table($table)->where('public_id', $record['id']);
+        $opened = $this->openDraft($family, $a['operation_ref'])->assertOk()->assertHeader('X-Assistant-Shop-Date')
+            ->assertJsonPath('kind', 'draft_source')->assertJsonPath('source.id', $record['id'])
+            ->assertJsonPath('source.operation_ref', $a['operation_ref'])->assertJsonPath('terms.total', '50.00')->json();
+        $this->propose($opened, '2')->assertStatus(422);
+        $competing = $this->event('drafts', $this->propose($opened, '5')->assertOk()->json());
+        $first = $this->propose($opened, '3')->assertOk()->assertJsonPath('terms.after.total', '75.00')->json();
+        $revision = $this->propose($opened, '4', $first)->assertOk()->assertJsonPath('revision', 2)
+            ->assertJsonPath('terms.before.total', '50.00')->assertJsonPath('terms.after.total', '100.00')->json();
+        $this->sendProfile('drafts', 'confirm', $this->event('drafts', $first))->assertConflict();
+        $event = $this->event('drafts', $revision);
+        $this->sendProfile('catalog', 'confirm', $this->event('catalog', $revision))->assertForbidden();
+        self::assertSame('50.000000', $document->sole()->grand_total_currency);
+        $b = $this->sendProfile('drafts', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')
+            ->assertJsonPath('state', 'saved')->assertJsonPath('draft_version', 1)->assertJsonMissingPath('terms')->json();
+        self::assertSame($record, $b['record']);
+        self::assertSame('100.000000', $document->sole()->grand_total_currency);
+        $this->sendProfile('drafts', 'confirm', $competing)->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+
+        config(['assistant_platform.enabled' => false, 'assistant_platform.drafts_enabled' => false]);
+        $this->statusOf('drafts', $event)->assertOk()->assertHeader(self::STATUS, 'draft')->assertExactJson($b);
+        $this->sendProfile('drafts', 'confirm', $event)->assertOk()->assertExactJson($b);
+        $this->statusOf('records', $original)->assertOk()->assertHeader(self::STATUS, 'changed')->assertExactJson($a);
+        config(['assistant_platform.enabled' => true, 'assistant_platform.drafts_enabled' => true]);
+
+        $latest = $this->openDraft($family, $b['operation_ref'])->assertOk()->assertJsonPath('terms.total', '100.00')->json();
+        $restore = $this->propose($latest, '2')->assertOk()->assertJsonPath('terms.after.total', '50.00')->json();
+        $c = $this->sendProfile('drafts', 'confirm', $this->event('drafts', $restore))->assertOk()->json();
+        self::assertSame($record, $c['record']);
+        $this->openDraft($family, $c['operation_ref'])->assertOk()->assertJsonPath('terms', $opened['terms']);
+        $this->openDraft($family, $a['operation_ref'])->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        $this->propose($opened, '6')->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        $this->statusOf('records', $original)->assertOk()->assertExactJson($a);
+        $this->statusOf('drafts', $event)->assertOk()->assertHeader(self::STATUS, 'changed')->assertExactJson($b);
+        $row = $document->sole();
+        self::assertSame('draft', $row->status);
+        self::assertSame($record['number'], $row->$number);
+        self::assertSame('50.000000', $row->grand_total_currency);
+        self::assertSame($before, $this->effects());
+        $this->assertDatabaseCount('assistant_delivery_intents', 3);
+    }
+
+    #[TestWith(['sale'])]
+    #[TestWith(['quotation'])]
+    public function test_withdrawn_manual_price_access_cannot_fall_back_to_catalogue_pricing(string $family): void
+    {
+        [, $saved] = $this->createDraft($family, '19.37');
+        $opened = $this->openDraft($family, $saved['operation_ref'])->assertOk()->assertJsonPath('terms.total', '38.74')->json();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.change_price');
+        $this->openDraft($family, $saved['operation_ref'])->assertForbidden()->assertJsonMissingPath('terms')->assertDontSee('19.37');
+        $opened['terms']['form']['lines'][0]['unit_price'] = null;
+        $this->propose($opened, '3')->assertForbidden()->assertJsonMissingPath('terms');
+    }
+
+    public function test_failed_receipt_rolls_back_the_edit_and_leaves_the_same_approval_retryable(): void
+    {
+        [, $saved] = $this->createDraft('quotation');
+        $opened = $this->openDraft('quotation', $saved['operation_ref'])->assertOk()->json();
+        $event = $this->event('drafts', $this->propose($opened, '3')->assertOk()->json());
+        $before = $this->effects();
+        $lines = DB::table('quotation_lines')->get()->toJson();
+        $intercept = true;
+        DB::listen(static function ($query) use (&$intercept): void {
+            if ($intercept && str_starts_with(strtolower($query->sql), 'insert into `assistant_delivery_intents`')) {
+                $intercept = false;
+                throw new \RuntimeException;
+            }
+        });
+        $this->sendProfile('drafts', 'confirm', $event)->assertStatus(500);
+        self::assertFalse($intercept);
+        self::assertSame($lines, DB::table('quotation_lines')->get()->toJson());
+        self::assertSame('50.000000', DB::table('quotations')->sole()->grand_total_currency);
+        self::assertSame($before, $this->effects());
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+        $this->assertDatabaseMissing('assistant_operation_requests', ['request_key' => $event['request_key']]);
+        $this->statusOf('drafts', $event)->assertOk()->assertJsonPath('state', 'known_absent');
+        $this->sendProfile('drafts', 'confirm', $event)->assertOk();
+        self::assertSame('75.000000', DB::table('quotations')->sole()->grand_total_currency);
+    }
+
+    /** @param array<string,string> $changes */
+    private function productEdit(array $changes): TestResponse
+    {
+        return $this->sendProfile('catalog', 'prepare', ['action' => 'product.edit', 'request_key' => (string) Str::uuid(),
+            'form' => ['sku' => 'ST-301', 'changes' => $changes]]);
+    }
+
+    public function test_product_edit_preserves_unrelated_fields_and_recovers_without_cost_or_stock_effects(): void
+    {
+        $product = $this->products[0];
+        $product->update(['default_purchase_cost_base' => '13.876543']);
+        $target = DB::table('products')->where('id', $product->id);
+        $before = (array) $target->sole();
+        $effects = $this->effects();
+        $this->productEdit(['sale_price' => '25.00'])->assertStatus(422);
+        $review = $this->productEdit(['name_en' => 'Premium paper', 'sale_price' => '27.39'])->assertOk()
+            ->assertJsonPath('terms.before.sale_price', '25.00')->assertJsonPath('terms.after.sale_price', '27.39')
+            ->assertJsonPath('terms.after.name_ar', $product->name_ar)->assertJsonMissingPath('private')
+            ->assertDontSee('purchase_cost')->assertDontSee('13.876543')->json();
+        $event = $this->event('catalog', $review);
+        $this->sendProfile('records', 'confirm', $this->event('records', $review))->assertForbidden();
+        self::assertSame($before, (array) $target->sole());
+        $result = $this->sendProfile('catalog', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'active')
+            ->assertJsonPath('catalog_version', 1)->assertJsonPath('state', 'saved')->assertJsonPath('record.id', $product->public_id)
+            ->assertJsonPath('record.number', 'ST-301')->assertJsonMissingPath('terms')->assertDontSee('13.876543')->json();
+        config(['assistant_platform.enabled' => false, 'assistant_platform.catalog_enabled' => false]);
+        $this->statusOf('catalog', $event)->assertOk()->assertHeader(self::STATUS, 'active')->assertExactJson($result);
+        $this->sendProfile('catalog', 'confirm', $event)->assertOk()->assertExactJson($result);
+        $after = (array) $target->sole();
+        self::assertSame('Premium paper', $after['name_en']);
+        self::assertSame('27.390000', $after['default_sale_price_base']);
+        $changed = ['name_en', 'default_sale_price_base', 'updated_at', 'updated_by'];
+        self::assertSame(Arr::except($before, $changed), Arr::except($after, $changed));
+        self::assertSame($effects, $this->effects());
+        $this->assertDatabaseCount('assistant_delivery_intents', 1);
+    }
+
+    #[TestWith(['sku'])]
+    #[TestWith(['unit'])]
+    #[TestWith(['price'])]
+    public function test_a_competing_product_change_invalidates_approval(string $field): void
+    {
+        $product = $this->products[0];
+        $event = $this->event('catalog', $this->productEdit(['name_en' => 'New paper'])->assertOk()->json());
+        if ($field === 'unit') {
+            DB::table('units')->where('id', $product->base_unit_id)->update(['code' => 'new-ream']);
+        } else {
+            $product->update($field === 'sku' ? ['sku' => 'ST-901'] : ['default_sale_price_base' => '26.01']);
+        }
+        $target = DB::table('products')->where('id', $product->id);
+        $before = (array) $target->sole();
+        $this->sendProfile('catalog', 'confirm', $event)->assertConflict()->assertJsonPath('code', 'STALE_REVIEW');
+        self::assertSame($before, (array) $target->sole());
+        $this->assertDatabaseCount('assistant_delivery_intents', 0);
+    }
+}
