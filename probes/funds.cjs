@@ -296,9 +296,14 @@ function loadSession() {
 
   const hasFundsFixtures = Boolean(fx.funds_qa && user.funds_qa)
   if (hasFundsFixtures) {
-    for (const k of ['bank_ils', 'bank_usd', 'cash_ils', 'employee_ar', 'employee_en']) {
+    for (const k of ['bank_ils', 'bank_usd', 'cash_ils', 'employee_ar', 'employee_en', 'employee_unpaid']) {
       must(fx.funds_qa[k] && ulid.test(fx.funds_qa[k].public_id) && Number(fx.funds_qa[k].id) > 0)
     }
+    const { employee_unpaid, unpaid_entry } = fx.funds_qa
+    must([employee_unpaid.id, unpaid_entry?.id].every(id => /^[1-9]\d*$/.test(String(id))))
+    must(/^SAL-\d+-\d+$/.test(unpaid_entry.salary_number))
+    must(![fx.employee, fx.funds_qa.employee_ar, fx.funds_qa.employee_en].some(e => String(e.id) === String(employee_unpaid.id)))
+    must(String(unpaid_entry.id) !== String(fx.payroll_salary_entry.id))
     must(ulid.test(fx.funds_qa.other_company_public_id))
     for (const [role, prefix] of Object.entries({
       restricted: 'fndrestricted', advance_only: 'fndadvonly', check_incoming_only: 'fndchkin', viewer: 'fndviewer', foreign_owner: 'fndforeign'
@@ -327,7 +332,7 @@ function loadSession() {
 
   const counts = () => {
     const tables = [
-      'employee_advances', 'salary_entries', 'salary_payments',
+      'employee_advances', 'salary_entries', 'salary_payments', 'salary_payment_allocations',
       'money_transfers', 'checks', 'check_events',
       'customer_payments', 'vendor_payments', 'expenses',
       'posting_batches', 'posting_lines'
@@ -1824,8 +1829,70 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitPaymentFormReady(p)
     if (session.hasFundsFixtures) await selectPayEmployee(employeeMeta.id)
     await emptyPayment(noUnpaid, 'ILS')
+    step('W110', 'Unpaid salary payment preview, excess recovery and clearing')
+    const { employee_unpaid: unpaidEmployee, unpaid_entry: unpaidEntry } = session.fx.funds_qa
+    const unpaidState = () => session.sql(
+      `SELECT e.status, e.net_payable = 1834.56, COUNT(a.id) FROM salary_entries e ` +
+      `LEFT JOIN salary_payment_allocations a ON a.company_id=e.company_id AND a.salary_entry_id=e.id ` +
+      `WHERE e.company_id=${session.companyId} AND e.id=${unpaidEntry.id} AND e.employee_id=${unpaidEmployee.id} ` +
+      `AND e.currency_code='ILS' GROUP BY e.id,e.status,e.net_payable`
+    )
+    check(unpaidState() === 'posted\t1\t0', 'Dedicated salary is posted and entirely unpaid')
+    const payId = 'salary-payment-entry-' + unpaidEntry.id
+    const allocation = payrollForm.locator('#' + payId)
+    const payRow = allocation.locator('xpath=ancestor::tr')
+    const left = payRow.locator('p[role="status"] > bdi[dir="ltr"]')
+    const payError = payrollForm.locator('#' + payId + '-error[role="alert"]')
+    const cleared = async () => {
+      check(await payrollForm.locator('input[id^="salary-payment-entry-"]').count() === 1 &&
+        await allocation.isVisible() && await allocation.inputValue() === '' &&
+        clean(await payRow.locator('td:first-child > bdi').first().innerText()) === unpaidEntry.salary_number &&
+        clean(await payRow.locator('td:nth-child(2) > bdi').innerText()) === '1,834.56 ILS' &&
+        clean(await paying.innerText()) === '0.00 ILS' && !await left.count() && !await payError.count(),
+        'Only the unpaid entry is available with no prior allocation or error')
+    }
+    const partial = async () => {
+      await waitWire(p, () => allocation.fill('321.09'))
+      await waitPaymentFormReady(p)
+      await left.waitFor()
+      check(await allocation.inputValue() === '321.09' && clean(await paying.innerText()) === '321.09 ILS' &&
+        clean(await left.innerText()) === '1,513.47 ILS' && !await payError.count() &&
+        await allocation.getAttribute('aria-invalid') === 'false' && !await allocation.getAttribute('aria-describedby'),
+        'Exact payment and remaining salary shown with no invalid state')
+    }
+    await selectPayEmployee(unpaidEmployee.id)
+    await cleared()
+    await partial()
+    await payrollFrames('j28-salary-payment-partial', left)
+    await waitWire(p, () => allocation.fill('1834.57'))
+    await waitPaymentFormReady(p)
+    await payError.waitFor()
+    check(clean(await payError.innerText()) === (lang === 'ar' ? 'أدخل مبلغًا لا يتجاوز المتبقي من الراتب.' : 'Enter no more than the remaining salary.') &&
+      await allocation.getAttribute('aria-invalid') === 'true' && await allocation.getAttribute('aria-describedby') === payId + '-error' &&
+      !await left.count() && clean(await paying.innerText()) === '— ILS',
+      'One cent excess suppresses payment and remainder and identifies localized error')
+    await payrollFrames('j28-salary-payment-excess', payError)
+    await partial()
+    await payrollFrames('j28-salary-payment-recovered', paying)
+    await waitWire(p, () => p.locator('#salary-payment-currency').selectOption('USD'))
+    await waitPaymentFormReady(p)
+    await emptyPayment(noUnpaid, 'USD')
+    await waitWire(p, () => p.locator('#salary-payment-currency').selectOption('ILS'))
+    await waitPaymentFormReady(p)
+    await cleared()
+    await partial()
+    await selectPayEmployee(employeeMeta.id)
+    await emptyPayment(noUnpaid, 'ILS')
+    await selectPayEmployee(unpaidEmployee.id)
+    await cleared()
+    await selectPayEmployee(employeeMeta.id)
+    await emptyPayment(noUnpaid, 'ILS')
     await methods('salary-payment')
+    await selectPayEmployee(unpaidEmployee.id)
+    await cleared()
+    await partial()
     await payrollBack('salary-payment')
+    check(unpaidState() === 'posted\t1\t0', 'Back preserved the entire salary without any payment allocation')
     check(JSON.stringify(session.counts()) === JSON.stringify(beforePreview) && !gate.blocked && !gate.runtimeErrors,
       'Salary forms exited without new records, blocked requests or runtime errors')
 
@@ -2442,8 +2509,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     // Scope of a passing probe is narrower than the open release review.
     for (const key of ['W108', 'W109', 'W110']) {
       output[key].reviewStatus = 'OPEN'
-      output[key].unverified = 'Server validation and error focus, sticky actions and additional payroll posts' +
-        (key === 'W110' ? ', positive unpaid allocations (seeded salary fully settled)' : '')
+      output[key].unverified = 'Server validation and error focus, sticky actions and additional payroll posts'
     }
     end('J28', 'PASS', 'Web only. Covers authorized advance post, salary allocation preview (excess rejected, exact due, USD isolation), statement, advance reversal review cancel, and denied salary/statement views.')
     for (const key of ['W093', 'W094', 'W095', 'W096', 'W097', 'W098', 'W104', 'W107', 'W108', 'W109', 'W110']) {
@@ -2485,7 +2551,7 @@ async function main() {
       'Confirmed standalone reversal is limited to the run-created ILS transfer. Seeded payments, expense and payroll corrections are review and cancel only.',
       'Cheque execution covers an incoming ILS deposit, due-date clearance and subsequent return, and cancellation of an issued outgoing ILS cheque. Foreign currency settlement, outgoing clearance, stale-tab and network replay are outside this probe.',
       'Invoice, purchase, sales-return, and purchase-return void modals (showVoidModal) are separate from StandaloneReversalReview and remain open for J20.',
-      'Salary entry and salary payment are verified through preview/access checks without posting a new payroll payment.',
+      'Salary payment preview checks partial allocation, excess recovery and currency and employee resets without posting.',
       'Cheque document allocation clearing on currency switch is tested. The synthetic cheques are initially unallocated and their linked payments are reversed through the cheque actions.'
     ],
     safety: 'Synthetic disposable ReleaseUi data only. No real payments, credentials, emails, raw tokens, URLs, or local paths exported.',

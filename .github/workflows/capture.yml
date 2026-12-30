@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [funds]
+        group: [funds, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -89,6 +89,7 @@ jobs:
           git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -m "Verify navigation, payroll and funds review changes"
           test "$(git rev-parse HEAD^)" = "$CANDIDATE"
           git diff HEAD^ HEAD --full-index --binary | cmp - ../measure.patch
+          php vendor/bin/pint --test app/Services/Reviews/StandaloneReversalReview.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase7/{ReversalReviewRowsTest,StandaloneReversalReviewTest}.php
           node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
@@ -96,3 +97,4 @@ jobs:
           echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/MoneyUiTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/PayrollTest.php tests/Feature/Phase7/EmployeeAdvanceTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
           bash ../confirm
+          php vendor/bin/phpstan analyse --memory-limit=512M --no-progress
