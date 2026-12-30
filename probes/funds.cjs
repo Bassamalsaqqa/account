@@ -903,9 +903,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     if (table === 'salary_entries' || table === 'salary_payments') {
       const allocation = lang === 'ar' ? 'المبلغ المُسوّى' : 'Amount applied'
       const allocationStatus = lang === 'ar' ? 'حالة التسوية' : 'Allocation status'
-      const cell = dialog.locator('dt').filter({hasText:allocation}).first()
-      check(await cell.count() > 0 && /2,700\.00 [A-Z]{3}/.test(await cell.evaluate(e=>e.nextElementSibling.innerText.trim())) &&
-        dlgText.includes(allocationStatus),'Payroll allocation amount and own status with currency')
+      const allocations = await dialog.locator('dl').evaluateAll((lists, {allocation,allocationStatus}) => lists.flatMap(dl => {
+        const cells = [...dl.querySelectorAll('dt')].map(dt => [dt.textContent.trim(),dt.nextElementSibling.textContent.trim()])
+        const value = Object.fromEntries(cells)
+        return value[allocation] ? [{number: cells[0][1], amount: value[allocation], status: value[allocationStatus]}] : []
+      }), {allocation,allocationStatus})
+      const salary = table === 'salary_entries'
+      const doc = salary ? session.fx.payroll_salary_payment.payment_number : session.fx.payroll_salary_entry.salary_number
+      const active = lang === 'ar' ? 'فعّال' : 'Active'
+      check(allocations.length === (salary ? 2 : 1) &&
+        allocations.some(o => o.number === doc && o.amount === '2,700.00 ILS' && o.status === active) &&
+        (!salary || allocations.some(o => o.number.startsWith('ADV-') && o.amount === '300.00 ILS' && o.status === active)),
+        'Each linked payroll document has its own exact allocation, currency and status')
     }
     if (expectBlocked) {
       check(
