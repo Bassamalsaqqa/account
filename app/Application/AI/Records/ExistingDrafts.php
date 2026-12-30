@@ -286,6 +286,84 @@ final class ExistingDrafts implements DocumentRecord
     {
         $permissions = $this->authorize($who, $action);
         $company = $this->lockCompany($who);
+        $receipt = $this->sourceReceipt($who, $action, $source, true);
+        $draftAction = self::ACTIONS[$action]['draft'];
+        $sale = $action === 'sale.edit';
+        $record = $receipt['record'];
+        $originalTerms = $receipt['terms'];
+        $evidence = $receipt['evidence'];
+        $original = $receipt['original'];
+        self::requirePriceAccess($permissions, $original);
+        if ($this->drafts->lifecycle($who, $draftAction, $originalTerms, $record, $evidence) !== 'draft') {
+            throw new InvalidArgumentException;
+        }
+        $query = $sale ? SalesInvoice::query() : Quotation::query();
+        $document = $query->where('company_id', $company->id)
+            ->where('created_by', $who->actor->id)
+            ->where('public_id', $record['id'])
+            ->lockForUpdate()
+            ->first();
+        if (! $document || $document->public_id !== $record['id'] || ! $document->isDraft()) {
+            throw new AuthorizationException;
+        }
+        if ($document->updated_by !== null && $document->updated_by !== $who->actor->id) {
+            throw new AuthorizationException;
+        }
+        $today = now($company->timezone)->toDateString();
+        $number = $document instanceof Quotation ? SaleCandidates::label($document->quotation_number, 64) : null;
+        if ($number !== $record['number']
+            || ($document instanceof SalesInvoice && $document->invoice_number !== null)
+            || $document->currency_code !== 'ILS') {
+            throw new InvalidArgumentException;
+        }
+        if ($document->getRawOriginal('issue_date') !== $today || $originalTerms['issue_date'] !== $today) {
+            throw AssistantFault::stale();
+        }
+        $lines = $document->lines()->lockForUpdate()->get();
+        $document->setRelation('lines', $lines);
+        $sourceRevision = hash('sha256', json_encode([
+            'document' => $document->getRawOriginal(),
+            ...($document instanceof Quotation ? ['transition' => QuotationStatus::latestTransition($document)] : []),
+            'lines' => $lines->map(static fn (Model $line): array => $line->getRawOriginal())->all(),
+        ], JSON_THROW_ON_ERROR));
+        $draftRevision = $document instanceof SalesInvoice
+            ? app(SalesInvoiceCommands::class)->draftRevision($document)
+            : null;
+
+        return [
+            'operation_ref' => $source,
+            'receipt_digest' => $receipt['digest'],
+            'target_id' => (int) $document->id,
+            'source_revision' => $sourceRevision,
+            'draft_revision' => $draftRevision,
+            'record' => $record,
+            'terms' => $originalTerms,
+            'evidence' => $evidence,
+        ];
+    }
+
+    /** @return array<string,mixed> */
+    public function forPosting(AssistantIdentity $who, string $source): array
+    {
+        return $this->loadSource($who, 'sale.edit', $source);
+    }
+
+    /** Recovery verifies the original receipt even though its invoice is now numbered.
+     *
+     * @return array<string,mixed>
+     */
+    public function postedSource(AssistantIdentity $who, string $source): array
+    {
+        $this->authorize($who, 'sale.edit', true);
+
+        return $this->sourceReceipt($who, 'sale.edit', $source, false);
+    }
+
+    /**
+     * @return array{record:array{id:string,number:?string},terms:array<string,mixed>,original:array<string,mixed>,digest:string,evidence:list<array<string,mixed>>}
+     */
+    private function sourceReceipt(AssistantIdentity $who, string $action, string $source, bool $latest): array
+    {
         if (preg_match(self::UUID_V4, $source) !== 1) {
             throw new InvalidArgumentException;
         }
@@ -303,7 +381,7 @@ final class ExistingDrafts implements DocumentRecord
         if (! $row) {
             throw new AuthorizationException;
         }
-        if (self::superseded($who, $source)) {
+        if ($latest && self::superseded($who, $source)) {
             throw AssistantFault::stale();
         }
         $saved = RecordReceipt::verified($who, $row);
@@ -350,53 +428,9 @@ final class ExistingDrafts implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $original = SalesDraftForm::normalize($originalTerms['form'], $sale);
-        self::requirePriceAccess($permissions, $original);
-        if ($this->drafts->lifecycle($who, $draftAction, $originalTerms, $record, $evidence) !== 'draft') {
-            throw new InvalidArgumentException;
-        }
-        $query = $sale ? SalesInvoice::query() : Quotation::query();
-        $document = $query->where('company_id', $company->id)
-            ->where('created_by', $who->actor->id)
-            ->where('public_id', $record['id'])
-            ->lockForUpdate()
-            ->first();
-        if (! $document || $document->public_id !== $record['id'] || ! $document->isDraft()) {
-            throw new AuthorizationException;
-        }
-        if ($document->updated_by !== null && $document->updated_by !== $who->actor->id) {
-            throw new AuthorizationException;
-        }
-        $today = now($company->timezone)->toDateString();
-        $number = $document instanceof Quotation ? SaleCandidates::label($document->quotation_number, 64) : null;
-        if ($number !== $record['number']
-            || ($document instanceof SalesInvoice && $document->invoice_number !== null)
-            || $document->currency_code !== 'ILS') {
-            throw new InvalidArgumentException;
-        }
-        if ($document->getRawOriginal('issue_date') !== $today || $originalTerms['issue_date'] !== $today) {
-            throw AssistantFault::stale();
-        }
-        $lines = $document->lines()->lockForUpdate()->get();
-        $document->setRelation('lines', $lines);
-        $sourceRevision = hash('sha256', json_encode([
-            'document' => $document->getRawOriginal(),
-            ...($document instanceof Quotation ? ['transition' => QuotationStatus::latestTransition($document)] : []),
-            'lines' => $lines->map(static fn (Model $line): array => $line->getRawOriginal())->all(),
-        ], JSON_THROW_ON_ERROR));
-        $draftRevision = $document instanceof SalesInvoice
-            ? app(SalesInvoiceCommands::class)->draftRevision($document)
-            : null;
 
-        return [
-            'operation_ref' => $row->operation_ref,
-            'receipt_digest' => $row->review_digest,
-            'target_id' => (int) $document->id,
-            'source_revision' => $sourceRevision,
-            'draft_revision' => $draftRevision,
-            'record' => $record,
-            'terms' => $originalTerms,
-            'evidence' => $evidence,
-        ];
+        return ['record' => $record, 'terms' => $originalTerms, 'original' => $original,
+            'digest' => $row->review_digest, 'evidence' => $evidence];
     }
 
     /**
