@@ -1,0 +1,2208 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "sale.edit",
+          "quotation.edit"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "sale.edit",
+          "quotation.edit"
+        ]
+      }
+    }
+  ],
+  "open": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "action": "sale.edit",
+        "source": "a1fee531-5923-4c54-8ef4-00000000c100"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "sale.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00050100",
+          "number": null,
+          "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c100"
+        },
+        "terms": {
+          "form": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": null
+              }
+            ],
+            "warehouse": "Shop",
+            "due_date": null
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "Rose Books"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00000034",
+            "label": "Shop"
+          },
+          "issue_date": "2026-12-29",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "Exercise book"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000033",
+                "label": "Piece"
+              },
+              "quantity": "2",
+              "unit_price": "4.00",
+              "basis": "catalogue",
+              "tax": null,
+              "tax_amount": "0.00",
+              "total": "8.00"
+            }
+          ],
+          "subtotal": "8.00",
+          "tax_amount": "0.00",
+          "total": "8.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "action": "quotation.edit",
+        "source": "a1fee531-5923-4c54-8ef4-00000000c200"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "quotation.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00050200",
+          "number": "QT-2026-101",
+          "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c200"
+        },
+        "terms": {
+          "form": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": "I16"
+              }
+            ],
+            "expiry_date": "2027-01-05"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "Rose Books"
+          },
+          "warehouse": null,
+          "issue_date": "2026-12-29",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "Exercise book"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000033",
+                "label": "Piece"
+              },
+              "quantity": "2",
+              "unit_price": "4.00",
+              "basis": "catalogue",
+              "tax": {
+                "code": "I16",
+                "rate": "16.000000",
+                "calculation": "inclusive"
+              },
+              "tax_amount": "1.10",
+              "total": "8.00"
+            }
+          ],
+          "subtotal": "8.00",
+          "tax_amount": "1.10",
+          "total": "8.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "action": "sale.edit",
+        "source": "a1fee531-5923-4c54-8ef4-00000000d100"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "sale.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00060100",
+          "number": null,
+          "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d100"
+        },
+        "terms": {
+          "form": {
+            "customer": "مكتبة الورد",
+            "document_locale": "ar",
+            "lines": [
+              {
+                "product": "دفتر",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": "E16"
+              }
+            ],
+            "warehouse": "المحل",
+            "due_date": null
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "مكتبة الورد"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00000034",
+            "label": "المحل"
+          },
+          "issue_date": "2026-12-29",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "دفتر"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000033",
+                "label": "قطعة"
+              },
+              "quantity": "2",
+              "unit_price": "4.00",
+              "basis": "catalogue",
+              "tax": {
+                "code": "E16",
+                "rate": "16.000000",
+                "calculation": "exclusive"
+              },
+              "tax_amount": "1.28",
+              "total": "9.28"
+            }
+          ],
+          "subtotal": "8.00",
+          "tax_amount": "1.28",
+          "total": "9.28"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "action": "quotation.edit",
+        "source": "a1fee531-5923-4c54-8ef4-00000000d200"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "quotation.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00060200",
+          "number": "QT-2026-102",
+          "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d200"
+        },
+        "terms": {
+          "form": {
+            "customer": "مكتبة الورد",
+            "document_locale": "ar",
+            "lines": [
+              {
+                "product": "دفتر",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": "I16"
+              }
+            ],
+            "expiry_date": "2027-01-05"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "مكتبة الورد"
+          },
+          "warehouse": null,
+          "issue_date": "2026-12-29",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00000032",
+                "label": "دفتر"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00000033",
+                "label": "قطعة"
+              },
+              "quantity": "2",
+              "unit_price": "4.00",
+              "basis": "catalogue",
+              "tax": {
+                "code": "I16",
+                "rate": "16.000000",
+                "calculation": "inclusive"
+              },
+              "tax_amount": "1.10",
+              "total": "8.00"
+            }
+          ],
+          "subtotal": "8.00",
+          "tax_amount": "1.10",
+          "total": "8.00"
+        }
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c113",
+        "action": "sale.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000c100",
+          "proposed": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": null
+              }
+            ],
+            "warehouse": "Shop",
+            "due_date": "2027-01-12"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c111",
+        "revision": 1,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "UU2hnilQ3TwuNae7Zh6RqayFpMJZyOwxECz0J82AOi4",
+        "review_digest": "sha256:8329e2852cbfe8f5d25da2f1653d98609b2c7a3c844542ffe4fe189bb3e5788f",
+        "action": "sale.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00050100",
+            "number": null,
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c100"
+          },
+          "before": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": null
+                }
+              ],
+              "warehouse": "Shop",
+              "due_date": null
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "Shop"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "0.00",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": null
+                }
+              ],
+              "warehouse": "Shop",
+              "due_date": "2027-01-12"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "Shop"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "12.00"
+              }
+            ],
+            "subtotal": "12.00",
+            "tax_amount": "0.00",
+            "total": "12.00"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c213",
+        "action": "quotation.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000c200",
+          "proposed": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "4",
+                "unit_price": null,
+                "tax_code": "I16"
+              }
+            ],
+            "expiry_date": "2027-01-12"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c211",
+        "revision": 1,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "rfwNBRMCMS93SJJB5NFpiTbUXs4f0GbqpXEx3oPERuU",
+        "review_digest": "sha256:778b3afd33e53a7944073fd43f0e59614e77b166d83bda5bb3f979223b47fa3d",
+        "action": "quotation.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00050200",
+            "number": "QT-2026-101",
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c200"
+          },
+          "before": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-05"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.10",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "4",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-12"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "4",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "2.21",
+                "total": "16.00"
+              }
+            ],
+            "subtotal": "16.00",
+            "tax_amount": "2.21",
+            "total": "16.00"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d113",
+        "action": "sale.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000d100",
+          "proposed": {
+            "customer": "مكتبة الورد",
+            "document_locale": "ar",
+            "lines": [
+              {
+                "product": "دفتر",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": "E16"
+              }
+            ],
+            "warehouse": "المحل",
+            "due_date": "2027-01-12"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d111",
+        "revision": 1,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "oKjzm-nukA_h8eR6S74ED59Mn9ZFGpRfl35VdPGCB5w",
+        "review_digest": "sha256:26251aacfe4aa7f887aa9486e52daa0004b4c6b0456053063d9358547adb677d",
+        "action": "sale.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00060100",
+            "number": null,
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d100"
+          },
+          "before": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "warehouse": "المحل",
+              "due_date": null
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "المحل"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.28",
+                "total": "9.28"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.28",
+            "total": "9.28"
+          },
+          "after": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "warehouse": "المحل",
+              "due_date": "2027-01-12"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "المحل"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "3",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.92",
+                "total": "13.92"
+              }
+            ],
+            "subtotal": "12.00",
+            "tax_amount": "1.92",
+            "total": "13.92"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d213",
+        "action": "quotation.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000d200",
+          "proposed": {
+            "customer": "مكتبة الورد",
+            "document_locale": "ar",
+            "lines": [
+              {
+                "product": "دفتر",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": "I16"
+              },
+              {
+                "product": "قلم",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": "E16"
+              }
+            ],
+            "expiry_date": "2027-01-05"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d211",
+        "revision": 1,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "P5N5YivyOwXoeS4O2DQnMViKKWF6wKHkYflF9OjoCro",
+        "review_digest": "sha256:8ce892b45bca4d557a8948748d09bd7f92a786000dee13e3457b99339e28ad25",
+        "action": "quotation.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00060200",
+            "number": "QT-2026-102",
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d200"
+          },
+          "before": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-05"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.10",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "قلم",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "expiry_date": "2027-01-05"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000036",
+                  "label": "قلم"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "3",
+                "unit_price": "0.50",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "0.24",
+                "total": "1.74"
+              }
+            ],
+            "subtotal": "9.50",
+            "tax_amount": "1.34",
+            "total": "9.74"
+          }
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c114",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c111",
+        "revision": 1,
+        "action": "sale.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000c100",
+          "proposed": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": null
+              },
+              {
+                "product": "Pen",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": "1.50",
+                "tax_code": "E16"
+              }
+            ],
+            "warehouse": "Main store",
+            "due_date": "2027-01-12"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "uWjMwGsfy36F-fcnEl54wxKWoT6-Npaq1XX4rhQNqBU",
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "action": "sale.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00050100",
+            "number": null,
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c100"
+          },
+          "before": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": null
+                }
+              ],
+              "warehouse": "Shop",
+              "due_date": null
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "Shop"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "0.00",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": null
+                },
+                {
+                  "product": "Pen",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": "1.50",
+                  "tax_code": "E16"
+                }
+              ],
+              "warehouse": "Main store",
+              "due_date": "2027-01-12"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000035",
+              "label": "Main store"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "12.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000036",
+                  "label": "Pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "1.50",
+                "basis": "manual",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "0.48",
+                "total": "3.48"
+              }
+            ],
+            "subtotal": "15.00",
+            "tax_amount": "0.48",
+            "total": "15.48"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c214",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c211",
+        "revision": 1,
+        "action": "quotation.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000c200",
+          "proposed": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "4",
+                "unit_price": "4.50",
+                "tax_code": "I16"
+              }
+            ],
+            "expiry_date": "2027-01-19"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c212",
+        "revision": 2,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "1ixwDwQGSlQroWyTQxzsBwtGWRqGK2LxcPS1Encp8l8",
+        "review_digest": "sha256:b44a31fef3dd6f543bd8262b489c2e997c54880adba6c4e7c755fcc563f8fb44",
+        "action": "quotation.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00050200",
+            "number": "QT-2026-101",
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c200"
+          },
+          "before": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-05"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.10",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "4",
+                  "unit_price": "4.50",
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-19"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "4",
+                "unit_price": "4.50",
+                "basis": "manual",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "2.48",
+                "total": "18.00"
+              }
+            ],
+            "subtotal": "18.00",
+            "tax_amount": "2.48",
+            "total": "18.00"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d114",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d111",
+        "revision": 1,
+        "action": "sale.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000d100",
+          "proposed": {
+            "customer": "مكتبة الورد",
+            "document_locale": "ar",
+            "lines": [
+              {
+                "product": "دفتر",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": "E16"
+              }
+            ],
+            "warehouse": "المستودع",
+            "due_date": "2027-01-15"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d112",
+        "revision": 2,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "OLQJ-sYTMRsfuC2z43dnWi5bc3EDKGU-dwCyY_BmEWs",
+        "review_digest": "sha256:262e5aca302c8fad51b0c158a4bfc474c923f992909c45a0b422c0375892fa95",
+        "action": "sale.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00060100",
+            "number": null,
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d100"
+          },
+          "before": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "warehouse": "المحل",
+              "due_date": null
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000034",
+              "label": "المحل"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.28",
+                "total": "9.28"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.28",
+            "total": "9.28"
+          },
+          "after": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "warehouse": "المستودع",
+              "due_date": "2027-01-15"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00000035",
+              "label": "المستودع"
+            },
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "3",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.92",
+                "total": "13.92"
+              }
+            ],
+            "subtotal": "12.00",
+            "tax_amount": "1.92",
+            "total": "13.92"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d214",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d211",
+        "revision": 1,
+        "action": "quotation.edit",
+        "form": {
+          "source": "a1fee531-5923-4c54-8ef4-00000000d200",
+          "proposed": {
+            "customer": "Rose Books",
+            "document_locale": "en",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": "piece",
+                "quantity": "2",
+                "unit_price": null,
+                "tax_code": "I16"
+              },
+              {
+                "product": "Pen",
+                "unit_code": "piece",
+                "quantity": "3",
+                "unit_price": null,
+                "tax_code": "E16"
+              }
+            ],
+            "expiry_date": "2027-01-12"
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "expires_at": "2026-12-29T09:05:00Z",
+        "action_ref": "vZDUePS_W4y0671dWRMYwlBJoqd2SJ8MnMOksoqjil8",
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "action": "quotation.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00060200",
+            "number": "QT-2026-102",
+            "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d200"
+          },
+          "before": {
+            "form": {
+              "customer": "مكتبة الورد",
+              "document_locale": "ar",
+              "lines": [
+                {
+                  "product": "دفتر",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                }
+              ],
+              "expiry_date": "2027-01-05"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "مكتبة الورد"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "دفتر"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              }
+            ],
+            "subtotal": "8.00",
+            "tax_amount": "1.10",
+            "total": "8.00"
+          },
+          "after": {
+            "form": {
+              "customer": "Rose Books",
+              "document_locale": "en",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": "piece",
+                  "quantity": "2",
+                  "unit_price": null,
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "Pen",
+                  "unit_code": "piece",
+                  "quantity": "3",
+                  "unit_price": null,
+                  "tax_code": "E16"
+                }
+              ],
+              "expiry_date": "2027-01-12"
+            },
+            "customer": {
+              "id": "01JSZX6QRP3T8X14AA00000031",
+              "label": "Rose Books"
+            },
+            "warehouse": null,
+            "issue_date": "2026-12-29",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000032",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "2",
+                "unit_price": "4.00",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.10",
+                "total": "8.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00000036",
+                  "label": "Pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00000033",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_price": "0.50",
+                "basis": "catalogue",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "0.24",
+                "total": "1.74"
+              }
+            ],
+            "subtotal": "9.50",
+            "tax_amount": "1.34",
+            "total": "9.74"
+          }
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "action_ref": "uWjMwGsfy36F-fcnEl54wxKWoT6-Npaq1XX4rhQNqBU",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00050100",
+          "number": null
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c212",
+        "revision": 2,
+        "review_digest": "sha256:b44a31fef3dd6f543bd8262b489c2e997c54880adba6c4e7c755fcc563f8fb44",
+        "action_ref": "1ixwDwQGSlQroWyTQxzsBwtGWRqGK2LxcPS1Encp8l8",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888",
+        "review_digest": "sha256:b44a31fef3dd6f543bd8262b489c2e997c54880adba6c4e7c755fcc563f8fb44",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00050200",
+          "number": "QT-2026-101"
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d112",
+        "revision": 2,
+        "review_digest": "sha256:262e5aca302c8fad51b0c158a4bfc474c923f992909c45a0b422c0375892fa95",
+        "action_ref": "OLQJ-sYTMRsfuC2z43dnWi5bc3EDKGU-dwCyY_BmEWs",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8",
+        "review_digest": "sha256:262e5aca302c8fad51b0c158a4bfc474c923f992909c45a0b422c0375892fa95",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00060100",
+          "number": null
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "action_ref": "vZDUePS_W4y0671dWRMYwlBJoqd2SJ8MnMOksoqjil8",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00060200",
+          "number": "QT-2026-102"
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c118"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00050100",
+          "number": null
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c11a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-29T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c11b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-29T09:03:00Z",
+        "expires_at": "2026-12-29T09:05:00Z",
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c11b"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c218"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888",
+        "review_digest": "sha256:b44a31fef3dd6f543bd8262b489c2e997c54880adba6c4e7c755fcc563f8fb44",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00050200",
+          "number": "QT-2026-101"
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000c21a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c217",
+        "payload_digest": "sha256:61429856aab55241c0ad5e8174302b7ce2bc5b169a20a2d142a5d61f35994888",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-29T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d118"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8",
+        "review_digest": "sha256:262e5aca302c8fad51b0c158a4bfc474c923f992909c45a0b422c0375892fa95",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00060100",
+          "number": null
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d11a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d116",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d117",
+        "payload_digest": "sha256:df56f861330a50716241888f57a355c711c6070839d78fa1ddc33ea852303ae8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-29T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d218"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00060200",
+          "number": "QT-2026-102"
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d21a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-29T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d21b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-29T09:03:00Z",
+        "expires_at": "2026-12-29T09:05:00Z",
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-00000000d21b"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c115",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c111",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c111",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c119",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c112",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c116",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000c117",
+        "payload_digest": "sha256:faea7024a238ebb1f6881783c83ee710eb8138e9976bcd966ec00ea5348472e0",
+        "review_digest": "sha256:64ec34015fc7de3f6c1d1cd6cc322aaa88d7726469daa199335755ebb6a6e7bc",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00050100",
+          "number": null
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000c215",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c211",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000c210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000c211",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d115",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d111",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d110",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d111",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d215",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d211",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_status",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d211",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d219",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "draft_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "quotation.edit",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-00000000d210",
+        "review_ref": "a1fee531-5923-4c54-8ef4-00000000d212",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "a1fee531-5923-4c54-8ef4-00000000d216",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-00000000d217",
+        "payload_digest": "sha256:1757832834c85439516b725a8b343db5360eb9dec4b414a9ff6b6a4805d00824",
+        "review_digest": "sha256:b6d29e6b6f5a2f6dd7eb9c0877e7c6896c0cb34bc5341bb285d8d36bcd590c2b",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00060200",
+          "number": "QT-2026-102"
+        },
+        "saved_at": "2026-12-29T09:02:00Z"
+      }
+    }
+  ]
+}
