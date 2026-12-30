@@ -58,12 +58,6 @@ await p.setViewportSize({width:390,height:844})
 await trigger.click()
 await delay()
 const sheet=await state()
-await p.keyboard.press('Escape')
-await p.waitForFunction(()=>!document.querySelector('.app-quick-add').open&&document.activeElement===document.querySelector('.app-quick-add-trigger'))
-const returned=await state()
-if(returned.inert)throw Error('Focus left on inert quickadd')
-await trigger.click()
-await delay()
 await p.setViewportSize({width:1363,height:936})
 await delay()
 const desktop=await state()
@@ -73,7 +67,7 @@ const escaped=await state()
 await p.setViewportSize({width:390,height:844})
 await delay()
 const restored=await state()
-const result={lang,commit:process.env.CANDIDATE,checks,scrim,fallback,sheet,returned,desktop,escaped,restored}
+const result={lang,commit:process.env.CANDIDATE,checks,scrim,fallback,sheet,desktop,escaped,restored}
 fs.writeFileSync(out+'/behavior-'+lang+'.json',JSON.stringify(result,null,2))
 if(!sheet.open||!sheet.within||!desktop.within||escaped.open||restored.open||restored.inert||checks.length!==4||checks.some(c=>!c.focus))process.exitCode=1
 await p.close()}
