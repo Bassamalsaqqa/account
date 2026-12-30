@@ -4,6 +4,7 @@
 // - J28 (Employee statement, authorized advance, salary allocation preview, exact due, denied views; W104-W110)
 // - J26 (Transfers, cheque forms, deposit, clearance, return and cancellation; W093-W098)
 // - J20 (Cancel reviewed corrections, then reverse only the newly posted synthetic transfer)
+// - J45 (Company Viewer reads that posted transfer, then the owner reverses it by keyboard)
 // Runs on a disposable loopback ReleaseUi session after synthetic-fixtures.patch + funds-fixtures.patch.
 // Never point at a shared or hosted environment. No external requests or direct database writes.
 const fs = require('node:fs')
@@ -15,7 +16,7 @@ const origin = 'http://127.0.0.1:8088'
 const desktop = { width: 1363, height: 936 }
 const mobile = { width: 390, height: 844 }
 const sizes = [desktop, mobile]
-const ids = ['J28', 'J26', 'J20', 'W093', 'W094', 'W095', 'W096', 'W097', 'W098', 'W104', 'W107', 'W108', 'W109', 'W110']
+const ids = ['J28', 'J26', 'J20', 'J45', 'W093', 'W094', 'W095', 'W096', 'W097', 'W098', 'W104', 'W107', 'W108', 'W109', 'W110']
 const ulid = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/
 const sha40 = /^[0-9a-f]{40}$/
 const isoDate = /^\d{4}-\d\d-\d\d$/
@@ -32,6 +33,7 @@ const must = ok => { if (!ok) throw Error('check failed') }
 const local = u => u.origin === origin && !u.username && !u.password
 const sqlStr = v => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"
 const clean = s => String(s || '').trim().replace(/\s+/g, ' ')
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const exact = s => {
   assert.match(String(s), /^-?\d+(?:\.\d+)?$/)
   const str = String(s)
@@ -108,6 +110,8 @@ const localeSpecs = {
       incomingFrom: 'من',
       outgoingTo: 'إلى',
       postedMoney: 'مسجل',
+      reverseTransfer: 'عكس التحويل',
+      transferAccounts: ['من حساب', 'إلى حساب'],
       postedExpense: 'مسجّل',
       sharedAmount: 'المبلغ المرسل والمستلم',
       differentAccounts: 'اختر حسابًا آخر لاستلام المبلغ.',
@@ -195,6 +199,8 @@ const localeSpecs = {
       incomingFrom: 'From',
       outgoingTo: 'To',
       postedMoney: 'Posted',
+      reverseTransfer: 'Reverse transfer',
+      transferAccounts: ['From account', 'To account'],
       postedExpense: 'Recorded',
       sharedAmount: 'Amount sent and received',
       differentAccounts: 'Choose a different receiving account.',
@@ -293,7 +299,7 @@ function loadSession() {
     }
     must(ulid.test(fx.funds_qa.other_company_public_id))
     for (const [role, prefix] of Object.entries({
-      restricted: 'fndrestricted', advance_only: 'fndadvonly', check_incoming_only: 'fndchkin', foreign_owner: 'fndforeign'
+      restricted: 'fndrestricted', advance_only: 'fndadvonly', check_incoming_only: 'fndchkin', viewer: 'fndviewer', foreign_owner: 'fndforeign'
     })) {
       const a = user.funds_qa[role]
       must(a && typeof a.email === 'string' && a.email.endsWith('@example.test') &&
@@ -509,7 +515,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   let createdTransferPublicId = null
   let createdCheckIn = null
   let createdCheckOut = null
-  const created = { advance: null, transfer: null, checkIn: null, checkOut: null }
+  const created = { advance: null, transfer: null, postedTransfer: null, checkIn: null, checkOut: null }
+  let viewedBatch = null
 
   const step = (keys, label) => {
     targets = keys.split(' ')
@@ -552,7 +559,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       const verb = req.method()
       if (!local(u)) return false
       if (verb === 'GET' || verb === 'HEAD') return true
-      if (verb !== 'POST') return false
+      if (verb !== 'POST' || gate.phase === 'viewer') return false
       if (nativePosts.has(u.pathname)) return gate.phase === 'setup'
       if (!wireUpdate.test(u.pathname)) return false
       const allowed = phaseMethods[gate.phase]
@@ -592,15 +599,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         try {
           const permission = allowRequest(route.request())
           if (permission && permission !== true) {
-            // Hold this one request on the client. Hit the same, now disabled,
-            // button with a real pointer before allowing the original through.
+            // Hold the single request until the actual submit control is disabled.
+            // Exercise a second pointer click only on the cheque paths.
             const point = await permission.button.evaluate(el => {
               const r = el.getBoundingClientRect()
               const x = r.left + r.width / 2, y = r.top + r.height / 2
               return el.disabled && el.contains(document.elementFromPoint(x, y)) ? { x, y } : null
             })
             if (point) {
-              await p.mouse.click(point.x, point.y)
+              if (permission.method === 'recordTransition') await p.mouse.click(point.x, point.y)
               await ready(p)
               permission.protected = await permission.button.isDisabled() && gate.blocked === 0
             }
@@ -800,18 +807,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   // Observe actual control geometry inside the viewport, including fixed chrome.
   // For server validation, measure the application's own focus and scroll first.
-  const focusedControl = async (p, control, name, { automatic = false, frame = false, paymentLink = false } = {}) => {
+  const focusedControl = async (p, control, name, { automatic = false, frame = false, paymentLink = false, keyboardOnly = false } = {}) => {
     await control.waitFor({ state: 'visible' })
     if (paymentLink) {
       // The linked receipt/payment is the next keyboard stop after Back.
       await p.locator('main a[href*="/money/checks#money-"]').focus()
       await p.keyboard.press('Tab')
-    } else if (!automatic) {
+    } else if (automatic) {
+      await p.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true')
+    } else if (!keyboardOnly) {
       await p.keyboard.press('Shift')
       await control.focus()
       await control.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }))
-    } else {
-      await p.waitForFunction(() => document.activeElement?.getAttribute('aria-invalid') === 'true')
     }
     await ready(p)
     const box = await control.evaluate(el => {
@@ -827,7 +834,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       }
     })
     const min = box.width === mobile.width ? 44 : 36
-    check(box.focus && box.visible && box.targetHeight >= min && box.targetWidth >= min &&
+    check(box.focus && box.visible && box.targetHeight >= min && box.targetWidth >= min && (!keyboardOnly || box.keyboardFocus) &&
       (!paymentLink || (box.keyboardFocus && (box.width !== desktop.width || box.targetHeight === 36))),
     'Focused control is fully visible and meets target size', { control: name, automatic, ...box })
     if (frame) await capture(p, name, [p.viewportSize()], true)
@@ -934,7 +941,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       ? '/payments/' + record.customer_payment_public_id
       : '/vendor-payments/' + record.vendor_payment_public_id
     const sourceLink = record => p.locator(`main dl a[href$="${sourceRoute(record)}"]`)
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
     const protectedRows = () => [
       session.recordStatus('customer_payments', session.fx.customer_payment.public_id, true),
       session.recordStatus('vendor_payments', session.fx.vendor_payment.public_id, true),
@@ -944,7 +950,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       session.recordStatus('salary_entries', session.fx.payroll_salary_entry.id),
       session.recordStatus('salary_payments', session.fx.payroll_salary_payment.id)
     ]
-    check(session.hasFundsFixtures && output.runs.length === 8 && output.runs.every(r => !r.blocked && !r.runtimeErrors) &&
+    check(session.hasFundsFixtures && output.runs.length === 9 && output.runs.every(r => !r.blocked && !r.runtimeErrors) &&
+      viewedBatch && created.postedTransfer?.public_id === transfer &&
       ids.every(k => output[k].status !== 'FAIL') && created.advance && ulid.test(transfer) &&
       transfer !== session.fx.transfer.public_id && ulid.test(checkIn?.public_id) && ulid.test(checkOut?.public_id) &&
       ulid.test(checkIn.customer_payment_public_id) && ulid.test(checkOut.vendor_payment_public_id) &&
@@ -960,6 +967,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       exact(tr.from_amount) === exact(spec.transferAmount) && exact(tr.to_amount) === exact(spec.transferAmount),
     'Only the owner transfer created for this locale is eligible for reversal')
     const trBatch = db.posting(tr.posting_batch_id, 'money_transfer', tr.id, tr.transfer_date, spec.transferAmount, 'bank', 'cash')
+    check(same(tr, created.postedTransfer) && same(trBatch, viewedBatch),
+      'The owner is reversing exactly the posted transfer and journal inspected by the Viewer')
     const initial = session.counts()
     await login(p, gate)
     const attempts = new Set()
@@ -973,7 +982,13 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       check(!attempts.has(attempt) && here(p) === route && await button.isEnabled() && !gate.action &&
         gate.blocked === 0 && gate.runtimeErrors === 0, 'One enabled, reviewed action on the expected detail', { attempt })
       attempts.add(attempt)
-      await focusedControl(p, button, 'j26-' + attempt)
+      if (isTransfer) {
+        await focusedControl(p, button, 'j45-keyboard-confirm', { keyboardOnly: true, frame: true })
+        check(await button.evaluate(el => document.activeElement === el && el.matches(':focus-visible')),
+          'Keyboard focus remains on the reviewed confirmation before Enter')
+      } else {
+        await focusedControl(p, button, 'j26-' + attempt)
+      }
       let prompts = 0
       const action = {
         method, route, button, publicId: record.public_id, status: prior, params: isTransfer ? [] : [type],
@@ -989,9 +1004,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       gate.phase = isTransfer ? 'j20_confirm' : 'j26_transition'
       p.on('dialog', onDialog)
       try {
-        await waitWire(p, () => button.click(), method)
+        await waitWire(p, () => isTransfer ? p.keyboard.press('Enter') : button.click(), method)
         check(action.approved && action.sent && action.protected && prompts === (isTransfer ? 0 : 1) &&
-          !gate.blocked && !gate.runtimeErrors, 'Confirmed once, second pointer click disabled in flight, no duplicate request', { attempt })
+          !gate.blocked && !gate.runtimeErrors, isTransfer
+          ? 'Enter submitted the reviewed reversal once and confirmation was disabled in flight'
+          : 'Confirmed once, second pointer click disabled in flight, no duplicate request', { attempt })
       } finally {
         p.off('dialog', onDialog)
         gate.phase = 'denied'
@@ -1030,24 +1047,74 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await localized(p)
     }
 
-    step('J20 J26 W095', 'Owner confirms the reviewed synthetic transfer reversal')
+    step('J45 J20 J26 W095', 'Owner reaches and confirms the reviewed transfer reversal by keyboard')
     const transferRoute = '/money/transfers/' + transfer
     await open(transferRoute)
+    const trigger = p.locator(reviewButton)
+    check(clean(await status.innerText()) === L.postedMoney &&
+      clean(await p.locator('main h1 bdi').innerText()) === tr.transfer_number &&
+      clean(await trigger.innerText()) === L.reverseTransfer && await trigger.isEnabled(),
+    'Owner sees the same posted transfer with an enabled localized reversal action')
+
+    // Count trusted keys without retaining text. Observe pointer input through
+    // the completed reversal, including the time the request is held in flight.
+    const trace = await p.evaluateHandle(() => {
+      const counts = { tabs: 0, openEnter: 0, reasonKeys: 0, confirmEnter: 0, pointerDown: 0 }
+      const listener = new AbortController()
+      const options = { capture: true, passive: true, signal: listener.signal }
+      document.addEventListener('pointerdown', () => { counts.pointerDown++ }, options)
+      document.addEventListener('keydown', e => {
+        if (!e.isTrusted) return
+        if (e.key === 'Tab') counts.tabs++
+        if (e.target.id === 'review-reason' && e.key.length === 1) counts.reasonKeys++
+        if (e.key !== 'Enter') return
+        if (e.target.getAttribute('wire:click') === 'openReversalReview') counts.openEnter++
+        if (e.target.type === 'submit' && e.target.form?.getAttribute('wire:submit') === 'confirmReversalReview') counts.confirmEnter++
+      }, options)
+      return () => { listener.abort(); return counts }
+    })
+    const tabTo = async (control, name, modal = null) => {
+      await control.waitFor()
+      let tabs = 0
+      const focused = () => control.evaluate(el => document.activeElement === el)
+      while (!await focused() && tabs < (modal ? 8 : 120)) {
+        await p.keyboard.press('Tab')
+        tabs++
+        if (modal && !await modal.evaluate(el => el.contains(document.activeElement))) break
+      }
+      check(await focused() && here(p) === transferRoute && (!modal || await modal.evaluate(el => el.contains(document.activeElement))),
+        'Keyboard reached the expected control without leaving the page or active dialog', { control: name, tabs })
+    }
+    await tabTo(trigger, 'review')
+    await focusedControl(p, trigger, 'j45-keyboard-review', { keyboardOnly: true, frame: true })
     gate.phase = 'j26_transfer_review'
-    await waitWire(p, () => p.locator(reviewButton).click(), 'openReversalReview')
+    await waitWire(p, () => p.keyboard.press('Enter'), 'openReversalReview')
     const dialog = p.locator('.dialog-shell[role="dialog"][aria-modal="true"]:visible')
     await dialog.waitFor()
+    await p.waitForFunction(() => document.activeElement?.closest('.dialog-shell[role="dialog"][aria-modal="true"]'))
+    check(await dialog.evaluate(el => el.contains(document.activeElement)), 'Opening by Enter moved focus into the review dialog')
     const review = clean(await dialog.innerText())
     const confirm = dialog.locator('button.bg-danger[type="submit"]')
     check(await dialog.count() === 1 && [L.reviewTitle, L.effectTransfer, tr.transfer_number, spec.bankIlsLabel, spec.cashLabel]
       .every(token => review.includes(token)) && review.split(spec.transferAmount + ' ILS').length === 5 &&
       clean(await confirm.innerText()) === L.confirmReversalBtn, 'Fresh review shows both original and inverse ILS legs before approval')
     const reason = 'Synthetic J20 ' + lang + ' transfer correction'
-    await dialog.locator('#review-reason').fill(reason)
+    const reasonInput = dialog.locator('#review-reason')
+    await tabTo(reasonInput, 'reason', dialog)
+    await focusedControl(p, reasonInput, 'j45-keyboard-reason', { keyboardOnly: true })
+    await p.keyboard.type(reason)
+    await tabTo(confirm, 'confirm', dialog)
+    check(await reasonInput.inputValue() === reason && !gate.blocked && !gate.runtimeErrors,
+      'Typed reason is intact at the keyboard confirmation step')
     db.delta(initial)
     await submit(tr, confirm, 'reverse', null, 'transfer-reversal')
     await dialog.waitFor({ state: 'hidden' })
     await status.filter({ hasText: L.status.reversed }).waitFor()
+    const keys = await trace.evaluate(stop => stop())
+    await trace.dispose()
+    check(keys.tabs > 0 && keys.openEnter === 1 && keys.reasonKeys === reason.length &&
+      keys.confirmEnter === 1 && keys.pointerDown === 0,
+    'Keyboard-only reversal from posted detail through successful confirmation', keys)
     db.delta(initial, { posting_batches: 1, posting_lines: 2 })
     const reversed = session.transferRecord(transfer)
     check(Number(reversed.is_reversed) === 1 && String(reversed.reversed_by) === db.owner && reversed.reversal_reason === reason &&
@@ -1065,7 +1132,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     await checkTransfer()
     await focusedControl(p, p.locator(`main a[href$="#money-${transfer}"]`), 'j20-reversed-transfer', { frame: true })
-    step('J20 J26 W093 W095', 'Reversed transfer survives register navigation and reload')
+    step('J45 J20 J26 W093 W095', 'Reversed transfer survives register navigation and reload')
     await register('transfers', tr, L.status.reversed, tr.transfer_number)
     await checkTransfer()
     await movement('cash', transferRoute, [[trBatch, false], [trInverse, true]])
@@ -1275,7 +1342,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
         }
       }
     }
-    step('J20 J26 W095 W098', 'Final reversal and cheque settlement reconciliation')
+    step('J45 J20 J26 W095 W098', 'Final reversal and cheque settlement reconciliation')
     db.delta(initial, { check_events: 4, posting_batches: 5, posting_lines: 10 })
     check(attempts.size === 7 && same(untouched, protectedRows()) && same(reversed, session.transferRecord(transfer)) &&
       !gate.blocked && !gate.runtimeErrors, 'Five successful actions and two corrected validations left reviewed seed and payroll statuses unchanged')
@@ -1509,6 +1576,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     created.transfer = createdTransferPublicId
     const afterTr = session.counts()
     const trRec = session.transferRecord(createdTransferPublicId)
+    created.postedTransfer = trRec
     check(
       afterTr.money_transfers === beforeTr.money_transfers + 1 &&
       afterTr.posting_batches === beforeTr.posting_batches + 1 &&
@@ -1907,6 +1975,72 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await errorShell(p, 403, [spec.transferNote])
     })
 
+    await withContext('Company Viewer reads the posted transfer without reversal access', 'J45 J20 J26 W095', async (p, gate) => {
+      const tr = created.postedTransfer
+      check(ulid.test(created.transfer) && created.transfer !== session.fx.transfer.public_id &&
+        tr?.public_id === created.transfer && tr.notes === spec.transferNote && Number(tr.is_reversed) === 0 &&
+        tr.reversal_posting_batch_id === null && same(session.transferRecord(created.transfer), tr),
+      'Viewer target is the unchanged transfer just posted in this locale')
+      const grants = session.sql(`SELECT p.name FROM users u
+        JOIN company_user m ON m.user_id=u.id AND m.company_id=${session.companyId}
+        JOIN model_has_roles mr ON mr.company_id=m.company_id AND mr.model_id=u.id AND mr.model_type=${sqlStr('App\\Models\\User')}
+        JOIN roles r ON r.id=mr.role_id AND r.company_id=m.company_id AND r.guard_name='web'
+        JOIN role_has_permissions rp ON rp.role_id=r.id JOIN permissions p ON p.id=rp.permission_id
+        WHERE u.email=${sqlStr(auth.viewer.email)} AND m.status='active' AND m.is_owner=0 AND r.name='Viewer'
+        AND NOT EXISTS (SELECT 1 FROM model_has_roles x WHERE x.company_id=m.company_id
+          AND x.model_id=u.id AND x.model_type=mr.model_type AND x.role_id<>mr.role_id)
+        AND NOT EXISTS (SELECT 1 FROM model_has_permissions x WHERE x.company_id=m.company_id
+          AND x.model_id=u.id AND x.model_type=mr.model_type)`).split('\n')
+      check(grants.includes('money.transfer.view') && grants.every(name => name.endsWith('.view')),
+        'Active non-owner has only the company Viewer role, transfer view and no direct or write grants')
+      const db = settlementEvidence(session, check, cashIlsId, bankIlsId)
+      const before = session.counts()
+      const journal = () => db.posting(tr.posting_batch_id, 'money_transfer', tr.id, tr.transfer_date, spec.transferAmount, 'bank', 'cash')
+      const posted = journal()
+      await login(p, gate, auth.viewer.email, auth.viewer.secret)
+      gate.phase = 'viewer'
+      await go(p, '/money/transfers/' + created.transfer)
+      await ready(p)
+      await localized(p)
+      check(await p.locator('.app-company').first().getAttribute('title') === spec.companyName &&
+        await p.locator('[aria-controls="account-options"] [title]').getAttribute('title') === auth.viewer.email,
+      'Signed in as the dedicated Viewer in the posting company')
+      const main = p.locator('main#app-main')
+      const visibleText = async (node, text) => await node.isVisible() && clean(await node.innerText()) === text
+      for (const viewport of sizes) {
+        await p.setViewportSize(viewport)
+        await ready(p)
+        const width = viewport.width
+        check(await visibleText(main.locator('h1 bdi[dir="ltr"]'), tr.transfer_number) &&
+          await visibleText(main.locator('[role="status"] bdi'), L.postedMoney) &&
+          await main.getByText(tr.transfer_date, { exact: true }).isVisible() &&
+          await main.getByText(tr.notes, { exact: true }).isVisible(),
+        'Viewer sees the same posted number, date, status and note', { width })
+        const legs = main.locator('section:has(h2 > bdi)')
+        check(await legs.count() === 2, 'Both transfer legs are present', { width })
+        for (const [i, side] of ['from', 'to'].entries()) {
+          const leg = legs.nth(i)
+          const account = i === 0 ? spec.cashLabel + ' - ILS' : spec.bankIlsLabel
+          check(tr[side + '_currency_code'] === 'ILS' && exact(tr[side + '_amount']) === exact(spec.transferAmount) &&
+            await visibleText(leg.locator('h2'), L.transferAccounts[i] + ' ' + account) &&
+            await visibleText(leg.locator('p bdi[dir="ltr"]'), spec.transferAmount + ' ILS'),
+          'Viewer sees the correct account, direction, amount and currency', { width, side, amount: spec.transferAmount, currency: 'ILS' })
+        }
+        check(!await p.locator('[wire\\:click*="openReversalReview"], [wire\\:submit*="confirmReversalReview"], #review-reason').count() &&
+          !await main.getByText(L.reverseTransfer, { exact: true }).count() &&
+          !await main.getByText(L.confirmReversalBtn, { exact: true }).count() &&
+          !await main.locator('a[href*="/money/transfers/create"], [role="dialog"][aria-modal="true"]:visible').count(),
+        'Viewer has no reversal trigger, review form, confirmation or create action', { width })
+        await capture(p, 'j45-viewer-transfer', [viewport])
+      }
+      await go(p, '/money/transfers/create', 403)
+      await errorShell(p, 403, [tr.transfer_number, tr.notes])
+      db.delta(before)
+      check(!gate.blocked && !gate.runtimeErrors && same(session.transferRecord(created.transfer), tr) && same(journal(), posted),
+        'Viewer made no submission and left the original posted transfer and exact journal lines unchanged')
+      viewedBatch = posted
+    })
+
     await withContext('Cross-company owner gets 404 on primary funds and payroll records', 'J28 J26 W095 W098 W107', async (p, gate) => {
       await login(p, gate, auth.foreign_owner.email, auth.foreign_owner.secret)
       gate.phase = 'denied'
@@ -1925,13 +2059,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     // 6. No financial action in a review or restricted session. Re-authenticate
     // only after every prerequisite, including both cross-company denials.
     let completed = false
-    await withContext('Fresh owner confirms transfer reversal and cheque lifecycle', 'J20 J26 W095 W098', async (p, gate) => {
+    await withContext('Fresh owner confirms transfer reversal and cheque lifecycle', 'J45 J20 J26 W095 W098', async (p, gate) => {
       await settle(p, gate)
       completed = true
     })
     if (!completed || output.runs.at(-1).blocked || output.runs.at(-1).runtimeErrors) {
-      end('J20 J26 W095 W098', 'FAIL', 'Settlement extension did not complete cleanly. See the last recorded stage.')
+      end('J45 J20 J26 W095 W098', 'FAIL', 'Settlement extension did not complete cleanly. See the last recorded stage.')
     } else {
+      end('J45', 'PASS', 'The company Viewer saw both posted ILS legs without reversal access. The owner opened the same transfer review, typed the reason and confirmed by keyboard. The exact linked inverse and both account histories were verified.')
       end('J26', 'PASS', 'Web transfer and cheque forms, direction, metadata, currency changes, confirmation dismissal, single posting and denials. ILS deposit, early clearance recovery, clearance, cleared return and outgoing cancellation verified in the UI and ledger.')
       end('J20', 'PASS', 'Reviewed and cancelled advance, blocked salary, salary payment, transfer, customer and vendor payments and expense. Confirmed only the new transfer reversal and cheque corrections, including original history and inverse movements.')
     }
@@ -1940,6 +2075,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       end(key, 'PASS')
     }
   } else {
+    end('J45', 'PARTIAL', 'Apply funds-fixtures.patch to verify the company Viewer and keyboard-only owner confirmation.')
     end('J28', 'PARTIAL', 'Owner path verified. Apply funds-fixtures.patch to verify advance-only, restricted, and cross-company denied views.')
     end('J26', 'PARTIAL', 'Owner path verified. Apply funds-fixtures.patch to verify USD bank FX toggle and incoming-only/restricted/cross-company denials.')
     end('J20', 'PARTIAL', 'Covers StandaloneReversalReview modal + cancel without executing reversals. Invoice/purchase/return void modals remain separate.')
@@ -1960,7 +2096,7 @@ async function main() {
   const validCandidate = sha40.test(candidate) ? candidate : null
   const results = {
     candidate: validCandidate,
-    scope: 'Web only — J28 payroll advance/preview/denials, J26 transfer and cheque lifecycle, J20 review, dismissal and transfer reversal',
+    scope: 'Web only — J28 payroll advance/preview/denials, J26 transfer and cheque lifecycle, J20 review, dismissal and transfer reversal, J45 Viewer access and keyboard confirmation',
     desktop,
     mobile,
     sizes,
