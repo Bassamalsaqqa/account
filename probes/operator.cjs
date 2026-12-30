@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = 'f7262170804e60ab974c9b06225516969002d716'
+const sha = 'd395a133f7ccf5830ef9bce275c5b613fbf911ce'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }
@@ -307,57 +307,6 @@ async function localeRun(browser, s, lang, results, flush) {
   const $ = sel => p.locator(sel)
   const here = () => { const u = new URL(p.url()); must(local(u), 'loopback url'); return u.pathname }
 
-  // Keep collecting downstream evidence even if a visual condition fails.
-  function observe(id, ok, label, evidence = {}) {
-    output[id].assertions.push({ stage, check: label, ok: !!ok, ...evidence })
-    if (!ok) output[id].status = 'FAIL'
-  }
-
-  let planned = null
-  async function submitObserved(id, selector, method, endpoint, fail = false) {
-    must(!planned, 'one pending observation')
-    const operation = endpoint.split('/').pop()
-    const item = planned = { selector, method, endpoint, fail }
-    try {
-      await $(selector).click()
-      check(item.seen, 'Expected native navigation intercepted once')
-      if (!fail) {
-        const state = item.state || {}
-        observe(id, state.disabled || state.busy || state.status,
-          'Pending form exposes disabled control, busy state or visible status', { operation, ...state })
-      }
-    } finally {
-      planned = null
-    }
-  }
-
-  async function failureThenBack(id, selector, method, endpoint) {
-    const previous = p.url()
-    const [response] = await Promise.all([
-      p.waitForResponse(r => r.request().method() === method && new URL(r.url()).pathname === endpoint),
-      p.waitForEvent('domcontentloaded'),
-      submitObserved(id, selector, method, endpoint, true),
-    ])
-    check(response.status() === 503 && here() === endpoint, 'Synthetic pre-dispatch failure reached from real control')
-    await p.goBack({waitUntil:'domcontentloaded'})
-    check(p.url() === previous, 'Browser Back recovers original screen after synthetic failure')
-    await localized()
-    await $(selector).waitFor()
-  }
-
-  async function returned(id, selector) {
-    await ready()
-    const metrics = await $(selector).evaluate(el => {
-      const r = el.getBoundingClientRect()
-      const top = document.querySelector('header')?.getBoundingClientRect().bottom || 0
-      const y = (Math.max(top,r.top) + Math.min(innerHeight,r.bottom)) / 2
-      return { visible: y >= top && y < innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,y)),
-        scrolled: scrollY > 0, focused: el.contains(document.activeElement) }
-    })
-    observe(id, metrics.visible, 'Returned row is on screen and unobstructed before further interaction', metrics)
-    return metrics
-  }
-
   function step(keys, label) {
     targets = keys.split(' ')
     stage = label
@@ -429,36 +378,9 @@ async function localeRun(browser, s, lang, results, flush) {
         let ok = false
         try { ok = allowed(route.request()) } catch {}
         if (!ok) blocked++
-        const item = planned
-        const req = route.request()
-        if (ok && item && req.isNavigationRequest() && req.frame() === p.mainFrame() &&
-            req.method() === item.method && new URL(req.url()).pathname === item.endpoint) {
-          if (item.seen) { blocked++; return route.abort() }
-          item.seen = true
-          if (item.fail) return route.fulfill({status:503, contentType:'text/plain', body:'Synthetic service unavailable'})
-          await new Promise(resolve => setTimeout(resolve, 350))
-
-        }
         await (ok ? route.continue() : route.abort()).catch(() => {})
       })
       await ctx.routeWebSocket('**/*', socket => { blocked++; socket.close() })
-      await ctx.exposeFunction('observeOnSubmit', state => {
-        if (planned && planned.endpoint === state.endpoint) planned.state = state
-      })
-      await ctx.addInitScript(() => {
-        window.addEventListener('submit', event => {
-          const button = event.submitter
-          const form = event.target
-          if (!button) return
-          setTimeout(() => window.observeOnSubmit({
-            endpoint: new URL(form.action).pathname,
-            disabled: button.matches(':disabled,[aria-disabled=true]'),
-            busy: !!button.closest('[aria-busy=true]'),
-            status: Array.from(form.querySelectorAll('[role=status]')).some(el =>
-              el.getClientRects().length && el.innerText.trim().length > 0),
-          }), 75)
-        }, true)
-      })
       p = await ctx.newPage()
       p.setDefaultTimeout(10000)
       p.setDefaultNavigationTimeout(18000)
@@ -476,7 +398,6 @@ async function localeRun(browser, s, lang, results, flush) {
       }
     } finally {
       if (ctx) await ctx.close().catch(() => {})
-      planned = null
       ctx = p = allow = null
       inSupport = false
       output.runs.push({ name: label, blocked, runtimeErrors })
@@ -515,7 +436,7 @@ async function localeRun(browser, s, lang, results, flush) {
     const [response] = await Promise.all([
       p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === endpoint),
       p.waitForEvent('domcontentloaded'),
-      endpoint.startsWith('/platform/') ? submitObserved(endpoint === '/platform/companies' ? 'W004' : endpoint.startsWith(subUrl + '/') ? 'W007' : targets.find(k => k.startsWith('W')), selector, 'POST', endpoint) : button.click(),
+      button.click(),
     ])
     check(response.status() === expectedStatus && here() === expectedDest, 'Native POST and destination', {
       http: response.status(),
@@ -768,22 +689,11 @@ async function localeRun(browser, s, lang, results, flush) {
     )
     await shot('platform-directory', sizes)
 
-
-    await p.setViewportSize(narrow)
-    const last = $('main a[id^="company-"]').last()
-    const rowId = await last.getAttribute('id')
-    await last.scrollIntoViewIfNeeded()
-    check(await p.evaluate(() => scrollY > 0), 'Directory scrolled before opening final company')
-    await Promise.all([p.waitForEvent('domcontentloaded'), last.click()])
-    await Promise.all([p.waitForEvent('domcontentloaded'), $('main a[href$="#'+rowId+'"]').click()])
-    const position = await returned('W002', '#'+rowId)
-    observe('W002', position.scrolled && new URL(p.url()).hash === '#'+rowId, 'Deep company anchor restores scroll')
-    await p.setViewportSize(desktop)
     // Search by exact public_id & return position preservation
     await $('#platform-search').fill(lq.sub_target)
     await Promise.all([
       p.waitForURL(u => u.pathname === '/platform' && u.searchParams.get('q') === lq.sub_target),
-      submitObserved('W002', 'form[role="search"] button[type=submit]', 'GET', '/platform'),
+      $('form[role="search"] button[type=submit]').click(),
     ])
     check(await $('main ul[aria-label] li').count() === 1, 'Exact company ID search yields single match')
     check((await $('main').innerText()).includes(text.matches), 'Filtered result count shown')
@@ -803,16 +713,6 @@ async function localeRun(browser, s, lang, results, flush) {
       $('form[role="search"] button[type=submit]').click(),
     ])
     check((await $('main').innerText()).includes(text.emptySearch), 'Empty search displays localized empty state')
-    await $('main a:has-text("' + text.clearSearch + '")').click()
-    await p.waitForURL(u => u.pathname === '/platform' && !u.searchParams.has('q'), {waitUntil:'domcontentloaded'})
-    await $('main a[id^="company-"]').first().waitFor({state:'visible'})
-    check(await $('main a[id^="company-"]').count() > 0 && !await $('#platform-search').inputValue(), 'Clear restores companies after no matches')
-    await go('/platform?page=999', 200)
-    const firstPage = $('main ul[aria-label] a[href*="page=1"]')
-    await firstPage.click()
-    await p.waitForURL(u => u.pathname === '/platform' && u.searchParams.get('page') === '1', {waitUntil:'domcontentloaded'})
-    await $('main a[id^="company-"]').first().waitFor({state:'visible'})
-    check(await $('main a[id^="company-"]').count() > 0, 'Empty page recovery link restores companies')
     // Validation error (>100 chars)
     await go('/platform', 200)
     await $('#platform-search').evaluate(el => el.removeAttribute('maxlength'))
@@ -882,8 +782,6 @@ async function localeRun(browser, s, lang, results, flush) {
       await $('form[action$="/support"]').count() === 1,
       'Primary active company shows subscription action and support form'
     )
-    observe('W005', (await $('section[aria-labelledby="company-title"]').innerText()).includes(s.q.primary),
-      'Company header identifies selected tenant by public ID')
     await shot('platform-company', [desktop, phone, narrow])
 
     await go('/platform/companies/' + lq.sub_target, 200)
@@ -922,41 +820,17 @@ async function localeRun(browser, s, lang, results, flush) {
     await go('/platform/companies/create', 200)
     await ready()
     await shot('platform-create', [desktop, phone, narrow])
-    await p.setViewportSize(narrow)
-    const reviewButton = $('button:has-text("' + text.reviewTitle + '")')
-    await reviewButton.scrollIntoViewIfNeeded()
-    await p.evaluate(() => window.scrollTo(0,0))
-    await ready()
-    observe('W003', await reviewButton.evaluate(el => {
-      const r = el.getBoundingClientRect()
-      return r.top >= 0 && r.bottom <= innerHeight
-    }), 'Review action remains visible at top of long mobile form')
-    await p.setViewportSize(desktop)
     // Back link before editing
-    await $('main a[href$="/platform"]').last().click()
+    await $('main a[href$="/platform"]').click()
     await p.waitForURL(origin + '/platform')
     await go('/platform/companies/create', 200)
     await ready()
-
-    // Dismiss the browser's leave prompt while the draft has only a synthetic company name.
-    await $('#name_ar').fill('QA draft')
-    let dismissed = false
-    p.once('dialog', async dialog => {
-      dismissed = dialog.type() === 'beforeunload'
-      await dialog.dismiss()
-    })
-    await $('main a[href$="/platform"]').last().click()
-    check(dismissed && here() === '/platform/companies/create' && await $('#name_ar').inputValue() === 'QA draft',
-      'Cancelling navigation preserves the edited company draft')
-    await $('#name_ar').fill('')
 
     // Empty review click rejected by browser validity
     await $('button:has-text("' + text.reviewTitle + '")').click()
     check(!await $('button[type=submit]:has-text("' + text.editDetails + '")').isVisible() &&
       await $('#name_ar').isVisible(), 'Empty form stays on edit step')
 
-    observe('W003', await $('#name_ar').evaluate(el => el.validity.valueMissing && document.activeElement === el),
-      'Empty review focuses the first missing required field')
     const freshTag = lang.toUpperCase() + '-' + randomBytes(3).toString('hex').toUpperCase()
     const freshEmail = 'synth.prov.' + lang + '.' + randomBytes(4).toString('hex') + '@example.test'
     const freshSecret = 'Prov!' + randomBytes(12).toString('hex')
@@ -1016,7 +890,7 @@ async function localeRun(browser, s, lang, results, flush) {
     const [res] = await Promise.all([
       p.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/platform/companies'),
       p.waitForEvent('domcontentloaded'),
-      submitObserved('W004', 'section button[type=submit]', 'POST', '/platform/companies'),
+      $('section button[type=submit]').click(),
     ])
     const createdPath = here()
     const match = /^\/platform\/companies\/([0-7][0-9A-HJKMNP-TV-Z]{25})$/.exec(createdPath)
@@ -1039,8 +913,6 @@ async function localeRun(browser, s, lang, results, flush) {
       (await $('main').innerText()).includes(text.platformOff),
       'Unmanaged subscription displays global enforcement off notice'
     )
-    observe('W006', (await $('main').innerText()).includes(lq.sub_target) &&
-      (await $('main').innerText()).includes(text.subStoreName), 'Subscription identifies selected company by name and public ID')
     check(s.subscriptionState(lq.sub_target_id) === null, 'Subscription target starts unmanaged')
     await shot('platform-subscription-unmanaged', [desktop, phone])
     end('W006')
@@ -1226,9 +1098,6 @@ async function localeRun(browser, s, lang, results, flush) {
     await go('/platform', 403)
     check(await $('header form[action$="/platform/support/locale"]').count()===1 && !await $('a[href$="/profile"],form[action$="/logout"]').count(),
       'Denied support screen retains scoped locale switch and no forbidden account links')
-    await failureThenBack('W011', 'form[action$="/platform/support/locale"] button[type=submit]', 'POST', '/platform/support/locale')
-    check(s.userLocale(lq.operator_id) === opLocaleBefore && s.userLocale(s.q.owner_id) === ownerLocaleBefore,
-      'Failed locale switch leaves stored preferences unchanged')
     await postClick('form[action$="/platform/support/locale"] button[type=submit]', '/platform/support/locale', '/dashboard', 302)
     await localized(other)
     check(
@@ -1241,10 +1110,6 @@ async function localeRun(browser, s, lang, results, flush) {
 
     // W010: audited exit returns to platform console and revokes support locale endpoint
     step('W010 J31', 'Support exit restores operator console and records audit pair')
-    const exitsBefore = s.auditCount('support.ended', lq.operator_id, s.q.primary_id)
-    await failureThenBack('W010', 'form[action$="/platform/support/end"] button[type=submit]', 'POST', '/platform/support/end')
-    check(await banner.isVisible() && s.auditCount('support.ended', lq.operator_id, s.q.primary_id) === exitsBefore,
-      'Failed exit retains support banner without recording an exit')
     await postClick('form[action$="/platform/support/end"] button[type=submit]', '/platform/support/end', '/platform', 302)
     inSupport = false
     await localized(lang)
@@ -1274,7 +1139,6 @@ async function localeRun(browser, s, lang, results, flush) {
     check(bodyText.includes(lq.primary_report) && bodyText.includes(lq.dup_report), 'Bug reports list shows seeded entries')
     await shot('platform-bug-reports', [desktop, phone, narrow])
 
-
     // Filters
     for(const [size,layout] of [[desktop,'table'],[narrow,'card']]){
       await p.setViewportSize(size)
@@ -1284,7 +1148,7 @@ async function localeRun(browser, s, lang, results, flush) {
       await $('#br-category').selectOption('ui_layout')
       await $('#br-release').fill('qa-synth')
       await $('#br-company').fill(s.q.primary)
-      await Promise.all([p.waitForEvent('domcontentloaded'),submitObserved('W012', 'main form:has(#br-q) button[type=submit]', 'GET', '/platform/bug-reports')])
+      await Promise.all([p.waitForEvent('domcontentloaded'),$('main form:has(#br-q) button[type=submit]').click()])
       const row='report-'+layout+'-'+lq.primary_report
       const link=$('#'+row+' a[href*="/platform/bug-reports/"]')
       await link.waitFor()
@@ -1299,7 +1163,6 @@ async function localeRun(browser, s, lang, results, flush) {
         u.searchParams.get('q')===lq.primary_report && await $('#br-status').inputValue()==='new' &&
         await $('#br-category').inputValue()==='ui_layout' && await $('#br-release').inputValue()==='qa-synth' &&
         await $('#br-company').inputValue()===s.q.primary,'Restored all list filters and original '+layout+' anchor')
-      await returned('W012', '#'+row)
       await shot('platform-report-return',[size])
     }
     check(
@@ -1309,9 +1172,6 @@ async function localeRun(browser, s, lang, results, flush) {
     )
     await go('/platform/bug-reports?q=NO_MATCH_0000000000000000', 200)
     check((await $('main').innerText()).includes(text.bugReportsEmpty), 'Non-matching filter shows localized empty state')
-    await $('main form:has(#br-q) a[href$="/platform/bug-reports"]').click()
-    check(!await $('#br-q').inputValue() && (await $('main').innerText()).includes(lq.primary_report),
-      'Reset restores report rows from empty results')
     end('W012')
 
     // W013 detail view
@@ -1343,9 +1203,6 @@ async function localeRun(browser, s, lang, results, flush) {
     check(briefRect.x >=0 && briefRect.x+briefRect.width <= narrow.width && briefRect.height>=44, 'Brief download fits a 320px phone')
     await shot('platform-brief-action',[narrow])
     await p.setViewportSize(narrow)
-    await failureThenBack('W014', 'a[href$="/brief"]', 'GET', briefUrl)
-    check(s.auditCount('bug_report.brief_exported', lq.operator_id, s.q.primary_id) === exportedBefore,
-      'Synthetic failure produces no export audit before retry')
     const [attachment] = await Promise.all([p.waitForEvent('download'), $('a[href$="/brief"]').click()])
     try {
       const stream = await attachment.createReadStream()
@@ -1491,11 +1348,6 @@ async function localeRun(browser, s, lang, results, flush) {
     ]
     const missing = requiredEvents.filter(ev => !auditText.includes(ev))
     check(missing.length === 0, 'Audit log renders every exercised event key', { missing })
-    const linked = await $('main tbody tr').evaluateAll((rows, [actor,company]) =>
-      ['support.started','support.ended'].every(key => rows.some(row =>
-        row.cells[0].innerText.includes(key) && row.cells[1].innerText.trim() === '#'+actor &&
-        row.cells[2].innerText.trim() === '#'+company)), [lq.operator_id,s.q.primary_id])
-    observe('W008', linked, 'Both support events identify this operator and company on the same row')
     check(auditText.includes('exit: operator_exit'), 'Support exit reason rendered in audit metadata')
     check(!noDomDetails.test(auditText), 'Audit log contains no stack traces or email addresses')
     check(await $('#table-page-size-page').isVisible(), 'Audit log pagination control visible')

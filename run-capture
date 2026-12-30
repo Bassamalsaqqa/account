@@ -26,6 +26,9 @@ cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
 (cd app; git apply ../synthetic-fixtures.patch)
 case "$GROUP" in
+  assistant)
+    (cd app && git apply --check ../assistant-fixtures.patch && git apply ../assistant-fixtures.patch)
+    scripts=(assistant);;
   zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
   gates)
     (cd app && git apply --check ../gates.patch && git apply ../gates.patch)
@@ -82,11 +85,6 @@ case "$GROUP" in
     cp -a "$repo/original/vendor" base/app/
     cp -a "$repo/original/public/build" base/app/public/
     (cd base/app; git apply ../../synthetic-fixtures.patch)
-    for entry in app base/app;do
-      router="$entry/tests/Support/ReleaseUi/router.php"
-      sed -i "/^declare(strict_types=1);/r immutable.inc" "$router"
-      php -l "$router"
-    done
     sed -i 's/3342/3393/g' base/start-local
     sed -i 's/3342/3393/g;s/8088/8096/g;s/8099/8096/g' base/app/tests/Support/ReleaseUi/serve.php
     bash base/start-local > base/supervisor.log 2>&1 &
@@ -109,6 +107,16 @@ cleanup() {
 }
 trap cleanup EXIT
 until grep -qs '^SERVER_STARTED_OK' serve.log;do kill -0 "$owner";sleep 1;done
+export HOME="$work/browser-home"
+mkdir -p "$HOME/.pki/nssdb"
+certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+export CAROOT="$work/issuer"
+mkcert -cert-file localhost.pem -key-file localhost.key 127.0.0.1
+certutil -A -d "sql:$HOME/.pki/nssdb" -n test-invoice-loopback -t 'C,,' -i "$CAROOT/rootCA.pem"
+node tls.cjs &
+front=$!
+trap 'kill "$front" || true; wait "$front" || true; cleanup' EXIT
+until test -e tls-ready;do kill -0 "$front";sleep 0.2;done
 rc=0
 for script in "${scripts[@]}";do
  echo "Running $script"
