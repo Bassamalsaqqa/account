@@ -17,7 +17,7 @@ VERBS = {"capabilities", "prepare", "revise", "confirm", "status", "cancel"}
 ID_KEYS = ("operation_ref", "review_ref", "lookup_id", "request_key", "client_event_id")
 TERMS_ORDER = ["form", "code", "before", "after"]
 RESERVED_WAREHOUSE_CODE = "wh-transit"
-EXPECTED_MANIFEST = "20feab3dc66425909ec40afeb2e29235ac6a553a5de23b5029398ac97dc24fd6"
+EXPECTED_MANIFEST = "0155098c5c687ca1bc9edb90a95576196e342a7f09dbd610b44c4660615971c4"
 MANIFEST_FILES = ["README.md", "directories.json", "examples.json"]
 
 
