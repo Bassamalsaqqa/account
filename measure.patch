@@ -1,5 +1,5 @@
 diff --git a/app/Livewire/Pages/Sales/PaymentIndex.php b/app/Livewire/Pages/Sales/PaymentIndex.php
-index 41aad0db..187ce7f8 100644
+index 41aad0db66fbfa48d30a94ab7a99b790483e7cf2..187ce7f815b270aa60a19787cbfe4778601d19ea 100644
 --- a/app/Livewire/Pages/Sales/PaymentIndex.php
 +++ b/app/Livewire/Pages/Sales/PaymentIndex.php
 @@ -12,6 +12,7 @@
@@ -33,7 +33,7 @@ index 41aad0db..187ce7f8 100644
      public string $search = '';
  
 diff --git a/resources/css/app.css b/resources/css/app.css
-index ebf54a3b..faea90e1 100644
+index ebf54a3ba0bb2939c307cce4f9c8a91b2e0b57f0..faea90e1a1fc442268789d4e1c89aa42a2cd5c05 100644
 --- a/resources/css/app.css
 +++ b/resources/css/app.css
 @@ -811,9 +811,10 @@ @container (min-width: 19rem) {
@@ -66,7 +66,7 @@ index ebf54a3b..faea90e1 100644
  @container (width < 17rem) {
      .invoice-line { grid-template-columns: minmax(0,1fr); }
 diff --git a/resources/lang/ar/purchasing.php b/resources/lang/ar/purchasing.php
-index e94eca4b..c3ab0a46 100644
+index e94eca4bb9e18bc36be6cd0b89c6cf26a004745c..c3ab0a466b38e94eaeddfc14931ff4d2dd6828c3 100644
 --- a/resources/lang/ar/purchasing.php
 +++ b/resources/lang/ar/purchasing.php
 @@ -245,7 +245,8 @@
@@ -80,7 +80,7 @@ index e94eca4b..c3ab0a46 100644
      'new_vendor_payment' => 'سند صرف جديد',
      'payment_number' => 'رقم السند',
 diff --git a/resources/lang/en/purchasing.php b/resources/lang/en/purchasing.php
-index 0559bab3..550b2487 100644
+index 0559bab35282f80d8b1c04165c1504b6ab564614..550b2487072fda7b34db17985a9371e7838e4b46 100644
 --- a/resources/lang/en/purchasing.php
 +++ b/resources/lang/en/purchasing.php
 @@ -246,6 +246,7 @@
@@ -92,7 +92,7 @@ index 0559bab3..550b2487 100644
      'new_vendor_payment' => 'New supplier payment',
      'payment_number' => 'Payment Number',
 diff --git a/resources/views/components/sales-command-preview.blade.php b/resources/views/components/sales-command-preview.blade.php
-index 2219ad81..8c05b434 100644
+index 2219ad815e3400318090b81352d847b4d710a335..8c05b434047b79b1dbef674e8b10a52c7403b106 100644
 --- a/resources/views/components/sales-command-preview.blade.php
 +++ b/resources/views/components/sales-command-preview.blade.php
 @@ -278,7 +278,11 @@ class="bg-surface rounded-card p-3 sm:p-5 space-y-4 transition-colors">
@@ -109,7 +109,7 @@ index 2219ad81..8c05b434 100644
                                      <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
                                  @endif
 diff --git a/resources/views/livewire/pages/purchasing/payment-detail.blade.php b/resources/views/livewire/pages/purchasing/payment-detail.blade.php
-index 66861894..d7c56c66 100644
+index 668618941047c7e45aa41b1c7321f7746fe3c327..d7c56c662e734695358fbe3ad377dd158e754758 100644
 --- a/resources/views/livewire/pages/purchasing/payment-detail.blade.php
 +++ b/resources/views/livewire/pages/purchasing/payment-detail.blade.php
 @@ -222,7 +222,7 @@ class="w-full min-h-11 bg-surface rounded-control p-2 font-mono text-sm"
@@ -122,7 +122,7 @@ index 66861894..d7c56c66 100644
          <div class="overflow-x-auto">
              <table class="data-table data-table--responsive merchant-table w-full text-start text-sm border-collapse">
 diff --git a/resources/views/livewire/pages/purchasing/payment-index.blade.php b/resources/views/livewire/pages/purchasing/payment-index.blade.php
-index d9dd18eb..207d23d2 100644
+index d9dd18ebfc0209ac5a96912799f52ac623c3a56c..207d23d224ed0ecb4d58b18279d419d753816048 100644
 --- a/resources/views/livewire/pages/purchasing/payment-index.blade.php
 +++ b/resources/views/livewire/pages/purchasing/payment-index.blade.php
 @@ -36,7 +36,7 @@
@@ -135,7 +135,7 @@ index d9dd18eb..207d23d2 100644
                          <th class="py-3 px-4 text-end">{{ __('sales.actions') }}</th>
                      </tr>
 diff --git a/resources/views/livewire/pages/sales/payment-detail.blade.php b/resources/views/livewire/pages/sales/payment-detail.blade.php
-index fb8ab136..64fda48a 100644
+index fb8ab1365a1e6a87f9f90e3bf18a4a3564691442..64fda48a2ddc863ccc8a491a21183474efa963e4 100644
 --- a/resources/views/livewire/pages/sales/payment-detail.blade.php
 +++ b/resources/views/livewire/pages/sales/payment-detail.blade.php
 @@ -108,24 +108,50 @@ class="touch-action px-3 py-1.5 rounded-control bg-surface-soft text-text-second
@@ -206,7 +206,7 @@ index fb8ab136..64fda48a 100644
      @endif
      <div class="bg-surface rounded-card overflow-hidden">
 diff --git a/resources/views/partials/line-adjustments.blade.php b/resources/views/partials/line-adjustments.blade.php
-index 7bde3d9f..18c70c1b 100644
+index 7bde3d9f2f6ae227092b229492fa95b7f5f6c10e..18c70c1b4cac5d853126ef3ff6283f395eda34db 100644
 --- a/resources/views/partials/line-adjustments.blade.php
 +++ b/resources/views/partials/line-adjustments.blade.php
 @@ -1,4 +1,4 @@
@@ -216,7 +216,7 @@ index 7bde3d9f..18c70c1b 100644
          <br><span>{{ __('documents.'.$adjustment) }} <span dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }}</span></span>
      @endif
 diff --git a/resources/views/pdf/document.blade.php b/resources/views/pdf/document.blade.php
-index 522ba01c..542837ef 100644
+index 522ba01c7ee8dd231158b2803af73ebb1b1c92f9..542837ef8542b639a24092afd331afba208ec320 100644
 --- a/resources/views/pdf/document.blade.php
 +++ b/resources/views/pdf/document.blade.php
 @@ -380,7 +380,12 @@
@@ -234,7 +234,7 @@ index 522ba01c..542837ef 100644
                                  <br><span class="code" dir="ltr" style="font-size: 8.5pt; color: #64748b;">{{ $line['sku'] }}</span>
                              @endif
 diff --git a/resources/views/pdf/purchasing-document.blade.php b/resources/views/pdf/purchasing-document.blade.php
-index 81ea2585..913b33e7 100644
+index 81ea25859984defd99c4007cca4c4944410791b3..913b33e7b10ada58952edd7ba521eb36a6dadb37 100644
 --- a/resources/views/pdf/purchasing-document.blade.php
 +++ b/resources/views/pdf/purchasing-document.blade.php
 @@ -270,7 +270,10 @@
@@ -250,7 +250,7 @@ index 81ea2585..913b33e7 100644
                      @endif
                  </tr>
 diff --git a/resources/views/sales/public-share.blade.php b/resources/views/sales/public-share.blade.php
-index 2306638d..ea122363 100644
+index 2306638d15a51932865df08de4b80026642290fc..ea12236332aba94fd3ff4977ce3443de18ec1870 100644
 --- a/resources/views/sales/public-share.blade.php
 +++ b/resources/views/sales/public-share.blade.php
 @@ -131,7 +131,7 @@ class="w-full min-h-11 rounded-control bg-primary text-white text-sm font-bold h
@@ -263,7 +263,7 @@ index 2306638d..ea122363 100644
                                  <th class="py-2.5 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($doc['discount_total'] ?? null) ? __('documents.after_discount') : __('sales.total') }}</th>
                              </tr>
 diff --git a/tests/Feature/Phase6/PaymentAllocationInputTest.php b/tests/Feature/Phase6/PaymentAllocationInputTest.php
-index bb5be592..3dac047a 100644
+index bb5be592ca0a5f92585d5334b674a591b57833b7..3dac047afeed39c2c16d96c39da9ec33b88df81e 100644
 --- a/tests/Feature/Phase6/PaymentAllocationInputTest.php
 +++ b/tests/Feature/Phase6/PaymentAllocationInputTest.php
 @@ -4,12 +4,14 @@

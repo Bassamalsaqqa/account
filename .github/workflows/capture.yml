@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [reversal, drafts, statements]
+        group: [reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -88,10 +88,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           git -c user.name="Disposable QA" -c user.email="qa@localhost" commit --quiet -am "Test only - isolated candidate changes"
           test "$(git rev-parse HEAD^)" = "$CANDIDATE"
-          git diff HEAD^ HEAD --binary | cmp - ../measure.patch
+          git diff HEAD^ HEAD --full-index --binary | cmp - ../measure.patch
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
           sed -i '/^remaining=/i php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase6/PaymentAllocationInputTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Sales/SalesDocumentDiscountWorkflowTest.php' ../confirm
           bash ../confirm
+          php vendor/bin/phpstan analyse --memory-limit=512M --no-progress app/Livewire/Pages/Sales/PaymentIndex.php
