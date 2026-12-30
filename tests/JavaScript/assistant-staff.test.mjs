@@ -50,20 +50,24 @@ test('only explicit staff discovery grants the returned actions', async () => {
 
 test('the combined record menu preserves the employee grant and rejects extra receipt fields', async () => {
     let profiles;
+    const actor = { ...sale.enabled.actor, label: 'محل\u200cنا' };
+    const staff = { ...examples.capabilities[0].response, actor, actions: ['employee.edit'] };
+    assert.equal(validRecord(staff, 'Capabilities'), true);
     const ui = workspace({ ...config, recordMenu: true }, {
         store: empty, recordStore: empty, staffStore: empty,
         send: async (path, body) => {
-            if (path === 'capabilities') return reply(sale.enabled);
+            if (path === 'capabilities') return reply({ ...sale.enabled, actor });
             if (path !== 'records/menu') throw Error('Unexpected route');
             profiles = body.profiles;
             return reply({ protocol_version: 1, record_version: 1, menu_version: 1, kind: 'record_menu',
-                cards: [records.capabilities[0].response, { ...examples.capabilities[0].response, actions: ['employee.edit'] }] });
+                cards: [{ ...records.capabilities[0].response, actor }, staff] });
         },
     });
     await ui.start();
     assert.deepEqual(profiles, ['records', 'staff']);
     assert.deepEqual(ui.newRecordActions().filter(action => action.startsWith('employee.')), ['employee.edit']);
     const result = examples.confirm[0].response;
+    assert.equal(validRecord({ ...result, record: { ...result.record, number: '0\u200b1' } }, 'Result'), false);
     for (const field of ['salary', 'currency', 'notes']) {
         assert.equal(validRecord({ ...result, record: { ...result.record, [field]: 'x' } }, 'Result'), false);
     }
@@ -81,7 +85,7 @@ test('identity only, exact text and real calendar dates, with explicit clear dis
     assert.equal(create({ code: '0'.repeat(32), name: '𐐀'.repeat(255) }).code.length, 32);
     for (const fields of [{ code: ' 001' }, { code: '001 ' }, { code: '0'.repeat(33) }, { code: '0\u202e1' },
         { name: '' }, { name: null }, { name: 'a'.repeat(256) }, { job_title: 'x'.repeat(256) },
-        { phone: '0'.repeat(65) }, { phone: '00\u00851' }, { job_title: ' A' }, { phone: undefined },
+        { name: 'A\u{e0001}B' }, { phone: '0'.repeat(65) }, { phone: '00\u00851' }, { job_title: ' A' }, { phone: undefined },
         { salary: '1' }, { currency: 'ILS' }, { notes: 'x' }]) assert.throws(() => create(fields));
     for (const changes of [{}, { name: '' }, { name: null }, { code: '003' }, { name: 'A', notes: '' },
         { hire_date: '0000-01-01' }, { hire_date: '0999-12-31' }, { name: 'A\u200bB' },

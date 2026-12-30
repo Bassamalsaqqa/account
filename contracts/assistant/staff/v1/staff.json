@@ -6,13 +6,13 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 32,
-      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])"
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])"
     },
     "EmployeeName": {
       "type": "string",
       "minLength": 1,
       "maxLength": 255,
-      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])"
+      "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])"
     },
     "Action": {
       "type": "string",
@@ -943,7 +943,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
-          "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])"
+          "pattern": "^(?![\\s\\ufeff])(?!.*[\\s\\ufeff](?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])"
         },
         {
           "type": "null"

@@ -11,7 +11,7 @@ Recheck the authenticated actor, active shop, channel, binding and current permi
 
 ## Forms and reviews
 
-Use exact UTF-8 strings. Reject empty strings, surrounding whitespace, Unicode control and format characters (including bidi controls), line separators and paragraph separators. Preserve leading zeroes. Limits in Unicode code points are 32 for code, 255 for name, 64 for phone and 255 for job title. Hire dates must be real Gregorian dates in ASCII YYYY-MM-DD format, years 1000 through 9999.
+Use exact UTF-8 strings. For employee fields, reject empty strings, surrounding whitespace, Unicode control and format characters (including bidi controls), line separators and paragraph separators. Preserve leading zeroes. Limits in Unicode code points are 32 for code, 255 for name, 64 for phone and 255 for job title. Hire dates must be real Gregorian dates in ASCII YYYY-MM-DD format, years 1000 through 9999.
 
 - `employee.create` requires all five keys `{code, name, phone, job_title, hire_date}`. Use null for absent phone, job title or hire date.
 - `employee.edit` requires `{code, changes}`. Resolve the exact code in the active shop. Supply a nonempty subset of `name`, `phone`, `job_title` and `hire_date`. Every supplied value must differ from the current snapshot. Omission preserves the value. Explicit null clears only a nullable field.

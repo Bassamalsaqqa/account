@@ -86,7 +86,6 @@ export function valid(value, rule, definitions = extension.$defs) {
         return typeof value === 'boolean';
     case 'string':
         if (typeof value !== 'string' || /[\ud800-\udfff]/u.test(value)
-            || (definitions === staff.$defs && /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value))
             || (rule.minLength && [...value].length < rule.minLength)
             || (rule.maxLength && [...value].length > rule.maxLength)
             || (rule.pattern && !new RegExp(rule.pattern, 'u').test(value))) return false;

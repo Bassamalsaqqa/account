@@ -10,7 +10,7 @@ from assistant_stock_wire import (
     expect_rejected, payload_digest,
 )
 
-EXPECTED_MANIFEST = "eec3aef3973dee6fcb8df4b41971c23ec8f0316b01bbd6631ef4d9fe46095f51"
+EXPECTED_MANIFEST = "6aa6e49bacb60a2e503b2915cc0146bc63f4281d124ab204563fa8d1e4ae550a"
 FILES = ("README.md", "examples.json", "invalid.json", "staff.json")
 ACTIONS = {"employee.create", "employee.edit"}
 PARENT = ("operation_ref", "review_ref", "revision")
@@ -95,18 +95,21 @@ def invalid_messages(body):
         for key, limit in (("code", 32), ("name", 255), ("phone", 64), ("job_title", 255)):
             path = "form.code" if key == "code" else prefix + key
             for value in ("", 1, " أ", "A ", "أ" * (limit + 1), "A\n", "A\x80B",
-                          "A\u061cB", "A\u200fB", "A\u202eB", "A\u2066B"):
+                          "A\u200bB", "A\u00adB", "A\u2060B", "A\U000e0001B", "A\u061cB", "A\u200fB", "A\u202eB", "A\u2066B"):
                 yield mutate(body, path, value)
             if key in ("code", "name"):
                 yield mutate(body, path, None)
         for date in ("0000-01-01", "0001-01-01", "0999-12-31", "1900-02-29", "2026-04-31", "2025-2-01", "2024-02-29\n"):
             yield mutate(body, prefix + "hire_date", date)
     if "terms" in body:
+        yield mutate(body, "terms.after.name", "A\u200bB")
+        yield mutate(body, "terms.code", "0\u00ad1")
         for key in ("form", "before", "after"):
             if body["terms"][key]:
                 yield mutate(body, f"terms.{key}.salary", "1")
     if "record" in body:
         yield mutate(body, "record.notes", "extra")
+        yield mutate(body, "record.number", "0\u20601")
 
 
 def main():
