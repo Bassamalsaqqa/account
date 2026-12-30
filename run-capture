@@ -26,9 +26,6 @@ cp -a "$repo/candidate/vendor" app/
 cp -a "$repo/candidate/public/build" app/public/
 (cd app; git apply ../synthetic-fixtures.patch)
 case "$GROUP" in
-  assistant)
-    (cd app && git apply --check ../assistant-fixtures.patch && git apply ../assistant-fixtures.patch)
-    scripts=(assistant);;
   zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
   gates)
     (cd app && git apply --check ../gates.patch && git apply ../gates.patch)
