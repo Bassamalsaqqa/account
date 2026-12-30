@@ -3,403 +3,11 @@
   "runs": [
     {
       "lang": "en",
-      "width": 1363,
-      "height": 936,
-      "large": false,
-      "checks": [
-        {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
-        {
-          "name": "review visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "review local review expiry",
-          "pass": true
-        },
-        {
-          "name": "review direction and page width",
-          "pass": true
-        },
-        {
-          "name": "edit returns to heading",
-          "pass": true
-        },
-        {
-          "name": "editing retains data",
-          "pass": true
-        },
-        {
-          "name": "correction in review",
-          "pass": true
-        },
-        {
-          "name": "revised visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "revised local review expiry",
-          "pass": true
-        },
-        {
-          "name": "revised direction and page width",
-          "pass": true
-        },
-        {
-          "name": "saved visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "saved direction and page width",
-          "pass": true
-        },
-        {
-          "name": "revised code persists on real customer page",
-          "pass": true
-        }
-      ],
-      "captures": [
-        {
-          "file": "dashboard-dialog__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 624,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "workspace__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": false,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 712,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "required__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "review__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "Dec 30, 2026, 11:06:58 GMT+2",
-              "instant": "2026-12-30T09:06:58Z"
-            }
-          ],
-          "controls": 4,
-          "small": [],
-          "forms": [],
-          "clipped": 0
-        },
-        {
-          "file": "revised__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "Dec 30, 2026, 11:06:58 GMT+2",
-              "instant": "2026-12-30T09:06:58Z"
-            }
-          ],
-          "controls": 4,
-          "small": [],
-          "forms": [],
-          "clipped": 0
-        },
-        {
-          "file": "saved__en__1363x936.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "Dec 30, 2026, 11:01:59 GMT+2",
-              "instant": "2026-12-30T09:01:59Z"
-            }
-          ],
-          "controls": 3,
-          "small": [],
-          "forms": [],
-          "clipped": 0
-        }
-      ],
-      "errors": 0,
-      "blocked": 0,
-      "http": [],
-      "stage": "done",
-      "nav": [],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
-    },
-    {
-      "lang": "en",
       "width": 390,
       "height": 844,
       "large": false,
       "checks": [
         {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
-        {
           "name": "review visible record title focus",
           "pass": true
         },
@@ -412,27 +20,15 @@
           "pass": true
         },
         {
-          "name": "edit returns to heading",
+          "name": "review-effect direction and page width",
           "pass": true
         },
         {
-          "name": "editing retains data",
+          "name": "review has no economic effects",
           "pass": true
         },
         {
-          "name": "correction in review",
-          "pass": true
-        },
-        {
-          "name": "revised visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "revised local review expiry",
-          "pass": true
-        },
-        {
-          "name": "revised direction and page width",
+          "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
           "pass": true
         },
         {
@@ -444,163 +40,39 @@
           "pass": true
         },
         {
-          "name": "revised code persists on real customer page",
+          "name": "reload preserves stock, credit, journal and document counts",
+          "pass": true
+        },
+        {
+          "name": "page 1 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-first direction and page width",
+          "pass": true
+        },
+        {
+          "name": "page 2 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-next direction and page width",
+          "pass": true
+        },
+        {
+          "name": "statement-empty direction and page width",
+          "pass": true
+        },
+        {
+          "name": "different customer and USD reset page, party binding, balances and rows",
+          "pass": true
+        },
+        {
+          "name": "editing clears results, re-entry resets filters, statement reads preserve postings",
           "pass": true
         }
       ],
       "captures": [
-        {
-          "file": "dashboard-dialog__en__390x844.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 350,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "workspace__en__390x844.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": false,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 334,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "required__en__390x844.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__en__390x844.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
         {
           "file": "review__en__390x844.png",
           "dir": "ltr",
@@ -614,8 +86,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:07:03 GMT+2",
-              "instant": "2026-12-30T09:07:03Z"
+              "visible": "Dec 30, 2026, 11:18:49 GMT+2",
+              "instant": "2026-12-30T09:18:49Z"
             }
           ],
           "controls": 4,
@@ -624,20 +96,20 @@
           "clipped": 0
         },
         {
-          "file": "revised__en__390x844.png",
+          "file": "review-effect__en__390x844.png",
           "dir": "ltr",
           "pageOverflow": 0,
           "rootOverflow": 0,
           "large": 16,
           "focused": true,
-          "focusVisible": true,
+          "focusVisible": false,
           "headingActive": true,
-          "headingClear": true,
+          "headingClear": false,
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:07:03 GMT+2",
-              "instant": "2026-12-30T09:07:03Z"
+              "visible": "Dec 30, 2026, 11:18:49 GMT+2",
+              "instant": "2026-12-30T09:18:49Z"
             }
           ],
           "controls": 4,
@@ -658,54 +130,137 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:02:04 GMT+2",
-              "instant": "2026-12-30T09:02:04Z"
+              "visible": "Dec 30, 2026, 11:13:51 GMT+2",
+              "instant": "2026-12-30T09:13:51Z"
             }
           ],
-          "controls": 3,
+          "controls": 2,
           "small": [],
           "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "statement-first__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:13:52 GMT+2",
+              "instant": "2026-12-30T09:13:52Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-next__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:13:52 GMT+2",
+              "instant": "2026-12-30T09:13:52Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-empty__en__390x844.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:13:53 GMT+2",
+              "instant": "2026-12-30T09:13:53Z"
+            }
+          ],
+          "controls": 7,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
           "clipped": 0
         }
       ],
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done",
-      "nav": [
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        }
-      ],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
+      "stage": "done"
     },
     {
       "lang": "en",
@@ -713,58 +268,6 @@
       "height": 740,
       "large": true,
       "checks": [
-        {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -778,187 +281,59 @@
           "pass": true
         },
         {
-          "name": "edit returns to heading",
+          "name": "review-effect direction and page width",
           "pass": true
         },
         {
-          "name": "editing retains data",
+          "name": "review has no economic effects",
           "pass": true
         },
         {
-          "name": "correction in review",
+          "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
           "pass": true
         },
         {
-          "name": "revised visible record title focus",
+          "name": "saved visible record title focus",
           "pass": true
         },
         {
-          "name": "revised local review expiry",
+          "name": "saved direction and page width",
           "pass": true
         },
         {
-          "name": "revised direction and page width",
+          "name": "reload preserves stock, credit, journal and document counts",
           "pass": true
         },
         {
-          "name": "review dismissed",
+          "name": "page 1 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-first direction and page width",
+          "pass": true
+        },
+        {
+          "name": "page 2 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-next direction and page width",
+          "pass": true
+        },
+        {
+          "name": "statement-empty direction and page width",
+          "pass": true
+        },
+        {
+          "name": "different customer and USD reset page, party binding, balances and rows",
+          "pass": true
+        },
+        {
+          "name": "editing clears results, re-entry resets filters, statement reads preserve postings",
           "pass": true
         }
       ],
       "captures": [
-        {
-          "file": "dashboard-dialog__en__320x740.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 280,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "workspace__en__320x740.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": false,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": false,
-          "checkboxes": [
-            {
-              "width": 227.21875,
-              "height": 233.5625
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              40,
-              40
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "required__en__320x740.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__en__320x740.png",
-          "dir": "ltr",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
         {
           "file": "review__en__320x740.png",
           "dir": "ltr",
@@ -972,8 +347,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:07:08 GMT+2",
-              "instant": "2026-12-30T09:07:08Z"
+              "visible": "Dec 30, 2026, 11:18:55 GMT+2",
+              "instant": "2026-12-30T09:18:55Z"
             }
           ],
           "controls": 4,
@@ -982,7 +357,29 @@
           "clipped": 0
         },
         {
-          "file": "revised__en__320x740.png",
+          "file": "review-effect__en__320x740.png",
+          "dir": "ltr",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": false,
+          "headingActive": true,
+          "headingClear": false,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:18:55 GMT+2",
+              "instant": "2026-12-30T09:18:55Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__en__320x740.png",
           "dir": "ltr",
           "pageOverflow": 0,
           "rootOverflow": 0,
@@ -994,190 +391,43 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "Dec 30, 2026, 11:07:08 GMT+2",
-              "instant": "2026-12-30T09:07:08Z"
+              "visible": "Dec 30, 2026, 11:13:56 GMT+2",
+              "instant": "2026-12-30T09:13:56Z"
             }
           ],
-          "controls": 4,
+          "controls": 2,
           "small": [],
           "forms": [],
           "clipped": 0
-        }
-      ],
-      "errors": 0,
-      "blocked": 0,
-      "http": [],
-      "stage": "done",
-      "nav": [
-        {
-          "width": 104,
-          "height": 68,
-          "lines": 1
         },
         {
-          "width": 104,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 104,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 156,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 156,
-          "height": 68,
-          "lines": 1
-        }
-      ],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
-    },
-    {
-      "lang": "ar",
-      "width": 1363,
-      "height": 936,
-      "large": false,
-      "checks": [
-        {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
-        {
-          "name": "review visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "review local review expiry",
-          "pass": true
-        },
-        {
-          "name": "review direction and page width",
-          "pass": true
-        },
-        {
-          "name": "edit returns to heading",
-          "pass": true
-        },
-        {
-          "name": "editing retains data",
-          "pass": true
-        },
-        {
-          "name": "correction in review",
-          "pass": true
-        },
-        {
-          "name": "revised visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "revised local review expiry",
-          "pass": true
-        },
-        {
-          "name": "revised direction and page width",
-          "pass": true
-        },
-        {
-          "name": "saved visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "saved direction and page width",
-          "pass": true
-        },
-        {
-          "name": "revised code persists on real customer page",
-          "pass": true
-        }
-      ],
-      "captures": [
-        {
-          "file": "dashboard-dialog__ar__1363x936.png",
-          "dir": "rtl",
+          "file": "statement-first__en__320x740.png",
+          "dir": "ltr",
           "pageOverflow": 0,
           "rootOverflow": 0,
-          "large": 16,
+          "large": 32,
           "focused": true,
           "focusVisible": true,
           "headingActive": false,
           "headingClear": true,
-          "checkboxes": [
+          "checkboxes": [],
+          "expiry": [
             {
-              "width": 624,
-              "height": 44
+              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
+              "instant": "2026-12-30T09:13:58Z"
             }
           ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
+          "controls": 9,
+          "small": [],
           "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
             {
               "label": true,
               "border": "0px"
@@ -1190,32 +440,33 @@
           "clipped": 0
         },
         {
-          "file": "workspace__ar__1363x936.png",
-          "dir": "rtl",
+          "file": "statement-next__en__320x740.png",
+          "dir": "ltr",
           "pageOverflow": 0,
           "rootOverflow": 0,
-          "large": 16,
+          "large": 32,
           "focused": false,
           "focusVisible": true,
           "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
+          "headingClear": false,
+          "checkboxes": [],
+          "expiry": [
             {
-              "width": 712,
-              "height": 44
+              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
+              "instant": "2026-12-30T09:13:58Z"
             }
           ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
+          "controls": 9,
+          "small": [],
           "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
             {
               "label": true,
               "border": "0px"
@@ -1228,18 +479,23 @@
           "clipped": 0
         },
         {
-          "file": "required__ar__1363x936.png",
-          "dir": "rtl",
+          "file": "statement-empty__en__320x740.png",
+          "dir": "ltr",
           "pageOverflow": 0,
           "rootOverflow": 0,
-          "large": 16,
+          "large": 32,
           "focused": true,
           "focusVisible": true,
           "headingActive": false,
           "headingClear": true,
           "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
+          "expiry": [
+            {
+              "visible": "Dec 30, 2026, 11:13:58 GMT+2",
+              "instant": "2026-12-30T09:13:58Z"
+            }
+          ],
+          "controls": 7,
           "small": [],
           "forms": [
             {
@@ -1257,131 +513,15 @@
             {
               "label": true,
               "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
             }
           ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__ar__1363x936.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "review__ar__1363x936.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "30 ديسمبر 2026، 11:07:12 غرينتش+2",
-              "instant": "2026-12-30T09:07:12Z"
-            }
-          ],
-          "controls": 4,
-          "small": [],
-          "forms": [],
-          "clipped": 0
-        },
-        {
-          "file": "revised__ar__1363x936.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "30 ديسمبر 2026، 11:07:12 غرينتش+2",
-              "instant": "2026-12-30T09:07:12Z"
-            }
-          ],
-          "controls": 4,
-          "small": [],
-          "forms": [],
-          "clipped": 0
-        },
-        {
-          "file": "saved__ar__1363x936.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": true,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [
-            {
-              "visible": "30 ديسمبر 2026، 11:02:13 غرينتش+2",
-              "instant": "2026-12-30T09:02:13Z"
-            }
-          ],
-          "controls": 3,
-          "small": [],
-          "forms": [],
           "clipped": 0
         }
       ],
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done",
-      "nav": [],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
+      "stage": "done"
     },
     {
       "lang": "ar",
@@ -1390,58 +530,6 @@
       "large": false,
       "checks": [
         {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
-        {
           "name": "review visible record title focus",
           "pass": true
         },
@@ -1454,27 +542,15 @@
           "pass": true
         },
         {
-          "name": "edit returns to heading",
+          "name": "review-effect direction and page width",
           "pass": true
         },
         {
-          "name": "editing retains data",
+          "name": "review has no economic effects",
           "pass": true
         },
         {
-          "name": "correction in review",
-          "pass": true
-        },
-        {
-          "name": "revised visible record title focus",
-          "pass": true
-        },
-        {
-          "name": "revised local review expiry",
-          "pass": true
-        },
-        {
-          "name": "revised direction and page width",
+          "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
           "pass": true
         },
         {
@@ -1486,163 +562,39 @@
           "pass": true
         },
         {
-          "name": "revised code persists on real customer page",
+          "name": "reload preserves stock, credit, journal and document counts",
+          "pass": true
+        },
+        {
+          "name": "page 1 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-first direction and page width",
+          "pass": true
+        },
+        {
+          "name": "page 2 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-next direction and page width",
+          "pass": true
+        },
+        {
+          "name": "statement-empty direction and page width",
+          "pass": true
+        },
+        {
+          "name": "different customer and USD reset page, party binding, balances and rows",
+          "pass": true
+        },
+        {
+          "name": "editing clears results, re-entry resets filters, statement reads preserve postings",
           "pass": true
         }
       ],
       "captures": [
-        {
-          "file": "dashboard-dialog__ar__390x844.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 350,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "workspace__ar__390x844.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": false,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 334,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "required__ar__390x844.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__ar__390x844.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
         {
           "file": "review__ar__390x844.png",
           "dir": "rtl",
@@ -1656,8 +608,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:07:16 غرينتش+2",
-              "instant": "2026-12-30T09:07:16Z"
+              "visible": "30 ديسمبر 2026، 11:19:01 غرينتش+2",
+              "instant": "2026-12-30T09:19:01Z"
             }
           ],
           "controls": 4,
@@ -1666,20 +618,20 @@
           "clipped": 0
         },
         {
-          "file": "revised__ar__390x844.png",
+          "file": "review-effect__ar__390x844.png",
           "dir": "rtl",
           "pageOverflow": 0,
           "rootOverflow": 0,
           "large": 16,
           "focused": true,
-          "focusVisible": true,
+          "focusVisible": false,
           "headingActive": true,
-          "headingClear": true,
+          "headingClear": false,
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:07:17 غرينتش+2",
-              "instant": "2026-12-30T09:07:17Z"
+              "visible": "30 ديسمبر 2026، 11:19:01 غرينتش+2",
+              "instant": "2026-12-30T09:19:01Z"
             }
           ],
           "controls": 4,
@@ -1700,54 +652,137 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:02:17 غرينتش+2",
-              "instant": "2026-12-30T09:02:17Z"
+              "visible": "30 ديسمبر 2026، 11:14:02 غرينتش+2",
+              "instant": "2026-12-30T09:14:02Z"
             }
           ],
-          "controls": 3,
+          "controls": 2,
           "small": [],
           "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "statement-first__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:04 غرينتش+2",
+              "instant": "2026-12-30T09:14:04Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-next__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": false,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:04 غرينتش+2",
+              "instant": "2026-12-30T09:14:04Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-empty__ar__390x844.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 16,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:05 غرينتش+2",
+              "instant": "2026-12-30T09:14:05Z"
+            }
+          ],
+          "controls": 7,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
           "clipped": 0
         }
       ],
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done",
-      "nav": [
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        },
-        {
-          "width": 76,
-          "height": 64,
-          "lines": 1
-        }
-      ],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
+      "stage": "done"
     },
     {
       "lang": "ar",
@@ -1755,58 +790,6 @@
       "height": 740,
       "large": true,
       "checks": [
-        {
-          "name": "dashboard launcher",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "dashboard-dialog direction and page width",
-          "pass": true
-        },
-        {
-          "name": "escape restores trigger",
-          "pass": true
-        },
-        {
-          "name": "workspace checkbox label target",
-          "pass": true
-        },
-        {
-          "name": "workspace direction and page width",
-          "pass": true
-        },
-        {
-          "name": "visible keyboard skip target is not clipped into dashboard",
-          "pass": true
-        },
-        {
-          "name": "readable phone navigation",
-          "pass": true
-        },
-        {
-          "name": "customer action",
-          "pass": true
-        },
-        {
-          "name": "blank submission marked and focused",
-          "pass": true
-        },
-        {
-          "name": "required direction and page width",
-          "pass": true
-        },
-        {
-          "name": "filled direction and page width",
-          "pass": true
-        },
-        {
-          "name": "code in review",
-          "pass": true
-        },
         {
           "name": "review visible record title focus",
           "pass": true
@@ -1820,187 +803,59 @@
           "pass": true
         },
         {
-          "name": "edit returns to heading",
+          "name": "review-effect direction and page width",
           "pass": true
         },
         {
-          "name": "editing retains data",
+          "name": "review has no economic effects",
           "pass": true
         },
         {
-          "name": "correction in review",
+          "name": "one posted return, +2 stock, +8 value, 48 ILS AR credit, unpaid 96, no cash",
           "pass": true
         },
         {
-          "name": "revised visible record title focus",
+          "name": "saved visible record title focus",
           "pass": true
         },
         {
-          "name": "revised local review expiry",
+          "name": "saved direction and page width",
           "pass": true
         },
         {
-          "name": "revised direction and page width",
+          "name": "reload preserves stock, credit, journal and document counts",
           "pass": true
         },
         {
-          "name": "review dismissed",
+          "name": "page 1 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-first direction and page width",
+          "pass": true
+        },
+        {
+          "name": "page 2 exact rows, balances, customer direction and navigation",
+          "pass": true
+        },
+        {
+          "name": "statement-next direction and page width",
+          "pass": true
+        },
+        {
+          "name": "statement-empty direction and page width",
+          "pass": true
+        },
+        {
+          "name": "different customer and USD reset page, party binding, balances and rows",
+          "pass": true
+        },
+        {
+          "name": "editing clears results, re-entry resets filters, statement reads preserve postings",
           "pass": true
         }
       ],
       "captures": [
-        {
-          "file": "dashboard-dialog__ar__320x740.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 16,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [
-            {
-              "width": 280,
-              "height": 44
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              20,
-              20
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "workspace__ar__320x740.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": false,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": false,
-          "checkboxes": [
-            {
-              "width": 227.21875,
-              "height": 134.375
-            }
-          ],
-          "expiry": [],
-          "controls": 14,
-          "small": [
-            [
-              10,
-              "INPUT",
-              40,
-              40
-            ]
-          ],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "required__ar__320x740.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
-        {
-          "file": "filled__ar__320x740.png",
-          "dir": "rtl",
-          "pageOverflow": 0,
-          "rootOverflow": 0,
-          "large": 32,
-          "focused": true,
-          "focusVisible": true,
-          "headingActive": false,
-          "headingClear": true,
-          "checkboxes": [],
-          "expiry": [],
-          "controls": 8,
-          "small": [],
-          "forms": [
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            },
-            {
-              "label": true,
-              "border": "0px"
-            }
-          ],
-          "clipped": 0
-        },
         {
           "file": "review__ar__320x740.png",
           "dir": "rtl",
@@ -2014,8 +869,8 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:07:21 غرينتش+2",
-              "instant": "2026-12-30T09:07:21Z"
+              "visible": "30 ديسمبر 2026، 11:19:07 غرينتش+2",
+              "instant": "2026-12-30T09:19:07Z"
             }
           ],
           "controls": 4,
@@ -2024,7 +879,29 @@
           "clipped": 0
         },
         {
-          "file": "revised__ar__320x740.png",
+          "file": "review-effect__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": false,
+          "headingActive": true,
+          "headingClear": false,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:19:07 غرينتش+2",
+              "instant": "2026-12-30T09:19:07Z"
+            }
+          ],
+          "controls": 4,
+          "small": [],
+          "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "saved__ar__320x740.png",
           "dir": "rtl",
           "pageOverflow": 0,
           "rootOverflow": 0,
@@ -2036,54 +913,137 @@
           "checkboxes": [],
           "expiry": [
             {
-              "visible": "30 ديسمبر 2026، 11:07:21 غرينتش+2",
-              "instant": "2026-12-30T09:07:21Z"
+              "visible": "30 ديسمبر 2026، 11:14:08 غرينتش+2",
+              "instant": "2026-12-30T09:14:08Z"
             }
           ],
-          "controls": 4,
+          "controls": 2,
           "small": [],
           "forms": [],
+          "clipped": 0
+        },
+        {
+          "file": "statement-first__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
+              "instant": "2026-12-30T09:14:10Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-next__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": false,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": false,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
+              "instant": "2026-12-30T09:14:10Z"
+            }
+          ],
+          "controls": 9,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
+          "clipped": 0
+        },
+        {
+          "file": "statement-empty__ar__320x740.png",
+          "dir": "rtl",
+          "pageOverflow": 0,
+          "rootOverflow": 0,
+          "large": 32,
+          "focused": true,
+          "focusVisible": true,
+          "headingActive": false,
+          "headingClear": true,
+          "checkboxes": [],
+          "expiry": [
+            {
+              "visible": "30 ديسمبر 2026، 11:14:10 غرينتش+2",
+              "instant": "2026-12-30T09:14:10Z"
+            }
+          ],
+          "controls": 7,
+          "small": [],
+          "forms": [
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            },
+            {
+              "label": true,
+              "border": "0px"
+            }
+          ],
           "clipped": 0
         }
       ],
       "errors": 0,
       "blocked": 0,
       "http": [],
-      "stage": "done",
-      "nav": [
-        {
-          "width": 104,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 104,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 104,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 156,
-          "height": 68,
-          "lines": 1
-        },
-        {
-          "width": 156,
-          "height": 68,
-          "lines": 1
-        }
-      ],
-      "blank": {
-        "focus": true,
-        "field": "name_ar",
-        "described": true,
-        "linked": true,
-        "inline": true
-      }
+      "stage": "done"
     }
   ]
 }
