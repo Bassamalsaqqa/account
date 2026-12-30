@@ -9,7 +9,7 @@ const { randomBytes } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 
 const origin = 'http://127.0.0.1:8088'
-const sha = 'a1e3ec3f3be78fe15d7d4270cb0f8fd4ba0d7e37'
+const sha = 'a61b152f20ad121a2f1681009341f3a4e2a89a2a'
 const desktop = { width: 1363, height: 936 }
 const tablet = { width: 1024, height: 768 }
 const phone = { width: 390, height: 844 }

@@ -301,7 +301,7 @@ async function localeRun(browser, session, lang, output, flush) {
         fieldCount:a.fields.length,fieldProblems:a.fields.filter(x => x.problems.length).length}
     }
     // Exclude fixed chrome even if it overlaps a full-height main screenshot.
-    const png = await main.screenshot({ animations:'disabled', caret:'hide', style:'.app-topbar, #app-sidebar { visibility: hidden !important }' })
+    const png = await main.screenshot({ animations:'disabled', caret:'hide', style:'.app-topbar, #app-sidebar, .app-skip-link, [data-mobile-actions] { visibility: hidden !important }' })
     fs.writeFileSync(path.join(out, file), png, { flag: 'wx', mode: 0o600 })
     output[key].screenshots.push(file)
     output.frames[file] = { ...size, region:'main#app-main', overflow:a.overflow, fieldCount:a.fields.length,
@@ -326,6 +326,15 @@ async function localeRun(browser, session, lang, output, flush) {
         document.querySelector('#invoice-notes')?.getClientRects().length)
       check(here(p) === details.W056+'/edit' && await textOf(p,'[data-entry-form] h1') ===
         (ar ? 'تعديل مسودة الفاتورة' : 'Edit Invoice Draft'), 'Mounted saved invoice editor')
+      const fieldPresentation = await p.evaluate(()=>{
+        const field = document.querySelector('#invoice-customer-id')
+        const unit = document.querySelector('.invoice-line .line-unit select')
+        const style = getComputedStyle(unit)
+        return { customer:field.title.includes(field.value) && !!field.value && (document.activeElement===field || getComputedStyle(field).textOverflow==='ellipsis'),
+          unit:style.appearance==='none' && style.backgroundImage.includes('svg') && parseFloat(style.paddingInlineEnd)>=24 &&
+            (style.direction==='rtl'? style.backgroundPositionX==='8px':style.backgroundPositionX.includes('100%')) }
+      })
+      check(fieldPresentation.customer && fieldPresentation.unit, 'Selected customer remains readable and unit disclosure is inset at the correct end', fieldPresentation)
       check((await value('#invoice-customer-id')).includes(customer) && await value('#invoice-issue-date') === d.invoiceDate &&
         await value('#invoice-due-date') === d.due && await value('#invoice-warehouse-id') === String(d.warehouse) &&
         await value('#invoice-currency-code') === 'ILS' && await value('#invoice-notes') === 'QA-W056-'+lang,
