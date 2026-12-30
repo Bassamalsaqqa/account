@@ -133,6 +133,7 @@ final readonly class PurchaseEdits implements DocumentRecord
         self::checkProposal($original, $proposed);
 
         $purchase->load(['landedCostAllocations' => fn ($costs) => $costs->lockForUpdate()]);
+
         return ['action' => $action, 'terms' => ['source' => $loaded['source'], 'before' => $before, 'after' => $after],
             'private' => ['target_id' => $purchase->id, 'source_operation_ref' => $form['source'],
                 'source_receipt_digest' => $loaded['digest'], 'source_revision' => hash('sha256', json_encode([

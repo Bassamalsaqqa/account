@@ -96,7 +96,7 @@ final class TradeOpeningMatch
         $key = 'oti-gl:'.$item->id;
         $originals = PostingBatch::where('company_id', $company)->where(fn ($query) => $query
             ->where('idempotency_key', $key)->orWhere(fn ($source) => $source
-                ->where('source_type', 'opening_trade_item')->where('source_id', $item->id)))
+            ->where('source_type', 'opening_trade_item')->where('source_id', $item->id)))
             ->limit(2)->lockForUpdate()->get();
         $original = $originals->first();
         if (! $original || $originals->count() !== 1 || $original->id !== $item->posting_batch_id

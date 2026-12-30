@@ -424,9 +424,9 @@ final readonly class RecordWorkflows
     }
 
     /**
-     * @param array<string,mixed> $terms
-     * @param array<string,mixed> $record
-     * @param array<mixed> $evidence
+     * @param  array<string,mixed>  $terms
+     * @param  array<string,mixed>  $record
+     * @param  array<mixed>  $evidence
      */
     public static function lifecycle(
         MasterRecords|PartyEdits|ProductEdits|InventoryDirectories|DocumentRecord|PostedRecord $service,
