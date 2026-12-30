@@ -1,4 +1,4 @@
-<div class="space-y-4 wrap-anywhere">
+<div class="space-y-4 wrap-anywhere" data-trade-page="{{ $payments->currentPage() }}">
     <x-page-heading :title="__('purchasing.vendor_payments')" :count="$payments->total()"
                     :create-href="$canCreate ? route('vendor-payments.create') : null"
                     :create-label="__('purchasing.new_vendor_payment')" />
@@ -52,7 +52,7 @@
                         <tr wire:key="vendor-payment-row-{{ $pmt->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
                             <td class="td-primary py-3 px-4 font-mono font-bold">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <a href="{{ route('vendor-payments.show', $pmt->public_id) }}" data-row-link class="touch-action text-primary hover:underline truncate" dir="ltr">
+                                    <a id="return-trade-{{ $pmt->public_id }}" data-restore-focus href="{{ route('vendor-payments.show', $pmt->public_id) }}" data-row-link class="touch-action text-primary hover:underline truncate" dir="ltr">
                                         {{ $pmt->payment_number }}
                                     </a>
                                     @if ($pmt->is_reversed)

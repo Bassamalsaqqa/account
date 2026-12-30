@@ -137,6 +137,7 @@
         <details name="subscription-task" @if($subscription === null || $submittedOperation === 'configure') open @endif
              x-data="{ review: false, saving: false, summary: {} }"
              x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.plan).focus()))"
+             @native-submit-restored="saving = false"
              @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
             <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                 {{ $subscription === null ? __('subscriptions.configure_title') : __('subscriptions.edit_terms') }}
@@ -411,6 +412,7 @@
             <details name="subscription-task" @if($submittedOperation === 'renew') open @endif
                  x-data="{ review: false, saving: false, newDate: @js($oldFor('renew', 'renews_on', now()->parse($subscription->renews_on)->addMonthNoOverflow()->toDateString())) }"
                  x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.newDateInput).focus()))"
+                 @native-submit-restored="saving = false"
                  @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
                 <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                     {{ __('subscriptions.renew_title') }}
@@ -546,6 +548,7 @@
                         }
                      }"
                      x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.charge).focus()))"
+                     @native-submit-restored="saving = false"
                      @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
                     <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                         {{ __('subscriptions.payment_title') }}

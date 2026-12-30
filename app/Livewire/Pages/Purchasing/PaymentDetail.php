@@ -13,6 +13,7 @@ use App\Livewire\Pages\Purchasing\Concerns\AuthorizesPurchasingPages;
 use App\Models\VendorPayment;
 use App\Services\Purchasing\VendorPaymentValidationException;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\TradeRegisterReturn;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
@@ -31,6 +32,9 @@ class PaymentDetail extends Component
     public string $publicId;
 
     public VendorPayment $payment;
+
+    #[Locked]
+    public string $registerBack;
 
     public string $reversalReason = '';
 
@@ -68,6 +72,7 @@ class PaymentDetail extends Component
             ->where('company_id', $this->pageCompanyId)
             ->where('public_id', $publicId)
             ->firstOrFail();
+        $this->registerBack = TradeRegisterReturn::vendorPayments($this->payment->public_id);
     }
 
     public function openCreditForm(): void

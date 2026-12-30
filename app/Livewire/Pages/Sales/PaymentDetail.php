@@ -12,6 +12,7 @@ use App\Models\CustomerPayment;
 use App\Services\Money\MoneyActorGuard;
 use App\Services\Sales\SalesActorGuard;
 use App\Support\Tenancy\CompanyContext;
+use App\Support\TradeRegisterReturn;
 use Brick\Math\BigDecimal;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -27,6 +28,9 @@ class PaymentDetail extends Component
     use ReviewsStandaloneReversal;
 
     public CustomerPayment $payment;
+
+    #[Locked]
+    public string $registerBack;
 
     public string $reversalReason = '';
 
@@ -118,6 +122,7 @@ class PaymentDetail extends Component
             ->where('company_id', $company->id)
             ->where('public_id', $publicId)
             ->firstOrFail();
+        $this->registerBack = TradeRegisterReturn::receipts($this->payment->public_id);
     }
 
     protected function applyReviewedReversal(string $kind, int $id): void

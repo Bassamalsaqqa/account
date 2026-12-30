@@ -265,13 +265,13 @@
             <thead>
                 <tr>
                     <th style="width: 5%;">{{ __('purchasing_documents.line_number') }}</th>
-                    <th style="width: {{ $withCost ? '35%' : '60%' }};">{{ __('purchasing_documents.product') }}</th>
+                    <th style="width: {{ $withCost ? '31%' : '60%' }};">{{ __('purchasing_documents.product') }}</th>
                     <th style="width: {{ $withCost ? '15%' : '20%' }};">{{ __('purchasing_documents.sku') }}</th>
-                    <th style="width: {{ $withCost ? '15%' : '15%' }};" class="number">{{ __('purchasing_documents.quantity') }}</th>
+                    <th style="width: 15%;" class="number">{{ __('purchasing_documents.quantity') }}</th>
                     @if($withCost)
                         <th style="width: 10%;" class="number">{{ __('purchasing_documents.unit_cost') }}</th>
-                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.discount') }}</th>
-                        <th style="width: 10%;" class="number">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data['document']['discount_total'] ?? null) ? __('documents.after_discount') : __('purchasing_documents.total') }}</th>
+                        <th style="width: 12%;" class="number">{{ __('purchasing_documents.discount') }}</th>
+                        <th style="width: 12%;" class="number">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data['document']['discount_total'] ?? null) ? __('documents.after_discount') : __('purchasing_documents.total') }}</th>
                     @endif
                 </tr>
             </thead>
