@@ -2,15 +2,22 @@
     <fieldset :disabled="!!busy">
         <template x-if="isReturn()">
             <div>
-                <p x-show="!recordParent">{{ $r['return_hint'] }}</p>
+                <p x-show="!recordParent && !isPurchaseReturn()">{{ $r['return_hint'] }}</p>
+                <p x-show="!recordParent && isPurchaseReturn()">{{ $r['purchase_return_hint'] }}</p>
                 <p x-show="recordParent">{{ $r['return_correct'] }}</p>
                 <div class="aw-fields">
-                    @foreach (['invoice_number', 'sku'] as $key)
-                        <label>{{ $r[$key] }}
-                            <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off"
-                                spellcheck="false" x-bind:readonly="recordParent" />
-                        </label>
+                    @foreach (['invoice_number', 'purchase_number'] as $key)
+                        <template x-if="{{ $key === 'purchase_number' ? 'isPurchaseReturn()' : '!isPurchaseReturn()' }}">
+                            <label>{{ $r[$key] }}
+                                <x-assistant.record-input :field="$key" required dir="auto" autocapitalize="off"
+                                    spellcheck="false" x-bind:readonly="recordParent" />
+                            </label>
+                        </template>
                     @endforeach
+                    <label>{{ $r['sku'] }}
+                        <x-assistant.record-input field="sku" required dir="auto" autocapitalize="off"
+                            spellcheck="false" x-bind:readonly="recordParent" />
+                    </label>
                     <label>{{ $r['return_quantity'] }}
                         <x-assistant.record-input field="quantity" required dir="ltr" inputmode="decimal" class="tabular-nums" />
                     </label>

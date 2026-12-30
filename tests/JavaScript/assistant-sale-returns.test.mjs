@@ -18,6 +18,59 @@ const reply = (card, recordStatus) => ({ card, recordStatus, shopDate, time, sta
 const action = 'sale.return';
 const first = fixtures.prepare[0].response;
 const next = fixtures.revise[0].response;
+const purchase = 'purchase.return';
+const purchaseConfig = { ...config, purchaseReturns: true };
+
+async function purchaseReview(source, patch = {}) {
+    const { invoice, customer, sold, form: { invoice_number, ...fields }, ...common } = source.terms;
+    const form = { ...fields, purchase_number: invoice_number.replace('INV-', 'PUR-') };
+    const terms = { ...common, form, purchase: { ...invoice, number: form.purchase_number },
+        vendor: customer, purchased: sold, disposition: 'supplier_return', ...patch };
+    return { ...source, action: purchase, terms, review_digest: await digest({ action: purchase, terms }) };
+}
+
+test('purchase returns need their own switch and grant in both discovery paths', async () => {
+    const base = { ...records.capabilities[0].response, actor, company };
+    for (const recordMenu of [true, false]) for (const purchaseReturns of [undefined, 1, true]) {
+        for (const actions of [[purchase], [action, purchase], [action]]) {
+            const cap = { ...fixtures.capabilities[0].response, actions };
+            const ui = recordControls({ ...config, recordMenu, purchaseReturns }, {}, async (_, path) => {
+                if (path === 'records/menu') return reply({ protocol_version: 1, record_version: 1,
+                    menu_version: 1, kind: 'record_menu', cards: [base, cap] });
+                if (path === 'returns/capabilities') return reply(cap);
+                throw Error('NOT_FOUND');
+            }, () => true);
+            await ui.loadRecords(1);
+            assert.deepEqual(ui.newRecordActions().filter(name => name.endsWith('.return')),
+                actions.filter(name => name === action || purchaseReturns === true));
+        }
+    }
+});
+
+test('supplier reviews bind purchase identity, direction, date and economics across reason edits', async () => {
+    const prior = await purchaseReview(fixtures.prepare[1].response);
+    const revised = fixtures.revise[1].response;
+    const current = await purchaseReview(revised);
+    const request = recordRequest(purchase, prior.terms.form, null, shopDate);
+    await checkRecordReview(reply(prior), purchaseConfig, request);
+    await assert.rejects(checkRecordReview(reply(prior), config, request));
+    await assert.rejects(checkRecordReview({ ...reply(prior), shopDate: '2026-12-31' }, purchaseConfig, request));
+    assert.throws(() => recordRequest(purchase, first.terms.form, null, shopDate));
+    assert.throws(() => recordRequest(action, prior.terms.form, null, shopDate));
+    for (const patch of [{ purchase_number: 'OTHER' }, { sku: 'OTHER' }, { invoice_number: 'OTHER' }]) {
+        assert.throws(() => recordRequest(purchase, { ...current.terms.form, ...patch }, prior, shopDate));
+    }
+    const revision = recordRequest(purchase, current.terms.form, prior, shopDate);
+    await checkRecordReview(reply(current), purchaseConfig, revision, prior);
+    for (const patch of [{ disposition: 'restock' }, { sold: current.terms.purchased },
+        { purchased: '0.000000' }, { quantity_base: '9.000000' }, { subtotal: '16.00', discount: '1.00' },
+        ...['purchase', 'vendor', 'warehouse'].map(key => ({
+            [key]: { ...current.terms[key], id: fixtures.confirm[0].response.record.id },
+        }))]) {
+        const changed = await purchaseReview(revised, patch);
+        await assert.rejects(checkRecordReview(reply(changed), purchaseConfig, revision, prior));
+    }
+});
 
 test('only the six return routes accept the pinned return examples', async () => {
     const headers = { 'Cache-Control': 'no-store', 'X-Assistant-Time': time, 'X-Assistant-Started-At': time,
@@ -75,9 +128,10 @@ test('return discovery requires every independent switch and a scoped grant, inc
 
 test('review and correction bind the exact invoice line, customer, stock destination and original unit', async () => {
     for (const [i, { request, response }] of fixtures.prepare.entries()) {
-        await checkRecordReview(reply(response), config, request);
+        const enabled = request.action === purchase ? purchaseConfig : config;
+        await checkRecordReview(reply(response), enabled, request);
         const revised = fixtures.revise[i];
-        await checkRecordReview(reply(revised.response), config, revised.request, response);
+        await checkRecordReview(reply(revised.response), enabled, revised.request, response);
         const receipt = fixtures.confirm[i].response;
         for (const status of ['posted', 'void']) {
             assert.equal(await verifyResult(reply(receipt, status), revised.response), status);
@@ -138,7 +192,11 @@ test('a valid digest cannot mask a one-millionth or one-cent discrepancy beyond 
     }
 });
 
-for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('explicit decision and encrypted recovery for ' + outcome, async () => {
+const outcomes = ['cancel', 'direct', 'posted', 'void', 'absent'];
+for (const branch of [action, purchase]) for (const outcome of outcomes) test(branch + ' explicit decision and encrypted recovery for ' + outcome, async () => {
+    const supplier = branch === purchase;
+    const initial = supplier ? await purchaseReview(first) : first;
+    const revised = supplier ? await purchaseReview(next) : next;
     const items = new Map();
     const storage = { get length() { return items.size; }, key: i => [...items.keys()][i],
         getItem: key => items.get(key), setItem: (key, value) => items.set(key, value), removeItem: key => items.delete(key) };
@@ -148,9 +206,9 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
     const services = { store: empty, recordStore: empty, returnStore, elapsed: () => 0,
         send: async (path, body) => {
             if (path === 'capabilities') return reply(sale.enabled);
-            if (path === 'returns/capabilities') return reply(fixtures.capabilities[0].response);
-            if (path === 'returns/prepare') return reply(first);
-            if (path === 'returns/revise') return reply(next);
+            if (path === 'returns/capabilities') return reply({ ...fixtures.capabilities[0].response, actions: [branch] });
+            if (path === 'returns/prepare') return reply(initial);
+            if (path === 'returns/revise') return reply(revised);
             if (path === 'returns/cancel') {
                 const { request_key, ...parent } = body;
                 return reply({ ...parent, kind: 'record_status', state: 'cancelled' });
@@ -158,6 +216,8 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
             if (path === 'returns/confirm') {
                 confirmations++;
                 receipt = { ...fixtures.confirm[0].response, ...event(body) };
+                if (supplier) receipt = { ...receipt, action: branch, review_digest: body.review_digest,
+                    record: { ...receipt.record, number: 'PR-2026-0001' } };
                 if (outcome === 'direct') return reply(receipt, 'posted');
                 if (outcome === 'void') return reply(receipt, 'void');
                 throw Error('UNAVAILABLE');
@@ -165,15 +225,17 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
             if (path === 'returns/status') {
                 if (outcome !== 'absent') return status;
                 return reply({ ...body, kind: 'record_status', company_id: company.id, state: 'known_absent',
-                    checked_at: time, review_ref: next.review_ref, revision: next.revision,
-                    review_digest: next.review_digest, expires_at: next.expires_at });
+                    checked_at: time, review_ref: revised.review_ref, revision: revised.revision,
+                    review_digest: revised.review_digest, expires_at: revised.expires_at });
             }
             throw Error('NOT_FOUND');
         } };
-    const ui = workspace(config, services);
+    const ui = workspace(supplier ? purchaseConfig : config, services);
     await ui.start();
-    ui.chooseRecord(action);
-    Object.assign(ui.recordForm, first.terms.form);
+    ui.chooseRecord(branch);
+    assert.equal(ui.isPurchaseReturn(), supplier);
+    assert.deepEqual(Object.keys(ui.recordForm).sort(), Object.keys(initial.terms.form).sort());
+    Object.assign(ui.recordForm, initial.terms.form);
     ui.recordForm.quantity = ui.recordForm.quantity.replace(/[0-9]/g, n => '٠١٢٣٤٥٦٧٨٩'[n]).replace('.', '٫');
     await ui.prepareRecord();
     assert.equal(ui.phase, 'recordReview', ui.error);
@@ -184,17 +246,17 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
         return;
     }
     ui.editRecord();
-    Object.assign(ui.recordForm, next.terms.form);
+    Object.assign(ui.recordForm, revised.terms.form);
     await ui.prepareRecord();
     assert.equal(ui.phase, 'recordReview', ui.error);
     const click = { type: 'click', isTrusted: true };
-    await ui.saveRecord(first.review_ref, click);
-    await ui.saveRecord(next.review_ref);
+    await ui.saveRecord(initial.review_ref, click);
+    await ui.saveRecord(revised.review_ref);
     ui.recordActions = [];
-    await ui.saveRecord(next.review_ref, click);
+    await ui.saveRecord(revised.review_ref, click);
     assert.equal(confirmations, 0);
-    ui.recordActions = [action];
-    await ui.saveRecord(next.review_ref, click);
+    ui.recordActions = [branch];
+    await ui.saveRecord(revised.review_ref, click);
     if (outcome === 'direct') {
         assert.equal(ui.phase, 'recordSaved', ui.error);
         assert.equal(ui.recordStatus, 'posted');
@@ -235,8 +297,9 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
         assert.equal(restored.phase, 'recordPending');
         assert.equal(items.size, 1);
     }
-    for (const invalid of [{ ...reply(receipt, 'posted'), started: '2026-12-30T09:01:59Z' }, reply(receipt), reply(receipt, 'draft'), reply({ ...receipt, request_key: crypto.randomUUID() }, 'posted'),
-        ...[{ number: null }, { number: ' R' }, { number: 'R\uE000' }, { number: 'R\u2800' }, { number: 'x'.repeat(101) }, { id: first.terms.line_id }]
+    for (const invalid of [{ ...reply(receipt, 'posted'), started: '2026-12-30T09:01:59Z' }, reply({ ...receipt, action: supplier ? action : purchase }, 'posted'),
+        reply(receipt), reply(receipt, 'draft'), reply({ ...receipt, request_key: crypto.randomUUID() }, 'posted'),
+        ...[{ number: null }, { number: ' R' }, { number: 'R\uE000' }, { number: 'R\u2800' }, { number: 'x'.repeat(101) }, { id: initial.terms.line_id }]
             .map(patch => reply({ ...receipt, record: { ...receipt.record, ...patch } }, 'posted'))]) {
         status = invalid;
         await restored.checkRecord();
@@ -247,6 +310,10 @@ for (const outcome of ['cancel', 'direct', 'posted', 'void', 'absent']) test('ex
     await restored.checkRecord();
     assert.equal(restored.phase, 'recordSaved', restored.error);
     assert.equal(restored.recordStatus, outcome);
+    assert.equal(restored.isPurchaseReturn(), supplier);
+    restored.labels = { returns: { recordSaved: 'sale posted', void: 'sale void' },
+        purchaseReturns: { recordSaved: 'purchase posted', void: 'purchase void' } };
+    assert.equal(restored.stockLabel('recordSaved'), (supplier ? 'purchase ' : 'sale ') + outcome);
     assert.equal(restored.savedRecordUrl(), null);
     assert.equal(items.size, 0);
     assert.equal(confirmations, 1);

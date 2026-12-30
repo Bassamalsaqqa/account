@@ -1,4 +1,4 @@
-import { checkReturn, returnAction, returnEntities, returnForm, returnsEnabled, returnVersion } from './record-returns.js';
+import { checkReturn, returnAction, returnAllowed, returnEntities, returnForm, returnNumber, returnVersion } from './record-returns.js';
 import { checkOpening, openingAction, openingForm, openingsEnabled, openingVersion } from './record-openings.js';
 import { checkCorrection, correctionAction, correctionForm, correctionVersion, singleWarehouseAction, stockOpeningAction, stockOpeningsEnabled, stockOpeningVersion } from './record-corrections.js';
 import { checkTransfer, inventoryVersion, transferAction, transferForm } from './record-inventory.js';
@@ -36,7 +36,7 @@ export const draftEdit = action => ['sale.edit', 'quotation.edit', 'purchase.edi
 export function profile(parent) {
     if (parent.receiving_version === 1 || parent.action === receivingAction) return receivingVersion;
     if (parent.posting_version === 1 || parent.action === postingAction) return postingVersion;
-    if (parent.return_version === 1 || parent.action === returnAction) return returnVersion;
+    if (parent.return_version === 1 || returnAction(parent.action)) return returnVersion;
     if (parent.opening_version === 1 || openingAction(parent.action)) return openingVersion;
     if (parent.amendment_version === 1 || parent.action === 'purchase.edit') return amendmentVersion;
     if (parent.stock_opening_version === 1 || parent.action === stockOpeningAction) return stockOpeningVersion;
@@ -75,7 +75,7 @@ export const blankLine = action => ({
 });
 
 export function emptyForm(action, locale) {
-    if (action === returnAction) return { invoice_number: '', sku: '', quantity: '', reason: '' };
+    if (returnAction(action)) return { [returnNumber(action)]: '', sku: '', quantity: '', reason: '' };
     if (openingAction(action)) return { party_code: '', opening_date: '', due_date: null, amount: '', original_reference: null };
     if (singleWarehouseAction(action)) return { product: '', warehouse: '', unit_code: '', quantity: '', lot_number: '',
         expiry_date: null, unit_cost_base: null, reason: '' };
@@ -159,14 +159,14 @@ export function recordRequest(action, fields, previous, date, source) {
             && previous.terms.form.quotation_number === fields.quotation_number)), 'quotation_number', 'quote_number');
     }
     if (action === 'product.edit') requireField(fields.sku === fields.sku?.trim(), 'sku');
-    if (previous && (action === returnAction || previous.return_version || openingAction(action) || previous.opening_version || singleWarehouseAction(action) || previous.correction_version || previous.stock_opening_version)) check(previous.action === action, 'record_fields');
-    const form = action === returnAction ? returnForm(fields, previous?.terms)
+    if (previous && (returnAction(action) || previous.return_version || openingAction(action) || previous.opening_version || singleWarehouseAction(action) || previous.correction_version || previous.stock_opening_version)) check(previous.action === action, 'record_fields');
+    const form = returnAction(action) ? returnForm(action, fields, previous?.terms)
         : openingAction(action) ? openingForm(fields, date, previous?.terms)
         : singleWarehouseAction(action) ? correctionForm(action, fields, date)
         : action === transferAction ? transferForm(fields)
         : quote ? { ...fields } : directoryAction(action) ? directoryForm(action, fields, previous) : normalize(fields, date);
     if (action === 'vendor.create' && form.code) form.code = form.code.replace(/[a-z]/g, c => c.toUpperCase());
-    if (action !== returnAction && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
+    if (!returnAction(action) && !openingAction(action) && !singleWarehouseAction(action) && action !== transferAction && !quote && !directoryAction(action) && !form.lines && !update(action) && action !== 'product.edit') requireField(form.name_ar || form.name_en, 'name_ar', 'record_name');
     if (action === 'product.create') requireField(form.unit_code, 'unit_code');
     const body = { ...mutation({ action }), action,
         form: draftEdit(action) ? { source, proposed: form } : form, ...(previous ? references(previous) : {}) };
@@ -324,7 +324,7 @@ export async function checkRecordReview(result, config, request, previous, repla
         return;
     }
     if (card.return_version) {
-        check(returnsEnabled(config) && validRecord(request, previous ? 'ReviseRequest' : 'PrepareRequest'));
+        check(returnAllowed(config, action) && validRecord(request, previous ? 'ReviseRequest' : 'PrepareRequest'));
         if (previous) check(matches(request, references(previous)) && previous.return_version === 1);
         check(terms.return_date === shopDate || (previous && replay && terms.return_date < shopDate), 'STALE_REVIEW');
         checkReturn(card, previous?.terms);
@@ -440,7 +440,7 @@ export async function targetProof({ action, terms, posting_version, receiving_ve
     if (return_version || opening_version || inventory_version || correction_version || stock_opening_version) {
         // Keep only per-review comparisons inside the encrypted pending proof.
         const places = correction_version || stock_opening_version ? [terms.warehouse] : [terms.source, terms.destination];
-        const entities = return_version ? returnEntities(company, actor, terms)
+        const entities = return_version ? returnEntities(action, company, actor, terms)
             : opening_version ? [company, actor, terms.party] : [company, actor, terms.product, ...places, terms.unit, terms.base_unit, terms.lot];
         return { entity_digests: await Promise.all(entities.map(entity => digest({ review_digest, id: entity?.id ?? null }))) };
     }

@@ -81,27 +81,57 @@
                 </template>
                 <template x-if="review.return_version">
                     <div>
-                        <div class="aw-between">{{ $r['invoice_number'] }} <bdi dir="ltr" x-text="review.terms.invoice.number"></bdi></div>
-                        <div class="aw-between">{{ $r['issue_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.invoice.date"></bdi></div>
-                        <div class="aw-between">{{ $r['quote_customer'] }} <bdi x-text="review.terms.customer.label"></bdi></div>
+                        <template x-if="isPurchaseReturn(review.action)">
+                            <div>
+                                <div class="aw-between">{{ $r['purchase_number'] }} <bdi dir="ltr" x-text="review.terms.purchase.number"></bdi></div>
+                                <div class="aw-between">{{ $r['purchase_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.purchase.date"></bdi></div>
+                                <div class="aw-between">{{ __('assistant_workspace.supplier') }} <bdi x-text="review.terms.vendor.label"></bdi></div>
+                            </div>
+                        </template>
+                        <template x-if="!isPurchaseReturn(review.action)">
+                            <div>
+                                <div class="aw-between">{{ $r['invoice_number'] }} <bdi dir="ltr" x-text="review.terms.invoice.number"></bdi></div>
+                                <div class="aw-between">{{ $r['issue_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.invoice.date"></bdi></div>
+                                <div class="aw-between">{{ $r['quote_customer'] }} <bdi x-text="review.terms.customer.label"></bdi></div>
+                            </div>
+                        </template>
                         <div class="aw-between">{{ $r['return_date'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.return_date"></bdi></div>
                         <div class="aw-between">{{ $r['sku'] }} <bdi x-text="review.terms.form.sku"></bdi></div>
                         <div class="aw-between">{{ $r['product'] }} <bdi x-text="review.terms.product.label"></bdi></div>
                         <div class="aw-between">{{ $r['return_reason'] }} <bdi x-text="review.terms.form.reason"></bdi></div>
-                        @foreach (['sold', 'returned', 'return_quantity', 'remaining'] as $key)
+                        <div class="aw-between">
+                            <span x-show="isPurchaseReturn(review.action)">{{ $r['purchased'] }}</span>
+                            <span x-show="!isPurchaseReturn(review.action)">{{ $r['sold'] }}</span>
+                            <span><bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(isPurchaseReturn(review.action) ? review.terms.purchased : review.terms.sold)"></bdi>
+                                <bdi x-text="review.terms.unit_label"></bdi></span>
+                        </div>
+                        @foreach (['returned', 'return_quantity', 'remaining'] as $key)
                             <div class="aw-between">{{ $r[$key] }}
                                 <span><bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.{{ $key === 'return_quantity' ? 'form.quantity' : $key }})"></bdi>
                                     <bdi x-text="review.terms.unit_label"></bdi></span>
                             </div>
                         @endforeach
-                        <div class="aw-between">{{ $r['return_warehouse'] }} <strong><bdi x-text="review.terms.warehouse.label"></bdi></strong></div>
-                        <div class="aw-between">{{ $r['return_base'] }} <bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.quantity_base)"></bdi></div>
+                        <div class="aw-between">
+                            <span x-show="isPurchaseReturn(review.action)">{{ $r['purchase_return_warehouse'] }}</span>
+                            <span x-show="!isPurchaseReturn(review.action)">{{ $r['return_warehouse'] }}</span>
+                            <strong><bdi x-text="review.terms.warehouse.label"></bdi></strong></div>
+                        <div class="aw-between">
+                            <span x-show="isPurchaseReturn(review.action)">{{ $r['purchase_return_base'] }}</span>
+                            <span x-show="!isPurchaseReturn(review.action)">{{ $r['return_base'] }}</span>
+                            <bdi dir="ltr" class="tabular-nums" x-text="quantityLabel(review.terms.quantity_base)"></bdi></div>
                         @foreach (['subtotal', 'discount', 'tax', 'total', 'outstanding_before', 'outstanding_after'] as $key)
-                            <div class="aw-between">{{ $r[$key === 'tax' ? 'tax_amount' : $key] }}
+                            <div class="aw-between">
+                                @if (in_array($key, ['outstanding_before', 'outstanding_after'], true))
+                                    <span x-show="isPurchaseReturn(review.action)">{{ $r['purchase_'.$key] }}</span>
+                                    <span x-show="!isPurchaseReturn(review.action)">{{ $r[$key] }}</span>
+                                @else
+                                    {{ $r[$key === 'tax' ? 'tax_amount' : $key] }}
+                                @endif
                                 <bdi dir="ltr" class="tabular-nums" x-text="review.terms.{{ $key }} + ' ILS'"></bdi>
                             </div>
                         @endforeach
-                        <p><strong>{{ $r['return_effect'] }}</strong></p>
+                        <p x-show="isPurchaseReturn(review.action)"><strong>{{ $r['purchase_return_effect'] }}</strong></p>
+                        <p x-show="!isPurchaseReturn(review.action)"><strong>{{ $r['return_effect'] }}</strong></p>
                     </div>
                 </template>
                 <template x-if="review.opening_version">
@@ -331,7 +361,8 @@
                         <span x-show="review.receiving_version">{{ $r['receive_confirm'] }}</span>
                         <span x-show="review.posting_version">{{ $r['credit_confirm'] }}</span>
                         <span x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !isDraftEdit() && !review.catalog_version && !(review.directory_version && review.terms.before)">{{ $r['save'] }}</span>
-                        <span x-show="review.return_version">{{ $r['return_confirm'] }}</span>
+                        <span x-show="review.return_version && isPurchaseReturn(review.action)">{{ $r['purchase_return_confirm'] }}</span>
+                        <span x-show="review.return_version && !isPurchaseReturn(review.action)">{{ $r['return_confirm'] }}</span>
                         <span x-show="review.opening_version" x-text="labels.approveOpening[review.action]"></span>
                         <span x-show="review.inventory_version">{{ $r['transfer'] }}</span>
                         <span x-show="review.stock_opening_version">{{ $r['stock_opening_confirm'] }}</span>
