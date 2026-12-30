@@ -1,10 +1,10 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -376,6 +376,105 @@
+@@ -376,6 +376,58 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
-+        // Settings probe only (J32, J33, W018, W023, W028, W065-W069).
++        // Settings probe only (J32, J33 disabled states, W023, W028, W065-W069).
 +        // Throwaway mixed-grant actors stay strictly inside the disposable schema;
 +        // private secrets stay in the supervisor's existing 0600 credential file.
 +        $settingsDb = \Illuminate\Support\Facades\DB::connection();
@@ -17,8 +17,7 @@
 +            || (fileperms($credentialFile) & 0777) !== 0600) {
 +            throw new RuntimeException('Private disposable settings fixtures required.');
 +        }
-+        $makeSettingsActor = static function (string $prefix, string $name, array $perms, ?\App\Models\Company $scope = null) use ($company, $email): array {
-+            $scope ??= $company;
++        $makeSettingsActor = static function (string $prefix, string $name, array $perms) use ($company, $email): array {
 +            $rawSecret = 'SetQa!'.bin2hex(random_bytes(16));
 +            $actor = new User([
 +                'name' => $name,
@@ -29,16 +28,16 @@
 +            $actor->email_verified_at = now();
 +            $actor->save();
 +            \App\Models\CompanyUser::create([
-+                'company_id' => $scope->id,
++                'company_id' => $company->id,
 +                'user_id' => $actor->id,
 +                'status' => 'active',
 +                'is_owner' => false,
 +                'joined_at' => now(),
 +                'last_accessed_at' => now(),
 +            ]);
-+            setPermissionsTeamId($scope->id);
++            setPermissionsTeamId($company->id);
 +            $actor->givePermissionTo($perms);
-+            $actor->forceFill(['last_active_company_id' => $scope->id])->save();
++            $actor->forceFill(['last_active_company_id' => $company->id])->save();
 +
 +            return ['email' => $actor->email, 'password' => $rawSecret];
 +        };
@@ -53,52 +52,6 @@
 +                'settings.company.view', 'settings.documents.manage', 'ai.settings.manage',
 +            ]),
 +        ];
-+        // Separate tenant so the original settings checks retain their zero-AI baseline.
-+        $context->clear();
-+        $secret = 'SetQa!'.bin2hex(random_bytes(16));
-+        $owner = new User([
-+            'name' => 'Synthetic Assistant Owner', 'email' => 'settings.assistant.'.$email,
-+            'password' => Hash::make($secret), 'locale' => 'ar',
-+        ]);
-+        $owner->email_verified_at = now();
-+        $owner->save();
-+        auth()->setUser($owner);
-+        $tenant = app(CreateCompanyAction::class)->execute($owner, [
-+            'name_ar' => 'متجر المساعد التجريبي', 'name_en' => 'Assistant Test Store', 'base_currency_code' => 'ILS',
-+        ]);
-+        $context->setCompany($tenant, $owner);
-+        setPermissionsTeamId($tenant->id);
-+        $owner->forceFill(['last_active_company_id' => $tenant->id])->save();
-+        foreach (['ar', 'en'] as $language) {
-+            CompanyLanguage::updateOrCreate(['company_id' => $tenant->id, 'locale' => $language], ['enabled' => true]);
-+        }
-+        Customer::create([
-+            'company_id' => $tenant->id, 'name_ar' => 'سلمى', 'name_en' => 'Salma',
-+            'code' => 'QA-SALMA', 'preferred_locale' => 'ar', 'created_by' => $owner->id,
-+        ]);
-+        $catalogService->createProduct($tenant, [
-+            'name_ar' => 'دفتر تجريبي', 'name_en' => 'Test Notebook', 'sku' => 'QA-BOOK',
-+            'product_type' => Product::TYPE_NON_STOCK, 'track_stock' => false, 'track_expiry' => false,
-+            'base_unit_id' => Unit::where('company_id', $tenant->id)->where('code', 'piece')->firstOrFail()->id,
-+        ], $owner->id);
-+        \App\Models\AiCompanyPolicy::create([
-+            'company_id' => $tenant->id, 'enabled' => true, 'speech_method' => 'disabled',
-+            'workflow_mode' => 'seamless', 'settings' => [
-+                'allowed_intents' => ['sales'], 'global_button_enabled' => true,
-+                'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary']],
-+                'limits' => ['daily_company_requests' => 10, 'daily_user_requests' => 10],
-+            ],
-+        ]);
-+        $private['settings_actors']['restricted'] = $makeSettingsActor(
-+            'settings.restricted', 'Synthetic Restricted Staff', ['settings.company.view'], $tenant
-+        );
-+        $private['settings_actors']['assistant'] = [
-+            'email' => $owner->email, 'password' => $secret, 'company_id' => $tenant->id, 'user_id' => $owner->id,
-+        ];
-+        $context->clear();
-+        $context->setCompany($company, $user);
-+        setPermissionsTeamId($company->id);
-+        auth()->setUser($user);
 +        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
 +            throw new RuntimeException('Private settings fixture write failed.');
 +        }
@@ -106,87 +59,3 @@
          return [
              'user_email' => $email,
              'customer' => ['public_id' => $customer->public_id],
---- a/tests/Support/ReleaseUi/router.php
-+++ b/tests/Support/ReleaseUi/router.php
-@@ -11,4 +11,81 @@
-     return;
- }
- 
-+// Disposable deterministic Assistant profile only. Leave all ordinary ReleaseUi requests unchanged.
-+$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-+// Only the settings probe creates this private directory. The limits probe shares
-+// this patch but must keep its ordinary guest and invalid-request responses.
-+$witness = dirname(__DIR__, 4).'/.w018';
-+$observe = $path === '/assistant/memory/discard' && is_dir($witness);
-+if (($observe || ($_SERVER['HTTP_X_RELEASE_UI_PROFILE'] ?? '') === 'settings-assistant')
-+    && preg_match('~^/(?:login|locale|dashboard|settings(?:/ai)?|invoices(?:/create)?|assistant/memory/discard|livewire(?:-[a-f0-9]{8})?/update)$~D', (string) $path)) {
-+    if (PHP_SAPI !== 'cli-server' || ($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1:8088'
-+        || getenv('APP_ENV') !== 'local' || getenv('DB_HOST') !== '127.0.0.1' || getenv('DB_PORT') !== '3342'
-+        || ! preg_match('/^accounting_p8_tmp_[a-f0-9]{12}$/D', (string) getenv('DB_DATABASE'))
-+        || ! getenv('PHASE8_DISPOSABLE_DB_PROOF')) {
-+        http_response_code(421);
-+        return;
-+    }
-+    define('LARAVEL_START', microtime(true));
-+    $root = dirname(__DIR__, 3);
-+    require $root.'/vendor/autoload.php';
-+    $app = require $root.'/bootstrap/app.php';
-+    $app->booting(static function (): void {
-+        // Array cache cannot carry encrypted form state across the Livewire redirect.
-+        config(['cache.default' => 'database', 'ai_assistant.enabled' => true,
-+            'ai_assistant.questions.enabled' => true, 'ai_assistant.turn_enabled' => false,
-+            'ai_assistant.provider_approved' => false, 'ai_assistant.provider' => 'none']);
-+        \Illuminate\Support\Facades\Http::preventStrayRequests();
-+    });
-+    if ($observe) {
-+        // A native pagehide ping may outlive the frame's DevTools session and
-+        // its extra headers. Only the exact armed, same-origin payload may pass.
-+        $gate = $witness.'/armed';
-+        $expected = is_file($gate) ? json_decode((string) file_get_contents($gate), true) : null;
-+        if (is_link($witness) || ! is_array($expected)
-+            || ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1'
-+            || ($_SERVER['HTTP_ORIGIN'] ?? '') !== 'http://127.0.0.1:8088'
-+            || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
-+            || $_SERVER['REQUEST_URI'] !== '/assistant/memory/discard'
-+            || ! str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data; boundary=')
-+            || $_FILES || array_keys($_POST) !== ['token', '_token']
-+            || ! is_string($_POST['token']) || ! is_string($_POST['_token'])
-+            || ! hash_equals($expected['digest'], hash('sha256', $_POST['token']))
-+            || ! hash_equals($expected['csrfDigest'], hash('sha256', $_POST['_token']))
-+            || ! is_bool($expected['fail']) || ! unlink($gate)) {
-+            if (! is_link($witness)) {
-+                touch($witness.'/rejected');
-+            }
-+            http_response_code(403);
-+            return;
-+        }
-+
-+        $request = \Illuminate\Http\Request::capture();
-+        $app->instance('request', $request);
-+        $kernel = $app->make(\Illuminate\Contracts\Http\Kernel::class);
-+        $kernel->bootstrap();
-+        $pending = \Illuminate\Support\Facades\Cache::has('ai-form-state:'.$expected['digest']);
-+        // Interrupt only the first armed delivery, before the controller. The
-+        // retry runs the normal kernel including session, CSRF and authorization.
-+        $response = $expected['fail']
-+            ? response('', 503, ['Cache-Control' => 'private, no-store'])
-+            : $kernel->handle($request);
-+        $response->send();
-+        if (! $expected['fail']) {
-+            $kernel->terminate($request, $response);
-+        }
-+        $record = [
-+            'status' => http_response_code(),
-+            'private' => $response->headers->hasCacheControlDirective('private'),
-+            'noStore' => $response->headers->hasCacheControlDirective('no-store'),
-+            'pending' => $pending,
-+        ];
-+        file_put_contents($witness.'/sending', json_encode($record, JSON_THROW_ON_ERROR), LOCK_EX);
-+        rename($witness.'/sending', $witness.'/receipt');
-+        return;
-+    }
-+    $app->handleRequest(\Illuminate\Http\Request::capture());
-+    return;
-+}
-+
- return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';

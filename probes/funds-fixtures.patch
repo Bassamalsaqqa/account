@@ -1,10 +1,10 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -341,5 +341,133 @@
+@@ -376,7 +376,104 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
-+        // Optional funds QA fixtures (J28 payroll, J26 multi-currency account, J45 company Viewer).
++        // Optional funds QA fixtures (J28 payroll, J26 multi-currency account & auth actors).
 +        // Disposable ReleaseUi session on 127.0.0.1:3342 only. Never runs in normal/shared envs.
 +        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
 +            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
@@ -38,27 +38,6 @@
 +            'active' => true,
 +        ]);
 +
-+        $unpaidEmployee = app(CreateEmployeeAction::class)->execute($company, $user, [
-+            'code' => 'EMP-W110',
-+            'name' => 'Rana Salem',
-+            'job_title' => 'Synthetic Accountant',
-+            'hire_date' => '2026-02-01',
-+            'default_salary' => '1834.56',
-+            'salary_currency_code' => 'ILS',
-+            'active' => true,
-+        ]);
-+        $unpaidEntry = app(PostSalaryEntryAction::class)->execute($company, $user, [
-+            'employee_id' => $unpaidEmployee->id,
-+            'recognition_date' => now()->toDateString(),
-+            'period_start' => now()->startOfMonth()->toDateString(),
-+            'period_end' => now()->endOfMonth()->toDateString(),
-+            'currency_code' => 'ILS',
-+            'exchange_rate' => '1',
-+            'base_salary' => '1834.56',
-+            'advances' => [],
-+            'idempotency_key' => 'sal_'.bin2hex(random_bytes(6)),
-+        ]);
-+
 +        $private = json_decode($credData, true, flags: JSON_THROW_ON_ERROR);
 +        $makeFundsActor = static function (string $prefix) use ($email): array {
 +            $secret = 'FndQa!'.bin2hex(random_bytes(16));
@@ -73,20 +52,14 @@
 +
 +            return [$actor, $secret];
 +        };
-+        $addCompanyActor = static function (string $prefix, array|string $access) use ($makeFundsActor, $company): array {
++        $addCompanyActor = static function (string $prefix, array $permissions) use ($makeFundsActor, $company): array {
 +            [$actor, $secret] = $makeFundsActor($prefix);
 +            \App\Models\CompanyUser::create([
 +                'company_id' => $company->id, 'user_id' => $actor->id,
 +                'status' => 'active', 'is_owner' => false, 'joined_at' => now(), 'last_accessed_at' => now(),
 +            ]);
 +            setPermissionsTeamId($company->id);
-+            if (is_array($access)) {
-+                $actor->givePermissionTo($access);
-+            } else {
-+                $role = \Spatie\Permission\Models\Role::where('company_id', $company->id)
-+                    ->where('guard_name', 'web')->where('name', $access)->sole();
-+                $actor->assignRole($role);
-+            }
++            $actor->givePermissionTo($permissions);
 +            $actor->forceFill(['last_active_company_id' => $company->id])->save();
 +
 +            return ['email' => $actor->email, 'secret' => $secret];
@@ -95,7 +68,6 @@
 +        $restrictedCreds = $addCompanyActor('fndrestricted', ['sales.invoice.view']);
 +        $advanceOnlyCreds = $addCompanyActor('fndadvonly', ['employees.view', 'payroll.advance.manage', 'money.cash.view']);
 +        $checkInOnlyCreds = $addCompanyActor('fndchkin', ['money.check.view', 'money.check.incoming.manage', 'money.receipt.create']);
-+        $viewerCreds = $addCompanyActor('fndviewer', 'Viewer');
 +
 +        [$foreignOwner, $foreignSecret] = $makeFundsActor('fndforeign');
 +        $context->clear();
@@ -113,7 +85,6 @@
 +            'restricted' => $restrictedCreds,
 +            'advance_only' => $advanceOnlyCreds,
 +            'check_incoming_only' => $checkInOnlyCreds,
-+            'viewer' => $viewerCreds,
 +            'foreign_owner' => ['email' => $foreignOwner->email, 'secret' => $foreignSecret],
 +        ];
 +        if (file_put_contents($credentialFile, json_encode($private, JSON_THROW_ON_ERROR), LOCK_EX) === false) {
@@ -128,9 +99,9 @@
 +                'cash_ils' => ['id' => $cashAccount->id, 'public_id' => $cashAccount->public_id],
 +                'employee_ar' => ['id' => $employeeAr->id, 'public_id' => $employeeAr->public_id, 'code' => $employeeAr->code],
 +                'employee_en' => ['id' => $employeeEn->id, 'public_id' => $employeeEn->public_id, 'code' => $employeeEn->code],
-+                'employee_unpaid' => ['id' => $unpaidEmployee->id, 'public_id' => $unpaidEmployee->public_id],
-+                'unpaid_entry' => ['id' => $unpaidEntry->id, 'salary_number' => $unpaidEntry->salary_number],
 +                'other_company_public_id' => $foreignCompany->public_id,
-+                'actors_seeded' => ['restricted', 'advance_only', 'check_incoming_only', 'viewer', 'foreign_owner'],
++                'actors_seeded' => ['restricted', 'advance_only', 'check_incoming_only', 'foreign_owner'],
 +            ],
              'user_email' => $email,
+             'customer' => ['public_id' => $customer->public_id],
+             'product' => ['public_id' => $product->public_id],
