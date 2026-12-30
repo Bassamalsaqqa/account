@@ -1,6 +1,6 @@
 import { recordControls } from './records.js';
 import { profileControls } from './profiles.js';
-import { checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
+import { cashInstruction, checkWorkflow, checkWorkReview, workflowVersion } from './workflows.js';
 import { check, digest, post, transfer, valid, validWorkflow } from './protocol.js';
 import { mediaInput } from './media.js';
 import { checkCard, confirmation, decimalInput, quantityLabel, references, saleAction } from './sale.js';
@@ -463,6 +463,11 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            if (!file && !this.workAction && !this.context && !this.card && !parent && !saved
+                && config.workflows === true && this.storageReady && this.workActions.length) {
+                const action = cashInstruction(text);
+                if (action && this.workActions.includes(action)) this.workAction = action;
+            }
             if (this.workAction) return this.prepareWork(text);
             return this.run('turn', async token => {
                 if (!file && this.supports('ask')) {

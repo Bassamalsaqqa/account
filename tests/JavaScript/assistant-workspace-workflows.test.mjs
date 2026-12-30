@@ -4,6 +4,7 @@ import examples from '../../contracts/assistant/workflows/v1/examples.json' with
 import sale from '../../contracts/assistant/v1/examples/sale.json' with { type: 'json' };
 import { digest, post } from '../../resources/js/assistant/protocol.js';
 import { workspace } from '../../resources/js/assistant/workspace.js';
+import { cashInstruction } from '../../resources/js/assistant/workflows.js';
 import { confirmation, references } from '../../resources/js/assistant/sale.js';
 
 const time = '2026-12-29T08:02:00Z';
@@ -81,6 +82,76 @@ test('no workflow routing without configuration, negotiation and selection', asy
         await ui.sendMessage();
         assert.equal(calls.at(-1).path, 'turn');
         assert.equal(calls.length, workflows ? 3 : 2);
+        ui.invalidate();
+    }
+});
+
+test('an explicit standalone cash instruction opens only its authorized review from chat', async () => {
+    for (const [i, { request, response }] of examples.prepare.entries()) {
+        const { ui, calls, proof } = fixture(i);
+        await ui.start();
+        ui.message = request.text;
+        await ui.sendMessage();
+        assert.equal(ui.workAction, response.action, request.text);
+        assert.equal(ui.ready, true, ui.error);
+        assert.equal(calls.at(-1).path, 'workflows/prepare');
+        assert.equal(calls.at(-1).body.text, request.text);
+        assert.equal(calls.filter(call => call.path.endsWith('/confirm')).length, 0);
+        assert.equal(proof(), undefined);
+        ui.invalidate();
+    }
+});
+
+test('a standalone Arabic instruction keeps exact names, direction and amount through review', async () => {
+    for (const [text, ok] of [
+        ['قبضت ٥٠ شيكل نقدا من العميل "نورا" في "الصندوق" اليوم على الحساب', true],
+        ['قبضت ٥٠ شيكل نقدا من العميل "الصندوق" في "نورا" اليوم على الحساب', false],
+        ['قبضت ٥٠٫٠١ شيكل نقدا من العميل "نورا" في "الصندوق" اليوم على الحساب', false],
+    ]) {
+        const { ui, calls, replies } = fixture();
+        const review = replies['workflows/prepare'];
+        review.terms.counterparty.label = 'نورا';
+        review.terms.account.label = 'الصندوق';
+        review.review_digest = await digest({ action: review.action, terms: review.terms });
+        await ui.start();
+        ui.message = text;
+        await ui.sendMessage();
+        assert.equal(ui.ready, ok, ui.error);
+        assert.equal(calls.at(-1).path, 'workflows/prepare');
+        assert.equal(calls.at(-1).body.text, text);
+        assert.ok(!calls.some(call => call.path.endsWith('/confirm')));
+        ui.invalidate();
+    }
+});
+
+test('recognition rejects negative, partial, multi-action and conflicting directions', () => {
+    for (const [text, action] of [
+        ['حط ٢٠٠ من الصندوق بالبنك', 'account.transfer'],
+        ['دفعت ٣٠ توصيل من الدرج', 'expense.cash'],
+        ['قبضت ٥٠ شيكل نقدا من العميل "أمل" في "الصندوق" اليوم لفاتورة "فاتورة-١"', 'customer.receipt'],
+        ['دفعت ٥٠ شيكل نقدا للمورد "سامر" من "الدرج" اليوم على الحساب', 'vendor.payment'],
+    ]) assert.equal(cashInstruction(text), action, text);
+    for (const text of ['yes', 'لا', 'لا تسجل مصروف نقدي', 'ما دفعت ٣٠ توصيل من الدرج', 'دفعت ٥٠ شيكل',
+        'paid 30 USD for delivery from cash', 'Move 10.222 from cash to bank', 'Put 10 from the bank into the drawer',
+        'حط ٢٠٠ من الصندوق بالبنك وادفع ٥ توصيل', 'Pay 2 from cash', 'Pay # from cash',
+        'Did I pay 30 for delivery from cash?', 'Paid 0 for delivery from cash',
+        'Do not ' + examples.prepare[0].request.text, examples.prepare[0].request.text + ' and pay 5',
+        examples.prepare[0].request.text.replace('50', '50.001'), examples.prepare[1].request.text.replace('Paper', ''),
+    ]) assert.equal(cashInstruction(text), '', text);
+});
+
+test('an open context, composing text or withdrawn action cannot silently switch to a cash review', async () => {
+    for (const state of ['context', 'composing', 'withdrawn']) {
+        const { ui, calls, replies } = fixture();
+        replies.turn = sale.prior;
+        await ui.start();
+        if (state === 'context') ui.context = { type: 'customer', ref: 'other' };
+        if (state === 'composing') ui.composing = true;
+        if (state === 'withdrawn') ui.workActions = ['expense.cash'];
+        ui.message = examples.prepare[0].request.text;
+        await ui.sendMessage();
+        assert.equal(ui.workAction, '');
+        assert.ok(!calls.some(call => call.path === 'workflows/prepare'));
         ui.invalidate();
     }
 });
