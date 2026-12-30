@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Models\TaxRate;
+use App\Services\Sales\CustomerCatalogService;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -155,7 +157,8 @@ final class AssistantRecordsTest extends TestCase
         $this->api('cancel', $parent)->assertForbidden();
         $this->requestRecord('revise', $parent + $this->proposal('vendor.create'))->assertConflict();
         $form['form']['phone'] = '000600';
-        $new = $this->requestRecord('revise', $parent + $form)->assertOk()->assertJsonPath('terms.phone', '000600')
+        $edit = $parent + $form;
+        $new = $this->requestRecord('revise', $edit)->assertOk()->assertJsonPath('terms.phone', '000600')
             ->assertJsonPath('revision', 2)->json();
         $this->requestRecord('confirm', $event)->assertConflict();
         $this->requestRecord('status', $this->lookup($event))->assertOk()->assertJsonPath('state', 'cancelled');
@@ -164,9 +167,141 @@ final class AssistantRecordsTest extends TestCase
         $next = $this->event($new);
         $this->travel(8)->minutes();
         $this->requestRecord('confirm', $next)->assertConflict();
+        $this->requestRecord('revise', $edit)->assertOk()->assertExactJson($new);
+        $this->requestRecord('confirm', $next)->assertConflict();
         $this->requestRecord('cancel', $this->parentOf($new))->assertOk()->assertJsonPath('state', 'cancelled');
         $this->requestRecord('status', $this->lookup($next))->assertOk()->assertJsonPath('state', 'cancelled');
         $this->assertDatabaseMissing('customers', ['code' => 'C-01']);
+    }
+
+    public function test_the_workspace_renders_existing_detail_routes_and_recovery_controls(): void
+    {
+        $page = $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->assertSee('savedRecordUrl()', false)
+            ->assertSee('recordInterrupted', false)->assertSee('recordPaused', false);
+        self::assertTrue($page->viewData('assistantWorkspace')['records']);
+        foreach (['customers', 'vendors', 'products', 'quotations', 'invoices'] as $section) {
+            self::assertStringContainsString('RECORD_ID', route($section.'.show', 'RECORD_ID', false));
+        }
+    }
+
+    public function test_a_later_catalogue_edit_does_not_rewrite_the_receipt_or_override_withdrawn_view_access(): void
+    {
+        $review = $this->requestRecord('prepare', $this->proposal())->assertOk()->json();
+        $event = $this->event($review);
+        $saved = $this->requestRecord('confirm', $event)->assertOk()->assertJsonPath('record.number', 'C-01')->json();
+        $id = DB::table('customers')->where('company_id', $this->company->id)->where('public_id', $saved['record']['id'])->value('id');
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        app(CustomerCatalogService::class)->save($this->company, $this->owner, ['code' => 'C-02', 'name_en' => 'New Books'], $id);
+        config(['assistant_platform.records_enabled' => false]);
+        $this->requestRecord('status', $this->lookup($event))->assertOk()->assertHeader(self::LIFECYCLE, 'changed')
+            ->assertExactJson($saved)->assertDontSee('New Books');
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('customers.view');
+        $this->requestRecord('status', $this->lookup($event))->assertForbidden()->assertDontSee($saved['record']['id']);
+        $this->requestRecord('cancel', $this->parentOf($review))->assertForbidden()->assertDontSee('C-01');
+        $this->requestRecord('confirm', $event)->assertForbidden()->assertDontSee('C-01');
+        $this->assertDatabaseHas('customers', ['id' => $id, 'code' => 'C-02']);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_only_existing_record_work_offers_a_recovery_route_to_a_catalogue_viewer(bool $created): void
+    {
+        if ($created) {
+            $review = $this->requestRecord('prepare', $this->proposal())->assertOk()->json();
+            $this->requestRecord('confirm', $this->event($review))->assertOk();
+        }
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->syncPermissions(['customers.view']);
+        config(['assistant_platform.enabled' => false, 'assistant_platform.records_enabled' => false]);
+        auth()->forgetGuards();
+        $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertStatus($created ? 200 : 404);
+    }
+
+    public function test_an_expired_review_can_only_be_replaced_by_an_explicit_fresh_review(): void
+    {
+        $form = $this->proposal();
+        $original = $this->requestRecord('prepare', $form)->assertOk()->json();
+        $old = $this->event($original);
+        $this->travel(8)->minutes();
+        $this->requestRecord('confirm', $old)->assertConflict();
+        $this->requestRecord('prepare', $form)->assertConflict();
+        $change = $this->parentOf($original) + $form;
+        $fresh = $this->requestRecord('revise', $change)->assertOk()->assertJsonPath('revision', 2)->json();
+        $this->requestRecord('revise', $change)->assertOk()->assertExactJson($fresh);
+        self::assertNotSame($original['action_ref'], $fresh['action_ref']);
+        self::assertGreaterThan(now('UTC')->toIso8601ZuluString(), $fresh['expires_at']);
+        $this->requestRecord('confirm', $old)->assertConflict();
+        $this->requestRecord('status', $this->lookup($old))->assertOk()->assertJsonPath('state', 'cancelled');
+        $this->assertDatabaseMissing('customers', ['code' => 'C-01']);
+        $this->requestRecord('confirm', $this->event($fresh))->assertOk();
+    }
+
+    public function test_product_approval_keeps_the_reviewed_language_if_display_locale_changes(): void
+    {
+        $this->owner->forceFill(['locale' => 'ar'])->save();
+        $review = $this->requestRecord('prepare', $this->proposal('product.create'))
+            ->assertOk()->assertJsonPath('terms.unit.label', 'رزمة')->json();
+        $this->owner->forceFill(['locale' => 'en'])->save();
+        $this->requestRecord('confirm', $this->event($review))->assertOk()->assertHeader(self::LIFECYCLE, 'active');
+        $this->assertDatabaseHas('products', ['sku' => 'BOOK-01']);
+    }
+
+    public function test_a_long_multilingual_draft_can_be_saved_and_recovered_without_truncating_the_evidence(): void
+    {
+        $long = str_repeat('𠮷', 198);
+        $unit = str_repeat('𠮷', 31).'U';
+        $tax = str_repeat('𠮷', 31).'T';
+        $this->warehouse->update(['name_en' => $long.' W']);
+        $this->customer->update(['name_en' => $long.' C']);
+        $this->products[0]->update(['name_en' => $long.' P']);
+        DB::table('units')->where('id', $this->products[0]->base_unit_id)
+            ->update(['code' => $unit, 'name_en' => str_repeat('𠮷', 100)]);
+        TaxRate::create(['company_id' => $this->company->id, 'code' => $tax, 'name_ar' => 'ضريبة',
+            'calculation' => 'exclusive', 'active' => true, 'rate' => '16']);
+        $request = $this->proposal('sale.draft');
+        $request['form']['warehouse'] = $long.' W';
+        $request['form']['customer'] = $long.' C';
+        $request['form']['lines'] = array_fill(0, 12, [
+            'product' => $long.' P', 'unit_code' => $unit, 'tax_code' => $tax, 'quantity' => '12000', 'unit_price' => null,
+        ]);
+        $before = $this->counts();
+        $review = $this->requestRecord('prepare', $request)->assertOk()->assertJsonPath('terms.total', '4176000.00')->json();
+        $event = $this->event($review);
+        $result = $this->requestRecord('confirm', $event)->assertOk()->assertHeader(self::LIFECYCLE, 'draft')->json();
+        $this->requestRecord('status', $this->lookup($event))->assertOk()->assertHeader(self::LIFECYCLE, 'draft')->assertExactJson($result);
+        $this->assertDatabaseCount('sales_invoices', 2);
+        self::assertSame($before, $this->counts());
+        $receipt = DB::table('assistant_operations')->where('operation_ref', $event['operation_ref'])->value('sealed_receipt');
+        self::assertGreaterThan(65535, strlen($receipt));
+    }
+
+    #[TestWith(['quotation.draft', 'name_ar'])]
+    #[TestWith(['sale.draft', 'name_en'])]
+    public function test_a_unit_beyond_the_snapshot_capacity_cannot_reach_approval(string $action, string $field): void
+    {
+        DB::table('units')->where('id', $this->products[0]->base_unit_id)->update([$field => str_repeat('𠮷', 128)]);
+        $this->requestRecord('prepare', $this->proposal($action))->assertStatus(422)->assertJsonPath('code', 'CANNOT_PREPARE');
+        $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
+    public function test_unchanged_customer_reference_cannot_be_reassigned_by_editing_the_quantity(): void
+    {
+        $form = $this->proposal('quotation.draft');
+        $review = $this->requestRecord('prepare', $form)->assertOk()->json();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->customer->update(['name_en' => 'Old address']);
+        app(CustomerCatalogService::class)->save($this->company, $this->owner, ['name_en' => 'Al Nada Books', 'name_ar' => 'أخرى']);
+        $form['form']['lines'][0]['quantity'] = '3';
+        $this->requestRecord('revise', $this->parentOf($review) + $form)->assertConflict();
+        $this->requestRecord('cancel', $this->parentOf($review))->assertOk();
+        $this->assertDatabaseCount('quotations', 0);
     }
 
     public function test_unavailable_budget_changed_catalogue_and_missing_permissions_block_saves(): void

@@ -107,7 +107,7 @@ final class SalesDrafts
             'issue_date' => $date, 'currency' => 'ILS', 'lines' => []];
         $data = ['customer_id' => $customer->id, 'currency_code' => 'ILS', 'exchange_rate' => '1',
             'issue_date' => $date, 'document_locale' => $locale, 'lines' => []]
-            + ($sale ? ['warehouse_id' => $warehouse?->id, 'due_date' => $form['due_date']]
+            + ($sale ? ['warehouse_id' => $warehouse->id, 'due_date' => $form['due_date']]
                 : ['expiry_date' => $form['expiry_date'], 'include_product_images' => false]);
         $dependencies = [$company, $language, $customer, $warehouse];
         $results = [];
@@ -232,10 +232,10 @@ final class SalesDrafts
                     'void' => 'cancelled',
                     default => throw new InvalidArgumentException,
                 }
-                : match ($document->status) {
-                    'sent', 'accepted', 'rejected', 'converted', 'expired' => $document->status,
-                    default => throw new InvalidArgumentException,
-                };
+            : match ($document->status) {
+                'sent', 'accepted', 'rejected', 'converted', 'expired' => $document->status,
+                default => throw new InvalidArgumentException,
+            };
         }
 
         return SalesDraftMatch::matches($document, $terms) ? 'draft' : 'changed';

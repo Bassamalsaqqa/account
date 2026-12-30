@@ -26,8 +26,8 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Symfony\Component\Process\Process;
-use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantMediaTestCase;
+use Tests\Support\AssistantPlatformFixture;
 
 final class AssistantReviewedMediaTest extends AssistantMediaTestCase
 {

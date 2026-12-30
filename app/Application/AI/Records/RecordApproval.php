@@ -70,7 +70,9 @@ final class RecordApproval
                 throw AssistantFault::conflict();
             }
             try {
-                $quote = $service->prepare($who, $row->action_family, $saved['form']);
+                $quote = $service instanceof MasterRecords
+                    ? $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['unit_locale'] ?? null)
+                    : $service->prepare($who, $row->action_family, $saved['form']);
             } catch (InvalidArgumentException) {
                 throw AssistantFault::stale();
             }
@@ -91,8 +93,8 @@ final class RecordApproval
                 throw AssistantFault::unavailable();
             }
             app(AssistantAccess::class)->requireAvailable($who->company, $who->actor, $who->channel, true);
-            $proof = Arr::only($input, ['request_key','client_event_id','payload_digest']);
-            $card = RecordWorkflows::VERSION + $proof + Arr::only($input, ['operation_ref','review_ref','revision','review_digest']) + [
+            $proof = Arr::only($input, ['request_key', 'client_event_id', 'payload_digest']);
+            $card = RecordWorkflows::VERSION + $proof + Arr::only($input, ['operation_ref', 'review_ref', 'revision', 'review_digest']) + [
                 'kind' => 'record_result', 'state' => 'saved', 'company_id' => $who->company->public_id,
                 'action' => $row->action_family, 'record' => $record, 'saved_at' => now('UTC')->toIso8601ZuluString(),
             ];

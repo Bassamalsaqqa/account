@@ -6,6 +6,7 @@ namespace Tests\Feature\AssistantPlatform;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 final class AssistantSchemaTest extends TestCase
@@ -15,8 +16,10 @@ final class AssistantSchemaTest extends TestCase
     public function test_an_incomplete_forward_installation_is_refused_even_with_every_rollout_switch_off(): void
     {
         config(['assistant_platform.enabled' => false, 'assistant_platform.workflows_enabled' => false,
-            'assistant_platform.profiles_enabled' => false, 'assistant_media.enabled' => false, 'assistant_messaging.enabled' => false]);
+            'assistant_platform.profiles_enabled' => false, 'assistant_platform.records_enabled' => false,
+            'assistant_media.enabled' => false, 'assistant_messaging.enabled' => false]);
         $this->artisan('assistant:check-schema')->assertSuccessful();
+        self::assertSame('longtext', Schema::getColumnType('assistant_operations', 'sealed_receipt'));
         $migration = '2026_12_29_080001_add_legacy_cutover_to_assistant_platform';
         $row = DB::table('migrations')->where('migration', $migration);
         $row->update(['migration' => 'synthetic_pending']);

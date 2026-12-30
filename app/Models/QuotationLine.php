@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
  * @property string $item_description
  * @property string $quantity
  * @property string $unit_price
- * @property string $discount_type
+ * @property string|null $discount_type
  * @property string $discount_value
  * @property int|null $tax_rate_id
  * @property string|null $tax_rate_snapshot

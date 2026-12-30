@@ -101,6 +101,53 @@ final class AssistantNativeSaleTest extends TestCase
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
     }
 
+    public function test_bearer_record_approval_is_scoped_idempotent_and_recoverable_while_disabled(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            $version = ['protocol_version' => 1, 'record_version' => 1];
+            $this->api('records/capabilities', $version)->assertNotFound();
+            config(['assistant_platform.records_enabled' => true]);
+            $this->api('records/capabilities', $version)->assertOk()->assertJsonFragment(['vendor.create']);
+            $form = $version + ['action' => 'vendor.create', 'form' => [
+                'name_ar' => 'ورّاق', 'name_en' => 'Book supplier', 'phone' => null, 'code' => 'V-01',
+                'currency' => 'ILS', 'preferred_locale' => 'ar',
+            ]];
+            $review = $this->api('records/prepare', $form + ['request_key' => (string) Str::uuid()])->assertOk()->json();
+            $parent = Arr::only($review, ['review_ref', 'operation_ref', 'revision']);
+            $confirm = $version + $parent + Arr::only($review, ['review_digest', 'action_ref'])
+                + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+            $confirm['payload_digest'] = Json::computeDigest($confirm);
+            $lookup = $version + Arr::only($confirm, ['request_key', 'operation_ref', 'client_event_id', 'payload_digest']);
+            $this->api('records/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()->assertJsonPath('state', 'known_absent');
+            $result = $this->api('records/confirm', $confirm)->assertOk()->assertHeader('X-Assistant-Record-Status', 'active')
+                ->assertJsonPath('record.number', 'V-01')->assertJsonPath('action', 'vendor.create')->json();
+            $this->api('records/confirm', $confirm)->assertOk()->assertExactJson($result);
+            $this->api('workflows/confirm', $this->cashApproval($confirm['client_event_id']))->assertConflict();
+            $second = $this->api('records/prepare', $version + ['action' => 'vendor.create', 'request_key' => (string) Str::uuid(),
+                'form' => array_replace($form['form'], ['name_ar' => 'آخر', 'name_en' => null, 'code' => 'V-02'])])->assertOk()->json();
+            $other = $version + Arr::only($second, ['review_ref', 'operation_ref', 'revision', 'review_digest', 'action_ref'])
+                + ['client_event_id' => (string) Str::uuid(), 'request_key' => (string) Str::uuid()];
+            $this->signIn();
+            $this->api('records/confirm', $other + ['payload_digest' => Json::computeDigest($other)])->assertConflict();
+            config(['mobile.merchant_api_enabled' => false, 'assistant_platform.records_enabled' => false]);
+            $this->api('records/capabilities', $version)->assertNotFound();
+            $this->api('records/status', $lookup + ['lookup_id' => (string) Str::uuid()])->assertOk()
+                ->assertHeader('X-Assistant-Record-Status', 'active')->assertExactJson($result);
+            $this->api('records/cancel', $version + Arr::only($second, ['review_ref', 'operation_ref', 'revision'])
+                + ['request_key' => (string) Str::uuid()])->assertOk()->assertJsonPath('state', 'cancelled');
+            self::assertSame(1, DB::table('vendors')->where('company_id', $this->company->id)->where('code', 'V-01')->count());
+            $this->assertDatabaseMissing('vendors', ['code' => 'V-02']);
+            $this->assertDatabaseCount('customer_payments', 0);
+            $this->assertDatabaseCount('assistant_delivery_intents', 1);
+            $this->assertDatabaseCount('assistant_charge_attempts', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_cash_approvals_and_ordinary_online_and_offline_sales_share_company_event_ids(): void
     {
         $this->enterIsolatedDisposableSchema();

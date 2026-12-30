@@ -10,6 +10,7 @@ use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\DisposableMariaDbSchema;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
@@ -27,7 +28,7 @@ $app->make(Kernel::class)->bootstrap();
 })->verify();
 
 $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
-Illuminate\Support\Carbon::setTestNow(now()->setTimestamp($input['test_timestamp']));
+Carbon::setTestNow(now()->setTimestamp($input['test_timestamp']));
 config(['assistant_platform.enabled' => true, 'assistant_platform.source' => 'synthetic',
     'assistant_platform.workflows_enabled' => true, 'session.connection' => null]);
 

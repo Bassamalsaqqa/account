@@ -82,7 +82,7 @@ final class MasterRecords
      * @param  array<string,mixed>  $form
      * @return array{action:string,terms:array<string,mixed>,private:array<string,mixed>}
      */
-    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, ?string $locale = null): array
     {
         $company = $this->authorize($who, $action);
         $form = MasterRecordForm::normalize($action, $form);
@@ -99,7 +99,8 @@ final class MasterRecords
             'currency' => Arr::only($currency->getRawOriginal(), ['id', 'updated_at']),
         ];
         if ($action === 'product.create') {
-            [$terms, $private['unit']] = $this->productTerms($company, $form);
+            $private['unit_locale'] = $locale ?? app()->getLocale();
+            [$terms, $private['unit']] = $this->productTerms($company, $form, $private['unit_locale']);
         } else {
             $language = $company->languages()->where('locale', $form['preferred_locale'])->where('enabled', true)->lockForUpdate()->first();
             if (! $language || $language->locale !== $form['preferred_locale']) {
@@ -118,7 +119,7 @@ final class MasterRecords
      * @param  array<string,mixed>  $form
      * @return array{array<string,mixed>,array<string,mixed>}
      */
-    private function productTerms(Company $company, array $form): array
+    private function productTerms(Company $company, array $form, string $locale): array
     {
         $code = $form['unit_code'];
         $barcode = $form['barcode'];
@@ -135,7 +136,7 @@ final class MasterRecords
         }
 
         return [$form + [
-            'unit' => SaleCandidates::named($unit, app()->getLocale()), 'currency' => 'ILS',
+            'unit' => SaleCandidates::named($unit, $locale), 'currency' => 'ILS',
         ], Arr::only($unit->getRawOriginal(), [
             'id', 'name_ar', 'name_en', 'symbol_ar', 'symbol_en', 'allows_fraction', 'decimal_places', 'updated_at',
         ])];
@@ -153,9 +154,12 @@ final class MasterRecords
             'customer.create' => Customer::withTrashed(),
             'vendor.create' => Vendor::withTrashed(),
             'product.create' => Product::withTrashed(),
+            default => throw new InvalidArgumentException,
         };
         if ($query->where('company_id', $company->id)
-            ->where(fn ($q) => $q->whereIn('name_ar', $aliases)->orWhereIn('name_en', $aliases)->orWhereIn($column, $aliases))
+            ->where(fn ($q) => $q->whereIn('name_ar', $aliases)->orWhereIn('name_en', $aliases)->orWhereIn($column, $aliases)
+                ->when($action === 'customer.create', fn ($customers) => $customers
+                    ->orWhereIn('business_name_ar', $aliases)->orWhereIn('business_name_en', $aliases)))
             ->lockForUpdate()->first(['id'])
             || ($product && ProductBarcode::where('company_id', $company->id)->whereIn('barcode', $aliases)->lockForUpdate()->first(['id']))) {
             throw new InvalidArgumentException;
@@ -233,6 +237,7 @@ final class MasterRecords
             'customer.create' => Customer::query(),
             'vendor.create' => Vendor::query(),
             'product.create' => Product::query(),
+            default => throw new InvalidArgumentException,
         };
         $current = $query->where('company_id', $company->id)->where('public_id', $record['id'])->lockForUpdate()->first();
         if (! $current || $current->public_id !== $record['id']) {

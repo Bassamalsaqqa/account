@@ -157,6 +157,14 @@ final class AssistantMasterRecordsTest extends TestCase
         self::assertSame(self::PARTY, $this->records->prepare($this->who, 'customer.create', self::PARTY)['terms']);
     }
 
+    public function test_customer_names_and_codes_cannot_shadow_existing_business_names(): void
+    {
+        $customer = app(CustomerCatalogService::class)->save($this->who->company, $this->who->actor, ['name_en' => 'Shop A']);
+        $customer->update(['business_name_en' => 'Alpha Trading', 'business_name_ar' => 'تجارة']);
+        $this->assertRejected('customer.create', ['name_en' => 'Alpha Trading'] + self::PARTY);
+        $this->assertRejected('customer.create', ['name_ar' => 'تجارة'] + self::PARTY);
+    }
+
     public function test_product_review_preserves_leading_zeroes_and_exact_prices_and_resolves_the_local_unit(): void
     {
         $unit = Unit::where('code', 'piece')->sole();

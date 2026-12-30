@@ -90,6 +90,11 @@ final readonly class SalesDraftCatalogue
             throw new InvalidArgumentException;
         }
         $unit = $units->whereKey($selected->unit_id)->lockForUpdate()->first() ?? throw new InvalidArgumentException;
+        // Both document types snapshot both translations. A catalogue name
+        // can be longer than the corresponding field in a saved document.
+        if (mb_strlen((string) $unit->name_ar) > 100 || mb_strlen((string) $unit->name_en) > 100) {
+            throw new InvalidArgumentException;
+        }
         $mapping = app(SalesDocumentRules::class)->selectedUnit($product, (int) $selected->id, $quantity);
 
         return [$product, $mapping, $unit, $barcode];

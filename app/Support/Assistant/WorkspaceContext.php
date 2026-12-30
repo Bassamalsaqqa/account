@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Purchasing\VendorFinancialRead;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final class WorkspaceContext
@@ -37,7 +38,7 @@ final class WorkspaceContext
         // locks the current membership and reauthorizes the exact document.
         $privacy = $full && $actor->exists && $company->exists &&
             (self::linkedReview($request) || app(Preferences::class)->hasRecovery($company, $actor, 'web'));
-        if (! $enabled && ! $privacy && (! $full || ! self::canRecover($actor))) {
+        if (! $enabled && ! $privacy && (! $full || ! self::canRecover($actor, $company->id))) {
             return null;
         }
 
@@ -70,11 +71,8 @@ final class WorkspaceContext
         return hash_hmac('sha256', implode('|', ['assistant-origin-v1', $sessionId, $actor, $company, $selection]), app('encrypter')->getKey());
     }
 
-    private static function canRecover(User $actor): bool
+    private static function canRecover(User $actor, int $companyId): bool
     {
-        if ($actor->can('customers.view') || $actor->can('vendors.view') || $actor->can('inventory.stock.view')) {
-            return true;
-        }
         if ($actor->can('money.receipt.view') && $actor->can('sales.invoice.view')) {
             return true;
         }
@@ -83,10 +81,34 @@ final class WorkspaceContext
         }
         $cash = $actor->can('money.cash.view');
 
-        return ($actor->can('money.transfer.view') && ($cash || $actor->can('money.bank.view')))
+        if (($actor->can('money.transfer.view') && ($cash || $actor->can('money.bank.view')))
             || ($cash && ($actor->can('money.expense.view')
                 || ($actor->can('money.receipt.view') && $actor->can('customers.view'))
-                || ($actor->can('vendors.view') && VendorFinancialRead::matchesPermissions($actor->can(...)))));
+                || ($actor->can('vendors.view') && VendorFinancialRead::matchesPermissions($actor->can(...)))))) {
+            return true;
+        }
+
+        // A catalogue grant alone does not expose a disabled workspace. Only
+        // an existing operation can need a final lookup or cancellation.
+        $actions = [];
+        if ($actor->can('customers.view')) {
+            $actions[] = 'customer.create';
+            if ($actor->can('sales.invoice.view')) {
+                $actions[] = 'sale.draft';
+            }
+            if ($actor->can('sales.quote.view')) {
+                $actions[] = 'quotation.draft';
+            }
+        }
+        if ($actor->can('vendors.view')) {
+            $actions[] = 'vendor.create';
+        }
+        if ($actor->can('inventory.stock.view')) {
+            $actions[] = 'product.create';
+        }
+
+        return $actions !== [] && DB::table('assistant_operations')->where('company_id', $companyId)
+            ->where('actor_id', $actor->id)->where('channel', 'web')->whereIn('action_family', $actions)->exists();
     }
 
     /** Capture only the originating route. No closed-panel record query.

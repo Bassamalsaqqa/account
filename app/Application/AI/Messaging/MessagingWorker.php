@@ -72,7 +72,7 @@ final readonly class MessagingWorker
     /** Each pass has a fixed upper ID so neither deferred work nor a stream
      * of new arrivals can monopolize small slices. The cursor grants no claim.
      *
-     * @return Collection<int,object> */
+     * @return Collection<int,\stdClass> */
     private function slice(Builder $eligible, string $queue, int $limit): Collection
     {
         $key = 'assistant-messaging:'.$queue.'-window';
