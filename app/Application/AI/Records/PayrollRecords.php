@@ -154,6 +154,7 @@ final class PayrollRecords implements PostedRecord
             'employee.advance' => ['employee_advances'],
             'salary.entry' => ['salary_expense', 'employee_advances', 'salary_payable'],
             'salary.payment' => ['salary_payable'],
+            default => throw new InvalidArgumentException,
         };
         $routes = [];
         if ($account) {

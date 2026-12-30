@@ -176,9 +176,12 @@ final class PayrollHistory
     {
         $company = $who->company->id;
         $form = PayrollForm::normalize($action, $terms['form']);
-        $model = self::MODELS[$action];
-        /** @var EmployeeAdvance|SalaryEntry|SalaryPayment $item */
-        $item = self::exact($model::where('company_id', $company), 'public_id', $record['id']);
+        $item = match (self::MODELS[$action] ?? null) {
+            EmployeeAdvance::class => self::exact(EmployeeAdvance::where('company_id', $company), 'public_id', $record['id']),
+            SalaryEntry::class => self::exact(SalaryEntry::where('company_id', $company), 'public_id', $record['id']),
+            SalaryPayment::class => self::exact(SalaryPayment::where('company_id', $company), 'public_id', $record['id']),
+            default => throw AssistantFault::unavailable(),
+        };
         if ($item->idempotency_key !== $key || $item->created_by !== $who->actor->id || $item->notes !== null
             || $item->currency_code !== 'ILS' || $item->exchange_rate !== '1.0000000000' || $item->posting_batch_id === null
             || self::evidence($company, $key) !== [$action => [$item->id]] || StockEvidence::exists($company, $key)) {

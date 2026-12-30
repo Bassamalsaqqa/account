@@ -161,6 +161,7 @@ final class AssistantStaffReportsTest extends TestCase
 
     public function test_search_is_literal_bounded_and_tenant_scoped_and_selection_cannot_follow_a_reassigned_code(): void
     {
+        app(CompanyContext::class)->clear();
         $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'شركة', 'name_en' => 'Other', 'base_currency_code' => 'ILS']);
         app(CompanyContext::class)->setCompany($other, $this->owner);
         $foreign = $this->employee('001', 'نور أخرى');
