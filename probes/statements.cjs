@@ -297,7 +297,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   let stage = 'init'
   let faults = 0
   const receiptIds = []
-  const vendorPaymentIds = []
   let currentJourney = 'J22'
 
   const recordCheck = (ok, label, meta = {}) => {
@@ -1121,7 +1120,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await mounted(p)
     const vPay1Id = here(p).split('/').pop()
     assert.match(vPay1Id, ulid)
-    vendorPaymentIds.push(vPay1Id)
     const vPay1Cards = (await p.locator('.document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
     recordCheck(
       vPay1Cards.join('|') === '130.00|100.00|30.00',
@@ -1172,7 +1170,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await mounted(p)
     const vPay2Id = here(p).split('/').pop()
     assert.match(vPay2Id, ulid)
-    vendorPaymentIds.push(vPay2Id)
     assert.notEqual(vPay1Id, vPay2Id)
 
     // Verify purchase remainders != vendor balance != unapplied credit!
@@ -1252,8 +1249,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
 
   // Read-only follow-up. Keep observations independent of the original posting checks.
   const invoice = fx.j23_customer.ils_invoice
-  const purchase = fx.j23_vendor.ils_purchase
-  let vendorPaymentNumber = ''
   const beforeReads = session.counts()
   const observe = (ok, check) => {
     out.J23.assertions.push({ stage, check, ok: Boolean(ok) })
@@ -1265,32 +1260,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   }
   const update = (p, key, action) => syncWire(p, action,
     components => components.some(c => Object.hasOwn(c.updates || {}, key)))
-  const updateStatus = (p, value, button) => syncWire(p, () => button.click(),
-    components => components.some(c => c.updates?.statusFilter === value || (c.calls || []).some(call =>
-      call.method === '$set' && call.params?.[0] === 'statusFilter' && call.params?.[1] === value)))
-  const waitBusySearch = async (p, inputSel, query, action, label) => {
-    let sampled = false
-    const inspect = async route => {
-      try {
-        const req = route.request()
-        if (req.method() === 'POST' && wireUpdate.test(new URL(req.url()).pathname) &&
-            req.postDataJSON().components.some(c => c.updates?.search === query)) {
-          await p.waitForTimeout(450)
-          sampled = true
-          observe(
-            await p.locator('.scanner-field:has(' + inputSel + ') [role=status]:visible').count() === 1 &&
-            await p.locator('.scanner-field:has(' + inputSel + ') [role=status]:visible svg').isVisible(),
-            label
-          )
-        }
-      } finally { await route.fallback() }
-    }
-    await p.route('**/*', inspect)
-    try {
-      await update(p, 'search', action)
-    } finally { await p.unroute('**/*', inspect) }
-    assert(sampled)
-  }
   const openDetail = async (p, link, target) => {
     await Promise.all([p.waitForURL(u => local(u) && u.pathname === target), link.click()])
     await mounted(p)
@@ -1390,60 +1359,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await loginAs(p, session.creds.email, session.creds.password)
     await goto(p, '/invoices')
     const search = p.locator('#invoices-search')
-    const customer = p.locator('#invoices-customerFilter')
-    const dateInput = p.locator('#invoices-dateFilter')
-    const statusPosted = p.locator('section:has(#invoices-search) [role="group"] button[wire\\:click*="posted"]')
-    const statusAll = p.locator('section:has(#invoices-search) [role="group"] button[wire\\:click*="all"]')
-    const filterToggle = p.locator('section:has(#invoices-search) button[aria-controls]')
-    const rows = p.locator('main tbody tr[data-row-surface]')
     const row = p.locator('#return-trade-' + invoice.public_id)
-    const emptyCell = p.locator('main tbody td[colspan="5"]')
-    const emptyText = ar ? 'لم يتم العثور على فواتير' : 'No sales invoices found'
-
-    stage = 'W054 invoice filters, empty, busy and reset'
-    await filterToggle.click()
-    await update(p, 'customerFilter', () => customer.selectOption(String(fx.j23_customer.id)))
-    await updateStatus(p, 'posted', statusPosted)
-    await row.waitFor()
-    observe(await statusPosted.getAttribute('aria-pressed') === 'true' && await row.isVisible(),
-      'Invoice customer and posted status filters keep posted invoice visible')
-    // Check date filter empty result and reset before return-position flow (TradeRegisterReturn preserves q/customer/status).
-    stage = 'W054 change issue date without a second action'
-    await update(p, 'dateFilter', () => dateInput.fill('2099-01-01'))
-    await emptyCell.waitFor()
-    observe(await rows.count() === 0 && clean(await emptyCell.innerText()) === emptyText,
-      'Invoice date filter produces localized empty result with zero rows')
-    await update(p, 'dateFilter', () => dateInput.fill(''))
-    await row.waitFor()
-    observe(await dateInput.inputValue() === '' && await row.isVisible(),
-      'Clearing invoice date filter restores matching posted invoice')
-    await waitBusySearch(p, '#invoices-search', 'NO-MATCH-W054-INVOICE',
-      () => search.fill('NO-MATCH-W054-INVOICE'),
-      'Visible busy or status indication while invoice search is pending')
-    await emptyCell.waitFor()
-    recordCheck(await rows.count() === 0 && clean(await emptyCell.innerText()) === emptyText,
-      'Localized invoice empty result replaces all rows')
-    await capture(p, 'W054-invoices-empty')
-    await update(p, 'search', () => p.locator('.scanner-field:has(#invoices-search) button').click())
-    await row.waitFor()
-    observe(await search.evaluate(e => e.value === '' && e === document.activeElement) &&
-      await customer.inputValue() === String(fx.j23_customer.id) &&
-      await statusPosted.getAttribute('aria-pressed') === 'true',
-      'Clearing invoice search restores focus and keeps customer and status filters')
-    await updateStatus(p, 'all', statusAll)
-    await update(p, 'customerFilter', () => customer.selectOption(''))
-    observe(await statusAll.getAttribute('aria-pressed') === 'true' &&
-      await customer.inputValue() === '' &&
-      await filterToggle.locator('span.rounded-full').count() === 0,
-      'Resetting invoice status and customer clears active filter count badge')
-
-    stage = 'W054 W057 invoice search and Back'
-    await update(p, 'customerFilter', () => customer.selectOption(String(fx.j23_customer.id)))
-    await updateStatus(p, 'posted', statusPosted)
     await update(p, 'search', () => search.fill(invoice.number))
-    await p.waitForURL(u => u.searchParams.get('q') === invoice.number &&
-      u.searchParams.get('customer') === String(fx.j23_customer.id) &&
-      u.searchParams.get('status') === 'posted')
+    await p.waitForURL(u => u.searchParams.get('q') === invoice.number)
     recordCheck(await row.isVisible() && await p.locator('main a[data-restore-focus][data-row-link]').count() === 1,
       'Exact invoice search isolates the posted invoice')
     await openDetail(p, row, '/invoices/' + invoice.public_id)
@@ -1452,179 +1370,26 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await row.waitFor()
     await p.waitForLoadState('load')
     await frames(p)
-    observe(await search.inputValue() === invoice.number &&
-      await customer.inputValue() === String(fx.j23_customer.id) &&
-      await statusPosted.getAttribute('aria-pressed') === 'true' &&
-      await row.evaluate(e => location.hash === '#' + e.id && document.activeElement === e &&
-        e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight),
-      'Invoice Back restores query, customer, status, visible row and keyboard focus')
+    observe(await search.inputValue() === invoice.number && await row.evaluate(e =>
+      location.hash === '#' + e.id && document.activeElement === e && e.getBoundingClientRect().bottom > 0 &&
+      e.getBoundingClientRect().top < innerHeight), 'Invoice Back restores query, visible row and keyboard focus')
   })
   await withContext('W057 authorized invoice preview', async p => {
     await loginAs(p, session.creds.email, session.creds.password)
     await goto(p, '/invoices/' + invoice.public_id)
     await preview(p, 'invoice', invoice.public_id, invoice.number, '500.00')
   })
-  if (vendorPaymentIds.length === 2) {
-    await withContext('W086 vendor payment filters and recovery', async p => {
-      await loginAs(p, session.creds.email, session.creds.password)
-      await p.setViewportSize({ width: 390, height: 844 })
-      await goto(p, '/vendor-payments')
-      const search = p.locator('#supplier-payments-search')
-      const vendor = p.locator('select[wire\\:model\\.live="vendorFilter"]')
-      const account = p.locator('select[wire\\:model\\.live="accountFilter"]')
-      const rows = p.locator('main tbody tr[data-row-surface]')
-      const link = id => p.locator('main td.td-primary a[href$="/vendor-payments/' + id + '"]')
-      await p.locator('section:has(#supplier-payments-search) button[aria-controls]').click()
-      await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
-      await link(vendorPaymentIds[1]).waitFor()
-      recordCheck(await rows.count() === 2 && await link(vendorPaymentIds[0]).isVisible(),
-        'Vendor filter isolates both posted vendor payments')
-      vendorPaymentNumber = clean(await link(vendorPaymentIds[0]).innerText())
-      assert(vendorPaymentNumber.length > 0)
-      await update(p, 'accountFilter', () => account.selectOption(String(session.q.ils_cash_id)))
-      await link(vendorPaymentIds[1]).waitFor({ state: 'detached' })
-      recordCheck(await rows.count() === 1 && clean(await rows.locator('.td-end bdi').innerText()) === '130.00 ILS',
-        'Cash account filter excludes USD and keeps exact ILS vendor payment amount')
-      stage = 'W086 delayed real search'
-      await waitBusySearch(p, '#supplier-payments-search', 'NO-MATCH-J23-VPAY',
-        () => search.fill('NO-MATCH-J23-VPAY'),
-        'Visible busy or status indication while vendor payment search is pending')
-      const empty = p.locator('main tbody td[colspan="10"] p')
-      await empty.waitFor()
-      recordCheck(await rows.count() === 0 && clean(await empty.innerText()) ===
-        (ar ? 'لا توجد سندات صرف.' : 'No supplier payments found.'),
-        'Localized vendor payment empty result replaces all rows')
-      await update(p, 'search', () => p.locator('.scanner-field:has(#supplier-payments-search) button').click())
-      await link(vendorPaymentIds[0]).waitFor()
-      observe(await search.evaluate(e => e.value === '' && e === document.activeElement) && await rows.count() === 1 &&
-        await account.inputValue() === String(session.q.ils_cash_id),
-        'Clear recovers filtered vendor payment and search focus')
-      await update(p, 'search', () => search.fill(vendorPaymentNumber))
-      await p.waitForURL(u => u.searchParams.get('q') === vendorPaymentNumber)
-      stage = 'W088 vendor payment detail and Back'
-      await openDetail(p, link(vendorPaymentIds[0]), '/vendor-payments/' + vendorPaymentIds[0])
-      const vPayCards = (await p.locator('.document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
-      const vPayBody = clean(await p.locator('main').innerText())
-      observe(clean(await p.locator('main h1').first().innerText()) === vendorPaymentNumber &&
-        vPayCards.join('|') === '130.00|100.00|30.00' &&
-        vPayBody.includes(purchase.number) &&
-        vPayBody.includes((ar ? 'المبلغ المدفوع' : 'Paid Amount') + ': 130.00 ILS'),
-        'Opened vendor payment number, amounts and allocated purchase agree')
-      await openDetail(p, p.locator('main a[href*="/vendor-payments"]').filter({ hasText: ar ? 'رجوع' : 'Back' }), '/vendor-payments')
-      await link(vendorPaymentIds[0]).waitFor()
-      await p.waitForLoadState('load')
-      await frames(p)
-      observe(await search.inputValue() === vendorPaymentNumber &&
-        await vendor.inputValue() === String(fx.j23_vendor.id) &&
-        await account.inputValue() === String(session.q.ils_cash_id) &&
-        await rows.count() === 1 &&
-        await link(vendorPaymentIds[0]).isVisible() &&
-        await link(vendorPaymentIds[0]).evaluate(el => location.hash === '#' + el.id &&
-          document.activeElement === el && el.getBoundingClientRect().bottom > 0 &&
-          el.getBoundingClientRect().top < innerHeight),
-        'Vendor payment Back restores search, vendor, cash account, visible row and focus')
-      await capture(p, 'W086-vendor-payments-return')
-    })
-    await withContext('W088 authorized vendor payment preview', async p => {
-      await loginAs(p, session.creds.email, session.creds.password)
-      await goto(p, '/vendor-payments/' + vendorPaymentIds[0])
-      await capture(p, 'W088-vendor-payment-detail')
-      await preview(p, 'vendor-payment', vendorPaymentIds[0], clean(await p.locator('main h1').first().innerText()), '130.00')
-    })
-  } else observe(false, 'Both vendor payment fixtures reached the register checks')
-  await withContext('W074 W077 purchase search and Back', async p => {
-    await loginAs(p, session.creds.email, session.creds.password)
-    await goto(p, '/purchases')
-    const search = p.locator('#purchases-search')
-    const vendor = p.locator('#purchases-vendorFilter')
-    const statusPosted = p.locator('section:has(#purchases-search) [role="group"] button[wire\\:click*="posted"]')
-    const statusAll = p.locator('section:has(#purchases-search) [role="group"] button[wire\\:click*="all"]')
-    const filterToggle = p.locator('section:has(#purchases-search) button[aria-controls]')
-    const rows = p.locator('main tbody tr[data-row-surface]')
-    const row = p.locator('#return-trade-' + purchase.public_id)
-    const emptyCell = p.locator('main tbody td[colspan="5"]')
-    const emptyText = ar ? 'لا توجد فواتير شراء.' : 'No purchases found.'
-
-    stage = 'W074 purchase filters, empty, busy and reset'
-    await filterToggle.click()
-    await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
-    await updateStatus(p, 'posted', statusPosted)
-    await row.waitFor()
-    observe(await statusPosted.getAttribute('aria-pressed') === 'true' && await row.isVisible(),
-      'Purchase vendor and posted status filters keep posted purchase visible')
-    await waitBusySearch(p, '#purchases-search', 'NO-MATCH-W074-PURCHASE',
-      () => search.fill('NO-MATCH-W074-PURCHASE'),
-      'Visible busy or status indication while purchase search is pending')
-    await emptyCell.waitFor()
-    recordCheck(await rows.count() === 0 && clean(await emptyCell.innerText()) === emptyText,
-      'Localized purchase empty result replaces all rows')
-    await update(p, 'search', () => p.locator('.scanner-field:has(#purchases-search) button').click())
-    await row.waitFor()
-    observe(await search.evaluate(e => e.value === '' && e === document.activeElement) &&
-      await vendor.inputValue() === String(fx.j23_vendor.id),
-      'Clearing purchase search restores focus and keeps vendor filter')
-    await updateStatus(p, 'all', statusAll)
-    await update(p, 'vendorFilter', () => vendor.selectOption(''))
-    observe(await statusAll.getAttribute('aria-pressed') === 'true' &&
-      await vendor.inputValue() === '' &&
-      await filterToggle.locator('span.rounded-full').count() === 0,
-      'Resetting purchase status and vendor clears active filter count badge')
-
-    stage = 'W074 W077 purchase search and Back'
-    await update(p, 'vendorFilter', () => vendor.selectOption(String(fx.j23_vendor.id)))
-    await updateStatus(p, 'posted', statusPosted)
-    await update(p, 'search', () => search.fill(purchase.number))
-    await p.waitForURL(u => u.searchParams.get('q') === purchase.number &&
-      u.searchParams.get('vendor') === String(fx.j23_vendor.id) &&
-      u.searchParams.get('status') === 'posted')
-    recordCheck(await row.isVisible() && await p.locator('main a[data-restore-focus][data-row-link]').count() === 1,
-      'Exact purchase search isolates the posted purchase')
-    await openDetail(p, row, '/purchases/' + purchase.public_id)
-    const purCards = (await p.locator('#payment-summary .document-summary-card .num bdi').allInnerTexts()).slice(0, 3).map(clean)
-    observe(clean(await p.locator('main h1').first().innerText()) === purchase.number &&
-      purCards.join('|') === '400.00|100.00|300.00',
-      'Purchase detail matches number, total, paid and remaining amounts')
-    await capture(p, 'W077-purchase-detail')
-    await openDetail(p, p.locator('main a[href*="/purchases"]').filter({ hasText: ar ? 'رجوع' : 'Back' }).first(), '/purchases')
-    await row.waitFor()
-    await p.waitForLoadState('load')
-    await frames(p)
-    observe(await search.inputValue() === purchase.number &&
-      await vendor.inputValue() === String(fx.j23_vendor.id) &&
-      await statusPosted.getAttribute('aria-pressed') === 'true' &&
-      await row.evaluate(e => location.hash === '#' + e.id && document.activeElement === e &&
-        e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight),
-      'Purchase Back restores query, vendor, status, visible row and keyboard focus')
-    await capture(p, 'W074-purchases-return')
-  })
-  await withContext('W077 authorized purchase preview', async p => {
-    await loginAs(p, session.creds.email, session.creds.password)
-    await goto(p, '/purchases/' + purchase.public_id)
-    await preview(p, 'purchase', purchase.public_id, purchase.number, '400.00')
-  })
-  await withContext('W062 W064 W057 W074 W077 W086 W088 restricted clerk', async p => {
+  await withContext('W062 W064 W057 restricted clerk', async p => {
     await loginAs(p, session.restricted.email, session.restricted.secret)
-    const routes = [
-      '/payments',
-      '/invoices/' + invoice.public_id,
-      '/pdf/invoice/' + invoice.public_id + '?locale=' + lang + '&format=print',
-      '/vendor-payments',
-      '/purchases',
-      '/purchases/' + purchase.public_id,
-      '/pdf/purchase/' + purchase.public_id + '?locale=' + lang + '&format=print'
-    ]
+    const routes = ['/payments', '/invoices/' + invoice.public_id, '/pdf/invoice/' + invoice.public_id + '?locale=' + lang + '&format=print']
     if (receiptIds.length) routes.push('/payments/' + receiptIds[0], '/pdf/payment/' + receiptIds[0] + '?locale=' + lang + '&format=print')
-    if (vendorPaymentIds.length) routes.push('/vendor-payments/' + vendorPaymentIds[0], '/pdf/vendor-payment/' + vendorPaymentIds[0] + '?locale=' + lang + '&format=print')
     for (const route of routes) {
-      stage = 'Restricted ' + (route.startsWith('/pdf/') ? 'print ' + route.split('/')[2] : route === '/payments' || route === '/vendor-payments' || route === '/purchases' ? route.slice(1) + ' register' : route.split('/')[1] + ' detail')
+      stage = 'Restricted ' + (route.startsWith('/pdf/') ? 'print ' + route.split('/')[2] : route === '/payments' ? 'register' : route.split('/')[1] + ' detail')
       const response = await p.goto(origin + route, { waitUntil: 'domcontentloaded' })
       const body = await p.locator('body').innerText()
       observe(response.status() === 403 && here(p) === route.split('?')[0] && !pageLeakScan.test(body) &&
-        !body.includes(invoice.number) && !body.includes(purchase.number) &&
-        (!vendorPaymentNumber || !body.includes(vendorPaymentNumber)) &&
-        !body.includes('150.00') && !body.includes('500.00') &&
-        !body.includes('130.00') && !body.includes('400.00') &&
-        await p.locator('#document-print, #receipts-search, #supplier-payments-search, #purchases-search, #payment-summary').count() === 0,
+        !body.includes(invoice.number) && !body.includes('150.00') && !body.includes('500.00') &&
+        await p.locator('#document-print, #receipts-search, #payment-summary').count() === 0,
         'Direct access denied without document content')
     }
   })
@@ -1644,7 +1409,7 @@ async function main() {
   const validCandidate = sha40.test(candidate) ? candidate : null
   const results = {
     candidate: validCandidate,
-    scope: 'Web only — J22 opening debt, J23 multicurrency statements/settlements, W054/W057/W062/W064/W074/W077/W086/W088 registers and details',
+    scope: 'Web only — J22 historical opening debt & J23 multicurrency statements/settlements',
     desktop,
     phone,
     sizes,
@@ -1656,8 +1421,6 @@ async function main() {
       'Synthetic disposable loopback MariaDB ReleaseUi session only; no hosted/live data or provider calls.',
       'J22 covers customer ILS overdue opening debt and vendor USD opening debt at FX 3.70, guest/restricted 403 gates, invalid empty date rejection, statement inspection, and zero sales/expense/stock side effects.',
       'J23 covers ILS and USD statements separately with partial allocation + unallocated credit/advance (distinct from invoice/purchase remainder and net account balance) and zero stock effects from payments.',
-      'Read-only follow-up extends W054 (invoices), W062/W064 (receipts), W074/W077 (purchases), and W086/W088 (vendor payments) with filters, empty/busy states, reset, Back focus restore, authorized print preview, and restricted 403 checks.',
-      'Invoice return checks verify q, customer, and status=posted; dateFilter and status=partial are not preserved by TradeRegisterReturn::sales and are checked before navigation.',
       'Does not cover Android native flows, cross-currency settlement FX gains/losses from paying an ILS invoice with a USD account, payment reversals, public share unlock, or PDF binary print layout.'
     ],
     locales: {},

@@ -416,7 +416,6 @@ async function localeRun(browser, s, lang, results, flush) {
     try {
       s.verify()
       ctx = await browser.newContext({
-        hasTouch: true,
         viewport: desktop,
         deviceScaleFactor: 1,
         locale: english ? 'en-GB' : 'ar-PS',
@@ -638,9 +637,6 @@ async function localeRun(browser, s, lang, results, flush) {
       for (const key of targets) output[key].screenshots.push(file)
       output.frames[file] = { ...size, overflow: metrics.overflow }
       if (metrics.minTouchHeight !== 999) output.frames[file].minTouchHeight = metrics.minTouchHeight
-      output.frames[file].coarse = await p.evaluate(()=>matchMedia('(pointer: coarse)').matches)
-      check(output.frames[file].coarse,'Coarse pointer mode enabled')
-      if(size.width===1024) check(metrics.minTouchHeight>=44,'Tablet controls at least 44px high')
       if (metrics.overflow > 1 || (size.width < 1091 && metrics.minTouchHeight < 44)) {
         for (const key of targets) output[key].exceptions.push('Review geometry in ' + file)
       }

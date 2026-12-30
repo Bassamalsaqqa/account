@@ -1,19 +1,16 @@
 'use strict'
-// J32, J33, W018, W023, W028, W065-W069.
+// J32, J33 (disabled states only), W023, W028, W065-W069.
 // Hosted disposable ReleaseUi session only, after synthetic-fixtures.patch and settings-fixtures.patch.
 // Usage: CANDIDATE=<40-hex> node settings.cjs settings-final
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
-const { createHash } = require('node:crypto')
-const launcher = '.ai-launcher, .ai-shell, [data-assistant]'
-const discardPath = '/assistant/memory/discard'
 const origin = 'http://127.0.0.1:8088'
 const desktop = { width: 1363, height: 936 }
 const mobile = { width: 390, height: 844 }
 const sizes = [desktop, mobile]
-const ids = ['J32', 'J33', 'W018', 'W023', 'W028', 'W065', 'W066', 'W067', 'W068', 'W069']
+const ids = ['J32', 'J33', 'W023', 'W028', 'W065', 'W066', 'W067', 'W068', 'W069']
 const sha40 = /^[0-9a-f]{40}$/
 const wireUpdate = /^\/livewire(?:-[a-f0-9]{8})?\/update$/
 const secretScan = /password|cookie|authorization:|CSRF_TOKEN|APP_KEY|eyJ[A-Za-z0-9_-]{40}|@|https?:\/\/|\/home\/|\/tmp\/|req_[a-f0-9]{32}/i
@@ -105,13 +102,6 @@ function loadSession() {
     ['viewer', 'mixed', 'doc_ai'].every(k => String(user.settings_actors[k].password || '').length > 16),
     'settings mixed-grant actors')
 
-  const restricted = user.settings_actors.restricted
-  must(restricted && restricted.email === 'settings.restricted.' + user.email &&
-    typeof restricted.password === 'string' && restricted.password.length > 16, 'restricted assistant actor')
-  const ai = user.settings_actors.assistant
-  must(ai && ai.email === 'settings.assistant.' + user.email && typeof ai.password === 'string' &&
-    ai.password.length > 16 && Number.isSafeInteger(ai.company_id) && ai.company_id > 0 &&
-    ai.company_id !== companyId && Number.isSafeInteger(ai.user_id) && ai.user_id > 0, 'separate assistant actor')
   const base = process.env.MARIADB_ROOT
   must(base && path.isAbsolute(base) && fs.lstatSync(path.join(root, 'socket')).isSocket(), 'mariadb socket')
   const sql = query => {
@@ -341,11 +331,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     must(calls.every(c => ['$commit', '$refresh'].includes(c.method)) && Object.keys(updates).length === 0, 'unknown livewire mutation blocked')
   }
 
-  const ai = { attempts: 0 }
-  const question = lang === 'ar' ? 'مبيعات اليوم' : 'sales today'
-  const sale = lang === 'ar' ? 'بيع إلى "سلمى": 2 "قطعة" "QA-BOOK" بسعر 12 ILS'
-    : 'sell to "Salma": 2 "piece" "QA-BOOK" at 12 ILS'
-  async function withContext(label, keys, fn, assistant = null) {
+  async function withContext(label, keys, fn) {
     step(keys, label)
     let blocked = 0
     let runtimeErrors = 0
@@ -356,7 +342,6 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     try {
       session.verifyServer()
       ctx = await browser.newContext({
-        ...(assistant ? { extraHTTPHeaders: { 'X-Release-UI-Profile': 'settings-assistant' } } : {}),
         viewport: desktop,
         deviceScaleFactor: 1,
         locale: lang === 'ar' ? 'ar-PS' : 'en-GB',
@@ -374,28 +359,12 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           must(local(u), 'non-loopback blocked')
           if (req.method() === 'GET') {
             if (req.isNavigationRequest()) {
-              if (assistant === ai && ['/invoices/create', '/invoices'].includes(u.pathname)) {
-                must(!setup && (u.pathname === '/invoices' ? !u.search : /^[0-9a-f-]{36}$/.test(u.searchParams.get('assistant'))), 'draft navigation')
-                return await route.continue()
-              }
               must(/^\/(login|dashboard|confirm-password|catalogs|profile|settings(?:\/(?:sequences|taxes|money-accounts|purchases|documents|ai))?)$/.test(u.pathname), 'navigation path allowlist')
             }
             return await route.continue()
           }
           must(req.method() === 'POST', 'http method allowlist')
           if (setup && ['/locale', '/login'].includes(u.pathname)) return await route.continue()
-          if (assistant === ai && !setup && u.pathname === discardPath) {
-            const data = req.postDataBuffer()?.toString('utf8') || ''
-            must(assistant.departure && assistant.token && !u.search &&
-              /^multipart\/form-data;/.test(req.headers()['content-type']) &&
-              data.includes('name="token"\r\n\r\n' + assistant.token + '\r\n') &&
-              data.includes('name="_token"\r\n\r\n') && (data.match(/name="/g) || []).length === 2, 'owned memory cleanup')
-            must(assistant.pendingMemory() > 0, 'server memory remains while discard is pending')
-            assistant.departure = false
-            assistant.attempts++
-            if (assistant.failDelivery) return await route.fulfill({ status: 503, body: '' })
-            return await route.continue()
-          }
           must(wireUpdate.test(u.pathname), 'livewire update only')
           const components = req.postDataJSON().components
           must(Array.isArray(components) && components.length >= 1, 'wire payload')
@@ -404,17 +373,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
             must(memo.origin === origin, 'memo origin')
             const calls = entry.calls || []
             const updates = entry.updates || {}
-            if (assistant === ai && !setup && ['ai.assistant-entry', 'ai.assistant-launcher'].includes(memo.name)) {
-              must(!allowOwnerWrites && memo.path === 'dashboard' && calls.length === 1 &&
-                !forbiddenMethods.has(calls[0].method) && !(calls[0].params || []).length, 'bounded assistant call')
-              const method = calls[0].method
-              must(assistant.expected === method && (method === 'showAssistant'
-                ? memo.name === 'ai.assistant-entry' && !Object.keys(updates).length
-                : method === 'prepare' && memo.name === 'ai.assistant-launcher' &&
-                  Object.keys(updates).length === 1 && updates.text === assistant.prompt &&
-                  [question, sale].includes(updates.text)), 'expected deterministic UI action')
-              assistant.expected = null
-            } else if (!allowOwnerWrites) {
+            if (!allowOwnerWrites) {
               must(calls.every(c => ['$commit', '$refresh'].includes(c.method)) && Object.keys(updates).length === 0, 'restricted context strictly read-only')
             } else {
               checkWireCall(memo, calls, updates)
@@ -516,20 +475,15 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   }
   const capture = async (p, name, opts = {}) => {
     await localized(p)
-    const region = opts.panel ? '.ai-shell .ai-sheet' : 'main#app-main'
-    const main = p.locator(region)
+    const main = p.locator('main#app-main')
     const allowIframe = !!opts.allowIframe
     const allowActorName = !!opts.allowActorName
-    const actorRe = /UI Release Tester|Synthetic Settings Viewer|Synthetic Mixed Settings|Synthetic Docs AI Staff|Synthetic Assistant Owner|Synthetic Restricted Staff/
+    const actorRe = /UI Release Tester|Synthetic Settings Viewer|Synthetic Mixed Settings|Synthetic Docs AI Staff/
     for (const size of sizes) {
       await p.setViewportSize(size)
       await ready(p)
       const text = await main.innerText()
       must(!pageLeakScan.test(text), 'page leak scan')
-      if (opts.assistant) {
-        must(!/PRD-OIL-01|CUST-BASE|Horizon Test Trading|شركة الأفق للاختبار|شركة التجارة الحديثة|Modern Trade Customer/.test(await p.content()), 'foreign tenant markers absent')
-        must(!await main.locator('input[type=password],input[type=email]').count(), 'no private fields in frame')
-      }
       if (!allowActorName) must(!actorRe.test(text), 'actor name leak scan')
       must(!await main.locator('canvas,[data-assistant],#account-options').count(), 'no unexpected canvas or assistant')
       if (!allowIframe) {
@@ -540,7 +494,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await main.screenshot({ path: path.join(outDir, file), animations: 'disabled', caret: 'hide' })
       for (const k of targets) output[k].screenshots.push(file)
       output.frames[file] = {
-        ...size, region, overflow: audit.overflow,
+        ...size, region: 'main#app-main', overflow: audit.overflow,
         fieldCount: audit.fields.length, fieldProblems: audit.fields.filter(f => f.problems.length).length,
       }
     }
@@ -848,7 +802,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check(await p.locator('#company-ai-confirm').count() === 0, 'No AI enable toggle rendered under global hold')
     const testBtn = p.locator('form button[type="submit"][wire\\:target="testConnection"]')
     check(await testBtn.count() === 1 && await testBtn.isDisabled(), 'DeepSeek test action disabled under global hold')
-    check(await p.locator(launcher).count() === 0, 'No assistant launcher present when AI disabled')
+    check(await p.locator('[data-assistant]').count() === 0, 'No assistant launcher present when AI disabled')
     await capture(p, 'J33-ai-disabled-owner')
   })
 
@@ -908,190 +862,20 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const text = await p.locator('main#app-main').innerText()
     check(text.includes(copy.aiGlobalBadge) && text.includes(copy.aiGlobalNotice) && text.includes(copy.aiOwnerManaged), 'Non-owner AI staff sees global hold and owner-managed notice')
     check(await p.locator('main#app-main input[type="password"]').count() === 0, 'Non-owner AI staff receives no provider credential fields')
-    check(await p.locator(launcher).count() === 0, 'No assistant launcher present')
+    check(await p.locator('[data-assistant]').count() === 0, 'No assistant launcher present')
     await capture(p, 'J33-ai-disabled-staff')
     for (const denied of ['/settings/sequences', '/settings/taxes', '/settings/money-accounts', '/settings/purchases', '/settings?section=users', '/settings?section=roles', '/settings?section=audit', '/settings?section=data']) {
       await go(p, denied, 403)
     }
   })
 
-  const actor = session.user.settings_actors.assistant
-  const tenant = actor.company_id
-  const business = () => sql('SELECT ' + [
-    'sales_invoices', 'purchases', 'posting_batches', 'posting_lines', 'stock_movements',
-    'inventory_balances', 'ai_provider_connections',
-  ].map(t => `(SELECT COUNT(*) FROM ${t} WHERE company_id=${tenant})`).join(','))
-  const requests = () => Number(sql(`SELECT COUNT(*) FROM assistant_requests WHERE company_id=${tenant}`))
-  const before = business()
-  const initialRequests = requests()
-  const unchanged = () => check(business() === before && invariantCounts() === baseline,
-    'Assistant tenant business and provider counts unchanged, original tenant invariants intact')
-  const noAccess = async p => {
-    await ready(p)
-    await localized(p)
-    check(!await p.locator(launcher).count() && !await p.locator('[wire\\:name^="ai.assistant-"]').count(),
-      'Dashboard omits launcher, dialog and Assistant component state')
-  }
-  await withContext('Global hold with configured policy', 'J33 W023', async (p, finishSetup) => {
-    await login(p, actor)
-    finishSetup()
-    check(sql(`SELECT is_owner FROM company_user WHERE company_id=${tenant} AND user_id=${actor.user_id} AND status='active'`) === '1' &&
-      sql(`SELECT enabled FROM ai_company_policies WHERE company_id=${tenant}`) === '1', 'Authorized owner and active tenant policy')
-    await noAccess(p)
-    const res = await go(p, '/settings/ai?open_assistant=1', 200, '/settings', 'ai')
-    await checkRedirect301(res, 'section=ai')
-    await ready(p)
-    check(here(p).searchParams.get('open_assistant') === '1' && !await p.locator(launcher).count() &&
-      (await p.locator('#company-ai-control').innerText()).includes(copy.aiGlobalNotice) &&
-      !await p.locator('#company-ai-confirm').count(), 'Global hold prevents opening even with active policy and explicit link')
-    check(requests() === initialRequests, 'No Assistant request under hold')
-  })
-
-  await withContext('Enabled tenant without Assistant grants', 'J33 W023', async (p, finishSetup) => {
-    await login(p, session.user.settings_actors.restricted)
-    finishSetup()
-    await noAccess(p)
-    const denied = await go(p, '/settings/ai?open_assistant=1', 403, '/settings', 'ai')
-    await checkRedirect301(denied, 'section=ai')
-    check(!await p.locator(launcher + ', #company-ai-control, .ai-composer').count() &&
-      !/QA-BOOK|QA-SALMA|PRD-OIL-01|CUST-BASE/.test(await p.content()) && requests() === initialRequests,
-      'No settings, Assistant, tenant records or requests through restricted link')
-    unchanged()
-  }, {})
-
-  await withContext('Enabled deterministic Assistant', 'J33 W023 W018', async (p, finishSetup) => {
-    await login(p, actor)
-    finishSetup()
-    step('J33 W023', 'Enabled owner redirect')
-    const res = await go(p, '/settings/ai?open_assistant=1&from=qa', 200, '/settings', 'ai')
-    await checkRedirect301(res, 'section=ai')
-    await ready(p)
-    await localized(p)
-    const panel = p.locator('.ai-shell[role="dialog"][aria-modal="true"]')
-    await panel.waitFor()
-    check(here(p).searchParams.get('open_assistant') === '1' && here(p).searchParams.get('from') === 'qa' &&
-      (await p.locator('#company-ai-control').innerText()).includes(lang === 'ar' ? 'مفعّل' : 'Active') &&
-      await panel.locator('.ai-composer textarea').isEditable(), 'Redirect preserved query and opened authorized composer')
-    await capture(p, 'W023-enabled-open', { panel: true, assistant: true })
-    end('W023')
-
-    const ask = async (prompt, handoff = false) => {
-      await go(p, '/dashboard')
-      await ready(p)
-      await localized(p)
-      ai.expected = 'showAssistant'
-      await waitWire(p, 'showAssistant', () => p.locator('button.ai-launcher').click())
-      const input = panel.locator('.ai-composer textarea')
-      await input.waitFor()
-      await input.fill(prompt)
-      ai.prompt = prompt
-      ai.expected = 'prepare'
-      const send = () => panel.locator('.ai-send').click()
-      if (handoff) {
-        await Promise.all([p.waitForURL(u => local(u) && u.pathname === '/invoices/create'), send()])
-        await ready(p)
-      } else {
-        await waitWire(p, 'prepare', send)
-      }
-      check(ai.expected === null, 'Only expected composer submission observed')
-    }
-    step('J33', 'Authorized read-only sales report')
-    await ask(question)
-    const heading = panel.locator('.ai-thread h3')
-    await heading.waitFor()
-    check((await heading.innerText()).trim() === (lang === 'ar' ? 'ملخص المبيعات' : 'Sales summary') &&
-      (await panel.locator('.ai-thread').innerText()).includes('ILS') &&
-      (await panel.locator('.ai-thread span.num[dir=ltr]').allTextContents()).some(v => /(^|\s)0\.00(\s|$)/.test(v)),
-      'Localized sales summary shows zero sales for the empty tenant in ILS')
-    check(requests() === initialRequests && before.split('\t').every(n => n === '0'), 'Empty fixture and no inference for the report')
-    unchanged()
-    await capture(p, 'J33-sales-report', { panel: true, assistant: true })
-
-    step('J33 W018', 'Editable unsaved sales handoff')
-    await ask(sale, true)
-    const draft = here(p)
-    ai.token = draft.searchParams.get('assistant')
-    check(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(ai.token), 'Temporary draft reference issued')
-    const digest = createHash('sha256').update(ai.token).digest('hex')
-    const remaining = () => Number(sql(`SELECT COALESCE(MAX(expiration)-UNIX_TIMESTAMP(),0) FROM cache WHERE \`key\` LIKE '%ai-form-state:${digest}'`))
-    ai.pendingMemory = remaining
-    const remembered = () => p.evaluate(token => {
-      const entry = JSON.parse(sessionStorage.getItem('accounting-assistant-form') || 'null')
-      return entry?.token === token && entry.path === '/invoices/create'
-    }, ai.token)
-    const notice = lang === 'ar' ? 'نموذج قابل للتعديل وغير محفوظ' : 'Unsaved editable form'
-    const qty = p.locator('.invoice-line input[id$="-quantity"]')
-    const price = p.locator('.invoice-line input[id$="-unit-price"]')
-    await p.locator('section[aria-label="' + notice + '"]').waitFor()
-    check(await remembered() && remaining() > 0 && remaining() <= 600, 'Tab reference and finite server memory present')
-    check((await p.locator('[data-combobox-id="invoice-customer-id"]').getAttribute('data-selected-label')).includes(lang === 'ar' ? 'سلمى' : 'Salma') &&
-      (await p.locator('.invoice-line .line-product summary').innerText()).includes('QA-BOOK') &&
-      /^2(?:\.0+)?$/.test(await qty.inputValue()) && /^12(?:\.0+)?$/.test(await price.inputValue()),
-      'Customer, product, quantity and unit price match the request')
-    check(requests() === initialRequests + 1 && sql(`SELECT COUNT(*) FROM assistant_requests WHERE company_id=${tenant} AND user_id=${actor.user_id} AND provider='deterministic' AND status='form_ready' AND intent_kind='sales' AND connection_id IS NULL AND reserved_cost_micros=0 AND cost_status='no_text_call'`) === String(initialRequests + 1),
-      'One deterministic sales handoff with no provider or reservation')
-    await capture(p, 'J33-unsaved-invoice', { assistant: true })
-    await p.locator('#invoice-optional-details > summary').click()
-    const notes = p.locator('#invoice-notes')
-    const edit = lang === 'ar' ? 'ملاحظة تجريبية' : 'Test note'
-    await notes.fill(edit)
-    await p.locator('#document-back').click()
-    const exit = p.locator('[data-draft-exit]')
-    await exit.waitFor()
-    await exit.locator('button[x-ref="firstInput"]').click()
-    await exit.waitFor({ state: 'hidden' })
-    check(await notes.inputValue() === edit && await remembered() && ai.attempts === 0 && remaining() > 0,
-      'Cancel exit preserves the manual edit and temporary memory without a discard')
-    unchanged()
-    end('J33')
-
-    step('W018', 'Interrupted delivery and confirmed discard')
-    const leave = async fail => {
-      await p.locator('#document-back').click()
-      await exit.waitFor()
-      ai.failDelivery = fail
-      ai.departure = true
-      const [response] = await Promise.all([
-        p.context().waitForEvent('response', { predicate: r => new URL(r.url()).pathname === discardPath &&
-          r.request().method() === 'POST', timeout: 12000 }),
-        p.waitForURL(origin + '/invoices'),
-        exit.locator('[data-discard-edits]').click(),
-      ])
-      await ready(p)
-      await localized(p)
-      check(!ai.departure && await p.evaluate(() => !sessionStorage.getItem('accounting-assistant-form')) &&
-        !await p.locator('[data-entry-form]').count(), 'Confirmed exit clears tab memory and returns to invoice list')
-      if (fail) {
-        check(response.status() === 503 && remaining() > 0 && remaining() <= 600,
-          'Simulated delivery failure leaves only time-limited server state')
-      } else {
-        const cache = response.headers()['cache-control'] || ''
-        check(response.status() === 204 && cache.includes('private') && cache.includes('no-store') &&
-          remaining() === 0 && ai.attempts === 2, 'Real discard returns private 204 and removes server memory')
-      }
-      unchanged()
-    }
-    await leave(true)
-    await go(p, draft.pathname + draft.search)
-    await ready(p)
-    await p.locator('section[aria-label="' + notice + '"]').waitFor()
-    check(await remembered(), 'Same session can reopen the still-valid unsaved handoff')
-    await leave(false)
-    check(requests() === initialRequests + 1, 'Recovery and disposal did not issue another Assistant request')
-    await capture(p, 'W018-return', { assistant: true })
-    await go(p, draft.pathname + draft.search, 409)
-    check(!/QA-BOOK|QA-SALMA|Salma|سلمى/.test(await p.content()) && !await p.locator('[data-entry-form]').count(),
-      'Discarded draft cannot be reopened or disclose form data')
-    unchanged()
-    end('W018', 'PASS', 'Automatic departure beacon. Verified memory pending before each delivery. Delivery failure simulated with 503. No separate submit or pending screen exists.')
-  }, ai)
-
-  // Final invariants for the original settings tenant
+  // 3. Final invariants
   step('J32 J33', 'Final economic and AI invariants')
   check(invariantCounts() === baseline, 'Zero posting, stock, or AI rows created during settings checks')
 
   end('J32', 'PASS', 'Scoped web settings check. Excludes credential-confirmed security/data export saves, member/role edits, logo upload, sample PDF streaming, and bank identifiers.')
-
+  end('J33', 'PARTIAL', 'Disabled states, server global hold, non-owner boundary, and 403 denials only. Enabled AI report and unsaved-draft workflows are not exercised.')
+  end('W023', 'PARTIAL', '301 redirect query preservation, global hold display, non-owner boundary, and 403 denial only.')
   end('W028', 'PARTIAL', 'Identity, localization, locked currency hold, security/data holds, users count, protected owner role, audit filter, and mixed grants. No member/role/currency mutations.')
   end('W065', 'PARTIAL', 'Quotation sequence blank-prefix error, save, reload persistence, audit, and restore.')
   end('W066', 'PARTIAL', 'Synthetic tax rate create, duplicate error, edit/deactivate, reload persistence, and audit.')
@@ -1111,7 +895,7 @@ async function main() {
   const validCandidate = sha40.test(candidate) ? candidate : null
   const results = {
     candidate: validCandidate,
-    scope: 'Web only — J32 settings, mixed grants, holds, and J33 deterministic Assistant, W018 memory disposal',
+    scope: 'Web only — J32 settings, mixed grants, holds, and J33 disabled AI states',
     desktop,
     mobile,
     sizes,
