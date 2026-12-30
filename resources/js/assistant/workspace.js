@@ -1,3 +1,4 @@
+import { taskMenu as groupTasks } from './task-menu.js';
 import { recordControls } from './records.js';
 import { statementControls } from './statements.js';
 import { profileControls } from './profiles.js';
@@ -75,6 +76,9 @@ export function workspace(config, services = {}) {
             return this.edit || (this.phase === 'recordEdit' && this.recordProblem) ? '' : this.error;
         },
         get inRecords() { return this.phase.startsWith('record'); },
+        get receiptHasEffect() {
+            return this.phase === 'recordSaved' && (this.recordCard?.return_version === 1 || this.recordCard?.opening_version === 1);
+        },
         get canBrowseAttempts() {
             return this.attemptCount > 1 && ['pending', 'refresh', 'retry', 'unreadable', 'recordPending', 'recordUnreadable', 'recordAbsent'].includes(this.phase) && !this.message;
         },
@@ -464,6 +468,17 @@ export function workspace(config, services = {}) {
             this.cashField = field ?? '';
             if (field) return this.focusCash(field);
             return this.prepareWork(text, this.workAction, true);
+        },
+        get taskMenu() { return groupTasks(this.newRecordActions(), this.workActions, this.statementMetrics); },
+        taskLabel({ action, kind }) {
+            if (kind === 'statement') return this.labels.statementTitle[action];
+            if (kind === 'work') return this.labels.work[action].title;
+            return this.labels.records[action];
+        },
+        openTask({ action, kind }) {
+            if (kind === 'statement') this.chooseStatement(action);
+            else if (kind === 'work') this.chooseWork(action);
+            else if (kind === 'record') this.chooseRecord(action);
         },
         chooseWork(action) {
             if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file

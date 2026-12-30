@@ -1,10 +1,13 @@
 <template x-if="guidingCash">
-    <div class="aw-history">
+    <form class="aw-history" @submit.prevent="reviewCash()" autocomplete="off" :aria-busy="!!busy">
         <fieldset class="min-w-0" x-ref="cashForm" :disabled="!!busy" @input="cashField = ''; error = ''"
             @paste="if (/[\r\n]/.test($event.clipboardData?.getData('text/plain'))) {
                 $event.preventDefault()
-                cashField = $event.target.id.replace('aw-cash-', '')
-                cashInputs[cashField] = ''
+                const field = $event.target.id.replace('aw-cash-', '')
+                if (['amount', 'account', 'other', 'invoice'].includes(field)) {
+                    cashField = field
+                    cashInputs[field] = ''
+                }
             }">
             <legend class="mb-2 font-semibold" x-text="labels.work[workAction].title"></legend>
             <p>{{ __('assistant_workspace.cash_guide.today') }}</p>
@@ -54,11 +57,11 @@
                 @endforeach
             </div>
             <div class="aw-actions">
-                <x-primary-button type="button" @click="reviewCash()">{{ __('assistant_workspace.work_review') }}</x-primary-button>
+                <x-primary-button type="submit">{{ __('assistant_workspace.work_review') }}</x-primary-button>
                 <button type="button" class="aw-link" @click="resetCash()">{{ __('assistant_workspace.cash_guide.reset') }}</button>
                 <button type="button" class="aw-link" @click="cashText = true; $nextTick(() => $refs.composer.focus())">{{ __('assistant_workspace.cash_guide.write') }}</button>
                 <button type="button" class="aw-link" x-show="phase === 'idle'" @click="chooseWork('')">{{ __('assistant_workspace.back') }}</button>
             </div>
         </fieldset>
-    </div>
+    </form>
 </template>

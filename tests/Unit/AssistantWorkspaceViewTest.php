@@ -84,7 +84,22 @@ final class AssistantWorkspaceViewTest extends TestCase
                 self::assertStringContainsString(__('assistant_workspace.message'), $html);
                 self::assertStringNotContainsString('assistant_workspace.', $html);
                 self::assertStringContainsString(__('assistant_workspace.records.opening_ref'), $html);
-                self::assertStringContainsString("stockLabel('recordSaved')", $html);
+                self::assertSame(1, substr_count($html, "stockLabel('recordSaved')"));
+                self::assertStringContainsString("aria-atomic=\"true\" x-text=\"receiptHasEffect ? stockLabel('recordSaved') : ''\"", $html);
+                self::assertStringContainsString("x-text=\"receiptHasEffect ? '' : stockLabel(phase)", $html);
+                self::assertStringContainsString(__('assistant_workspace.more_tasks'), $html);
+                self::assertStringContainsString('x-bind:aria-expanded="expanded.toString()"', $html);
+                self::assertStringNotContainsString('id="aw-cash-amount"', $html);
+                $workspace['workflows'] = true;
+                $cash = view('assistant.entry', compact('workspace'))->render();
+                self::assertStringNotContainsString('assistant_workspace.', $cash);
+                self::assertStringContainsString(__('assistant_workspace.cash_guide.today'), $cash);
+                self::assertStringContainsString('@submit.prevent="reviewCash()"', $cash);
+                foreach (['amount', 'account', 'other', 'allocation', 'invoice'] as $field) {
+                    self::assertSame(1, substr_count($cash, 'id="aw-cash-'.$field.'"'));
+                    self::assertSame(1, substr_count($cash, 'for="aw-cash-'.$field.'"'));
+                    self::assertSame(1, substr_count($cash, 'id="aw-cash-'.$field.'-error"'));
+                }
                 // Native maxlength truncates pasted numbers before exact validation can reject them.
                 preg_match_all('~<input\b(?=[^>]*\binputmode="decimal")[^>]*>~i', $html, $decimalInputs);
                 self::assertGreaterThanOrEqual(6, count($decimalInputs[0]));

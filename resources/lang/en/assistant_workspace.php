@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'whatsapp' => 'Manage WhatsApp messages',
     'linked_review' => 'Review the sale from WhatsApp',
+    'more_tasks' => 'More tasks',
+    'fewer_tasks' => 'Fewer tasks',
     'title' => 'Merchant assistant',
     'open' => 'Ask about this page',
     'short' => 'Assistant',
@@ -326,6 +328,15 @@ return [
         'next' => 'Next page',
     ],
     'dynamic' => [
+        'taskGroups' => [
+            'sales' => 'Sales and customers',
+            'purchases' => 'Purchases and suppliers',
+            'quotes' => 'Quotations',
+            'stock' => 'Stock',
+            'catalogue' => 'Products and units',
+            'money' => 'Money',
+            'other' => 'Other tasks',
+        ],
         'statementTitle' => [
             'customers.statement' => 'Customer statement',
             'vendors.statement' => 'Supplier statement',

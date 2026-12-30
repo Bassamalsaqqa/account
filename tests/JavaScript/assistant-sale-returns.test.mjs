@@ -330,6 +330,7 @@ for (const branch of [action, purchase]) for (const outcome of outcomes) test(br
     assert.equal(restored.isPurchaseReturn(), supplier);
     restored.labels = { returns: { recordSaved: 'sale posted', void: 'sale void' },
         purchaseReturns: { recordSaved: 'purchase posted', void: 'purchase void' } };
+    assert.equal(restored.receiptHasEffect, true);
     assert.equal(restored.stockLabel('recordSaved'), (supplier ? 'purchase ' : 'sale ') + outcome);
     assert.equal(restored.savedRecordUrl(), null);
     assert.equal(items.size, 0);

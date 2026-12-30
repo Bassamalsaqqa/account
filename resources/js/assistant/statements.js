@@ -79,7 +79,10 @@ export function statementControls(config, call, active) {
             const metric = this.statementForm?.metric;
             this.resetStatementForm();
             this.error = '';
-            this.$nextTick?.(() => this.$refs[metric]?.focus());
+            this.$nextTick?.(() => {
+                const button = this.$refs?.[metric] ?? this.$root?.querySelector('[data-assistant-task="' + metric + '"]');
+                button?.focus();
+            });
         },
         resetStatementForm() {
             this.statementForm = this.statementPage = null;

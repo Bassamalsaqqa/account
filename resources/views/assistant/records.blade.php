@@ -2,6 +2,7 @@
 <template x-if="inRecords && busy !== 'capabilities'">
     <section class="aw-history aw-records" :aria-busy="!!busy">
         <h2 x-ref="recordTitle" tabindex="-1" x-text="labels.records[recordAction || recordCard?.action] || stockLabel(phase) || labels.state[phase]"></h2>
+        <p role="status" aria-live="polite" aria-atomic="true" x-text="receiptHasEffect ? stockLabel('recordSaved') : ''"></p>
         <template x-if="phase === 'recordEdit'">
             @include('assistant.record-form')
         </template>
@@ -378,13 +379,9 @@
         </template>
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
-                <p x-show="recordCard.return_version" x-text="stockLabel('recordSaved')"></p>
                 <template x-if="recordCard.opening_version">
-                    <div>
-                        <p x-text="stockLabel('recordSaved')"></p>
-                        <div class="aw-between">{{ $r['opening_ref'] }}
-                            <bdi dir="ltr" class="break-all tabular-nums" x-text="recordCard.record.id"></bdi>
-                        </div>
+                    <div class="aw-between">{{ $r['opening_ref'] }}
+                        <bdi dir="ltr" class="break-all tabular-nums" x-text="recordCard.record.id"></bdi>
                     </div>
                 </template>
                 <template x-if="recordCard.correction_version || recordCard.stock_opening_version">

@@ -26,40 +26,31 @@
                     {{ __('assistant_workspace.ask_balance') }}
                 </x-secondary-button>
             </div>
-            @if ($workspace['statements'] ?? false)
-                <template x-if="phase === 'idle' && !preview && !workAction && statementMetrics.length">
-                    <div class="aw-actions">
-                        @foreach (['customers.statement', 'vendors.statement'] as $metric)
-                            <template x-if="statementMetrics.includes('{{ $metric }}')">
-                                <x-secondary-button x-ref="{{ $metric }}" @click="chooseStatement('{{ $metric }}')"
-                                    x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
-                                    <span x-text="labels.statementTitle['{{ $metric }}']"></span>
-                                </x-secondary-button>
-                            </template>
-                        @endforeach
-                    </div>
-                </template>
-            @endif
-            <template x-if="!preview && phase === 'idle' && workActions.length && !workAction">
-                <div class="aw-actions">
-                    <template x-for="action in workActions" :key="action">
-                        <x-secondary-button @click="chooseWork(action)"
-                            x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
-                            <span x-text="labels.work[action].title"></span>
-                        </x-secondary-button>
-                    </template>
-                </div>
-            </template>
-            <template x-if="!preview && phase === 'idle' && newRecordActions().length && !workAction">
+            <div x-data="{ expanded: false }" x-id="['aw-more']"
+                 x-show="phase === 'idle' && !preview && !workAction && taskMenu.shortcuts.length">
                 <div class="aw-actions aw-record-choices">
-                    <template x-for="action in newRecordActions()" :key="action">
-                        <x-secondary-button @click="chooseRecord(action)" x-bind:data-record-action="action"
-                            x-bind:disabled="!!busy || !!message.trim() || media.loading || media.recording || !!media.file">
-                            <span x-text="labels.records[action]"></span>
-                        </x-secondary-button>
+                    <template x-for="task in taskMenu.shortcuts" :key="task.action">
+                        @include('assistant.task-button')
+                    </template>
+                    <x-secondary-button x-show="taskMenu.sections.length" @click="expanded = !expanded"
+                                        x-bind:aria-controls="$id('aw-more')" x-bind:aria-expanded="expanded.toString()">
+                        <span x-show="!expanded">{{ __('assistant_workspace.more_tasks') }}</span>
+                        <span x-show="expanded">{{ __('assistant_workspace.fewer_tasks') }}</span>
+                    </x-secondary-button>
+                </div>
+                <div :id="$id('aw-more')" x-show="expanded && taskMenu.sections.length">
+                    <template x-for="section in taskMenu.sections" :key="section.group">
+                        <div>
+                            <h3 class="font-semibold" x-text="labels.taskGroups[section.group]"></h3>
+                            <div class="aw-actions aw-record-choices">
+                                <template x-for="task in section.items" :key="task.action">
+                                    @include('assistant.task-button')
+                                </template>
+                            </div>
+                        </div>
                     </template>
                 </div>
-            </template>
+            </div>
             <template x-if="writingWork && !guidingCash">
                 <div class="aw-welcome">
                     <h2 x-text="labels.work[workAction].title"></h2>
@@ -134,7 +125,7 @@
                 {{ __('assistant_workspace.attempt') }} <bdi dir="ltr" x-text="attemptPosition"></bdi>
                 {{ __('assistant_workspace.of') }} <bdi dir="ltr" x-text="attemptCount"></bdi>
             </span>
-            <span x-show="!busy" x-text="stockLabel(phase) || (useTransactionLabels ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase]))"></span>
+            <span x-show="!busy" x-text="receiptHasEffect ? '' : stockLabel(phase) || (useTransactionLabels ? labels.workState[phase] : (paymentReversed ? labels.original_sale : labels.state[phase]))"></span>
             <template x-if="!busy && absentSale">
                 <span>
                     {{ __('assistant_workspace.dynamic.change.total') }} <bdi dir="ltr" x-text="absentSale.total + ' ' + absentSale.currency"></bdi>

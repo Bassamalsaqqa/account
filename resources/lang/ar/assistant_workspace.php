@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'whatsapp' => 'إدارة رسائل واتساب',
     'linked_review' => 'مراجعة البيع من واتساب',
+    'more_tasks' => 'مهام أخرى',
+    'fewer_tasks' => 'عرض مهام أقل',
     'title' => 'مساعد التاجر',
     'open' => 'اسأل عن هذه الصفحة',
     'short' => 'المساعد',
@@ -326,6 +328,15 @@ return [
         'next' => 'الصفحة التالية',
     ],
     'dynamic' => [
+        'taskGroups' => [
+            'sales' => 'المبيعات والعملاء',
+            'purchases' => 'المشتريات والموردون',
+            'quotes' => 'عروض الأسعار',
+            'stock' => 'المخزون',
+            'catalogue' => 'المنتجات والوحدات',
+            'money' => 'الأموال',
+            'other' => 'مهام أخرى',
+        ],
         'statementTitle' => [
             'customers.statement' => 'كشف حساب زبون',
             'vendors.statement' => 'كشف حساب مورّد',
