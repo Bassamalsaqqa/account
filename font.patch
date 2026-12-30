@@ -1,0 +1,15 @@
+--- a/resources/views/layouts/app.blade.php
++++ b/resources/views/layouts/app.blade.php
+@@ -33,6 +33,12 @@
+     <meta name="twitter:card" content="summary_large_image">
+     <meta name="twitter:image" content="{{ asset('og-image.png') }}">
+ 
++    @if (request()->routeIs('invoices.create', 'purchases.create'))
++        @foreach (['Regular', 'SemiBold', 'Bold'] as $weight)
++            <link rel="preload" as="font" type="font/woff2" crossorigin
++                  href="{{ Vite::asset('resources/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-'.$weight.'.woff2') }}">
++        @endforeach
++    @endif
+     <!-- Styles & Scripts -->
+     @vite(['resources/css/app.css', 'resources/js/app.js'])
+     @livewireStyles
