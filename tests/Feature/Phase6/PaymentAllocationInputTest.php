@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Phase6;
 
+use App\Actions\Company\CreateCompanyAction;
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Livewire\Pages\Purchasing\PaymentDetail as VendorDetail;
 use App\Livewire\Pages\Purchasing\PaymentForm as VendorForm;
 use App\Livewire\Pages\Sales\PaymentDetail as CustomerDetail;
 use App\Livewire\Pages\Sales\PaymentForm as CustomerForm;
+use App\Livewire\Pages\Sales\PaymentIndex;
 use App\Models\CustomerPayment;
 use App\Models\CustomerPaymentAllocation;
 use App\Models\CustomerPaymentApplicationEvent;
@@ -17,11 +19,50 @@ use App\Models\PostingBatch;
 use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
 use App\Models\VendorPaymentApplicationEvent;
+use App\Support\Tenancy\CompanyContext;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 class PaymentAllocationInputTest extends Phase6TestCase
 {
+    public function test_receipt_register_rejects_a_stale_tab_after_the_owner_switches_companies(): void
+    {
+        $register = Livewire::test(PaymentIndex::class)
+            ->assertOk()
+            ->assertSet('pageCompanyId', (int) $this->company->id);
+
+        $context = app(CompanyContext::class);
+        $context->clear();
+        $other = app(CreateCompanyAction::class)->execute($this->owner, ['name_ar' => 'متجر آخر', 'base_currency_code' => 'ILS']);
+        $context->setCompany($other, $this->owner);
+        session()->put('active_company_id', $other->id);
+
+        $register->set('search', 'receipt')->assertForbidden();
+        Livewire::test(PaymentIndex::class)->assertOk()->assertSet('pageCompanyId', (int) $other->id);
+    }
+
+    public function test_customer_credit_validation_identifies_the_date_and_both_currency_inputs_without_posting(): void
+    {
+        [$invoice, $payment, $detail] = $this->advance('customer');
+        $before = $this->financialCounts();
+        $page = Livewire::test($detail, ['publicId' => $payment->public_id])->call('openCreditForm')
+            ->set('applicationDate', '')
+            ->set('creditAmounts.'.$invoice->id, 'invalid')
+            ->set('creditPaymentAmounts.'.$invoice->id, 'invalid')
+            ->call('applyCredit')
+            ->assertHasErrors(['applicationDate', 'creditAmounts.'.$invoice->id, 'creditPaymentAmounts.'.$invoice->id]);
+
+        $doc = new \DOMDocument;
+        $doc->loadHTML($page->html(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($doc);
+        foreach (['credit-application-date', 'credit-amount-'.$invoice->id, 'credit-amount-'.$invoice->id.'-payment'] as $id) {
+            $this->assertSame(1, $xpath->query("//label[@for='{$id}']")->length);
+            $this->assertSame(1, $xpath->query("//input[@id='{$id}' and @aria-invalid='true' and @aria-describedby='{$id}-error']")->length);
+            $this->assertSame(1, $xpath->query("//*[@id='{$id}-error' and @role='alert' and normalize-space(.)!='']")->length);
+        }
+        $this->assertSame($before, $this->financialCounts());
+    }
+
     public static function invalidFormInputs(): array
     {
         $cases = [];

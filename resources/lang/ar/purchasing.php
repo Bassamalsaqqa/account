@@ -245,7 +245,8 @@ return [
     'draft_save_failed' => 'تعذر حفظ مسودة مردود المشتريات. يرجى التحقق من البيانات والمحاولة مجددًا.',
 
     // Phase 5E Vendor Payments & AP
-    'vendor_payments' => 'دفعات الموردين',
+    'vendor_payments' => 'سندات صرف الموردين',
+    'payment_allocations' => 'توزيع الدفعة على فواتير المورد',
     'vendor_payment' => 'سند صرف مورد',
     'new_vendor_payment' => 'سند صرف جديد',
     'payment_number' => 'رقم السند',

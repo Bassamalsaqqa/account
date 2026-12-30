@@ -811,9 +811,10 @@ input[type='radio']:focus {
         grid-template-columns: repeat(12,minmax(0,1fr));
         align-items: end;
         & > * { min-width: 0; grid-column: 1 / -1; }
-        & > :has(> #settlement-method, > #purchase-settlement-payment_method) { grid-column: span 5; }
-        & > :has(> #settlement-account, > #settlement-currency, > #purchase-settlement-money_account_id) { grid-column: span 7; }
-        & > :has(> #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
+        & > :has(> #settlement-method) { grid-column: span 5; }
+        & > :has(> #settlement-account, > #settlement-currency) { grid-column: span 7; }
+        & > :has(> #purchase-settlement-payment_method, > #purchase-settlement-money_account_id,
+                 > #purchase-settlement-payment_date, > #purchase-settlement-amount) { grid-column: span 6; }
         /* Bank names include the currency. Give both controls their own row so
            similar account names remain distinguishable before posting. */
         &:has(> div > select > option[value="bank_transfer"]:checked) > :has(
@@ -1026,6 +1027,14 @@ input[type='radio']:focus {
             & > div > :is(output,bdi) { max-width: 100%; }
             & button { margin-inline-start: auto; }
         }
+    }
+}
+/* Separate adjacent price and total digits when the line has room to spare. */
+@container (25rem <= width < 36rem) {
+    .invoice-line:not(:has(.line-tax, details[open])) {
+        column-gap: .875rem;
+        & .line-price input[inputmode="decimal"] { padding-inline: .5rem; }
+        & .line-unit:has(select) { column-gap: .5rem; }
     }
 }
 /* When text grows, keep controls in DOM order and give large sums the full line. */
