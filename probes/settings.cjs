@@ -618,6 +618,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     step('J32 W028', 'Identity validation and persistence')
     const nameArBefore = sql(`SELECT name_ar FROM companies WHERE id=${co}`)
     const idAuditBefore = auditCount('company.identity_updated')
+    check(await p.locator('input[id^="company-"]:not([type=hidden]), textarea[id^="company-"]').evaluateAll(fields => fields.length >= 12 && fields.every(f => f.placeholder.trim() && f.labels.length)), 'Identity inputs have labels and visible empty cues')
     await p.fill('#company-name-ar', '')
     // HTML5 required blocks native click before Livewire runs; opt out only for this negative server-validation check.
     await p.locator('form[wire\\:submit="saveIdentity"]').evaluate(f => f.setAttribute('novalidate', ''))
@@ -654,6 +655,14 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await waitWire(p, 'saveLocalization', () => p.locator('form[wire\\:submit="saveLocalization"] button[type="submit"]').click())
       check(sql(`SELECT timezone FROM companies WHERE id=${co}`) === origTz, 'Timezone restored after persistence check')
     }
+    await p.evaluate(() => document.fonts.ready.then(() => true))
+    check(await p.locator('#localization-timezone').evaluate(el => {
+      const style = getComputedStyle(el)
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
+      const label = Array.from(el.options).find(o => o.value === 'Asia/Hebron').text
+      return label.includes('GMT+2/+3') && ctx.measureText(label).width + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) + 20 <= el.clientWidth
+    }), 'Hebron offset fits beside dropdown arrow')
     await capture(p, 'J32-localization')
 
     // Currencies locked hold

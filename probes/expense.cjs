@@ -1005,6 +1005,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const ar = form.locator('#category-nameAr')
     const en = form.locator('#category-nameEn')
     const code = form.locator('#category-code')
+    for (const field of [ar, en, code]) {
+      if (!await field.evaluate(el => el.placeholder.trim() && el.labels.length)) throw new Error('Missing category label or empty cue')
+    }
     const ledger = form.locator('#category-ledger')
     const active = form.locator('#category-active')
     const submit = form.locator('button[type=submit]')
