@@ -153,6 +153,9 @@ final readonly class Enrollment
             $this->revoke($link, $reason);
         }
         $keys = array_unique(array_filter($keys));
+        DB::table('assistant_statement_consents')->whereNull('withdrawn_at')
+            ->where(fn ($q) => $q->whereIn('sender', $keys)->orWhereIn('phone', $keys))
+            ->update(['withdrawn_at' => now()]);
         foreach ($keys as $key) {
             $query = DB::table('assistant_message_suppressions')->where('sender', $key);
             if ($query->lockForUpdate()->value('reason') !== 'block') {

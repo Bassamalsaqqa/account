@@ -50,6 +50,32 @@ final class AssistantWire
             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
         }
 
+        if (str_starts_with($action, 'sharing/')) {
+            self::check(is_int($message['sharing_version'] ?? null));
+            if ($message['sharing_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $decision = ['request_key', 'review_ref', 'review_digest', 'share_id', 'channel', 'scope'];
+            $fields = match ($action) {
+                'sharing/capabilities' => [],
+                'sharing/review' => ['request_key', 'party_id', 'party_code', 'from', 'to', 'channel', 'scope'],
+                'sharing/status' => $decision,
+                'sharing/approve' => [...$decision, 'approved'],
+                default => throw new AssistantFault(404, 'NOT_FOUND'),
+            };
+            self::fields($message, ['protocol_version', 'sharing_version', ...$fields]);
+            if ($action === 'sharing/review') {
+                $utc = new DateTimeZone('UTC');
+                $start = new DateTimeImmutable($message['from'], $utc);
+                $end = new DateTimeImmutable($message['to'], $utc);
+                self::check(isset($message['party_id']) && $start <= $end && $start->diff($end)->days < AssistantReportPlan::MAX_INCLUSIVE_DAYS);
+            } elseif (isset($message['review_ref'])) {
+                self::check($message['review_ref'] !== $message['request_key']);
+            }
+
+            return $message;
+        }
+
         $staffReport = str_starts_with($action, 'staff_reports/');
         if ($staffReport || str_starts_with($action, 'statements/')) {
             $version = $staffReport ? 'staff_report_version' : 'statement_version';
@@ -256,6 +282,11 @@ final class AssistantWire
         foreach ($data as $key => $value) {
             $valid = match ($key) {
                 'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'approved' => $value === true,
+                'sharing_version' => $value === 1,
+                'channel' => $value === 'synthetic_whatsapp',
+                'scope' => $value === 'all_currencies',
+                'share_id' => is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value),
                 'metric' => in_array($value, StatementPolicy::KEYS, true),
                 'query' => StatementPolicy::staffReference($value, 64) && mb_strlen($value) >= 2,
                 'party_code' => isset($data['staff_report_version'])

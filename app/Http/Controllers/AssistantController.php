@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Application\AI\Insights\StaffReports;
+use App\Application\AI\Insights\StatementSharing;
 use App\Application\AI\Insights\TradeStatements;
 use App\Application\AI\Operations\AssistantCommands;
 use App\Application\AI\Operations\AssistantIdentity;
@@ -45,9 +46,13 @@ final class AssistantController
 
             return $response;
         }
-        if (str_starts_with($action, 'statements/') || str_starts_with($action, 'staff_reports/')) {
+        if (str_starts_with($action, 'sharing/') || str_starts_with($action, 'statements/') || str_starts_with($action, 'staff_reports/')) {
             [$profile, $verb] = explode('/', $action, 2);
-            $statements = $profile === 'staff_reports' ? app(StaffReports::class) : app(TradeStatements::class);
+            $statements = match ($profile) {
+                'sharing' => app(StatementSharing::class),
+                'staff_reports' => app(StaffReports::class),
+                default => app(TradeStatements::class),
+            };
             $card = $statements->handle($identity, $verb, $data);
 
             return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
