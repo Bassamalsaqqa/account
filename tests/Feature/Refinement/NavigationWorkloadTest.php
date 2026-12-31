@@ -20,6 +20,7 @@ final class NavigationWorkloadTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['ai_assistant.enabled' => true, 'assistant_platform.enabled' => false]);
         $this->salesFixtures();
         AiCompanyPolicy::create(['company_id' => $this->company->id, 'enabled' => true,
             'settings' => ['allowed_intents' => ['sales', 'purchase']]]);
@@ -40,6 +41,24 @@ final class NavigationWorkloadTest extends TestCase
         foreach ($queries as $query) {
             $this->assertStringNotContainsString('for update', strtolower($query['query']));
         }
+    }
+
+    public function test_launcher_enumeration_respects_disabled_and_platform_only_modes(): void
+    {
+        $governance = app(AiGovernance::class);
+        config(['ai_assistant.enabled' => false]);
+        $this->assertSame([], $governance->allowedIntents($this->company, $this->owner));
+
+        config(['ai_assistant.enabled' => true, 'assistant_platform.enabled' => true]);
+        $this->assertSame([], $governance->allowedIntents($this->company, $this->owner));
+    }
+
+    public function test_launcher_enumeration_stops_after_legacy_cutover_even_when_platform_is_off(): void
+    {
+        $governance = app(AiGovernance::class);
+        $this->assertSame(['sales', 'purchase'], $governance->allowedIntents($this->company, $this->owner));
+        DB::table('assistant_platform')->where('id', 1)->update(['legacy_cutover_at' => now()]);
+        $this->assertSame([], $governance->allowedIntents($this->company, $this->owner));
     }
 
     public function test_launcher_enumeration_does_not_cache_membership_or_policy(): void

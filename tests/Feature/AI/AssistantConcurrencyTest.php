@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Application\AI\Platform\AssistantBudget;
+use App\Application\AI\Records\RecordWorkflows;
 use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
 use App\Application\Reporting\Queries\MoneyBalanceReportQuery;
 use App\Models\Employee;
@@ -496,6 +497,9 @@ final class AssistantConcurrencyTest extends TestCase
             ->assertJsonPath('kind', 'record_result')->assertJsonPath('state', 'saved')->json();
         $record = $created['record'];
         self::assertNull($record['number']);
+        $creationReceipt = DB::table('assistant_operations')->where('operation_ref', $created['operation_ref'])
+            ->where('request_key', $originalEvent['request_key'])->value('sealed_receipt');
+        self::assertNotNull($creationReceipt);
         $draftEffects = $this->draftEffectsSnapshot();
         $invoiceCount = DB::table('sales_invoices')->count();
         $commandReceiptCount = DB::table('command_receipts')->count();
@@ -606,7 +610,10 @@ final class AssistantConcurrencyTest extends TestCase
             'state' => 'awaiting_confirmation', 'draft_source_ref' => null, 'draft_source_digest' => $sourceDigest,
             'request_key' => null, 'sealed_receipt' => null,
         ]);
-        self::assertNotNull(DB::table('assistant_operations')->where('operation_ref', $winner['operation_ref'])->value('sealed_receipt'));
+        self::assertSame($creationReceipt, DB::table('assistant_operations')->where('operation_ref', $created['operation_ref'])->value('sealed_receipt'));
+        $editReceipt = DB::table('assistant_operations')->where('operation_ref', $winner['operation_ref'])->value('sealed_receipt');
+        self::assertNotNull($editReceipt);
+        self::assertNotSame($creationReceipt, $editReceipt);
         self::assertNotNull(DB::table('assistant_operations')->where('operation_ref', $loser['operation_ref'])->value('sealed_review'));
         $this->assertDatabaseHas('assistant_operation_requests', ['company_id' => $this->company->id,
             'actor_id' => $this->owner->id, 'request_key' => $winner['request_key'], 'operation_ref' => $winner['operation_ref']]);
@@ -628,9 +635,13 @@ final class AssistantConcurrencyTest extends TestCase
         self::assertTrue(BigDecimal::of($invoice->lines[0]->unit_price)->isEqualTo('25'));
         self::assertSame($this->products[0]->id, $invoice->lines[0]->product_id);
         $this->assertDatabaseCount('command_receipts', $commandReceiptCount + 1);
-        self::assertEqualsCanonicalizing(['sales_invoice.create', 'sales_invoice.update'],
-            DB::table('command_receipts')->where('sales_invoice_id', $invoice->id)->where('user_id', $this->owner->id)
-                ->pluck('action')->all());
+        // Creation uses the draft action directly. Only the winning edit runs an invoice command.
+        $command = DB::table('command_receipts')->where('sales_invoice_id', $invoice->id)->sole();
+        self::assertSame($this->company->id, $command->company_id);
+        self::assertSame($this->owner->id, $command->user_id);
+        self::assertSame($invoice->id, $command->target_invoice_id);
+        self::assertSame('sales_invoice.update', $command->action);
+        self::assertSame(RecordWorkflows::key($winner['request_key']), $command->idempotency_key);
     }
 
     /** @return array<string,string> */
