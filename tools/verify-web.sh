@@ -36,6 +36,13 @@ python3 -OB tools/validate-assistant-corrections.py
 python3 -OB tools/validate-assistant-openings.py
 python3 -OB tools/validate-assistant-posting.py
 python3 -OB tools/validate-assistant-receiving.py
+python3 -OB tools/validate-assistant-payroll-reversals.py
+python3 -OB tools/validate-assistant-payroll.py
+python3 -OB tools/validate-assistant-returns.py
+python3 -OB tools/validate-assistant-staff-reports.py
+python3 -OB tools/validate-assistant-staff.py
+python3 -OB tools/validate-assistant-statements.py
+python3 -OB tools/validate-assistant-stock-openings.py
 base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
 echo "QA directory $work"
