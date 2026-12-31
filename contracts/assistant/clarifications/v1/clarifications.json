@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "balanceHeader": "X-Assistant-Balance-Choices",
+  "selectionHeader": "X-Assistant-Balance-Choice",
+  "handoffHeader": "X-Assistant-Sale-Handoff",
+  "choices": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "protocol_version",
+      "card_version",
+      "kind",
+      "company",
+      "actor",
+      "role",
+      "choices",
+      "expires_at"
+    ],
+    "properties": {
+      "protocol_version": {
+        "const": 1
+      },
+      "card_version": {
+        "const": 1
+      },
+      "kind": {
+        "const": "balance_choices"
+      },
+      "company": {
+        "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+      },
+      "actor": {
+        "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+      },
+      "role": {
+        "enum": [
+          "customer",
+          "vendor"
+        ]
+      },
+      "expires_at": {
+        "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+      },
+      "choices": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label",
+            "code",
+            "token"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+            },
+            "label": {
+              "$ref": "../../v1/openapi.json#/components/schemas/Label"
+            },
+            "code": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+                }
+              ]
+            },
+            "token": {
+              "$ref": "#/$defs/token"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9]{10}[a-f0-9]{64}(?![\\s\\S])"
+    }
+  },
+  "handoff": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "protocol_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "request_key": {
+        "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+      },
+      "operation_ref": {
+        "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+      },
+      "review_ref": {
+        "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+      },
+      "revision": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 2147483647
+      },
+      "review_digest": {
+        "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+      }
+    },
+    "required": [
+      "protocol_version",
+      "request_key",
+      "operation_ref",
+      "review_ref",
+      "revision",
+      "review_digest"
+    ]
+  }
+}
