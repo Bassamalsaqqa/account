@@ -76,10 +76,6 @@ export function aliasControls(config, call, active, granted) {
                 this.$nextTick?.(() => this.$refs.aliasInput?.focus());
                 return;
             }
-            if (!privacy && action === 'lookup') {
-                this.aliasChoice = null;
-                this.statementForm.party_code = '';
-            }
             const current = generation;
             return this.run('alias', async token => {
                 const body = { protocol_version: 1, alias_version: 1, request_key: crypto.randomUUID(), nickname, ...fields };

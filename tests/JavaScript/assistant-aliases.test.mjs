@@ -213,3 +213,25 @@ test('definitive refusal keeps the statement and nickname but only lost saves re
     assert.deepEqual(requests[2].body, requests[3].body);
     assert.equal(ui.aliasStatus, 'saved');
 });
+
+test('shortcut searches preserve the previous customer until a new selection is verified', async () => {
+    for (const outcome of ['inactive', 'missing', 'failed', 'suggestion']) {
+        const { ui, lookup } = await setup();
+        ui.chooseStatement(metric);
+        ui.statementForm.party_code = 'C-OLD';
+        const selected = { id: crypto.randomUUID(), code: 'C-OLD', label: 'Previous' };
+        ui.aliasChoice = selected;
+        ui.aliasInput = 'الندى';
+        if (outcome === 'inactive') lookup.match = null;
+        if (outcome === 'missing') Object.assign(lookup, { revision: null, match: null });
+        if (outcome === 'failed') Object.defineProperty(lookup, 'match', { enumerable: true, get() { throw Error('UNAVAILABLE'); } });
+        await ui.aliasAction('lookup');
+        assert.equal(ui.statementForm.party_code, 'C-OLD');
+        assert.deepEqual(ui.aliasChoice, selected);
+        if (outcome === 'suggestion') {
+            await ui.aliasAction('select');
+            assert.equal(ui.statementForm.party_code, party_code);
+            assert.equal(ui.aliasChoice.id, party.id);
+        }
+    }
+});
