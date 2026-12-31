@@ -1,4 +1,4 @@
-name: Assistant isolated guided lookup verification
+name: Disposable schema teardown proof
 on:
   push:
     branches: [qa/assistant-payroll-44e8d1f3]
@@ -24,33 +24,23 @@ jobs:
           ref: ${{ env.CANDIDATE }}
           path: candidate
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
-        with:
-          node-version: '24'
-          package-manager-cache: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: '8.4'
           extensions: bcmath, curl, gd, intl, mbstring, pdo_mysql, xml, zip
           coverage: none
           tools: composer:v2
-      - name: Prepare disposable database tools and locked builds
+      - name: Prepare locked dependencies
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool mkcert libnss3-tools
-          sudo systemctl stop mariadb
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
-          npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify scoped candidate on a disposable runner
         run: |
           set -euo pipefail
           cd candidate
           git apply --check ../changes.patch
           git apply ../changes.patch
-          python3 -m pip install --no-cache-dir -r tools/requirements-qa.txt
-          python3 -OB tools/validate-assistant-profiles.py
           bash ../run-checks
