@@ -3,8 +3,10 @@
         @if (! $errors->hasAny(['issue_date', 'due_date']) && $issue_date !== '')
             <button type="button" class="trade-date-summary" @click="editDates = true; $nextTick(() => $refs.date.focus())"
                     :aria-expanded="editDates" aria-controls="invoice-dates">
-                <span>{{ __('sales.date') }} <bdi dir="ltr" x-text="$wire.issue_date"></bdi></span>
-                <span x-show="$wire.due_date">{{ __('sales.due_date') }} <bdi dir="ltr" x-text="$wire.due_date"></bdi></span>
+                <span class="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
+                    <span>{{ __('sales.date') }} <bdi dir="ltr" x-text="$wire.issue_date"></bdi></span>
+                    <span x-show="$wire.due_date">{{ __('sales.due_date') }} <bdi dir="ltr" x-text="$wire.due_date"></bdi></span>
+                </span>
                 <x-icon name="edit" class="size-4 shrink-0" />
             </button>
         @endif

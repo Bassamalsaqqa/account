@@ -942,7 +942,7 @@ div:has(> .party-picker > .party-create-button) {
         display: flex;
         gap: .5rem;
         align-items: center;
-        flex-wrap: wrap;
+        overflow-wrap: anywhere;
         justify-content: space-between;
         font-size: .875rem;
         background: var(--ij-payment-tray);
