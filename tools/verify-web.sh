@@ -43,6 +43,7 @@ python3 -OB tools/validate-assistant-staff-reports.py
 python3 -OB tools/validate-assistant-staff.py
 python3 -OB tools/validate-assistant-statements.py
 python3 -OB tools/validate-assistant-sharing.py
+python3 -OB tools/validate-assistant-clarifications.py
 python3 -OB tools/validate-assistant-stock-openings.py
 base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
