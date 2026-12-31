@@ -152,8 +152,8 @@ final class StaffDirectory
             $after = array_replace($snapshot, $form['changes']);
             $query->where('id', '!=', $row->id);
         }
-        $aliases = [$code, $after['name']];
-        if ($query->where(fn ($q) => $q->whereIn('code', $aliases)->orWhereIn('name', $aliases))->first(['id'])) {
+        // Names may repeat. Keep codes unique and unambiguous against other employees' names.
+        if ($query->where(fn ($q) => $q->whereIn('code', [$code, $after['name']])->orWhere('name', $code))->first(['id'])) {
             throw new InvalidArgumentException;
         }
 

@@ -225,6 +225,12 @@ final readonly class AssistantCommands
         if ($answer !== null) {
             return $answer;
         }
+        if ($insights) {
+            $report = app(AssistantInsights::class)->answer($who->company, $who->actor, $text, $context);
+            if ($report !== null) {
+                return ProfileCommands::VERSION + $who->labels() + ['kind' => 'insight'] + $report;
+            }
+        }
         if (CataloguePrice::recognizes($text)) {
             if (! $insights || $context !== null || ! $request || ! ProfileCommands::acceptsPrices($request)) {
                 throw AssistantFault::denied();
@@ -232,12 +238,6 @@ final readonly class AssistantCommands
             $price = app(CataloguePrice::class)->answer($who->company, $who->actor, $text) ?? throw AssistantFault::denied();
 
             return ProfileCommands::VERSION + $who->labels() + ['kind' => 'insight'] + $price;
-        }
-        if ($insights) {
-            $report = app(AssistantInsights::class)->answer($who->company, $who->actor, $text, $context);
-            if ($report !== null) {
-                return ProfileCommands::VERSION + $who->labels() + ['kind' => 'insight'] + $report;
-            }
         }
         if ($readReplay) {
             throw AssistantFault::conflict();

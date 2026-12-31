@@ -69,7 +69,9 @@ final readonly class InsightQuestion
         $text = str_replace(' بالمستودع ', ' في المستودع ', $text);
         $proposal = $context?->shortcut($text)[0] ?? null;
         if ($proposal === null) {
-            $classification = $this->classifier->classifyTurn($text);
+            // A price word may belong to an entity name. Only the complete report
+            // grammar may claim a reserved catalogue question before price lookup.
+            $classification = CataloguePrice::recognizes($text) ? null : $this->classifier->classifyTurn($text);
             if (($classification['kind'] ?? null) === 'plan') {
                 $plan = $classification['plan'];
                 $key = $plan->reportKey;

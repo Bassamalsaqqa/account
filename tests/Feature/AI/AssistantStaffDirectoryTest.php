@@ -133,6 +133,28 @@ final class AssistantStaffDirectoryTest extends TestCase
         }
     }
 
+    #[TestWith(['Lina'])]
+    #[TestWith(['محمد أحمد'])]
+    public function test_same_name_employees_are_created_and_edited_by_distinct_codes(string $name): void
+    {
+        $ids = [];
+        foreach (['0007', '0008'] as $code) {
+            $proposal = $this->proposal();
+            $proposal['form'] = compact('code', 'name') + self::FORM;
+            $review = $this->staff('prepare', $proposal)->assertOk()->assertJsonPath('terms.code', $code)->json();
+            $ids[$code] = $this->staff('confirm', $this->event($review))->assertOk()
+                ->assertJsonPath('record.number', $code)->json('record.id');
+        }
+        self::assertNotSame($ids['0007'], $ids['0008']);
+        $review = $this->staff('prepare', [
+            'request_key' => (string) Str::uuid(), 'action' => 'employee.edit',
+            'form' => ['code' => '0008', 'changes' => ['phone' => '00999']],
+        ])->assertOk()->assertJsonPath('terms.before.id', $ids['0008'])->json();
+        $this->staff('confirm', $this->event($review))->assertOk()->assertJsonPath('record.id', $ids['0008']);
+        $this->assertDatabaseHas('employees', ['public_id' => $ids['0007'], 'name' => $name] + self::FORM);
+        $this->assertDatabaseHas('employees', ['public_id' => $ids['0008'], 'code' => '0008', 'name' => $name, 'phone' => '00999']);
+    }
+
     public function test_edit_clears_optional_fields_without_salary_access_or_leaking_private_fields(): void
     {
         $this->context();
@@ -221,7 +243,7 @@ final class AssistantStaffDirectoryTest extends TestCase
             }
         };
         foreach ([
-            ['code' => 7], ['code' => 'ab01'], ['name' => 'AB01'], ['code' => 'lina'], ['name' => 'LINA'],
+            ['code' => 7], ['code' => 'ab01'], ['name' => 'AB01'], ['code' => 'lina'],
             ['code' => str_repeat('0', 33)], ['name' => str_repeat('س', 256)], ['phone' => str_repeat('0', 65)],
             ['job_title' => str_repeat('a', 256)], ['phone' => ' 0'], ['name' => "لينا\u{200f}"], ['job_title' => "a\nb"],
             ['code' => "A\u{200b}B"], ['phone' => "00\u{00ad}1"], ['job_title' => "A\u{2060}B"],

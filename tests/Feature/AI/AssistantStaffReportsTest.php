@@ -149,6 +149,15 @@ final class AssistantStaffReportsTest extends TestCase
         $this->api('staff_reports/read', $request)->assertConflict()->assertJsonMissingPath('rows');
     }
 
+    public function test_same_name_search_returns_both_codes_and_selection_ids(): void
+    {
+        $other = $this->employee('002', 'نور أحمد');
+        $this->api('staff_reports/search', $this->search('نور أحمد'))->assertOk()->assertJsonPath('matches', [
+            ['id' => $this->employee->public_id, 'code' => '001', 'label' => 'نور أحمد'],
+            ['id' => $other->public_id, 'code' => '002', 'label' => 'نور أحمد'],
+        ]);
+    }
+
     public function test_search_uses_literal_case_and_code_point_order_independent_of_shop_collation(): void
     {
         $this->employee('a1', 'Mixed One');

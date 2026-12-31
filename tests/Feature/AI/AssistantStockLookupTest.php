@@ -12,6 +12,7 @@ use App\Models\Warehouse;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
@@ -19,6 +20,45 @@ final class AssistantStockLookupTest extends TestCase
 {
     use AssistantWebFixture;
     use RefreshDatabase;
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_price_words_in_report_names_preserve_report_access_and_never_start_sales(bool $enabled): void
+    {
+        $this->freezeTime();
+        $this->startWebAssistant();
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        config(['assistant_platform.profiles_enabled' => true, 'assistant_platform.catalogue_prices_enabled' => $enabled,
+            'ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true]);
+        AiCompanyPolicy::where('company_id', $this->company->id)->sole()->update([
+            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['inventory.stock', 'sales.last-invoice']]],
+        ]);
+        $this->products[0]->update(['name_en' => 'Price Tags', 'name_ar' => 'بطاقات السعر']);
+        $this->customer->update(['name_en' => 'Price Brothers', 'name_ar' => 'دار السعر']);
+        $ask = fn (string $text) => $this->api('profiles/ask', [
+            'profile_version' => 1, 'request_key' => (string) Str::uuid(), 'text' => $text,
+        ], $enabled ? ['X-Assistant-Catalogue-Price' => '1'] : []);
+
+        foreach (['How much stock of Price Tags?', 'شو مخزون بطاقات السعر؟'] as $text) {
+            $rows = $ask($text)->assertOk()->assertJsonPath('metric', 'inventory.stock')->json('rows');
+            self::assertContains('44 test-ream', array_column($rows, 'value'));
+        }
+        foreach (['Show last invoice for Price Brothers', 'شو آخر فاتورة للزبون دار السعر؟'] as $text) {
+            $rows = $ask($text)->assertOk()->assertJsonPath('metric', 'sales.last-invoice')->json('rows');
+            self::assertContains($this->priorInvoice->invoice_number, array_column($rows, 'value'));
+        }
+        foreach (['Show me the last price of Price Tags', 'شو تكلفة بطاقات السعر؟'] as $text) {
+            $ask($text)->assertForbidden()->assertJsonMissingPath('rows');
+        }
+
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo(['inventory.stock.view', 'sales.invoice.view']);
+        $ask('How much stock of Price Tags?')->assertForbidden()->assertJsonMissingPath('rows');
+        $ask('شو آخر فاتورة للزبون دار السعر؟')->assertForbidden()->assertJsonMissingPath('rows');
+        $this->assertDatabaseCount('assistant_operations', 0);
+        $this->assertDatabaseCount('sales_invoices', 1);
+    }
 
     public function test_typed_stock_lookup_preserves_barcode_zeros_filters_warehouses_and_rechecks_access_on_replay(): void
     {
