@@ -180,8 +180,23 @@ final class AssistantStatementsTest extends TestCase
         $balances = app(VendorBalanceQuery::class);
         $this->assertSame('16.000000', $balances->execute([$vendor->id])[$vendor->id]['ILS']['balance']);
         $query = app(VendorStatementQuery::class);
-        $before = $query->execute($vendor, '2026-12-26', '2026-12-27')['currencies']['ILS'];
-        $this->assertSame('16.00', $before['aging']['days_1_30']);
+        // HTTP middleware selects the user's language. Compare each localized snapshot in its own locale.
+        $snapshot = static function (string $locale) use ($query, $vendor): array {
+            $original = app()->getLocale();
+            try {
+                app()->setLocale($locale);
+
+                return $query->execute($vendor, '2026-12-26', '2026-12-27')['currencies']['ILS'];
+            } finally {
+                app()->setLocale($original);
+            }
+        };
+        $before = ['ar' => $snapshot('ar'), 'en' => $snapshot('en')];
+        foreach ($before as $locale => $statement) {
+            $this->assertSame('16.00', $statement['aging']['days_1_30']);
+            $this->assertSame(__('purchasing.purchase_return', [], $locale).' #'.$return->return_number,
+                $statement['entries'][0]['description']);
+        }
         $request = ['metric' => 'vendors.statement', 'party_code' => $vendor->code,
             'from' => '2026-12-26', 'to' => '2026-12-27'];
         $page = $this->api('statements/read', $request + $this->requestPage())->assertOk()
@@ -196,7 +211,9 @@ final class AssistantStatementsTest extends TestCase
         $other = Vendor::create(['code' => 'P02', 'company_id' => $this->company->id,
             'name_en' => 'Ink', 'name_ar' => 'حبر', 'status' => 'active', 'created_by' => $this->owner->id]);
         $this->assertSame([], $query->execute($other, null, '2026-12-27')['currencies']);
-        $this->assertSame($before, $query->execute($vendor, '2026-12-26', '2026-12-27')['currencies']['ILS']);
+        foreach ($before as $locale => $statement) {
+            $this->assertSame($statement, $snapshot($locale));
+        }
         foreach (['2026-12-25', '2026-12-28'] as $cutoff) {
             $group = $query->execute($vendor, null, $cutoff)['currencies']['ILS'];
             $this->assertSame([$purchase->purchase_number], array_column($group['entries'], 'number'));
