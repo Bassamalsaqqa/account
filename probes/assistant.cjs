@@ -129,6 +129,7 @@ async function run(browser,lang,width,height,large=false){
   await composer.press('Enter')
   await box.locator('.aw-feedback .aw-error:visible').waitFor()
   check('retains unanswered input',await composer.inputValue()===next)
+  await box.locator('.aw-feedback:focus').waitFor({state:'visible',timeout:1000})
   check('guidance focused',await box.locator('.aw-feedback').evaluate(e=>e===document.activeElement))
   await p.waitForTimeout(100)
   check('guidance unobscured',await box.locator('.aw-feedback .aw-error:visible').evaluate(e=>{
