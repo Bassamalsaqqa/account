@@ -318,3 +318,21 @@ test('noncustomer share requests never transmit a recipient or select a customer
         assert.equal(ui.sharingStatement, false);
     }
 });
+
+test('Arabic account details stay distinct from statements and sharing stays local', async () => {
+    for (const message of ['كيف أعدل بيانات الحساب؟', 'اعرض بيانات حساب الزبون', 'أرسل بيانات حساب الزبون إلى أحمد']) {
+        const { ui, requests } = await setup(0, { config: { locale: 'ar', statementReview: '/customers/RECORD_ID/statement' } });
+        ui.leaveStatement();
+        ui.actions = ['sale'];
+        ui.message = message;
+        const before = requests.length;
+        await ui.sendMessage();
+        assert.ok(!ui.statementForm);
+        if (message.startsWith('أرسل')) {
+            assert.equal(requests.length, before);
+            assert.equal(ui.error, 'share_guidance');
+        } else {
+            assert.equal(requests.length, before + 1);
+        }
+    }
+});

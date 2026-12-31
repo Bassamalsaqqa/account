@@ -552,11 +552,18 @@ export function workspace(config, services = {}) {
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
-            if (!file && /\bstatements?\b|كشف|كشوف|بيان(?:ا|ات)?\s+ل?(?:ال|ل)?حساب/iu.test(localText)) {
+            const statement = /\bstatements?\b|كشف|كشوف|بيانا?\s+ل?(?:ال|ل)?حساب/iu.test(localText);
+            const shareIntent = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|^حول\s+/iu.test(localText);
+            if (!file && !statement && shareIntent && /بيانات\s+ل?(?:ال|ل)?حساب/u.test(localText)) {
+                this.error = 'share_guidance';
+                this.focusResult('start');
+                return;
+            }
+            if (!file && statement) {
                 // Classify only the local destination. Unknown wording must never fall through to chat.
                 const customer = /\bcustomers?\b|زبون|عميل/iu.test(localText);
                 const question = /[?؟]|^(?:how|what|where|why|when|who)\b|^(?:كيف|لماذا|هل|متى|كم|وين)\s/iu.test(localText);
-                const sharing = !question && /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|^حول\s+/iu.test(localText);
+                const sharing = !question && shareIntent;
                 const other = /\b(?:vendors?|suppliers?|payroll|employees?|staff|banks?|banking|salary|wages?|credit (?:card|union)|cash|profit|income|tax)\b|موظف|مورد|رواتب|راتب|بنك|مصرف|صندوق|ضريب/iu.test(localText);
                 if (customer && !other && (!sharing || config.statementReview)
                     && this.phase === 'idle' && !this.workAction && !this.context
