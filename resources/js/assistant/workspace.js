@@ -63,7 +63,7 @@ export function workspace(config, services = {}) {
 
     return {
         ...recordControls(config, services, call, active, now, () => root),
-        ...statementControls(config, call, active, now, services.sharingStore),
+        ...statementControls(config, call, active, now, services.sharingStore, () => root),
         ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,

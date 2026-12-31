@@ -2,7 +2,7 @@ import { check } from './protocol.js';
 import { recoveryStore } from './recovery.js';
 import { checkSharing, sharingScope, sharingVersion, validSharingRequest } from './sharing-wire.js';
 
-export function sharingControls(config, call, active, now, granted, supplied) {
+export function sharingControls(config, call, active, now, granted, supplied, root) {
     let store, pending, timer, snapshot, generation = 0;
     const permitted = ui => config.sharing === true && config.statementReview && ui.sharingStatement
         && ui.phase === 'statement' && ui.statementForm?.metric === 'customers.statement'
@@ -10,7 +10,22 @@ export function sharingControls(config, call, active, now, granted, supplied) {
     const selected = ui => permitted(ui) && ui.statementPage?.party?.id
         && ui.statementPage.company.id === config.company && ui.statementPage.actor.id === config.actor
         && Object.entries(ui.statementForm).every(([key, value]) => ui.statementPage[key] === value);
-    const focus = ui => ui.$nextTick?.(() => ui.$refs.sharingResult?.focus());
+    function focus(ui, field = 'sharingResult') {
+        const current = generation;
+        ui.$nextTick?.(() => {
+            const host = root?.();
+            const reveal = () => {
+                if (generation !== current || ui.busy || !permitted(ui)) return;
+                const target = host?.querySelector('[x-ref="' + field + '"]') ?? ui.$refs[field];
+                if (!target?.isConnected) return;
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({ block: 'center', behavior: 'instant' });
+            };
+            const view = host?.ownerDocument?.defaultView;
+            if (view) view.requestAnimationFrame(reveal);
+            else reveal();
+        });
+    }
     async function send(ui, token, verb, body) {
         check(permitted(ui), 'DENIED_WITHOUT_DATA');
         const result = await call(token, 'sharing/' + verb, body);
@@ -61,9 +76,9 @@ export function sharingControls(config, call, active, now, granted, supplied) {
                 this.sharingCount = this.sharingPosition = 0;
             }
         },
-        discoverSharing() {
+        async discoverSharing() {
             if (!permitted(this) || this.busy) return;
-            return this.run('sharing', async token => {
+            await this.run('sharing', async token => {
                 try {
                     const card = await send(this, token, 'capabilities', { ...sharingVersion });
                     if (!active(token) || !card.available) return;
@@ -76,6 +91,7 @@ export function sharingControls(config, call, active, now, granted, supplied) {
                     if (error.message === 'storage') throw error;
                 }
             });
+            if (!this.error && permitted(this)) focus(this, this.sharingPending ? 'sharingResult' : 'party_code');
         },
         canReviewSharing() {
             return !!(this.sharingAvailable && !this.sharingPending && !this.sharingOutcome && selected(this));

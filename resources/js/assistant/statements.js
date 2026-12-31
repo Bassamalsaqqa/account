@@ -71,14 +71,14 @@ function problem(form, today) {
     return '';
 }
 
-export function statementControls(config, call, active, now, sharingStore) {
+export function statementControls(config, call, active, now, sharingStore, root) {
     let scope, revision = 0;
     const inScope = () => scope?.company === config.company && scope?.actor === config.actor;
     const enabled = metric => config.enabled && config.profiles && config.statements === true && online()
         && (metric !== payroll || config.staffReports === true);
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
-        ...sharingControls(config, call, active, now, granted, sharingStore),
+        ...sharingControls(config, call, active, now, granted, sharingStore, root),
         sharingStatement: false,
         statementReviewUrl() {
             const page = this.statementPage;
