@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Tests\Support\AssistantPlatformFixture;
@@ -333,6 +334,52 @@ final class AssistantMessagingTest extends TestCase
         $this->drain();
         $this->assertSame(['turn'], array_column($this->commands->calls, 'action'));
         $this->assertDatabaseHas('assistant_message_inbox', ['binding' => $prior->binding, 'state' => 'suppressed', 'payload' => null]);
+    }
+
+    /** @return array<string,array{string}> */
+    public static function standaloneStops(): array
+    {
+        return [
+            'English' => ["\u{00A0}sToP!?\u{2003}"],
+            'Arabic' => ["\u{2003}إِيـقَافْ؟!\u{00A0}"],
+            'without hamza' => ['ايـقاف.'],
+            'alternate command' => ['تَـوَقَّفْ…'],
+        ];
+    }
+
+    #[DataProvider('standaloneStops')]
+    public function test_standalone_stop_invalidates_pending_alert_once_with_switches_off_and_zero_budget(string $body): void
+    {
+        $this->setupShop();
+        $link = $this->link();
+        $this->inventoryAlert();
+        $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'pending']);
+        config(['assistant_platform.enabled' => false, 'assistant_messaging.enabled' => false]);
+        DB::table('assistant_platform')->update(['ceiling' => 0]);
+
+        $stop = $this->message(['type' => 'text', 'text' => ['body' => $body]]);
+        $this->webhook($stop)->assertOk();
+        $this->webhook($stop)->assertOk();
+
+        $this->assertDatabaseHas('assistant_message_suppressions', ['sender' => $link->sender, 'reason' => 'stop']);
+        $this->assertDatabaseHas('assistant_message_links', ['binding' => $link->binding, 'destination' => null, 'alerts' => 0]);
+        $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'invalidated']);
+        $this->assertSame(1, DB::table('assistant_message_events')->where('event', 'stop')->count());
+        $this->drain();
+        $this->assertCount(1, $this->transport->sent);
+        $this->assertDatabaseHas('assistant_platform', ['ceiling' => 0, 'held' => 0, 'settled' => 1]);
+    }
+
+    public function test_stop_inside_a_request_or_split_word_does_not_revoke_consent(): void
+    {
+        $this->setupShop();
+        $link = $this->link();
+        foreach (['stop payment', 'إيقاف فاتورة', 'STOP! payment', 'تَوَقَّفْ؟ الآن', 's.top', 'إي قاف', 'STOP_'] as $body) {
+            $this->text($body);
+        }
+
+        $this->assertDatabaseMissing('assistant_message_suppressions', ['sender' => $link->sender]);
+        $this->assertDatabaseHas('assistant_message_links', ['binding' => $link->binding, 'revoked_at' => null, 'alerts' => 1]);
     }
 
     public function test_stop_survives_both_switches_and_budget_exhaustion_and_replays(): void
@@ -804,6 +851,7 @@ final class AssistantMessagingTest extends TestCase
         $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'invalidated']);
         $this->text('STOP');
         $this->webhook(['id' => 'wamid.block', 'timestamp' => (string) now()->timestamp, 'recipient_user_id' => self::SENDER, 'status' => 'blocked'], field: 'statuses')->assertOk();
+        $this->text('تَوَقَّفْ!');
         $this->assertDatabaseHas('assistant_message_suppressions', ['reason' => 'block']);
         $this->drain();
         $this->assertCount(1, $this->transport->sent);

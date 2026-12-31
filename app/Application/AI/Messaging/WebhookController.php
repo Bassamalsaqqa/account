@@ -99,6 +99,17 @@ final readonly class WebhookController
         return response($content, $status, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
     }
 
+    private static function isStop(string $text): bool
+    {
+        if (! preg_match('/\A\s*([a-zA-Z]+|[\p{Arabic}\x{0640}-\x{065F}\x{0670}]+)[\s.!?,;،؛؟…]*\z/u', $text, $match)) {
+            return false;
+        }
+
+        $command = preg_replace('/[\x{0640}\x{064B}-\x{065F}\x{0670}]/u', '', $match[1]);
+
+        return in_array(strtoupper($command ?? ''), ['STOP', 'إيقاف', 'ايقاف', 'توقف'], true);
+    }
+
     /** @param array<string,mixed> $message */
     private function accept(array $message, mixed $contacts, bool $status): void
     {
@@ -132,7 +143,7 @@ final readonly class WebhookController
         }
         $type = $message['type'] ?? null;
         $text = $type === 'text' && is_string($message['text']['body'] ?? null) ? trim($message['text']['body']) : '';
-        $stop = in_array(mb_strtoupper($text), ['STOP', 'إيقاف', 'ايقاف', 'توقف'], true);
+        $stop = self::isStop($text);
         if ($status || $stop || $type === 'system') {
             $this->enrollment->suppress($sender->key, $sender->phone, $status ? 'block' : ($stop ? 'stop' : 'identity_change'));
             $event->update(['state' => 'suppressed']);
