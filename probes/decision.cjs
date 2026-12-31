@@ -34,6 +34,18 @@ if(name==="sale"||name==="purchase"){
  const action=await p.locator("[data-mobile-actions]").evaluate(e=>{let t=e.querySelector("[data-mobile-total] bdi")
  return [getComputedStyle(e).position,getComputedStyle(e).backgroundColor,t&&getComputedStyle(t).color,t&&t.getBoundingClientRect().width,e.querySelector("button").getBoundingClientRect().height]})
  console.log("action",key,JSON.stringify(action))
+ if([320,360,390,1363].includes(width)){
+  const proof=await p.evaluate(()=>{
+   const rows=[...document.querySelectorAll('[data-document-row]')]
+   return rows.map(row=>{
+    const el=row.querySelector('.line-total [data-line-discount] > [dir=ltr]')
+    const box=el?.getBoundingClientRect()
+    return {net:row.querySelector('.line-total bdi')?.innerText.trim(),share:el?.firstChild.textContent.trim(),visible:!!box?.width && getComputedStyle(el).visibility==='visible' && el.scrollWidth<=el.clientWidth+1,closed:!row.querySelector('.line-product details[open]')}
+   })
+  })
+  console.log('SHARE',key,JSON.stringify(proof))
+  if(proof.length!==3||proof.some(r=>!r.closed||!r.visible)||proof[0].net!==(name==='sale'?'98.84':'75.59')||proof[0].share!==(name==='sale'?'−1.16':'−1.21'))throw Error('missing net explanation '+key)
+ }
  if (width === 390 && height === 844) console.log('ABOVE_BAR',JSON.stringify(await p.evaluate(key=>{
    const rows=[...document.querySelectorAll('[data-document-row]')].map(e=>e.getBoundingClientRect())
    const bar=document.querySelector('[data-mobile-actions]').getBoundingClientRect()

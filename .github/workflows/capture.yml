@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 521f43c069cb157e7d5a8aae00843eb814bcb091
+  CANDIDATE: 43e224b68ff59c30c7bacff2386e49f6be87e419
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [decision, register]
+        group: [decision, register, dialogs, zoom, drafts]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -71,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-521f43c0-${{ matrix.group }}
+          name: jade-43e224b6-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
