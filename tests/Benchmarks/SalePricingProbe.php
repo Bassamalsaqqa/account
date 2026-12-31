@@ -64,12 +64,18 @@ final class SalePricingProbe
         } finally {
             $this->active = false;
         }
+        return [$response, $this->metrics($end - $start)];
+    }
+
+    /** @return array{sql:int,elapsed_us:int,first_lock_to_commit_us:int} */
+    private function metrics(int $elapsed): array
+    {
         if ($this->rolledBack || $this->db->transactionLevel() || $this->firstLock === null || $this->commit === null) {
             throw new LogicException('Missing locking read or outer commit.');
         }
 
-        return [$response, ['sql' => $this->queries, 'elapsed_us' => intdiv($end - $start, 1000),
-            'first_lock_to_commit_us' => intdiv($this->commit - $this->firstLock, 1000)]];
+        return ['sql' => $this->queries, 'elapsed_us' => intdiv($elapsed, 1000),
+            'first_lock_to_commit_us' => intdiv($this->commit - $this->firstLock, 1000)];
     }
 
     /** @param non-empty-list<int> $values

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
+/** @property array<array-key,mixed>|null $before_json */
 class AuditEvent extends Model
 {
     public const UPDATED_AT = null;

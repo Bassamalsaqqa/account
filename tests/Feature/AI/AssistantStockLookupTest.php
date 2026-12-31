@@ -53,7 +53,7 @@ final class AssistantStockLookupTest extends TestCase
         }
 
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo(['inventory.stock.view', 'sales.invoice.view']);
+        $this->assistantOwnerRole()->revokePermissionTo(['inventory.stock.view', 'sales.invoice.view']);
         $ask('How much stock of Price Tags?')->assertForbidden()->assertJsonMissingPath('rows');
         $ask('شو آخر فاتورة للزبون دار السعر؟')->assertForbidden()->assertJsonMissingPath('rows');
         $this->assertDatabaseCount('assistant_operations', 0);
@@ -105,7 +105,7 @@ final class AssistantStockLookupTest extends TestCase
         self::assertContains('28.00', array_column($filtered, 'value'));
 
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('inventory.stock.view');
+        $this->assistantOwnerRole()->revokePermissionTo('inventory.stock.view');
         $this->api('profiles/ask', $ask)->assertForbidden()->assertJsonMissingPath('rows')->assertDontSee('test-ream');
     }
 }

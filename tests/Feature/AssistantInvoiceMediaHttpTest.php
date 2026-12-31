@@ -49,7 +49,7 @@ final class AssistantInvoiceMediaHttpTest extends AssistantMediaTestCase
     private function invoiceJpeg(): string
     {
         $image = imagecreatetruecolor(480, 128);
-        imagefill($image, 0, 0, 0xffffff);
+        imagefill($image, 0, 0, 0xFFFFFF);
         foreach (self::LINES as $index => $line) {
             imagestring($image, 5, 10, 10 + 28 * $index, $line, 0);
         }
@@ -63,6 +63,7 @@ final class AssistantInvoiceMediaHttpTest extends AssistantMediaTestCase
         }
     }
 
+    /** @return TestResponse<\Symfony\Component\HttpFoundation\Response> */
     private function prepareInvoice(string $jpeg): TestResponse
     {
         return $this->api('media/prepare', [

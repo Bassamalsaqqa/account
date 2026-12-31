@@ -35,8 +35,10 @@ final class SalePricingBenchmarkTest extends TestCase
 
     private Product $item;
 
+    /** @var list<Unit> */
     private array $units = [];
 
+    /** @var list<ProductUnit> */
     private array $selections = [];
 
     public function test_sale_pricing_matrix(): void
@@ -57,7 +59,7 @@ final class SalePricingBenchmarkTest extends TestCase
             $cell = 0;
             foreach ([true, false] as $history) {
                 if (! $history) {
-                    $this->owner->roles()->firstOrFail()->revokePermissionTo('reports.sales.view');
+                    $this->assistantOwnerRole()->revokePermissionTo('reports.sales.view');
                 }
                 foreach ([1, 10, 100] as $lines) {
                     foreach (['repeated', 'distinct'] as $shape) {
@@ -107,6 +109,10 @@ final class SalePricingBenchmarkTest extends TestCase
             '4', $this->owner, (string) Str::ulid(), $this->units[0]->id, movementDate: now($this->company->timezone)->subDay()->toDateString());
     }
 
+    /**
+     * @param  list<int>  $indices
+     * @return array<string,array<string,int>>
+     */
     private function trial(array $indices, bool $history, string $buyer): array
     {
         // Each confirmation becomes history. A fresh buyer keeps exactly one eligible source per unit.
@@ -159,6 +165,10 @@ final class SalePricingBenchmarkTest extends TestCase
         return compact('preview', 'correction', 'confirmation');
     }
 
+    /**
+     * @param  array<string,mixed>  $card
+     * @param  list<int>  $indices
+     */
     private function checkCard(array $card, array $indices, bool $history, string $source, bool $edited): void
     {
         $terms = $card['terms'];

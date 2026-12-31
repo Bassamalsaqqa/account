@@ -66,6 +66,7 @@ final class AssistantPurchaseReceivingTest extends TestCase
             'purchase.edit' => self::EDIT,
             'purchase.receive_unpaid' => self::RECEIVE,
             'purchase.return' => ['protocol_version' => 1, 'return_version' => 1],
+            default => self::fail('Unexpected fixture variant.'),
         };
         $event = $version + ['request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
             + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
@@ -82,14 +83,20 @@ final class AssistantPurchaseReceivingTest extends TestCase
         return $this->api('purchases/confirm', $this->confirmation($review))->assertOk()->json();
     }
 
-    /** @param array<string,mixed> $choice */
+    /**
+     * @param array<string,mixed> $choice
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function review(string $source, array $choice = ['received_in_full' => true]): TestResponse
     {
         return $this->api('receiving/prepare', self::RECEIVE + ['action' => 'purchase.receive_unpaid',
             'request_key' => (string) Str::uuid(), 'form' => ['source' => $source] + $choice]);
     }
 
-    /** @param array<string,mixed> $event */
+    /**
+     * @param array<string,mixed> $event
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function lookup(array $event): TestResponse
     {
         return $this->api('receiving/status', self::RECEIVE + ['lookup_id' => (string) Str::uuid()]
@@ -105,7 +112,7 @@ final class AssistantPurchaseReceivingTest extends TestCase
         }
         $event = $this->confirmation($this->review($source)->assertOk()->json());
         $this->tenant();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.purchase.post');
+        $this->assistantOwnerRole()->revokePermissionTo('purchasing.purchase.post');
         $this->api('receiving/confirm', $event)->assertForbidden()->assertJsonMissingPath('record');
         self::assertNull(DB::table('purchases')->sole()->purchase_number);
     }
@@ -154,7 +161,7 @@ final class AssistantPurchaseReceivingTest extends TestCase
             'idempotency_key' => (string) Str::uuid(), 'allocations' => [['purchase_id' => $purchase->id, 'allocated_amount' => '2.04']],
         ]);
         self::assertTrue($purchase->refresh()->calculateOutstanding()->isZero());
-        $role = $this->owner->roles()->firstOrFail();
+        $role = $this->assistantOwnerRole();
         $role->revokePermissionTo('purchasing.purchase.post');
         config(['assistant_platform.receiving_enabled' => false]);
         $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Record-Status', 'posted')->assertExactJson($saved);

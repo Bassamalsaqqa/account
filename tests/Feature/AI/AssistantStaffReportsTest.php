@@ -243,7 +243,7 @@ final class AssistantStaffReportsTest extends TestCase
     {
         $id = $this->api('staff_reports/search', $this->search())->assertOk()->json('matches.0.id');
         $this->tenant();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo($permission);
+        $this->assistantOwnerRole()->revokePermissionTo($permission);
         $this->api('staff_reports/search', $this->search())->assertForbidden()->assertDontSee($id);
         $this->api('staff_reports/read', ['party_id' => $id] + $this->page())->assertForbidden()->assertJsonMissingPath('rows');
     }

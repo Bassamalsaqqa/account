@@ -199,7 +199,7 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->posting($draft)->assertUnprocessable();
         $this->context();
         CompanyMobileSetting::where('company_id', $this->company->id)->update(['walk_in_customer_id' => null]);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.change_price');
+        $this->assistantOwnerRole()->revokePermissionTo('sales.invoice.change_price');
         $this->posting($draft)->assertForbidden();
         $this->assertDatabaseHas('sales_invoices', ['public_id' => $draft['record']['id'], 'status' => 'draft', 'invoice_number' => null]);
     }
@@ -250,6 +250,7 @@ final class AssistantInvoicePostingTest extends TestCase
                 ->update(['transaction_amount' => '50.000001']),
             'source' => DB::table('assistant_operations')->where('operation_ref', $draft['operation_ref'])->update(['sealed_receipt' => 'broken']),
             'invoice' => DB::table('sales_invoices')->where('id', $invoice->id)->update(['notes' => 'Changed']),
+            default => self::fail('Unexpected fixture variant.'),
         };
         self::assertSame(1, $changed);
         $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');

@@ -37,7 +37,10 @@ final class AssistantEditWorkflowTest extends TestCase
             'assistant_platform.catalog_enabled' => true]);
     }
 
-    /** @param array<string,mixed> $input */
+    /**
+     * @param array<string,mixed> $input
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function sendProfile(string $profile, string $verb, array $input): TestResponse
     {
         return $this->api($profile.'/'.$verb, [self::VERSION[$profile] => 1] + $input);
@@ -57,7 +60,10 @@ final class AssistantEditWorkflowTest extends TestCase
         return $input + ['payload_digest' => Json::computeDigest($input)];
     }
 
-    /** @param array<string,mixed> $event */
+    /**
+     * @param array<string,mixed> $event
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function statusOf(string $profile, array $event): TestResponse
     {
         return $this->sendProfile($profile, 'status', ['lookup_id' => (string) Str::uuid()]
@@ -77,6 +83,7 @@ final class AssistantEditWorkflowTest extends TestCase
         return [$event, $this->sendProfile('records', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')->json()];
     }
 
+    /** @return TestResponse<\Symfony\Component\HttpFoundation\Response> */
     private function openDraft(string $family, string $source): TestResponse
     {
         return $this->sendProfile('drafts', 'open', ['action' => $family.'.edit', 'source' => $source]);
@@ -85,6 +92,7 @@ final class AssistantEditWorkflowTest extends TestCase
     /**
      * @param  array<string,mixed>  $opened
      * @param  array<string,mixed>  $parent
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
      */
     private function propose(array $opened, string $quantity, array $parent = []): TestResponse
     {
@@ -134,7 +142,7 @@ final class AssistantEditWorkflowTest extends TestCase
         DB::table('audit_events')->where('subject_type', SalesInvoice::class)->where('subject_id', $invoice->id)
             ->where('event_key', 'unknown')->update(['event_key' => 'sales_invoice.draft_deleted']);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.view');
+        $this->assistantOwnerRole()->revokePermissionTo('sales.invoice.view');
         $this->statusOf('records', $event)->assertForbidden()->assertJsonMissingPath('record');
     }
 
@@ -208,7 +216,7 @@ final class AssistantEditWorkflowTest extends TestCase
         $event = $this->event('drafts', $review);
         $this->actingAs($this->owner);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.change_price');
+        $this->assistantOwnerRole()->revokePermissionTo('sales.invoice.change_price');
         $this->openDraft($family, $saved['operation_ref'])->assertForbidden()->assertJsonMissingPath('terms')->assertDontSee('19.37');
         $this->sendProfile('drafts', 'confirm', $event)->assertForbidden()->assertJsonMissingPath('terms');
         $this->propose($opened, '4', $review)->assertForbidden()->assertJsonMissingPath('terms');
@@ -423,7 +431,7 @@ final class AssistantEditWorkflowTest extends TestCase
         self::assertSame($payments, DB::table('vendor_payments')->count());
         $this->actingAs($this->owner);
         app(CompanyContext::class)->setCompany($this->company, $this->owner);
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->assistantOwnerRole()->revokePermissionTo('purchasing.cost.view');
         $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record')->assertDontSee('3.06');
     }
 
@@ -453,7 +461,10 @@ final class AssistantEditWorkflowTest extends TestCase
         self::assertSame('75.000000', DB::table('quotations')->sole()->grand_total_currency);
     }
 
-    /** @param array<string,string> $changes */
+    /**
+     * @param array<string,string> $changes
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function productEdit(array $changes): TestResponse
     {
         return $this->sendProfile('catalog', 'prepare', ['action' => 'product.edit', 'request_key' => (string) Str::uuid(),

@@ -58,7 +58,10 @@ final class AssistantStaffDirectoryTest extends TestCase
         return AssistantIdentity::http($request);
     }
 
-    /** @param array<string,mixed> $data */
+    /**
+     * @param array<string,mixed> $data
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     */
     private function staff(string $verb, array $data = []): TestResponse
     {
         return $this->api('staff/'.$verb, self::VERSION + $data)
@@ -96,7 +99,7 @@ final class AssistantStaffDirectoryTest extends TestCase
     public function test_creation_requires_confirmation_and_replays_one_audited_result_with_view_only_recovery(): void
     {
         $this->context();
-        $role = $this->owner->roles()->firstOrFail();
+        $role = $this->assistantOwnerRole();
         $role->syncPermissions(self::GRANTS);
         $this->staff('capabilities')->assertOk()->assertJsonFragment(['employee.create'])->assertJsonFragment(['employee.edit']);
         $review = $this->staff('prepare', $this->proposal())->assertOk()->json();
@@ -161,7 +164,7 @@ final class AssistantStaffDirectoryTest extends TestCase
         $employee = app(CreateEmployeeAction::class)->execute($this->company, $this->owner, self::FORM + [
             'default_salary' => '83761.25', 'salary_currency_code' => 'USD', 'notes' => 'private-marker',
         ]);
-        $this->owner->roles()->firstOrFail()->syncPermissions(self::GRANTS);
+        $this->assistantOwnerRole()->syncPermissions(self::GRANTS);
         $changes = ['name' => 'Nour', 'phone' => null, 'job_title' => null, 'hire_date' => null];
         $form = ['code' => '0007', 'changes' => $changes];
         $proposal = ['action' => 'employee.edit', 'form' => $form, 'request_key' => (string) Str::uuid()];
@@ -190,7 +193,7 @@ final class AssistantStaffDirectoryTest extends TestCase
     {
         $review = $this->staff('prepare', $this->proposal())->assertOk()->json();
         $this->context();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo($grant);
+        $this->assistantOwnerRole()->revokePermissionTo($grant);
         $this->staff('confirm', $this->event($review))->assertForbidden();
         $this->assertDatabaseCount('employees', 0);
     }

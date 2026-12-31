@@ -8,6 +8,7 @@ use App\Support\Assistant\WorkspaceContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Spatie\Permission\Models\Role;
 
 trait AssistantWebFixture
 {
@@ -18,6 +19,14 @@ trait AssistantWebFixture
     private string $token;
 
     private string $selection = '';
+
+    private function assistantOwnerRole(): Role
+    {
+        $role = $this->owner->roles()->firstOrFail();
+        self::assertInstanceOf(Role::class, $role);
+
+        return $role;
+    }
 
     private function startWebAssistant(): void
     {
@@ -48,6 +57,7 @@ trait AssistantWebFixture
 
     /** @param array<string,mixed> $input
      * @param  array<string,string>  $headers
+     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
      */
     private function api(string $action, array $input, array $headers = []): TestResponse
     {
