@@ -68,7 +68,9 @@ final class AssistantSaleHandoffTest extends TestCase
         foreach (['customer' => substr($this->customer->public_id, -6), 'product' => 'ST-301'] as $field => $suffix) {
             self::assertSame($field, $card['field']);
             self::assertCount(2, $card['options']);
-            $option = collect($card['options'])->sole(fn ($item) => str_ends_with($item['label'], ' · '.$suffix));
+            $options = array_filter($card['options'], static fn ($item) => str_ends_with($item['label'], ' · '.$suffix));
+            self::assertCount(1, $options);
+            $option = reset($options);
             $card = $this->api('revise', Arr::except($this->handoff($card), 'review_digest') + [
                 'change' => ['kind' => 'choose', 'choice_ref' => $option['choice_ref']],
             ])->assertOk()->json();
