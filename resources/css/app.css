@@ -953,6 +953,8 @@ div:has(> .party-picker > .party-create-button) {
         padding-inline: .5rem;
         cursor: pointer;
     }
+    /* Move the whole date below its label before breaking the date itself. */
+    .trade-date-summary bdi { display: inline-block; max-width: 100%; }
     .trade-date-summary + .trade-date-fields:not(.is-editing, :focus-within) { display: none; }
 }
 .trade-defaults-toggle {
