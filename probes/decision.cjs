@@ -107,6 +107,22 @@ for(const quotation of fixture.drafts.slice(0,2)){
  await p.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)})
  if(buy){await shots('purchase-expanded');await p.click('button[aria-controls=extendedDetailsDrawer]');await delay()}
  await shots(name)
+ await p.setViewportSize({width:320,height:720})
+ for(const scale of [100,200]){
+   const bounds=await p.evaluate(async scale=>{
+     document.documentElement.style.fontSize=scale+'%'
+     await document.fonts.ready
+     const button=document.querySelector('.trade-date-summary')
+     const box=button.getBoundingClientRect(), icon=button.querySelector('svg').getBoundingClientRect()
+     const dates=[...button.querySelectorAll('bdi')].filter(el=>el.getClientRects().length)
+     const safe=dates.every(el=>[...el.getClientRects()].every(r=>r.left>=box.left-1 && r.right<=box.right+1 && (r.right<=icon.left || r.left>=icon.right)))
+     return {height:box.height,centered:Math.abs(icon.top+icon.height/2-box.top-box.height/2)<1,safe,count:dates.length,overflow:button.scrollWidth-button.clientWidth}
+   },scale)
+   console.log('DATE_SUMMARY',lang,name,scale,JSON.stringify(bounds))
+   if(!bounds.safe || !bounds.centered || bounds.count!==(buy?1:2) || bounds.height<44 || bounds.overflow>1)throw Error('mobile date layout')
+ }
+ await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
+ await p.setViewportSize({width:1363,height:936})
  const back=p.locator('#document-back'),modal=p.locator('[role=dialog][aria-labelledby=discard-title]')
  const original=await p.inputValue(amount)
  await back.focus()
