@@ -1414,10 +1414,28 @@ new file mode 100644
      {
          $foreign = $this->customer->public_id;
 diff --git a/resources/js/assistant/workspace.js b/resources/js/assistant/workspace.js
-index 27bc129..1c863e5 100644
+index 27bc129..5d43ae3 100644
 --- a/resources/js/assistant/workspace.js
 +++ b/resources/js/assistant/workspace.js
-@@ -550,6 +550,12 @@ export function workspace(config, services = {}) {
+@@ -206,7 +206,7 @@ export function workspace(config, services = {}) {
+             this.context = null;
+             this.phase = 'blocked';
+         },
+-        focusResult() {
++        focusResult(block = this.terminal ? 'center' : 'nearest') {
+             const token = epoch;
+             this.$nextTick?.(() => {
+                 const reveal = () => {
+@@ -214,7 +214,7 @@ export function workspace(config, services = {}) {
+                     const target = root ? root.querySelector('.aw-feedback') : this.$refs.result;
+                     if (!target || target.isConnected === false) return;
+                     target.focus({ preventScroll: true });
+-                    target.scrollIntoView({ block: this.terminal ? 'center' : 'nearest', behavior: 'instant' });
++                    target.scrollIntoView({ block, behavior: 'instant' });
+                 };
+                 // Let the review unmount and the live result replace the progress
+                 // label before measuring it above the fixed phone navigation.
+@@ -550,6 +550,13 @@ export function workspace(config, services = {}) {
              const text = this.message.trim();
              const file = this.media.file;
              if ((!text && !file) || (file && (!this.canAttach || text))) return;
@@ -1425,11 +1443,20 @@ index 27bc129..1c863e5 100644
 +                && this.profile.metrics.includes('inventory.expiry')
 +                && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
 +                this.error = 'expiry_guidance';
++                this.focusResult('start');
 +                return;
 +            }
              const payroll = !file && payrollInstruction(this.message);
              if (payroll) {
                  if (payroll.amount && company && actor && company === config.company && actor === config.actor
+@@ -567,6 +574,7 @@ export function workspace(config, services = {}) {
+                     this.message = original;
+                 }
+                 this.error = 'advance_guidance';
++                this.focusResult('start');
+                 return;
+             }
+             if (this.phase === 'idle' && !file && !this.workAction && !this.context && !this.card && !parent && !saved
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
 index 1ddb66a..5289044 100644
 --- a/resources/lang/ar/assistant_workspace.php
@@ -1455,21 +1482,22 @@ index c7e537d..6978dc5 100644
              'payroll_unavailable' => 'Check the employee, account and open balance. Check today’s advances and existing salary periods before trying again.',
              'payroll_amount' => 'Enter a positive amount with up to 12 digits and two decimal places.',
 diff --git a/tests/JavaScript/assistant-workspace-profiles.test.mjs b/tests/JavaScript/assistant-workspace-profiles.test.mjs
-index ba0ca64..a849148 100644
+index ba0ca64..db74632 100644
 --- a/tests/JavaScript/assistant-workspace-profiles.test.mjs
 +++ b/tests/JavaScript/assistant-workspace-profiles.test.mjs
-@@ -82,6 +82,31 @@ function fixture(overrides = {}, options = {}) {
+@@ -82,6 +82,32 @@ function fixture(overrides = {}, options = {}) {
      return { ui, calls, replies, focus, advance: ms => { elapsed += ms; } };
  }
  
 +test('an unclear expiry horizon or stock scope asks for clarification without a report request', async () => {
-+    const { ui, calls } = fixture();
++    const { ui, calls, focus } = fixture();
 +    await ui.start();
 +    const before = calls.length;
 +    for (const text of ['قديش قرب ينتهي؟', 'What expires soon?', 'How much is expiring soon?']) {
 +        ui.message = text;
 +        await ui.sendMessage();
 +        assert.equal(ui.error, 'expiry_guidance');
++        assert.equal(focus.at(-1), 'result');
 +        assert.equal(ui.message, text);
 +        assert.equal(calls.length, before);
 +        assert.equal(ui.lines.length, 0);

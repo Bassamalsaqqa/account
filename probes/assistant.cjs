@@ -135,6 +135,10 @@ async function run(browser,lang,width,height,large=false){
   await prompt.waitFor()
   assert.deepEqual(asks,[])
   await snap('clarify')
+  check('first line of clarification reachable above fixed navigation',await prompt.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return el.parentElement===document.activeElement && r.top>=0 && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+28))
+  }))
   const [expiry]=await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/profiles/ask')),sendText(ar?'تقرير الصلاحية':'Expiry report')])
   assert.equal(expiry.status(),200)
   const answer=await expiry.json()
