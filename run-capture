@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+[[ $GROUP == payrollflow && $CANDIDATE == 44e8d1f31dfec84c13c7ae271487b25b3c5db740 ]]
+repo=$PWD
+work=$(mktemp -d /tmp/jade.XXXXXXXX)
+mkdir "$work/checks"
+cp probes/{assistant.cjs,assistant-fixtures.patch,browser.cjs,observe.php,start-local,end-local,tls.cjs} "$work/"
+cp probes/checks/package{,-lock}.json "$work/checks/"
+cd "$work"
+npm ci --prefix checks --ignore-scripts --no-audit --no-fund
+export CHROME_BIN
+CHROME_BIN=$(command -v google-chrome)
+test -x "$CHROME_BIN"
+mkdir "$repo/out"
+{ echo "$CANDIDATE"; echo "$GROUP"; node -v; php -v | head -1; "$CHROME_BIN" --version; sha256sum "$repo/candidate/public/build/manifest.json" | cut -d' ' -f1; } > "$repo/out/runtime-$GROUP.txt"
+mkdir app
+git -C "$repo/candidate" archive "$CANDIDATE" | tar x -C app
+cp -a "$repo/candidate/vendor" app/
+cp -a "$repo/candidate/public/build" app/public/
+(cd app && git apply --check ../assistant-fixtures.patch && git apply ../assistant-fixtures.patch)
+bash start-local > supervisor.log 2>&1 &
+owner=$!
+cleanup() {
+  if grep -qs '^SERVER_STARTED_OK' serve.log; then bash end-local || return 1;fi
+  wait "$owner"
+  grep -q 'Release UI session cleanly terminated' serve.log
+}
+trap cleanup EXIT
+until grep -qs '^SERVER_STARTED_OK' serve.log;do kill -0 "$owner";sleep 1;done
+export HOME="$work/browser-home"
+mkdir -p "$HOME/.pki/nssdb"
+certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+export CAROOT="$work/issuer"
+mkcert -cert-file localhost.pem -key-file localhost.key 127.0.0.1
+certutil -A -d "sql:$HOME/.pki/nssdb" -n test-invoice-loopback -t 'C,,' -i "$CAROOT/rootCA.pem"
+node tls.cjs &
+front=$!
+trap 'kill "$front" || true; wait "$front" || true; cleanup' EXIT
+until test -e tls-ready;do kill -0 "$front";sleep 0.2;done
+rc=0
+node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
+python3 "$repo/collect.py" "$work" "$repo/out"
+trap - EXIT
+kill "$front" || true
+wait "$front" || true
+cleanup
+exit "$rc"
