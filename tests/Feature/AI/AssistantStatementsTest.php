@@ -5,8 +5,16 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Accounting\PostOpeningTradeItemAction;
+use App\Actions\Purchasing\CreatePurchaseDraftAction;
+use App\Actions\Purchasing\CreatePurchaseReturnDraftAction;
+use App\Actions\Purchasing\PostPurchaseAction;
+use App\Actions\Purchasing\PostPurchaseReturnAction;
+use App\Actions\Purchasing\VoidPurchaseAction;
+use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Application\AI\AssistantReportCatalog;
 use App\Application\AI\Insights\StatementPolicy;
+use App\Domain\Purchasing\Queries\VendorBalanceQuery;
+use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Models\AiCompanyPolicy;
 use App\Models\Customer;
 use App\Models\Vendor;
@@ -135,6 +143,54 @@ final class AssistantStatementsTest extends TestCase
         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['vendors.statement']);
         $this->api('statements/read', ['party_code' => 'Ab-001'] + $this->requestPage())->assertForbidden()
             ->assertDontSee($replacement->public_id)->assertJsonMissingPath('rows');
+    }
+
+    public function test_vendor_statement_preserves_the_cutoff_after_later_return_and_purchase_voids(): void
+    {
+        $vendor = Vendor::create(['code' => 'P01', 'company_id' => $this->company->id,
+            'name_en' => 'Paper', 'name_ar' => 'الورق', 'status' => 'active', 'created_by' => $this->owner->id]);
+        $draft = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
+            'vendor_id' => $vendor->id, 'warehouse_id' => $this->warehouse->id, 'vendor_invoice_number' => 'P01-1',
+            'purchase_date' => '2026-12-25', 'due_date' => '2026-12-26', 'currency_code' => 'ILS',
+            'exchange_rate' => '1', 'document_locale' => 'en',
+            'lines' => [['product_id' => $this->products[0]->id, 'quantity' => '6', 'unit_cost' => '4']],
+        ]);
+        $purchase = app(PostPurchaseAction::class)->execute($draft, $this->owner);
+        $returnDraft = app(CreatePurchaseReturnDraftAction::class)->execute($this->company, $this->owner, [
+            'purchase_id' => $purchase->id, 'return_date' => '2026-12-26', 'reason' => 'Unopened reams',
+            'lines' => [['purchase_line_id' => $purchase->lines()->sole()->id, 'quantity' => '2']],
+        ]);
+        $return = app(PostPurchaseReturnAction::class)->execute($returnDraft, $this->owner);
+        $balances = app(VendorBalanceQuery::class);
+        $this->assertSame('16.000000', $balances->execute([$vendor->id])[$vendor->id]['ILS']['balance']);
+        $query = app(VendorStatementQuery::class);
+        $before = $query->execute($vendor, '2026-12-26', '2026-12-27')['currencies']['ILS'];
+        $this->assertSame('16.00', $before['aging']['days_1_30']);
+        $request = ['metric' => 'vendors.statement', 'party_code' => $vendor->code,
+            'from' => '2026-12-26', 'to' => '2026-12-27'];
+        $page = $this->api('statements/read', $request + $this->requestPage())->assertOk()
+            ->assertJsonPath('summary.opening', '24.00')->assertJsonPath('summary.closing', '16.00')
+            ->assertJsonPath('rows.0.number', $return->return_number)->assertJsonPath('rows.0.debit', '8.00')->json();
+
+        $this->tenant();
+        app(VoidPurchaseReturnAction::class)->execute($return, $this->owner, 'Return cancelled', '2026-12-28');
+        $this->assertSame('24.000000', $balances->execute([$vendor->id])[$vendor->id]['ILS']['balance']);
+        app(VoidPurchaseAction::class)->execute($purchase, $this->owner, 'Invoice cancelled', $this->today);
+
+        $other = Vendor::create(['code' => 'P02', 'company_id' => $this->company->id,
+            'name_en' => 'Ink', 'name_ar' => 'حبر', 'status' => 'active', 'created_by' => $this->owner->id]);
+        $this->assertSame([], $query->execute($other, null, '2026-12-27')['currencies']);
+        $this->assertSame($before, $query->execute($vendor, '2026-12-26', '2026-12-27')['currencies']['ILS']);
+        foreach (['2026-12-25', '2026-12-28'] as $cutoff) {
+            $group = $query->execute($vendor, null, $cutoff)['currencies']['ILS'];
+            $this->assertSame([$purchase->purchase_number], array_column($group['entries'], 'number'));
+            $this->assertSame('24.00', $group['closing_balance']);
+            $this->assertSame('24.00', $group['aging']['gross_open_purchases']);
+        }
+        $this->assertSame([], $query->execute($vendor)['currencies']);
+        $this->assertSame([], $query->execute($vendor, null, $this->today)['currencies']);
+        $this->api('statements/read', $request + $this->requestPage())->assertOk()
+            ->assertJsonPath('summary', $page['summary'])->assertJsonPath('rows', $page['rows']);
     }
 
     public function test_vendor_credits_increase_the_payable_and_access_stops_immediately_with_cost_permission(): void
