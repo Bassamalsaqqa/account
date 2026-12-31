@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'category_name_hint' => 'Example: كهرباء',
+    'category_code_hint' => 'Example: ELEC',
     'upload_failed_choice' => 'The receipt was not attached. Choose a replacement or continue without a receipt.',
     'continue_without_receipt' => 'Continue without a receipt',
     'title' => 'Expenses',

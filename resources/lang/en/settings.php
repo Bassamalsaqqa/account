@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'identity_name_hint' => 'Enter the trading name',
     'optional_2fa' => 'Optional',
     'optional_2fa_help' => 'Two-factor authentication is optional for every account. Manage your own enrollment in Profile. Company preferences do not enforce enrollment. Saving these settings changes link expiry only.',
 
@@ -249,7 +250,7 @@ return [
     'locale_en_label' => 'English',
     'locale_ar_option' => 'Arabic (RTL)',
     'locale_en_option' => 'English (LTR)',
-    'timezone_hebron' => 'Asia/Hebron (Palestine — GMT+2/+3)',
+    'timezone_hebron' => 'Hebron, Palestine (GMT+2/+3)',
     'timezone_jerusalem' => 'Asia/Jerusalem',
     'timezone_amman' => 'Asia/Amman (Jordan)',
     'timezone_riyadh' => 'Asia/Riyadh (Saudi Arabia)',
