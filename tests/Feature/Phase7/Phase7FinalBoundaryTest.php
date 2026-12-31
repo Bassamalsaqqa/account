@@ -269,7 +269,16 @@ class Phase7FinalBoundaryTest extends Phase7TestCase
         Livewire::test(ExpenseCategoryIndex::class)->assertSet('ledgerAccountId', $ledger);
         Livewire::test(ExpenseForm::class)->assertSet('categoryId', $this->operatingCategory->id);
 
+        $form = Livewire::test(ExpenseForm::class);
+        LedgerAccount::where('company_id', $this->company->id)->whereKey($ledger)->update(['active' => false]);
+        $form->call('save')->assertHasErrors(['categoryId' => 'exists']);
+        Livewire::test(ExpenseForm::class)->assertSet('categoryId', null)
+            ->assertViewHas('categories', fn ($categories) => $categories->isEmpty());
+
+        LedgerAccount::where('company_id', $this->company->id)->whereKey($ledger)->update(['active' => true]);
         LedgerAccount::where('company_id', $this->company->id)->whereKey($parent)->update(['active' => false]);
+        Livewire::test(ExpenseForm::class)->assertSet('categoryId', null)
+            ->assertViewHas('categories', fn ($categories) => $categories->isEmpty());
         Livewire::test(ExpenseCategoryIndex::class)->assertSet('ledgerAccountId', null)
             ->assertViewHas('accounts', fn ($accounts) => $accounts->isEmpty());
     }

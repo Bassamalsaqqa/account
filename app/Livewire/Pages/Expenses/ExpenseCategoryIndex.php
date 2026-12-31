@@ -8,10 +8,9 @@ use App\Actions\Expenses\CreateExpenseCategoryAction;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\ExpenseCategory;
-use App\Models\LedgerAccount;
+use App\Services\Expenses\ExpenseLedger;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -42,21 +41,9 @@ class ExpenseCategoryIndex extends Component
         $this->ledgerAccountId = $this->onlyLedgerAccountId();
     }
 
-    /** @return Builder<LedgerAccount> */
-    private function ledgerAccounts(): Builder
-    {
-        $parent = LedgerAccount::where('company_id', $this->pageCompanyId)
-            ->where('system_key', 'operating_expense_parent')->where('active', true);
-
-        return LedgerAccount::where('company_id', $this->pageCompanyId)
-            ->where('account_type', 'expense')
-            ->where('normal_balance', 'debit')->where('is_control', false)->where('active', true)
-            ->whereIn('parent_id', $parent->select('id'));
-    }
-
     private function onlyLedgerAccountId(): ?int
     {
-        $ids = $this->ledgerAccounts()->limit(2)->pluck('id');
+        $ids = app(ExpenseLedger::class)->eligibleAccounts($this->pageCompanyId)->limit(2)->pluck('id');
 
         return $ids->count() === 1 ? $ids->first() : null;
     }
@@ -110,7 +97,7 @@ class ExpenseCategoryIndex extends Component
             ->orderBy('id')
             ->paginate($this->tablePageSize());
 
-        $accounts = $this->ledgerAccounts()->orderBy('code')->get();
+        $accounts = app(ExpenseLedger::class)->eligibleAccounts($this->pageCompanyId)->orderBy('code')->get();
 
         return view('livewire.pages.expenses.expense-category-index', [
             'categories' => $categories,

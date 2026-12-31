@@ -14,10 +14,12 @@ use App\Models\CompanyCurrency;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Vendor;
+use App\Services\Expenses\ExpenseLedger;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -86,8 +88,7 @@ class ExpenseForm extends Component
         $this->dueDate = Carbon::now($company->timezone)->toDateString();
         $this->requestKey = (string) Str::uuid();
 
-        $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)
-            ->where('active', true)->limit(2)->pluck('id');
+        $categories = $this->eligibleCategories()->limit(2)->pluck('id');
         $this->categoryId = $categories->count() === 1 ? $categories->first() : null;
 
         $this->moneyAccountId = $this->settlementAccounts()->value('id');
@@ -148,7 +149,7 @@ class ExpenseForm extends Component
         // Historical retries must reach canonical payload comparison even after archival.
         if (! $recordedRequest) {
             $vendorRule->where('status', 'active')->whereNull('deleted_at');
-            $categoryRule->where('active', true)->whereNull('deleted_at');
+            $categoryRule->using(fn ($query) => $query->whereIn('id', $this->eligibleCategories()->select('id')));
         }
 
         $rules = [
@@ -307,6 +308,14 @@ class ExpenseForm extends Component
         }
     }
 
+    /** @return Builder<ExpenseCategory> */
+    private function eligibleCategories(): Builder
+    {
+        return ExpenseCategory::where('company_id', $this->pageCompanyId)
+            ->where('active', true)
+            ->whereIn('ledger_account_id', app(ExpenseLedger::class)->eligibleAccounts($this->pageCompanyId)->select('id'));
+    }
+
     public function render(): View
     {
         $this->authorizeMoney('money.expense.manage');
@@ -318,8 +327,7 @@ class ExpenseForm extends Component
             ]);
         }
 
-        $categories = ExpenseCategory::where('company_id', $this->pageCompanyId)
-            ->where('active', true)
+        $categories = $this->eligibleCategories()
             ->orderBy('name_ar')
             ->get();
 
