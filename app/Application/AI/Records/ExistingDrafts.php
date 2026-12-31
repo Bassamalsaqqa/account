@@ -88,7 +88,7 @@ final class ExistingDrafts implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $loaded = $this->loadSource($who, $action, $form['source']);
-        $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed']);
+        $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed'], $loaded['handoff']);
         $before = $loaded['terms'];
         $after = $proposed['terms'];
         if (Json::computeDigest($before) === Json::computeDigest($after) || $after['issue_date'] !== $before['issue_date']
@@ -279,6 +279,7 @@ final class ExistingDrafts implements DocumentRecord
      *     draft_revision:?string,
      *     record:array{id:string,number:?string},
      *     terms:array<string,mixed>,
+     *     handoff:array<string,array{string,string}>,
      *     evidence:list<array<string,mixed>>
      * }
      */
@@ -339,6 +340,7 @@ final class ExistingDrafts implements DocumentRecord
             'record' => $record,
             'terms' => $originalTerms,
             'evidence' => $evidence,
+            'handoff' => $receipt['handoff'],
         ];
     }
 
@@ -360,7 +362,7 @@ final class ExistingDrafts implements DocumentRecord
     }
 
     /**
-     * @return array{record:array{id:string,number:?string},terms:array<string,mixed>,original:array<string,mixed>,digest:string,evidence:list<array<string,mixed>>}
+     * @return array{record:array{id:string,number:?string},terms:array<string,mixed>,original:array<string,mixed>,digest:string,handoff:array<string,array{string,string}>,evidence:list<array<string,mixed>>}
      */
     private function sourceReceipt(AssistantIdentity $who, string $action, string $source, bool $latest): array
     {
@@ -430,7 +432,7 @@ final class ExistingDrafts implements DocumentRecord
         $original = SalesDraftForm::normalize($originalTerms['form'], $sale);
 
         return ['record' => $record, 'terms' => $originalTerms, 'original' => $original,
-            'digest' => $row->review_digest, 'evidence' => $evidence];
+            'digest' => $row->review_digest, 'evidence' => $evidence, 'handoff' => $saved['handoff'] ?? []];
     }
 
     /**
@@ -451,7 +453,7 @@ final class ExistingDrafts implements DocumentRecord
         }
         foreach ($after['form']['lines'] as $i => $line) {
             foreach ($before['form']['lines'] as $j => $old) {
-                $sameProduct = $old['product'] === $line['product'];
+                $sameProduct = SalesDraftMatch::sameSelector($before, $proposed, $j, $i);
                 $sameUnit = $old['unit_code'] === $line['unit_code'] && ($sameProduct || $line['unit_code'] !== null);
                 $sameTax = $old['tax_code'] !== null && $old['tax_code'] === $line['tax_code'];
                 if (($sameProduct && $before['lines'][$j]['product']['id'] !== $after['lines'][$i]['product']['id'])

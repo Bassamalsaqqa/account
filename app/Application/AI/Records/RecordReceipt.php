@@ -20,7 +20,7 @@ final class RecordReceipt
 
     /**
      * @param  array<string,mixed>  $input
-     * @return array{card:array<string,mixed>,terms:array<string,mixed>,line_evidence?:array<mixed>}
+     * @return array{card:array<string,mixed>,terms:array<string,mixed>,line_evidence?:array<mixed>,handoff?:array<string,array{string,string}>}
      */
     public static function verified(AssistantIdentity $who, stdClass $row, array $input = []): array
     {

@@ -13,6 +13,26 @@ use Brick\Math\RoundingMode;
 final class SalesDraftMatch
 {
     /**
+     * Identical text can represent different explicitly chosen products. Only
+     * separate them when the revised line retains its original sealed identity.
+     *
+     * @param  array<string,mixed>  $before
+     * @param  array<string,mixed>  $proposal
+     */
+    public static function sameSelector(array $before, array $proposal, int $old, int $next): bool
+    {
+        if ($before['form']['lines'][$old]['product'] !== $proposal['terms']['form']['lines'][$next]['product']) {
+            return false;
+        }
+        $pin = $proposal['private']['handoff']['product'.$next] ?? null;
+
+        // A removed or moved duplicate must not inherit another line's pin.
+        return $pin === null || $pin[1] !== ($before['lines'][$next]['product']['id'] ?? null)
+            || $pin[1] === $before['lines'][$old]['product']['id']
+            || ($proposal['private']['handoff']['product'.$old][1] ?? null) !== $before['lines'][$old]['product']['id'];
+    }
+
+    /**
      * A retained product and unit must carry exactly the same base quantity per
      * unit, even if the merchant switched from a barcode to a SKU or reordered lines.
      *

@@ -100,7 +100,7 @@ final class InvoicePosting extends DocumentPosting
             }
         }
 
-        $current = $this->drafts->prepare($who, 'sale.draft', $terms['form']);
+        $current = $this->drafts->prepare($who, 'sale.draft', $terms['form'], $saved['handoff']);
         if ($current['terms'] !== $terms || SalesDrafts::receiptEvidence($current) !== $saved['evidence']) {
             throw AssistantFault::stale();
         }

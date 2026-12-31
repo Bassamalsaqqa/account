@@ -132,6 +132,10 @@ final class RecordApproval
             if ($isDocument || $service instanceof DocumentPosting) {
                 $receipt['line_evidence'] = $service instanceof DocumentPosting ? $service->receiptEvidence() : $evidence;
             }
+            $handoff = $quote['private']['handoff'] ?? $quote['private']['proposed']['private']['handoff'] ?? [];
+            if ($handoff && in_array($row->action_family, ['sale.draft', 'sale.edit'], true)) {
+                $receipt['handoff'] = $handoff;
+            }
             $sealed = Crypt::encryptString(json_encode($receipt, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
             $link = $profile->usesDraftSource() ? ['draft_source_ref' => $quote['terms']['source']['operation_ref'], 'draft_source_digest' => null] : [];
             $changed = DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)

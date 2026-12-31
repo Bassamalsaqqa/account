@@ -456,7 +456,7 @@ final readonly class RecordWorkflows
         }
         foreach ($after['form']['lines'] ?? [] as $i => $line) {
             foreach ($before['form']['lines'] as $j => $old) {
-                $sameProduct = $old['product'] === $line['product'];
+                $sameProduct = SalesDraftMatch::sameSelector($before, $newQuote, $j, $i);
                 $sameUnit = $old['unit_code'] === $line['unit_code'] && ($sameProduct || $line['unit_code'] !== null);
                 $sameTax = $old['tax_code'] !== null && $old['tax_code'] === $line['tax_code'];
                 if (($sameTax && $oldQuote['private']['data']['lines'][$j]['tax_rate_id'] !== $newQuote['private']['data']['lines'][$i]['tax_rate_id'])

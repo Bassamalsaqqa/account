@@ -63,7 +63,7 @@ final class AssistantSaleHandoffTest extends TestCase
             'preferred_locale' => 'en', 'created_by' => $this->owner->id]);
         $this->products[1]->update(['name_en' => 'A4 paper']);
         $card = $this->api('turn', ['request_key' => (string) Str::uuid(), 'input' => [
-            'kind' => 'text', 'text' => 'Sell 2 A4 paper to Al Nada Books, ILS 1 cash received',
+            'kind' => 'text', 'text' => 'Sell 2 A4 paper and 1 ST-302 to Al Nada Books, ILS 1 cash received',
         ]])->assertOk()->json();
         foreach (['customer' => substr($this->customer->public_id, -6), 'product' => 'ST-301'] as $field => $suffix) {
             self::assertSame($field, $card['field']);
@@ -84,12 +84,25 @@ final class AssistantSaleHandoffTest extends TestCase
         $form['lines'][0]['quantity'] = '3';
         $revised = $this->api('records/revise', Arr::except($this->handoff($draft), 'review_digest') + [
             'record_version' => 1, 'action' => 'sale.draft', 'form' => $form,
-        ])->assertOk()->assertJsonPath('terms.total', '75.00')->json();
+        ])->assertOk()->assertJsonPath('terms.total', '87.00')->json();
         $this->api('records/confirm', $this->event($draft, 'records'))->assertStatus(409);
-        $this->api('records/confirm', $this->event($revised, 'records'))->assertOk();
+        $saved = $this->api('records/confirm', $this->event($revised, 'records'))->assertOk()->json();
         $invoice = DB::table('sales_invoices')->where('status', 'draft')->sole();
         self::assertSame($this->customer->id, $invoice->customer_id);
-        self::assertSame($this->products[0]->id, DB::table('sales_invoice_lines')->where('sales_invoice_id', $invoice->id)->sole()->product_id);
+        self::assertSame([$this->products[0]->id, $this->products[1]->id], DB::table('sales_invoice_lines')
+            ->where('sales_invoice_id', $invoice->id)->orderBy('line_number')->pluck('product_id')->all());
+        $this->posting($saved)->assertOk();
+        $form['lines'][1]['quantity'] = '2';
+        $edit = $this->review('drafts', 'sale.edit', ['source' => $saved['operation_ref'], 'proposed' => $form])
+            ->assertOk()->assertJsonPath('terms.after.total', '99.00')->json();
+        $edited = $this->api('drafts/confirm', $this->event($edit, 'drafts'))->assertOk()->json();
+        $post = $this->posting($edited)->assertOk()->json();
+        $event = $this->event($post);
+        $receipt = $this->api('posting/confirm', $event)->assertOk()->json();
+        $this->api('posting/confirm', $event)->assertOk()->assertExactJson($receipt);
+        $this->assertDatabaseHas('sales_invoices', ['id' => $invoice->id, 'status' => 'posted']);
+        $this->assertDatabaseCount('sales_invoices', 2);
+        $this->assertDatabaseCount('customer_payment_allocations', 0);
         $this->assertDatabaseCount('customer_payments', 0);
     }
 
