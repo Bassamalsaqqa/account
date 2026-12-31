@@ -224,7 +224,8 @@ test('a one-cent mismatch above safe integer range is rejected without rounding'
 });
 
 test('sharing stays local until explicit read and offers only the verified customer and period', async () => {
-    for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat']]) {
+    for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat'],
+        ['en', 'Please resend the statement to pat@example.com'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد']]) {
         const { ui, requests, cfg } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
         const form = { ...ui.statementForm };
         ui.leaveStatement();
@@ -267,5 +268,35 @@ test('no sharing grant or missing statement access keeps the request local and o
         assert.equal(ui.error, 'share_guidance');
         assert.equal(ui.statementForm, null);
         assert.equal(requests.length, before);
+    }
+});
+
+test('an ordinary statement question does not start a sharing review', async () => {
+    const { ui, requests } = await setup(0, { config: { statementReview: '/customers/RECORD_ID/statement' } });
+    ui.leaveStatement();
+    ui.actions = ['sale'];
+    ui.message = 'Whats my customer statement balance?';
+    const before = requests.length;
+    await ui.sendMessage();
+    assert.equal(ui.sharingStatement, false);
+    assert.equal(requests.length, before + 1);
+});
+
+test('noncustomer share requests never transmit a recipient or select a customer', async () => {
+    for (const [locale, message] of [
+        ['en', 'Email my bank statement to pat@example.com'], ['ar', 'أرسل كشف البنك إلى أحمد'],
+        ['en', 'Share my supplier statement with Pat'], ['ar', 'ابعث كشف المورد للزبون'],
+        ['en', 'Forward my employee statement'], ['ar', 'أعد إرسال بيان حساب الموظف'],
+    ]) {
+        const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
+        ui.leaveStatement();
+        ui.actions = ['sale'];
+        const before = requests.length;
+        ui.message = message;
+        await ui.sendMessage();
+        assert.equal(requests.length, before);
+        assert.equal(ui.error, 'share_guidance');
+        assert.equal(ui.statementForm, null);
+        assert.equal(ui.sharingStatement, false);
     }
 });

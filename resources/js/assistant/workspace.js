@@ -552,10 +552,11 @@ export function workspace(config, services = {}) {
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
-            if (!file && /\bstatements?\b|كشف|كشوف/iu.test(localText)
-                && /\b(?:send|share|email|mail|forward|whats(?:\s*app)?|text|link|sharing|sending)\b|بعت|بعث|رسل|شارك|مشاركة|واتس|رابط/iu.test(localText)) {
+            if (!file && /\bstatements?\b|كشف|كشوف|بيان\s+(?:ال)?حساب/iu.test(localText)
+                && /\b(?:re-?send|send|share|email|mail|forward|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط/iu.test(localText)) {
                 if (this.phase === 'idle' && !this.workAction && !this.context && config.statementReview
-                    && this.statementMetrics.includes('customers.statement') && !/vendor|supplier|payroll|موظف|مورد/iu.test(localText)) {
+                    && this.statementMetrics.includes('customers.statement')
+                    && !/\b(?:vendors?|suppliers?|payroll|employees?|staff|banks?|banking|salary|wages?|credit card|cash|profit|income|tax)\b|موظف|مورد|رواتب|راتب|بنك|مصرف|صندوق|ضريب/iu.test(localText)) {
                     this.message = '';
                     this.chooseStatement('customers.statement');
                     if (this.statementForm) {
