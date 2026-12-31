@@ -343,6 +343,7 @@ final class AssistantMessagingTest extends TestCase
             'English' => ["\u{00A0}sToP!?\u{2003}"],
             'Arabic' => ["\u{2003}إِيـقَافْ؟!\u{00A0}"],
             'without hamza' => ['ايـقاف.'],
+            'Arabic comma' => ['توقف،'],
             'alternate command' => ['تَـوَقَّفْ…'],
         ];
     }

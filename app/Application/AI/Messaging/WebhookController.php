@@ -101,7 +101,7 @@ final readonly class WebhookController
 
     private static function isStop(string $text): bool
     {
-        if (! preg_match('/\A\s*([a-zA-Z]+|[\p{Arabic}\x{0640}-\x{065F}\x{0670}]+)[\s.!?,;،؛؟…]*\z/u', $text, $match)) {
+        if (! preg_match('/\A\s*([a-zA-Z]+|[\x{0621}-\x{063A}\x{0641}-\x{064A}\x{0640}\x{064B}-\x{065F}\x{0670}]+)[\s.!?,;،؛؟…]*\z/u', $text, $match)) {
             return false;
         }
 
