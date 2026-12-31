@@ -33,6 +33,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Spatie\Permission\Models\Permission;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\TestCase;
 
@@ -105,7 +106,10 @@ final class AssistantMessagingTest extends TestCase
         return $input + ['id' => 'wamid.'.Str::uuid(), 'timestamp' => (string) now()->timestamp, 'from_user_id' => $sender];
     }
 
-    /** @param array<string,mixed> $input */
+    /**
+     * @param  array<string,mixed>  $input
+     * @return TestResponse<Response>
+     */
     private function webhook(array $input, string $business = '701', string $number = '702', string $field = 'messages'): TestResponse
     {
         return $this->signed(json_encode(['object' => 'whatsapp_business_account',
@@ -114,6 +118,7 @@ final class AssistantMessagingTest extends TestCase
             ]]]]]], JSON_THROW_ON_ERROR));
     }
 
+    /** @return TestResponse<Response> */
     private function signed(string $raw, string $secret = 'test-app'): TestResponse
     {
         return $this->call('POST', self::HOOK, [], [], [], ['CONTENT_TYPE' => 'application/json',
@@ -174,7 +179,9 @@ final class AssistantMessagingTest extends TestCase
      * @return array<string,mixed> */
     private function button(array $delivery, string $label, string $sender = self::SENDER): array
     {
-        $id = collect($delivery['message']['buttons'])->firstWhere('label', $label)['id'];
+        $buttons = $delivery['message']['buttons'];
+        $this->assertIsArray($buttons);
+        $id = collect($buttons)->firstWhere('label', $label)['id'];
 
         return $this->message(['type' => 'interactive', 'context' => ['id' => $delivery['id']],
             'interactive' => ['type' => 'button_reply', 'button_reply' => ['id' => $id, 'title' => 'untrusted']]], $sender);
@@ -1044,6 +1051,7 @@ final class AssistantMessagingTest extends TestCase
 
 final class AssistantMessagingCommands
 {
+    /** @var list<array{binding:string,action:string,data:array<string,mixed>}> */
     public array $calls = [];
 
     public string $operation;
@@ -1052,22 +1060,29 @@ final class AssistantMessagingCommands
 
     public bool $loseLookup = false;
 
+    /** @var array<string,mixed> */
     public array $reviewed = [];
 
     public ?string $readCard = null;
 
     // This suite uses example cards without ledger rows. AssistantMessagingSaleTest
     // and AssistantMessagingCashTest exercise the corresponding canonical records.
+    /**
+     * @param  array<string,mixed>  $payload
+     * @return array<string,mixed>
+     */
     public function resolve(AssistantIdentity $who, object $job, array $payload): array
     {
         return $payload;
     }
 
+    /** @param array<string,mixed> $card */
     public function receiptStatus(AssistantIdentity $who, array $card): string
     {
         return 'posted';
     }
 
+    /** @param array<string,mixed> $card */
     public function requireCurrent(Company $company, User $actor, object $job, array $card): void
     {
         if ($job->operation !== $this->operation || $job->revision !== $card['revision']) {
@@ -1097,6 +1112,10 @@ final class AssistantMessagingCommands
         });
     }
 
+    /**
+     * @param  array<string,mixed>  $data
+     * @return array<string,mixed>
+     */
     public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data, ?int $claimedEvent = null): array
     {
         app(SenderAuthority::class)->requireCurrent($company, $actor, $binding);
