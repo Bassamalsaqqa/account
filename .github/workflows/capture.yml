@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 20b7d5c9e9ed90b8a22cdbe7a43e68dd0dbc67a5
+  CANDIDATE: 1c56187379e288131b9bb4fe0e3a9f567355ce4b
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [register, reversal]
+        group: [register, reversal, funds, decision, drafts, reports, supplier, dialogs, timing, insights, lookup, operator, inventory, statements, identity, history, limits, settings, quotation, expense, drawer, gates, zoom]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -71,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-20b7d5c9-${{ matrix.group }}
+          name: jade-1c561873-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
@@ -79,7 +79,7 @@ jobs:
         if: matrix.group == 'reversal'
         with:
           python-version: '3.13'
-      - name: Verify manual payment allocation and action controls
+      - name: Retest cancellation, validation, permissions and unchanged posting
         if: matrix.group == 'reversal'
         run: |
           set -euo pipefail
@@ -89,9 +89,7 @@ jobs:
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm
           grep -q '^rm "\$work/init.sql"$' ../confirm
-
-
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/ProductExperience/ManualPaymentAllocationTest.php tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase4/SalesSettingsCorrectionTest.php tests/Feature/Refinement/SalesUnitCatalogConcurrencyTest.php tests/Feature/Ux0/PartyNameSimplificationTest.php tests/Unit/Domain/Sales/Formatters/SalesMoneyFormatterTest.php --filter="SalesMoneyFormatterTest|test_recovering_a_missing_unit|test_money_account_rows_show|test_quick_party_modals_focus|test_unpreviewed_draft_with_null_product_unit"' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php tests/Feature/BusinessWorkflow/PaymentEntryTest.php tests/Feature/Refinement/ReturnWorkflowTest.php tests/Feature/Refinement/ReturnFormsLivewireParityTest.php tests/Feature/Accounting/OpeningTradeSettlementTest.php tests/Feature/Phase7/StandaloneReversalReviewTest.php tests/Feature/Phase7/Phase7Correction01Test.php tests/Feature/Phase7/Phase7PaymentWorkflowTest.php tests/Feature/Phase5E/VendorPaymentUiTest.php tests/Feature/Phase5E/VendorStatementAndAgingTest.php tests/Feature/Phase6/TransferReversalValidationTest.php tests/Feature/Phase6/MoneyTransfersTest.php tests/Feature/Phase6/CheckLifecycleTest.php tests/Feature/Phase6/CheckEconomicsAndSecurityTest.php tests/Feature/Phase5D/StagedPurchaseReturnUiTest.php tests/Feature/Phase4/StandaloneReceiptReviewTest.php tests/Feature/Phase7/ReversalReviewRowsTest.php tests/Feature/BusinessWorkflow/ExpiryLotUsabilityTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase12/AiSettingsSecurityTest.php tests/Feature/ProductExperience/ProductShopWorkflowTest.php tests/Feature/Purchasing/PurchaseFormSnapshotReplayTest.php tests/Feature/Ux0/CompactSaleTest.php tests/Feature/MobileRelease/DocumentTouchControlsTest.php tests/Feature/Refinement/RemainingAccessibilitySliceTest.php tests/Unit/ProductExperience/DashboardDetailSliceComponentTest.php tests/Feature/Phase4/QuotationProvenanceCorrectionTest.php tests/Feature/Phase6/PaymentAllocationInputTest.php tests/Feature/Sales/SalesDocumentDiscountWorkflowTest.php tests/Unit/ArabicDocumentLayoutTest.php tests/Feature/Phase4/SalesInvoiceFinancialSummaryTest.php tests/Feature/Phase9/BarcodeLabelsTest.php tests/Feature/Phase9/DocumentSampleRenderTest.php tests/Feature/Phase9/PublicCatalogTest.php tests/Feature/Phase9/FinancialSharesTest.php tests/Feature/Refinement/QuantityBatchTest.php tests/Feature/Phase6/MoneyUiTest.php tests/Feature/Phase7/PayrollTest.php tests/Feature/Phase7/EmployeeAdvanceTest.php tests/Unit/TradeRegisterReturnTest.php tests/Feature/UnifiedAssistant/QuestionGovernanceUiTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
-          vendor/bin/pint --test tests/Feature/ProductExperience/ManualPaymentAllocationTest.php
           bash ../confirm

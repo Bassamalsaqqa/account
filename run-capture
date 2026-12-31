@@ -29,6 +29,7 @@ case "$GROUP" in
   zoom) cp zoom-data.json fixture.json; scripts=(zoom);;
   gates)
     (cd app && git apply --check ../gates.patch && git apply ../gates.patch)
+    (cd app && patch -F0 -p1 < ../long.patch)
     scripts=(gates);;
   identity)
     (cd app && git apply --check ../identity-fixtures.patch && git apply ../identity-fixtures.patch)
@@ -72,7 +73,7 @@ case "$GROUP" in
     (cd app && git apply --check ../expense-fixtures.patch && git apply ../expense-fixtures.patch)
     scripts=(expense);;
   decision) scripts=(decision);;
-  register) scripts=(payments);;
+  register) (cd app; APP_ENV=testing php ../fields.php ../rendered); scripts=(register payments controls);;
   dialogs) scripts=(sheets lifecycle deeper interactions);;
   reports) scripts=(business reports);;
   timing)

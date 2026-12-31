@@ -51,7 +51,7 @@ async function run() {
     result.checks.push(entry)
     stage=state||'setup'
     try{await work(entry);entry.pass=true}
-    catch(e){entry.pass=false;entry.stage=stage;entry.line=String(e.stack).match(/gates.cjs:(\d+)/)?.[1];entry.kind=e.name;process.exitCode=1}
+    catch(e){entry.pass=false;entry.stage=stage;entry.line=String(e.stack).match(/gates.cjs:(\d+)/)?.[1];entry.kind=e.name;entry.probe=String(e.stack).match(/capture.cjs:(\d+)/)?.[1];process.exitCode=1}
     flush()
    }
    const ready=()=>p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
@@ -473,10 +473,12 @@ async function run() {
    }
    await test('W115',async record=>{
     stage='quotation output'
-    const pdf=await p.request.get(origin+'/pdf/quotation/'+f.quoteKey,{maxRedirects:0})
+    const pdf=await p.request.get(origin+'/pdf/quotation/'+f.quoteKey+'?locale='+lang,{maxRedirects:0})
     assert(pdf.ok());const buf=await pdf.body();assert.equal(buf.subarray(0,5).toString(),'%PDF-')
     fs.writeFileSync(out+'/W115-'+lang+'.pdf',buf)
     record.bytes=buf.length
+    stage='explicit language, receipt widths and page breaks'
+    await require('./capture.cjs')(p,origin,f,lang,'printcheck-final')
    })
    await p.close()
   }
