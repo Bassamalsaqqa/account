@@ -213,7 +213,7 @@
                 @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
-                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] lg:min-h-10 px-2 sm:px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition disabled:opacity-50 cursor-pointer">
+                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] lg:min-h-10 px-1 sm:px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition disabled:opacity-50 cursor-pointer">
                     {{ __('sharing.create') }}
                 </button>
                 <span role="status" aria-live="polite" wire:loading wire:target="create" class="text-xs text-text-secondary font-medium flex items-center gap-1.5">
