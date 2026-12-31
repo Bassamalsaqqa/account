@@ -19,14 +19,18 @@ export function sharingControls(config, call, active, now, granted, supplied) {
         checkSharing(verb, body, result);
         return result.card;
     }
-    async function restore(ui, token) {
-        const saved = await store.read();
+    async function restore(ui, token, direction = 0) {
+        const page = store.browse ? await store.browse(direction ? pending : null, direction) : { saved: await store.read() };
+        const { saved } = page;
         if (!active(token)) return;
         check(permitted(ui), 'DENIED_WITHOUT_DATA');
         if (saved) check(saved.company === config.company && saved.actor === config.actor
             && saved.client_event_id === saved.status?.request_key && validSharingRequest('status', saved.status), 'storage');
         pending = saved;
-        ui.sharingPending = !!saved;
+        ui.sharingDamaged = !!page.damaged;
+        ui.sharingPosition = page.position ?? 1;
+        ui.sharingCount = page.count ?? Number(!!saved);
+        ui.sharingPending = !!saved || ui.sharingDamaged;
     }
     async function settle(ui, token, approve) {
         const proof = pending;
@@ -43,6 +47,7 @@ export function sharingControls(config, call, active, now, granted, supplied) {
         focus(ui);
     }
     return {
+        sharingDamaged: false, sharingPosition: 0, sharingCount: 0,
         sharingAvailable: false, sharingPending: false, sharingReview: null, sharingOutcome: '',
         clearSharing(reset = false) {
             generation++;
@@ -51,7 +56,8 @@ export function sharingControls(config, call, active, now, granted, supplied) {
             this.sharingOutcome = '';
             if (reset) {
                 pending = null;
-                this.sharingPending = this.sharingAvailable = false;
+                this.sharingDamaged = this.sharingPending = this.sharingAvailable = false;
+                this.sharingCount = this.sharingPosition = 0;
             }
         },
         discoverSharing() {
@@ -120,6 +126,14 @@ export function sharingControls(config, call, active, now, granted, supplied) {
                 this.sharingPending = true;
                 check(ready, 'STALE_REVIEW');
                 await settle(this, token, true);
+            });
+        },
+        moveSharing(direction) {
+            if (this.busy || !this.sharingPending || ![-1, 1].includes(direction) || !permitted(this)) return;
+            this.sharingOutcome = '';
+            return this.run('sharing', async token => {
+                await restore(this, token, direction);
+                if (active(token)) focus(this);
             });
         },
         lookupSharing() {

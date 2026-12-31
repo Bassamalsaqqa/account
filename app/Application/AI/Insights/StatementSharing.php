@@ -14,6 +14,7 @@ use App\Models\PublicShare;
 use App\Services\Sales\FinancialSharePolicy;
 use App\Services\Sales\IssuedFinancialShares;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
@@ -54,8 +55,8 @@ final readonly class StatementSharing
             $this->shares->authorize($who->company->id, $who->actor, self::SUBJECT);
             $review = $verb === 'review';
             $proof = Arr::except($input, 'approved');
-            $prior = $this->operations->claim($who, $review ? 'sharing/review' : 'sharing/decision', $proof);
-            $key = $who->ids() + ['binding' => MessagingChannel::digest($who->channel, $who->binding),
+            $prior = $review ? $this->operations->claim($who, 'sharing/review', $proof) : null;
+            $key = $who->ids() + ['binding' => MessagingChannel::digest($who->channel, $who->workspace()),
                 'review_ref' => $review ? $input['request_key'] : $input['review_ref']];
             $row = DB::table('assistant_statement_reviews')->where($key)->lockForUpdate()->first();
             if ($review) {
@@ -98,6 +99,8 @@ final readonly class StatementSharing
                 throw AssistantFault::conflict();
             }
             if ($row->state === 'pending') {
+                // Recovery survives a fresh login. Only the issuing session can approve.
+                $this->operations->claim($who, 'sharing/decision', $proof);
                 $at = null;
                 if ($verb === 'approve') {
                     [, $share,$grant] = $this->resolve($who, $row->consent_id, $key, $row);
@@ -132,7 +135,7 @@ final readonly class StatementSharing
             || ! hash_equals($grant->phone, MessagingChannel::digest('phone', $party->whatsapp))
             || DB::table('assistant_message_suppressions')->whereIn('sender', [$grant->sender, $grant->phone])->lockForUpdate()->first()
             || ! $share || $share->created_by !== $who->actor->id || $share->subject_id !== $party->id || $share->subject_type !== self::SUBJECT
-            || ! $share->isValid() || ! $share->password_hash || ! $share->expires_at || ! $share->issued_at
+            || ! $share->isValid() || ! $share->password_hash || ! $share->expires_at || ! ($issued = $share->getAttribute('issued_at')) instanceof CarbonInterface
             || $share->access_profile !== IssuedFinancialShares::PROFILE || $share->content_hash !== $grant->content_hash
             || DB::table('assistant_statement_simulations')->where('share_id', $share->id)->lockForUpdate()->first()) {
             throw AssistantFault::denied();
@@ -156,17 +159,17 @@ final readonly class StatementSharing
         if ($row) {
             $until = min($until, CarbonImmutable::parse($row->expires_at, 'UTC'));
         }
-        if ($until->startOfSecond() <= $now || $share->issued_at > $now || CarbonImmutable::parse($grant->verified_at, 'UTC') > $now) {
+        if ($until->startOfSecond() <= $now || $issued > $now || CarbonImmutable::parse($grant->verified_at, 'UTC') > $now) {
             throw AssistantFault::stale();
         }
         $card = ['protocol_version' => 1, 'sharing_version' => 1, 'kind' => 'sharing_review', 'request_key' => $key['review_ref'],
             'party' => $named, 'party_id' => $party->public_id, 'party_code' => $party->code, 'share_id' => $share->public_id,
             'channel' => 'synthetic_whatsapp', 'scope' => 'all_currencies', 'recipient' => '•••• '.substr($party->whatsapp, -4),
             'from' => $grant->from_date, 'to' => $grant->to_date, 'locale' => $doc->locale, 'currencies' => $currencies,
-            'issued_at' => $share->issued_at->toIso8601ZuluString(), 'expires_at' => $share->expires_at->toIso8601ZuluString(),
+            'issued_at' => $issued->toIso8601ZuluString(), 'expires_at' => $share->expires_at->toIso8601ZuluString(),
             'review_expires_at' => $until->toIso8601ZuluString()];
-        $digest = 'sha256:'.MessagingChannel::digest('sharing/v1', json_encode([$key, $card, $grant, $share->password_hash, $share->token_lookup_hash],JSON_THROW_ON_ERROR));
-        if ($row && ! hash_equals($row->review_digest,$digest)) {
+        $digest = 'sha256:'.MessagingChannel::digest('sharing/v1', json_encode([$key, $who->binding, $card, $grant, $share->password_hash, $share->token_lookup_hash], JSON_THROW_ON_ERROR));
+        if ($row && ! hash_equals($row->review_digest, $digest)) {
             throw AssistantFault::stale();
         }
 

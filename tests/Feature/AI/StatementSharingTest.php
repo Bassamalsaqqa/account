@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Role;
 use Tests\Support\AssistantWebFixture;
 use Tests\Support\SyntheticStatementRecipient;
 use Tests\TestCase;
@@ -101,6 +102,37 @@ final class StatementSharingTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_new_login_can_recover_a_success_without_resending(): void
+    {
+        $proof = $this->review();
+        $receipt = $this->api('sharing/approve', $proof + ['approved' => true])->assertOk()->json();
+        $this->startAssistantSession();
+        $this->api('sharing/status', $proof)->assertOk()->assertExactJson($receipt);
+        self::assertSame(1, DB::table('assistant_statement_simulations')->count());
+    }
+
+    public function test_new_login_can_close_but_cannot_approve_an_old_review(): void
+    {
+        $proof = $this->review();
+        $this->startAssistantSession();
+        $this->api('sharing/approve', $proof + ['approved' => true])->assertConflict();
+        $this->api('sharing/status', $proof)->assertOk()->assertJsonPath('state', 'not_simulated');
+        self::assertSame(0, DB::table('assistant_statement_simulations')->count());
+    }
+
+    public function test_two_reviews_cannot_simulate_the_same_share_twice(): void
+    {
+        $proof = $this->review();
+        $selection = self::VERSION + self::SCOPE + ['request_key' => (string) Str::uuid(), 'party_code' => '001', 'party_id' => $this->customer->public_id, 'from' => $this->day, 'to' => $this->day];
+        $second = $this->api('sharing/review', $selection)->assertOk()->json();
+        $this->api('sharing/review', $selection)->assertExactJson($second);
+        $other = ['review_ref' => $selection['request_key'], 'review_digest' => $second['review_digest'], 'request_key' => (string) Str::uuid()] + $proof;
+        $this->api('sharing/approve', $proof + ['approved' => true])->assertOk();
+        $this->api('sharing/approve', $other + ['approved' => true])->assertForbidden();
+        $this->api('sharing/status', $other)->assertOk()->assertJsonPath('state', 'not_simulated');
+        self::assertSame(1, DB::table('assistant_statement_simulations')->count());
+    }
+
     public function test_lookup_before_arrival_closes_the_review_even_for_a_delayed_approval(): void
     {
         $proof = $this->review();
@@ -150,13 +182,15 @@ final class StatementSharingTest extends TestCase
                 break;
             case 'review_timeout': $this->travel(5)->minutes();
                 break;
-            case 'permissions': $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.document.share');
+            case 'permissions': $role = $this->owner->roles()->firstOrFail();
+                self::assertInstanceOf(Role::class, $role);
+                $role->revokePermissionTo('sales.document.share');
                 break;
             case 'policy': AiCompanyPolicy::where('company_id', $this->company->id)->update(['enabled' => false]);
                 break;
         }
-        $this->api('sharing/approve', $proof + ['approved' => true])->assertJsonPath('kind','exception')->assertJsonMissingPath('currencies');
-        self::assertSame(0,DB::table('assistant_statement_reviews')->where('state','simulated')->count());
+        $this->api('sharing/approve', $proof + ['approved' => true])->assertJsonPath('kind', 'exception')->assertJsonMissingPath('currencies');
+        self::assertSame(0, DB::table('assistant_statement_reviews')->where('state', 'simulated')->count());
         Http::assertNothingSent();
     }
 }

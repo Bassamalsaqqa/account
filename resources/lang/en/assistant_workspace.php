@@ -363,6 +363,7 @@ return [
     ],
     'statements' => [
         'simulation' => [
+            'damaged' => 'This saved attempt could not be opened. You can check other attempts.',
             'scope' => 'Review the existing password-protected statement for all currencies. This is a frozen copy and may differ from current balances. Nothing will be sent.',
             'opt_in' => 'Review all currencies for simulation',
             'frozen' => 'Frozen statement · All currencies · Password protected',

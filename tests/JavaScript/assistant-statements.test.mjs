@@ -386,7 +386,8 @@ test('sharing transport closes request and response shapes and verifies all froz
     await send('approve', approval, receipt(status));
     await send('status', status, receipt(status, false));
     await assert.rejects(send('status', approval, receipt(status)), /INVALID_REQUEST/);
-    await assert.rejects(send('approve', approval, receipt(status, false)), /UNVERIFIED/);
+    await send('approve', approval, receipt(status, false));
+    await assert.rejects(send('approve', approval, { ...receipt(status, false), simulated_at: time }), /UNVERIFIED/);
     await assert.rejects(send('status', status, { ...receipt(status), request_key: crypto.randomUUID() }), /UNVERIFIED/);
 });
 
@@ -529,4 +530,24 @@ test('encrypted recovery reopens only the saved status request and clears a veri
     assert.deepEqual(requests.at(-1), { action: 'sharing/status', body: proof.status });
     assert.equal(ui.sharingOutcome, 'simulated');
     assert.equal(entries.size, 0);
+});
+
+test('an unreadable sharing proof remains protected while another tab’s attempt can be checked', async () => {
+    const store = proofStore();
+    const first = await sharingSetup(store, () => { throw Error('UNAVAILABLE'); });
+    await first.ui.reviewSharing();
+    await first.ui.approveSharing();
+    const damaged = { saved: null, damaged: true, position: 1 };
+    store.browse = async (_, direction) => direction === 1
+        ? { saved: store.saved, position: 2, count: 2 } : { ...damaged, count: store.saved ? 2 : 1 };
+    const { ui, requests } = await sharingSetup(store);
+    assert.ok(ui.sharingDamaged && ui.sharingPending);
+    await ui.lookupSharing();
+    assert.equal(requests.some(r => r.action === 'sharing/status'), false);
+    await ui.moveSharing(1);
+    assert.equal(ui.sharingPosition, 2);
+    await ui.lookupSharing();
+    assert.equal(ui.sharingOutcome, 'simulated');
+    assert.ok(ui.sharingDamaged && ui.sharingPending && !ui.canReviewSharing());
+    assert.equal(ui.sharingCount, 1);
 });

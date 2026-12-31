@@ -3,10 +3,16 @@
     <div role="status" tabindex="-1" x-ref="sharingResult">
         <p x-show="sharingOutcome === 'simulated'">{{ $sim['simulated'] }}</p>
         <p x-show="sharingOutcome === 'not_simulated'">{{ $sim['not_simulated'] }}</p>
-        <p x-show="sharingPending && !busy">{{ $sim['pending'] }}</p>
+        <p x-show="sharingPending && !sharingDamaged && !busy">{{ $sim['pending'] }}</p>
+        <p x-show="sharingDamaged">{{ $sim['damaged'] }}</p>
+        <p x-show="sharingPending && sharingCount > 1">{{ __('assistant_workspace.attempt') }} <bdi dir="ltr" x-text="sharingPosition + ' / ' + sharingCount"></bdi></p>
         <p x-show="sharingReview">{{ $sim['frozen'] }}</p>
     </div>
-    <x-secondary-button x-show="sharingPending" @click="lookupSharing()" x-bind:disabled="!!busy">
+    <div x-show="sharingPending && sharingCount > 1" class="flex flex-wrap gap-2">
+        <x-secondary-button @click="moveSharing(-1)" x-bind:disabled="!!busy || sharingPosition <= 1">{{ __('assistant_workspace.previous_attempt') }}</x-secondary-button>
+        <x-secondary-button @click="moveSharing(1)" x-bind:disabled="!!busy || sharingPosition >= sharingCount">{{ __('assistant_workspace.next_attempt') }}</x-secondary-button>
+    </div>
+    <x-secondary-button x-show="sharingPending && !sharingDamaged" @click="lookupSharing()" x-bind:disabled="!!busy">
         {{ $sim['lookup'] }}
     </x-secondary-button>
     <template x-if="canReviewSharing() && !sharingReview">

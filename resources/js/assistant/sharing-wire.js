@@ -65,7 +65,7 @@ export function checkSharing(verb, request, { card, time }) {
     if (verb !== 'review') return check(exact(card, [...keys, 'state', 'simulated_at'])
         && card.kind === 'sharing_receipt' && (card.state === 'simulated'
             ? valid(card.simulated_at, 'Instant') && card.simulated_at <= time
-            : !approved && card.state === 'not_simulated' && card.simulated_at === null));
+            : card.state === 'not_simulated' && card.simulated_at === null));
     check(exact(card, [...keys, 'party', 'share_id', 'recipient', 'issued_at', 'expires_at',
         'review_expires_at', 'locale', 'review_digest', 'currencies']) && card.kind === 'sharing_review'
         && valid(card.party, 'Named') && card.party.id === request.party_id && valid(card.share_id, 'PublicId')
