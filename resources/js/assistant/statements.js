@@ -1,3 +1,4 @@
+import { payrollEnabled } from './record-payroll.js';
 import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
 import { check, validStaffReport, validStatement } from './protocol.js';
 
@@ -77,7 +78,7 @@ export function statementControls(config, call, active) {
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
-        staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
+        advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
         clearStatementPage(codeChanged = false) {
             revision++;
             this.staffResults = null;
@@ -97,6 +98,7 @@ export function statementControls(config, call, active) {
         },
         resetStatementForm() {
             revision++;
+            this.advanceName = '';
             this.staffSearching = false;
             this.staffQuery = '';
             this.staffResults = this.staffChoice = null;
@@ -142,11 +144,24 @@ export function statementControls(config, call, active) {
             this.staffSearching = !this.staffSearching;
             this.$nextTick?.(() => this.$refs[this.staffSearching ? 'staffQuery' : 'party_code']?.focus());
         },
-        searchStaff() {
-            if (this.busy || !this.staffSearching || this.statementForm?.metric !== payroll || this.phase !== 'statement') return;
+        canSearchAdvance() {
+            return !!this.advanceName && this.phase === 'recordEdit' && !this.recordParent
+                && this.recordAction === 'employee.advance' && this.recordActions.includes(this.recordAction)
+                && payrollEnabled(config) && granted(this, payroll) && staffText(this.advanceName, 'Query');
+        },
+        searchAdvance() {
+            if (this.busy || !this.canSearchAdvance()) return;
+            return this.searchStaff(true);
+        },
+        searchStaff(advance = false) {
+            // Both clearStatementPage and run reset the shared error. Keep
+            // rejected record input blocked until the operator corrects it.
+            if (advance && this.recordProblem) return this.focusRecordField();
+            if (this.busy || (advance ? !this.canSearchAdvance()
+                : !this.staffSearching || this.statementForm?.metric !== payroll || this.phase !== 'statement')) return;
             if (!granted(this, payroll)) return this.invalidate();
             this.clearStatementPage(true);
-            const query = this.staffQuery;
+            const query = advance ? this.advanceName : this.staffQuery;
             if (!staffText(query, 'Query')) {
                 this.statementProblem = 'staffQuery';
                 this.$nextTick?.(() => this.$refs.staffQuery?.focus());
@@ -158,8 +173,10 @@ export function statementControls(config, call, active) {
                 check(validStaffReport(request, 'SearchRequest'));
                 try {
                     const { card, shopDate } = await call(token, 'staff_reports/search', request);
-                    if (!active(token) || current !== revision || this.staffQuery !== query || !this.staffSearching
-                        || this.phase !== 'statement' || this.statementForm?.metric !== payroll) return;
+                    if (!active(token) || current !== revision) return;
+                    if (advance ? !this.canSearchAdvance() || this.advanceName !== query
+                        : this.staffQuery !== query || !this.staffSearching || this.phase !== 'statement'
+                            || this.statementForm?.metric !== payroll) return;
                     check(granted(this, payroll), 'DENIED_WITHOUT_DATA');
                     checkMatches(card, request, config);
                     checkScope(card, config);
@@ -175,6 +192,17 @@ export function statementControls(config, call, active) {
             });
         },
         chooseStaff(id) {
+            if (this.phase === 'recordEdit') {
+                if (this.busy || !this.canSearchAdvance() || this.staffResults?.query !== this.advanceName) return;
+                const match = this.staffResults.matches.find(item => item.id === id);
+                if (!match) return;
+                this.recordForm.employee_code = match.code;
+                this.staffResults = null;
+                if (this.recordProblem === 'employee_code') this.clearRecordProblem('employee_code');
+                if (this.recordProblem) return this.focusRecordField();
+                this.$nextTick?.(() => this.$refs.recordFields?.querySelector('[data-record-field="account"]')?.focus());
+                return;
+            }
             if (this.busy || !this.staffSearching || this.phase !== 'statement' || !this.staffResults
                 || this.staffResults.query !== this.staffQuery) return;
             if (!granted(this, payroll)) return this.invalidate();

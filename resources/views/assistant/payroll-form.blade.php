@@ -16,6 +16,23 @@
     <div class="aw-record-details">
         <p x-text="labels.payrollEffect[recordAction]"></p>
         <p x-show="recordParent">{{ $p['locked'] }}</p>
+        <template x-if="advanceName && !recordParent && recordAction === 'employee.advance'">
+            <div class="grid gap-2">
+                <p>{{ $p['advance_for'] }} <bdi x-text="advanceName"></bdi>. {{ $p['advance_hint'] }}</p>
+                @if (($workspace['staffReports'] ?? false) === true)
+                    <template x-if="canSearchAdvance()">
+                        <div>
+                            <x-secondary-button type="button" @click="searchAdvance()">{{ $p['find_employee'] }}</x-secondary-button>
+                            @include('assistant.staff-results', ['st' => [
+                                'choose_employee' => __('assistant_workspace.statements.choose_employee'),
+                                'no_matches' => $p['advance_no_matches'],
+                                'more_matches' => $p['advance_more_matches'],
+                            ]])
+                        </div>
+                    </template>
+                @endif
+            </div>
+        </template>
         <div class="aw-fields">
             <label>{{ $r['staff_code'] }}
                 <x-assistant.record-input field="employee_code" required dir="auto" autocapitalize="off" spellcheck="false" x-bind:readonly="recordParent" />

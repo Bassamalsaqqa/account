@@ -56,7 +56,19 @@ final readonly class InsightPresenter
         if ($key === 'sales.last-invoice') {
             $rows = [...$rows, ...$this->invoice($report)];
         } else {
-            array_push($rows, ...$this->totals($report, $report->totals));
+            $totals = $report->totals;
+            if ($key === 'inventory.expiry') {
+                $rows[] = $this->row(__('assistant_expiry.basis'), __('assistant_expiry.per_warehouse'));
+                $status = $restrictions['status'] ?? null;
+                if ($status === null || $status === 'soon') {
+                    $rows[] = $this->row(__('assistant_expiry.window'), __('assistant_expiry.inclusive'));
+                }
+                if ($status !== null) {
+                    // The query filters before aggregation. Other statuses were never counted.
+                    $totals = array_intersect_key($totals, [$status.'_count' => true]);
+                }
+            }
+            array_push($rows, ...$this->totals($report, $totals));
             foreach ($report->rows as $detail) {
                 $rows[] = $this->detail($report, $detail);
             }

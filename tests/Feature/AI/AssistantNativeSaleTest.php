@@ -106,6 +106,31 @@ final class AssistantNativeSaleTest extends TestCase
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
     }
 
+    public function test_native_price_discovery_is_optional_and_rechecks_the_device_on_replay(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            $this->signIn();
+            config(['assistant_platform.profiles_enabled' => true, 'assistant_platform.catalogue_prices_enabled' => true]);
+            $version = ['profile_version' => 1];
+            $metric = 'catalogue.sale-price';
+            $ask = $version + ['request_key' => (string) Str::uuid(), 'text' => 'Price of ST-301'];
+            self::assertNotContains($metric, $this->api('profiles/capabilities', $version)->assertOk()->json('metrics'));
+            $this->api('profiles/ask', $ask)->assertForbidden();
+            $this->withHeader('X-Assistant-Catalogue-Price', '1');
+            self::assertContains($metric, $this->api('profiles/capabilities', $version)->assertOk()->json('metrics'));
+            $this->api('profiles/ask', $ask)->assertOk()->assertJsonPath('metric', $metric)
+                ->assertJsonPath('rows.2.value', '25.00')->assertJsonPath('rows.2.currency', 'ILS');
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('profiles/ask', $ask)->assertUnauthorized()->assertJsonMissingPath('rows');
+            $this->assertDatabaseCount('assistant_operations', 0);
+            $this->assertDatabaseCount('sales_invoices', 1);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
+
     public function test_native_statement_discovery_and_customer_read_recheck_the_current_device_session(): void
     {
         $this->enterIsolatedDisposableSchema();

@@ -9,7 +9,7 @@ from assistant_wire import parse, require
 
 root = Path(__file__).resolve().parents[1] / "contracts/assistant"
 folder = root / "profiles/v1"
-digest = "601d83ac8e2b6a393644e454748682b1d9fd2528a49f1f0dc4bf01eed29d02e8"
+digest = "9c8ec2712748f4ad8c53d2cc4622fa32fca835b8d9c4c7cc170f0d2ee6920b0f"
 manifest = (folder / "manifest.sha256").read_bytes()
 require(sha256(manifest).hexdigest() == digest, "Profile manifest mismatch")
 names = ["README.md", "examples.json", "profiles.json"]

@@ -27,12 +27,12 @@ const forms = { 'employee.advance': cash, 'salary.entry': salary, 'salary.paymen
 const capabilities = { ...payrollVersion, kind: 'record_capabilities', company, actor, actions: Object.keys(forms) };
 const empty = { read: async () => null };
 
-async function review(action, previous) {
+async function review(action, previous, fields = forms[action], recipient = employee) {
     const entry = action === 'salary.entry';
-    const form = { ...forms[action] };
+    const form = { ...fields };
     if (previous) form[entry ? 'advance_amount' : 'amount'] = '100.00';
     const allocation = { ...source, remaining: previous ? '25.01' : '25.00' };
-    const terms = { form, employee, currency: 'ILS', date: shopDate, account: entry ? null : account,
+    const terms = { form, employee: recipient, currency: 'ILS', date: shopDate, account: entry ? null : account,
         advance: entry ? allocation : null, salary: action === 'salary.payment' ? allocation : null,
         earned: entry ? '100.01' : null, net: entry ? (previous ? '0.01' : '0.00') : null };
     return { ...payrollVersion, action, company, actor, terms, kind: 'record_review', state: 'awaiting_confirmation',
@@ -237,4 +237,144 @@ test('stopping payroll strips the review and allows targeted cancellation', asyn
     await ui.cancelRecord();
     assert.equal(ui.phase, 'recordCancelled', ui.error);
     assert.deepEqual(paths, ['payroll/capabilities', 'payroll/prepare', 'payroll/cancel']);
+});
+
+async function advanceWorkspace(actions = capabilities.actions, lookup = false) {
+    const paths = [];
+    const flags = { ...config, profiles: lookup, statements: lookup, staffReports: lookup };
+    const recipient = { ...employee, label: 'Samer' };
+    const staff = { protocol_version: 1, staff_report_version: 1, company, actor };
+    const ui = workspace(flags, { store: empty, recordStore: empty, payrollStore: empty, elapsed: () => 0,
+        send: async (path, body) => {
+            paths.push([path, body]);
+            if (path === 'capabilities') return reply(sale.enabled);
+            if (path === 'payroll/capabilities') return reply({ ...capabilities, actions });
+            if (path === 'payroll/prepare') return reply(await review('employee.advance', null, body.form, recipient));
+            if (path === 'staff_reports/capabilities') return reply({ ...staff, kind: 'staff_report_capabilities', metrics: ['payroll.statement'] });
+            if (path === 'staff_reports/search') return reply({ ...staff, kind: 'staff_matches', ...body,
+                matches: [recipient], more: false });
+            throw Error('NOT_FOUND');
+        } });
+    await ui.start();
+    assert.ok(ui.canSend);
+    paths.length = 0;
+    return { ui, paths, flags };
+}
+
+test('advance instructions only open a local editable form with an exact ILS amount', async () => {
+    const { ui, paths } = await advanceWorkspace();
+    for (const message of ['سلفة لسامر ٥٠٠', 'Advance 500 to Samer']) {
+        ui.message = message;
+        await ui.sendMessage();
+        assert.equal(ui.phase, 'recordEdit');
+        assert.equal(ui.recordAction, 'employee.advance');
+        assert.deepEqual(ui.recordForm, { employee_code: '', account: '', amount: '500.00' });
+        assert.equal(ui.message, '');
+        assert.equal(ui.canSearchAdvance(), false);
+        ui.cancelRecord();
+        assert.equal(ui.advanceName, '');
+        assert.equal(ui.phase, 'idle');
+    }
+    assert.deepEqual(paths, []);
+});
+
+test('unsupported or unavailable payroll stays out of general turns', async () => {
+    const { ui, paths } = await advanceWorkspace(['salary.entry']);
+    ui.profile = { actions: ['ask'], metrics: ['sales'] };
+    for (const message of ['Advance 500 to Samer', 'سلفة لسامر ٥٠٠', 'Pay salary 500 to Samer', 'راتب سامر ٥٠٠']) {
+        ui.message = message;
+        await ui.sendMessage();
+        assert.equal(ui.phase, 'idle');
+        assert.ok(ui.error);
+    }
+    assert.deepEqual(paths, []);
+    const granted = await advanceWorkspace();
+    for (const message of ['Advance 500 USD to Samer', 'Advance 500 to Samer tomorrow', 'سلفة لسامر وعلي ٥٠٠',
+        'سلفة لسامر ٥٠٠٫٠٠١', 'Advance 0 to Samer', 'Advance 50\n0 to Samer', 'Advance 500 to tomorrow']) {
+        granted.ui.message = message;
+        await granted.ui.sendMessage();
+        assert.equal(granted.ui.phase, 'idle');
+        assert.ok(granted.ui.error);
+    }
+    granted.ui.context = { ref: 'existing' };
+    granted.ui.message = 'Advance 500 to Samer';
+    await granted.ui.sendMessage();
+    assert.equal(granted.ui.context.ref, 'existing');
+    granted.ui.context = null;
+    granted.ui.unfinished = [{ operation_ref: 'pending' }];
+    await granted.ui.sendMessage();
+    assert.equal(granted.ui.phase, 'idle');
+    assert.equal(granted.ui.unfinished[0].operation_ref, 'pending');
+    granted.ui.unfinished = null;
+    granted.flags.actor = employee.id;
+    await granted.ui.sendMessage();
+    assert.equal(granted.ui.phase, 'idle');
+    assert.deepEqual(granted.paths, []);
+});
+
+test('authorized advance lookup requires explicit search and choice even for one match', async () => {
+    const { ui, paths } = await advanceWorkspace(undefined, true);
+    ui.message = 'Advance 500 to Samer';
+    await ui.sendMessage();
+    assert.deepEqual(paths, []);
+    await ui.searchAdvance();
+    assert.deepEqual(paths.map(([path, body]) => [path, body.query]), [['staff_reports/search', 'Samer']]);
+    assert.equal(ui.recordForm.employee_code, '');
+    ui.chooseStaff(employee.id);
+    assert.equal(ui.recordForm.employee_code, employee.code);
+    ui.recordForm.account = account.label;
+    await ui.prepareRecord();
+    assert.equal(ui.phase, 'recordReview', ui.error);
+    assert.deepEqual(paths.map(([path]) => path), ['staff_reports/search', 'payroll/prepare']);
+    assert.deepEqual(paths[1][1].form, { ...cash, amount: '500.00' });
+    assert.equal(ui.advanceName, '');
+    ui.invalidate();
+    assert.equal(ui.staffResults, null);
+    assert.equal(ui.advanceName, '');
+});
+
+test('unsupported payroll variants never reach ask or turn regardless of discovery', async () => {
+    for (const actions of [capabilities.actions, ['salary.entry']]) {
+        const { ui, paths, flags } = await advanceWorkspace(actions);
+        flags.payroll = actions.includes('employee.advance');
+        for (const profile of [null, { actions: ['ask'], metrics: ['sales'] }]) {
+            ui.profile = profile;
+            for (const message of ['سلفت سامر ٥٠٠', 'أجر سامر ٥٠٠', 'أُجرة سامر ٥٠٠', 'Samer payslip 500', 'Samer pay slip 500',
+                'I advanced Samer 500', 'Advancing 500 to Samer', 'كم أجري', 'دفعت لسامر أجره', 'أجرها ٥٠٠']) {
+                ui.message = message;
+                await ui.sendMessage();
+                assert.equal(ui.error, 'advance_guidance');
+                assert.equal(ui.phase, 'idle');
+                assert.deepEqual(paths, []);
+            }
+        }
+    }
+});
+
+test('search and selection cannot dismiss a rejected amount paste', async () => {
+    const { ui, paths } = await advanceWorkspace(undefined, true);
+    ui.message = 'Advance 500 to Samer';
+    await ui.sendMessage();
+    ui.recordForm.account = account.label;
+    await ui.searchAdvance();
+    const rejectPaste = field => ui.guardRecordPaste({ target: { dataset: { recordField: field } },
+        clipboardData: { getData: () => '1\n2' }, preventDefault() {} });
+    rejectPaste('amount');
+    await ui.searchAdvance();
+    ui.chooseStaff(employee.id);
+    assert.equal(ui.recordForm.employee_code, employee.code);
+    await ui.prepareRecord();
+    assert.equal(ui.recordProblem, 'amount');
+    assert.equal(ui.error, 'record_single_line');
+    assert.deepEqual(paths.map(([path]) => path), ['staff_reports/search']);
+    ui.recordForm.amount = '501.00';
+    ui.clearRecordProblem('amount');
+    await ui.searchAdvance();
+    rejectPaste('employee_code');
+    ui.chooseStaff(employee.id);
+    assert.equal(ui.recordProblem, '');
+    assert.equal(ui.error, '');
+    await ui.prepareRecord();
+    assert.equal(ui.phase, 'recordReview', ui.error);
+    assert.equal(paths.at(-1)[1].form.amount, '501.00');
 });

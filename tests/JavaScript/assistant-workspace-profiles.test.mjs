@@ -23,6 +23,8 @@ test('all profile exchanges use the pinned operation schemas, CSRF and private P
                 assert.equal(url, '/api/assistant/v1/' + action);
                 assert.equal(options.method, 'POST');
                 assert.equal(options.headers['X-CSRF-TOKEN'], 'csrf');
+                assert.equal(options.headers['X-Assistant-Catalogue-Price'],
+                    ['ask', 'capabilities'].includes(verb) ? '1' : undefined);
                 assert.equal(options.cache, 'no-store');
                 assert.deepEqual(JSON.parse(options.body), request);
                 return response(card);
@@ -79,6 +81,50 @@ function fixture(overrides = {}, options = {}) {
     ui.$nextTick = callback => callback();
     return { ui, calls, replies, focus, advance: ms => { elapsed += ms; } };
 }
+
+test('a postdated cheque question stays local without inferring a payment direction or party', async () => {
+    const { ui, calls, focus } = fixture();
+    await ui.start();
+    const before = calls.length;
+    for (const question of ['شيك آجل على الندى', 'شيك مؤجل للمورد', 'Post-dated cheque for Al Nada', 'Postdated check']) {
+        ui.message = question;
+        await ui.sendMessage();
+        assert.equal(ui.error, 'cheque_guidance');
+        assert.equal(focus.at(-1), 'result');
+        assert.equal(ui.message, question);
+        assert.equal(ui.card, null);
+        assert.equal(calls.length, before);
+    }
+    ui.message = 'Check sales today';
+    await ui.sendMessage();
+    assert.equal(calls.at(-1).body.text, 'Check sales today');
+});
+
+test('an unclear expiry horizon or stock scope asks for clarification without a report request', async () => {
+    const { ui, calls, focus } = fixture();
+    await ui.start();
+    const before = calls.length;
+    for (const text of ['قديش قرب ينتهي؟', 'What expires soon?', 'How much is expiring soon?']) {
+        ui.message = text;
+        await ui.sendMessage();
+        assert.equal(ui.error, 'expiry_guidance');
+        assert.equal(focus.at(-1), 'result');
+        assert.equal(ui.message, text);
+        assert.equal(calls.length, before);
+        assert.equal(ui.lines.length, 0);
+    }
+    ui.message = 'Expiry report';
+    await ui.sendMessage();
+    assert.equal(ui.error, '');
+    assert.equal(calls.at(-1).action, 'profiles/ask');
+    assert.equal(calls.at(-1).body.text, 'Expiry report');
+
+    ui.profile.metrics = ui.profile.metrics.filter(metric => metric !== 'inventory.expiry');
+    ui.message = 'What expires soon?';
+    await ui.sendMessage();
+    assert.notEqual(ui.error, 'expiry_guidance');
+    assert.equal(calls.at(-1).body.text, 'What expires soon?');
+});
 
 test('opt-in report preserves exact values and context, retries a lost reply with the same key and rejects other scopes', async () => {
     const context = { ref: crypto.randomUUID(), type: 'customer' };

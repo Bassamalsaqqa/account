@@ -115,6 +115,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         }
         reviewedAt = result.time;
         target = nextTarget;
+        if (ui.advanceName) ui.resetStatementForm();
         ui.recordDate = result.shopDate;
         ui.recordParent = true;
         ui.recordForm = invoicePosting(request) ? null : request.form.changes
@@ -355,6 +356,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         resetRecords() {
+            if (this.advanceName) this.resetStatementForm();
             clearTimeout(timer);
             this.receiptWarehouse = '';
             receivingSource = acknowledgement = invoiceDigest = suspended = opened = saved = review = replacement = reviewedAt = verified = target = null;
@@ -385,6 +387,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             return true;
         },
         pauseRecord() {
+            if (this.advanceName) this.resetStatementForm();
             clearTimeout(timer);
             if (this.phase === 'recordInterrupted') return;
             this.recordActions = [];
@@ -809,6 +812,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (this.busy || !['recordEdit', 'recordReview', 'recordStale', 'recordAbsent', 'recordPaused'].includes(this.phase)) return;
             const parent = saved ?? review;
             if (!parent) {
+                if (this.advanceName) this.resetStatementForm();
                 // Recovered receipts may have discovered only draft editing. Back
                 // returns to the receipt and its pending-attempt navigation.
                 const receipt = verified;

@@ -173,6 +173,17 @@ final class AssistantOperationTest extends TestCase
         $this->assertDatabaseCount('assistant_delivery_intents', 1);
     }
 
+    public function test_cheque_guidance_only_links_to_the_register_with_current_access(): void
+    {
+        $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->assertSee('data-assistant-checks', false);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('money.check.view');
+        $this->startAssistantSession();
+        $this->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->assertDontSee('data-assistant-checks', false);
+    }
+
     public function test_workflow_stop_also_disables_the_original_sale_profile(): void
     {
         config(['assistant_platform.workflows_enabled' => true]);
@@ -300,6 +311,50 @@ final class AssistantOperationTest extends TestCase
     {
         return $this->api('profiles/'.$verb, $fields + ['profile_version' => 1] +
             (in_array($verb, ['workspace', 'capabilities'], true) ? [] : ['request_key' => (string) Str::uuid()]));
+    }
+
+    public function test_customer_balance_questions_keep_priority_over_price_keywords(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true]);
+        $this->customer->update(['name_en' => 'Price Brothers']);
+        foreach ([false, true] as $enabled) {
+            config(['assistant_platform.catalogue_prices_enabled' => $enabled]);
+            $this->api('profiles/ask', ['profile_version' => 1, 'request_key' => (string) Str::uuid(),
+                'text' => 'How much does Price Brothers owe us?'], $enabled ? ['X-Assistant-Catalogue-Price' => '1'] : [])
+                ->assertOk()->assertJsonPath('metric', 'record.balance')->assertJsonPath('record.id', $this->customer->public_id);
+        }
+    }
+
+    public function test_catalogue_price_requires_negotiation_and_never_starts_a_sale(): void
+    {
+        config(['assistant_platform.profiles_enabled' => true, 'ai_assistant.questions.enabled' => true]);
+        $this->products[0]->update(['name_ar' => 'الورق']);
+        $header = ['X-Assistant-Catalogue-Price' => '1'];
+        $version = ['profile_version' => 1];
+        $ask = $version + ['request_key' => (string) Str::uuid(), 'text' => 'طلّعلي سعر الورق من غير فاتورة'];
+        $caps = fn (array $headers) => $this->api('profiles/capabilities', $version, $headers)->assertOk()->json('metrics');
+        $metric = 'catalogue.sale-price';
+        self::assertNotContains($metric, $caps($header));
+        $this->api('profiles/ask', $ask, $header)->assertForbidden();
+        config(['assistant_platform.catalogue_prices_enabled' => true]);
+        self::assertNotContains($metric, $caps([]));
+        self::assertNotContains($metric, $caps(['X-Assistant-Catalogue-Price' => '2']));
+        self::assertContains($metric, $caps($header));
+        $this->api('profiles/ask', $ask)->assertForbidden();
+        $read = fn () => $this->api('profiles/ask', $ask, $header)->assertOk()
+            ->assertJsonPath('kind', 'insight')->assertJsonPath('metric', $metric);
+        $read()->assertJsonFragment(['value' => '25.00', 'currency' => 'ILS']);
+        $this->products[0]->update(['default_sale_price_base' => '29.99']);
+        $read()->assertJsonFragment(['value' => '29.99', 'currency' => 'ILS']);
+        config(['assistant_platform.catalogue_prices_enabled' => false]);
+        $this->api('profiles/ask', $ask, $header)->assertForbidden();
+        config(['assistant_platform.catalogue_prices_enabled' => true]);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo(['inventory.stock.view', 'inventory.product.manage']);
+        self::assertNotContains($metric, $caps($header));
+        $this->api('profiles/ask', $ask, $header)->assertForbidden();
+        $this->assertDatabaseCount('assistant_operations', 0);
+        $this->assertDatabaseCount('sales_invoices', 1);
     }
 
     public function test_private_workspace_is_optional_and_cannot_reuse_a_review_after_handoff(): void

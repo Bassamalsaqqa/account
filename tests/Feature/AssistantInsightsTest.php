@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Actions\Accounting\PostOpeningTradeItemAction;
 use App\Actions\Expenses\PostExpenseAction;
+use App\Actions\Inventory\PostOpeningStockAction;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
@@ -13,6 +14,7 @@ use App\Actions\Sales\PostSalesReturnAction;
 use App\Application\AI\AssistantReportCatalog;
 use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\Insights\AssistantInsights;
+use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\AiCompanyPolicy;
 use App\Models\Company;
 use App\Models\CompanyUser;
@@ -22,11 +24,14 @@ use App\Models\ProductBarcode;
 use App\Models\ProductUnit;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Models\Warehouse;
+use App\Services\Inventory\ProductCatalogService;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\Support\AssistantSaleFixture;
 use Tests\TestCase;
 
@@ -205,6 +210,79 @@ final class AssistantInsightsTest extends TestCase
         $this->assertSame([], $insights->available($this->company, $reader));
         $this->expectException(AuthorizationException::class);
         $insights->answer($this->company, $reader, 'cash balance');
+    }
+
+    public function test_expiry_counts_each_stocked_lot_per_warehouse_and_only_reports_measured_statuses(): void
+    {
+        $this->travelTo(now()->parse('2026-10-31 10:00:00 UTC'));
+        app(CompanyContext::class)->clear();
+        $this->assistantSaleFixture();
+        $this->enableReports();
+        $tracked = app(ProductCatalogService::class)->createProduct($this->company, [
+            'name_ar' => 'حليب', 'name_en' => 'Milk', 'sku' => 'MILK-01',
+            'base_unit_id' => $this->products[0]->base_unit_id, 'track_stock' => true,
+            'track_expiry' => true, 'default_price' => '20.000000',
+        ], $this->owner->id);
+        $other = Warehouse::create([
+            'public_id' => (string) Str::ulid(), 'company_id' => $this->company->id,
+            'code' => 'WH-B', 'name_en' => 'East', 'name_ar' => 'الشرق',
+            'is_default' => false, 'is_active' => true, 'created_by' => $this->owner->id,
+        ]);
+        foreach ([
+            [$this->warehouse, 'PAST', '2026-10-30'],
+            [$this->warehouse, 'CUTOFF', '2026-10-31'],
+            [$this->warehouse, 'DAY30', '2026-11-30'],
+            [$this->warehouse, 'DAY31', '2026-12-01'],
+            [$this->warehouse, 'UNDATED', null],
+            [$other, 'NO-DATE', null],
+        ] as [$warehouse, $lot, $expiry]) {
+            app(PostOpeningStockAction::class)->execute(
+                company: $this->company, product: $tracked, warehouse: $warehouse,
+                quantity: Quantity::of(7), unitCostBase: '4', user: $this->owner,
+                idempotencyKey: (string) Str::ulid(), movementDate: '2026-10-29',
+                lotNumber: $lot, expiryDate: $expiry,
+            );
+        }
+
+        $insights = app(AssistantInsights::class);
+        foreach ([
+            ['en', 'Expiry report', '2', '6'],
+            ['ar', 'تقرير الصلاحية', '2', '6'],
+            ['en', 'Expiry report in Main Warehouse', '1', '5'],
+            ['ar', 'تقرير الصلاحية في المستودع الرئيسي', '1', '5'],
+        ] as [$locale, $text, $unknown, $total]) {
+            app()->setLocale($locale);
+            $answer = $insights->answer($this->company, $this->owner, $text);
+            $this->assertSame('inventory.expiry', $answer['metric']);
+            $values = array_column($answer['rows'], 'value', 'label');
+            $this->assertSame(__('assistant_expiry.per_warehouse'), $values[__('assistant_expiry.basis')]);
+            $this->assertSame(__('assistant_expiry.inclusive'), $values[__('assistant_expiry.window')]);
+            $this->assertSame('1', $values[__('reports.totals.expired_count')]);
+            $this->assertSame('2', $values[__('reports.totals.soon_count')]);
+            $this->assertSame('1', $values[__('reports.totals.valid_count')]);
+            $this->assertSame($unknown, $values[__('reports.totals.unknown_count')]);
+            $this->assertSame($total, $values[__('reports.totals.total_active_lots')]);
+        }
+
+        foreach (['en' => 'Expiry report in warehouse East', 'ar' => 'تقرير الصلاحية للمستودع الشرق'] as $locale => $text) {
+            app()->setLocale($locale);
+            $answer = $insights->answer($this->company, $this->owner, $text);
+            $values = array_column($answer['rows'], 'value', 'label');
+            $this->assertSame('1', $values[__('reports.totals.unknown_count')]);
+            $this->assertSame('1', $values[__('reports.totals.total_active_lots')]);
+            $this->assertSame('0', $values[__('reports.totals.soon_count')]);
+        }
+
+        app()->setLocale('en');
+        foreach (['Expiring items' => 'soon', 'Expired stock' => 'expired'] as $text => $status) {
+            $answer = $insights->answer($this->company, $this->owner, $text);
+            $values = array_column($answer['rows'], 'value', 'label');
+            $this->assertSame($status === 'soon' ? '2' : '1', $values[__('reports.totals.'.$status.'_count')]);
+            foreach (array_diff(['expired', 'soon', 'valid', 'unknown'], [$status]) as $excluded) {
+                $this->assertArrayNotHasKey(__('reports.totals.'.$excluded.'_count'), $values);
+            }
+            $this->assertSame($status === 'soon', isset($values[__('assistant_expiry.window')]));
+        }
     }
 
     public function test_scoped_stock_barcode_product_and_warehouse_keep_units_without_revealing_costs(): void

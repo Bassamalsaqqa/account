@@ -146,3 +146,23 @@ export async function checkPayrollReversal(card, today, previous) {
             && await digest({ ...previous.terms, form }) === await digest(terms));
     }
 }
+
+// Recognition is deliberately broader than the grammar. Unsupported payroll
+// requests must stay local even when payroll discovery is unavailable.
+export function payrollInstruction(raw) {
+    const probe = raw.normalize('NFKC').replace(/[\p{Cf}\p{M}ـ]/gu, '');
+    if (!/(?:^|[^a-z])(?:advanc(?:es?|ed|ing)|salar(?:y|ies|ied)|payroll|wages?|pay[\s-]?(?:checks?|slips?|stubs?))(?![a-z])|سلف|راتب|رواتب|[أا]جور|[أا]جر(?:[ةه]|(?:ي|ك|نا|كم|كن|هما|هم|هن)?(?=$|[^ء-ي]))/iu.test(probe)) return null;
+    if (raw.length > 128) return {};
+    const text = raw.replace(/^ +| +$/g, '');
+    const ar = /^سلفة +ل([ء-غف-ي]{2,32}) +([٠-٩۰-۹0-9.٫]+)$/u.exec(text);
+    const en = /^advance +([0-9٠-٩۰-۹.٫]+) +to +([a-z]{2,32})$/i.exec(text);
+    if (!ar && !en) return {};
+    const name = ar ? ar[1] : en[2];
+    if (/^(?:today|tomorrow|yesterday|cash|ils|usd|eur|jod|all|staff|employees?|اليوم|غدا|امس|أمس|الجميع|لموظفين|لدولار)$/i.test(name)) return {};
+    try {
+        const amount = decimalInput(ar ? ar[2] : en[1], 'amount');
+        return positive(amount) ? { name, amount } : {};
+    } catch {
+        return {};
+    }
+}

@@ -1,3 +1,4 @@
+import { payrollInstruction } from './record-payroll.js';
 import { taskMenu as groupTasks } from './task-menu.js';
 import { recordControls } from './records.js';
 import { statementControls } from './statements.js';
@@ -35,6 +36,7 @@ function shopClock(locale, timezone) {
 
 export function workspace(config, services = {}) {
     let clock;
+    const { company, actor, proof } = config;
     const csrf = () => document.querySelector('meta[name=csrf-token]').content;
     const scopedFetch = (url, options) => {
         check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
@@ -204,7 +206,7 @@ export function workspace(config, services = {}) {
             this.context = null;
             this.phase = 'blocked';
         },
-        focusResult() {
+        focusResult(block = this.terminal ? 'center' : 'nearest') {
             const token = epoch;
             this.$nextTick?.(() => {
                 const reveal = () => {
@@ -212,7 +214,7 @@ export function workspace(config, services = {}) {
                     const target = root ? root.querySelector('.aw-feedback') : this.$refs.result;
                     if (!target || target.isConnected === false) return;
                     target.focus({ preventScroll: true });
-                    target.scrollIntoView({ block: this.terminal ? 'center' : 'nearest', behavior: 'instant' });
+                    target.scrollIntoView({ block, behavior: 'instant' });
                 };
                 // Let the review unmount and the live result replace the progress
                 // label before measuring it above the fixed phone navigation.
@@ -548,6 +550,39 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            if (!file && this.phase === 'idle' && !this.workAction && !this.context && this.supports('ask')
+                && this.profile.metrics.includes('inventory.expiry')
+                && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
+                this.error = 'expiry_guidance';
+                this.focusResult('start');
+                return;
+            }
+            if (!file && this.phase === 'idle' && !this.workAction && !this.context
+                && /^(?:شيك +(?:آجل|اجل|مؤجل)|post[ -]?dated +(?:cheque|check))(?:\s|[?؟]|$)/iu.test(text)) {
+                this.error = 'cheque_guidance';
+                this.focusResult('start');
+                return;
+            }
+            const payroll = !file && payrollInstruction(this.message);
+            if (payroll) {
+                if (payroll.amount && company && actor && company === config.company && actor === config.actor
+                    && proof === config.proof && this.phase === 'idle' && !this.workAction && !this.context && !this.card
+                    && !parent && !saved && !this.recordForm && !this.recordCard
+                    && !this.unfinished?.length && !this.edit && !this.cashInputs && !this.attemptCount) {
+                    const original = this.message;
+                    this.message = '';
+                    this.chooseRecord('employee.advance');
+                    if (this.phase === 'recordEdit') {
+                        this.recordForm.amount = payroll.amount;
+                        this.advanceName = payroll.name;
+                        return;
+                    }
+                    this.message = original;
+                }
+                this.error = 'advance_guidance';
+                this.focusResult('start');
+                return;
+            }
             if (this.phase === 'idle' && !file && !this.workAction && !this.context && !this.card && !parent && !saved
                 && config.workflows === true && this.storageReady && this.workActions.length) {
                 const action = cashInstruction(text);

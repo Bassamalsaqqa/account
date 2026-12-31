@@ -184,10 +184,11 @@
               "expenses.summary",
               "expenses.by-period",
               "expenses.by-category",
-              "sales.last-invoice"
+              "sales.last-invoice",
+              "catalogue.sale-price"
             ]
           },
-          "maxItems": 24,
+          "maxItems": 25,
           "minItems": 0,
           "uniqueItems": true
         },
@@ -550,7 +551,8 @@
             "expenses.summary",
             "expenses.by-period",
             "expenses.by-category",
-            "sales.last-invoice"
+            "sales.last-invoice",
+            "catalogue.sale-price"
           ]
         },
         "title": {

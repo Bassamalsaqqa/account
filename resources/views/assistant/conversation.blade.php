@@ -134,6 +134,10 @@
             </template>
             <span x-show="notice" x-text="labels.notice[notice]"></span>
             <span x-show="feedbackError" class="aw-error" x-text="labels.error[feedbackError]"></span>
+            @can('money.check.view')
+                <a x-cloak x-show="feedbackError === 'cheque_guidance'" class="aw-link" data-assistant-checks
+                   href="{{ route('money.checks.index') }}">{{ __('money.checks') }}</a>
+            @endcan
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>
         <div class="aw-recovery" x-show="!busy && (canBrowseAttempts || terminal || ['pending','stale','refresh','replace','unavailable'].includes(phase))">

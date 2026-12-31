@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\AI\Profiles;
 
 use App\Application\AI\Insights\AssistantInsights;
+use App\Application\AI\Insights\CataloguePrice;
 use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\ReviewedMedia;
 use App\Application\AI\Operations\AssistantCommands;
@@ -23,6 +24,12 @@ final readonly class ProfileCommands
     public const ACTIONS = ['capabilities', 'workspace', 'ask', 'forget', 'consent', 'handoff', 'resume', 'media/review', 'media/accept'];
 
     public const VERSION = ['protocol_version' => 1, 'profile_version' => 1];
+
+    public static function acceptsPrices(Request $request): bool
+    {
+        return config('assistant_platform.catalogue_prices_enabled') === true
+            && $request->headers->all('X-Assistant-Catalogue-Price') === ['1'];
+    }
 
     public function __construct(private AssistantOperations $operations, private AssistantCommands $commands,
         private Preferences $preferences, private Handoff $handoff) {}
@@ -48,7 +55,7 @@ final readonly class ProfileCommands
         return DB::transaction(function () use ($who, $verb, $input, $request, $work) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
-                return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null);
+                return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
             }
 
             // A disabled profile can erase remaining private context or replay
@@ -139,7 +146,7 @@ final readonly class ProfileCommands
 
     /** @param list<string> $permissions
      * @return array<string,mixed> */
-    private function capabilities(AssistantIdentity $who, array $permissions, bool $linked): array
+    private function capabilities(AssistantIdentity $who, array $permissions, bool $linked, bool $prices): array
     {
         $active = $this->active($who, $permissions);
         ['consent' => $consent, 'media' => $media] = $this->preferences->capabilities($who, $active);
@@ -153,6 +160,9 @@ final readonly class ProfileCommands
         $metrics = [];
         if ($active) {
             $metrics = app(AssistantInsights::class)->available($who->company, $who->actor);
+            if ($prices && app(CataloguePrice::class)->available($who->company, $who->actor)) {
+                $metrics[] = 'catalogue.sale-price';
+            }
             $sell = $who->maySell($permissions);
             if ($sell || $metrics || app(AssistantReads::class)->available($who->company, $who->actor)) {
                 $actions[] = 'ask';

@@ -6,6 +6,7 @@ namespace App\Application\AI\Operations;
 
 use App\Application\AI\AssistantRecordContext;
 use App\Application\AI\Insights\AssistantInsights;
+use App\Application\AI\Insights\CataloguePrice;
 use App\Application\AI\Media\AssistantMedia;
 use App\Application\AI\Media\InvoiceDocument;
 use App\Application\AI\Messaging\CashMessages;
@@ -218,6 +219,14 @@ final readonly class AssistantCommands
         $answer = $this->reads->answer($who->company, $who->actor, $text, $context);
         if ($answer !== null) {
             return $answer;
+        }
+        if (CataloguePrice::recognizes($text)) {
+            if (! $insights || $context !== null || ! $request || ! ProfileCommands::acceptsPrices($request)) {
+                throw AssistantFault::denied();
+            }
+            $price = app(CataloguePrice::class)->answer($who->company, $who->actor, $text) ?? throw AssistantFault::denied();
+
+            return ProfileCommands::VERSION + $who->labels() + ['kind' => 'insight'] + $price;
         }
         if ($insights) {
             $report = app(AssistantInsights::class)->answer($who->company, $who->actor, $text, $context);

@@ -236,7 +236,9 @@ export async function post(action, request, csrf, send = fetch) {
     check(csrf && (optional || operation) && ((contract !== workflows && !isRecord(contract)) || distinctIds(request)) && encoder.encode(body).length <= 65536
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
-    const result = await exchange(send, path, csrf, body, { 'Content-Type': 'application/json' });
+    const headers = { 'Content-Type': 'application/json' };
+    if (action === 'profiles/capabilities' || action === 'profiles/ask') headers['X-Assistant-Catalogue-Price'] = '1';
+    const result = await exchange(send, path, csrf, body, headers);
     const expected = operation?.responses[result.status];
     const rule = optional
         ? (result.status === 200 ? optional.response : schemas['Error' + result.status])
