@@ -52,6 +52,7 @@ async function run(browser,lang,width,height,large=false){
     expiry:elements('.aw-records time').map(e=>({visible:e.innerText.trim(),instant:e.getAttribute('datetime')})),
     controls:buttons.length,small:buttons.map((el,i)=>[i,el.tagName,...['width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))]).filter(([,t,w,h])=>w<44||h<44),
     forms:elements('input,select,textarea').map(el=>({label:!!(el.labels?.length||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')),border:getComputedStyle(el).borderTopWidth})),
+    overflowDetails:buttons.map((e,i)=>({i,tag:e.tagName,w:e.clientWidth,sw:e.scrollWidth,x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,classes:e.className,style:getComputedStyle(e).whiteSpace,wrap:getComputedStyle(e).overflowWrap})).filter(e=>e.sw>e.w+2),
     clipped:elements('.aw-history,.aw-record-form,.aw-actions,.aw-record-details,.aw-link,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
   })
   const file=scene+'__'+lang+'__'+width+'x'+height+'.png'

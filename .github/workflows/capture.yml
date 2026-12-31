@@ -62,9 +62,11 @@ jobs:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
         run: |
+          rc=0
           for mode in enabled disabled; do
-            PROBE_MODE=$mode xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
+            PROBE_MODE=$mode xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture || rc=$?
           done
+          exit "$rc"
       - name: Save only the public observations
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
