@@ -31,8 +31,8 @@ async function run(browser,lang,width,height,large=false){
   assert(!body.includes('5550000000'))
   assert(!/@example\.test|dev_ui_tester_/i.test(body.replace(creds.email,'')))
   const passwords=p.locator('input[type=password]:visible')
-  assert.equal(await passwords.count(),scene==='handoff'?1:0)
-  if(scene==='handoff') {assert(await passwords.evaluate(e=>e.id.startsWith('share-')&&e.id.endsWith('-password')&&!e.value&&e.autocomplete==='new-password'))}
+  assert.equal(await passwords.count(),['handoff','issuance'].includes(scene)?1:0)
+  if(['handoff','issuance'].includes(scene)) {assert(await passwords.evaluate(e=>e.id.startsWith('share-')&&e.id.endsWith('-password')&&!e.value&&e.autocomplete==='new-password'))}
   if(large)assert.equal(await p.locator('html').evaluate(el=>getComputedStyle(el).fontSize),'32px')
   if(body.includes(creds.email))assert.equal(await badge.count(),1)
   assert(!body.includes(creds.password)&&!/APP_KEY|SQLSTATE|Exception|Stack trace|Bearer /i.test(body))
@@ -136,7 +136,7 @@ async function run(browser,lang,width,height,large=false){
    if(req.method()!=='GET'||['fetch','xhr'].includes(req.resourceType()))writes.push(new URL(req.url()).pathname.split('/').slice(-2).join('/'))
   })
   phase('refusal')
-  await send((ar?'أرسل كشف البنك إلى ':'Email my bank statement to ')+marker+'@invalid.test')
+  await send((ar?'يرجى تحويل بيانات حساب الزبون إلى ':'Email my bank statement to ')+marker+'@invalid.test')
   await box.getByText(ar?'لا يمكنني إرسال الكشوف':'I can’t send statements',{exact:false}).first().waitFor()
   await snap('refusal')
   await clearTarget(box.locator('.aw-feedback'),'refusal')
