@@ -248,7 +248,7 @@ export function recordControls(config, services, call, active, now, workspace) {
     }
 
     return {
-        recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
+        buyerPricesCleared: false, recordActions: [], recordAction: '', recordForm: null, recordCard: null, recordStatus: null,
         receiptWarehouse: '', receivingAttempt: false, postingAttempt: false, returnAttempt: false, openingAttempt: false, payrollAttempt: false,
         stockOpeningAttempt: false, correctionAttempt: false, inventoryAttempt: false, recordParent: false, recordDate: '', recordProblem: '',
         guardRecordPaste(event) {
@@ -392,6 +392,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             });
         },
         resetRecords() {
+            this.buyerPricesCleared = false;
             if (this.advanceName) this.resetStatementForm();
             clearTimeout(timer);
             this.receiptWarehouse = '';
@@ -651,11 +652,20 @@ export function recordControls(config, services, call, active, now, workspace) {
             if (action === transferAction && !inventoryEnabled()) return;
             this.recordAction = action;
             const locales = config.recordLocales ?? ['en', 'ar'];
+            this.buyerPricesCleared = false;
             this.recordForm = emptyForm(action, locales.includes(config.locale) ? config.locale : locales[0]);
             this.recordProblem = '';
             this.error = this.notice = '';
             this.phase = 'recordEdit';
             focus(this);
+        },
+        customerChanged() {
+            if (this.phase !== 'recordEdit' || !['sale.draft', 'quotation.draft'].includes(this.recordAction)) return;
+            for (const line of this.recordForm.lines) {
+                if (line.unit_price == null || line.unit_price === '') continue;
+                line.unit_price = '';
+                this.buyerPricesCleared = true;
+            }
         },
         changeRecordLine(index) {
             const lines = this.recordForm?.lines;

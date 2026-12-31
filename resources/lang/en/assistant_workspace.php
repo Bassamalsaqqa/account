@@ -344,6 +344,7 @@ return [
         'optional' => 'Optional',
         'automatic' => 'Default',
         'none' => 'None',
+        'buyer_prices_cleared' => 'Changing the customer cleared the manual prices. Check the prices before saving.',
         'catalogue' => 'Catalogue price',
         'manual' => 'Entered price',
         'inclusive' => 'Tax included',

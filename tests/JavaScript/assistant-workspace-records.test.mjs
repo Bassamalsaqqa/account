@@ -1068,3 +1068,25 @@ test('focus resolves the current record heading when the old template has detach
     ui.chooseRecord('customer.create');
     assert.deepEqual(focus, ['current']);
 });
+
+for (const action of ['sale.draft', 'quotation.draft']) {
+    test(action + ' customer replacement clears every override before a fresh review', async () => {
+        const index = examples.prepare.findIndex(({ request }) => request.action === action);
+        const { ui, calls } = fixture(index);
+        await ui.start();
+        ui.chooseRecord(action);
+        ui.recordForm = structuredClone(examples.prepare[index].request.form);
+        const line = ui.recordForm.lines[0];
+        line.unit_price = '0.00';
+        ui.recordForm.lines.push({ ...line, unit_price: '21.25' });
+        ui.recordForm.customer = 'New buyer';
+        ui.customerChanged();
+        assert.deepEqual(ui.recordForm.lines.map(row => row.unit_price), ['', '']);
+        assert.ok(ui.buyerPricesCleared);
+        assert.equal(ui.phase, 'recordEdit');
+        assert.ok(!calls.some(c => c.path === 'records/confirm'));
+        await ui.prepareRecord();
+        assert.equal(calls.at(-1).body.form.customer, 'New buyer');
+        assert.deepEqual(calls.at(-1).body.form.lines.map(row => row.unit_price), [null, null]);
+    });
+}

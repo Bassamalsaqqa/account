@@ -271,10 +271,11 @@
         </template>
         <template x-if="recordForm.lines">
             <div>
+                <p role="status" x-show="buyerPricesCleared">{{ $r['buyer_prices_cleared'] }}</p>
                 <p><span x-text="labels.recordValues[isPurchase() ? 'purchase_date' : 'issue_date']"></span> <bdi dir="ltr" class="tabular-nums" x-text="recordDate"></bdi></p>
                 <div class="aw-fields">
                     <template x-if="'customer' in recordForm">
-                        <label>{{ $r['customer'] }}
+                        <label @input="customerChanged()">{{ $r['customer'] }}
                             <x-assistant.record-input field="customer" x-bind:readonly="isDraftEdit()" required maxlength="200" dir="auto" />
                         </label>
                     </template>
