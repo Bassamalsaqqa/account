@@ -70,11 +70,6 @@
                                 ]) }}
                             </p>
                         @endif
-                        @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_discount'] ?? null))
-                            <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
-                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_discount']) }} {{ $currency_code }}</bdi>
-                            </p>
-                        @endif
                         @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_tax'] ?? null))
                             <p class="text-sm text-text-secondary">{{ __('purchasing.tax') }}
                                 <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_tax']) }} {{ $currency_code }}</bdi>
@@ -123,7 +118,9 @@
                 <div class="line-total flex items-center justify-between gap-1 min-w-0">
                     <div class="min-w-0">
                         <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('purchasing.line_total') }}</span>
-                        <output class="block py-1 font-bold tabular-nums"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                        <x-trade-line-amount :discount="$documentTotalsValid ? ($line['preview_discount'] ?? null) : null" :currency="$currency_code">
+                            <output class="block py-1 font-bold tabular-nums"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                        </x-trade-line-amount>
                     </div>
                     <button type="button" aria-label="{{ __('purchasing.remove_line') }} {{ $index + 1 }}" wire:click="removeLine('{{ $line['row_key'] }}')"
                             wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving"

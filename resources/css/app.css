@@ -1170,7 +1170,8 @@ div:has(> .party-picker > .party-create-button) {
         box-shadow: 0 0 0 .5rem var(--ij-row-alt);
     }
     & .line-total :is(output, bdi) { font: 700 1rem/1.5 var(--ij-font); }
-    & .line-total:dir(rtl) > div > bdi { text-align: right; }
+    & .line-total .line-net output { padding-block: 0; }
+    & .line-total:dir(rtl) div > bdi { text-align: right; }
     & .line-total :is(output, div > bdi) { white-space: nowrap; overflow-x: auto; }
 }
 [data-touch-stepper] > .inline-flex > button {

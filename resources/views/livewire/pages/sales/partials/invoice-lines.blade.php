@@ -51,11 +51,6 @@
                     :has-error="$errors->has('lines.'.$index.'.product_id')"
                 />
                 @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
-                @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['discount_amount'] ?? null))
-                    <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
-                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['discount_amount']) }} {{ $currency_code }}</bdi>
-                    </p>
-                @endif
                 @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['tax_amount'] ?? null))
                     <p class="text-sm text-text-secondary">{{ __('sales.tax') }}
                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['tax_amount']) }} {{ $currency_code }}</bdi>
@@ -179,9 +174,11 @@
         <div class="document-entry-field line-total flex min-w-0 items-center justify-between gap-1">
             <div class="min-w-0">
                 <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('sales.total') }}</span>
-                <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
-                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
-                </bdi>
+                <x-trade-line-amount :discount="$documentTotalsValid ? ($line['discount_amount'] ?? null) : null" :currency="$currency_code" x-bind:style="previewVisibility">
+                    <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
+                        {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
+                    </bdi>
+                </x-trade-line-amount>
             </div>
             <button type="button"
                     wire:click="removeLine('{{ $line['row_key'] }}')"

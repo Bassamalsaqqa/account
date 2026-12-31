@@ -40,6 +40,21 @@ final class TradeFinancialClarityTest extends TestCase
         }
     }
 
+    public function test_line_net_exposes_the_allocated_discount_only_when_positive(): void
+    {
+        $template = '<x-trade-line-amount :discount="$discount" currency="ILS" x-bind:style="previewVisibility"><bdi>98.84</bdi></x-trade-line-amount>';
+        foreach (['en', 'ar'] as $locale) {
+            app()->setLocale($locale);
+            $html = Blade::render($template, ['discount' => '1.160000']);
+            foreach (['98.84', '−1.16', 'ILS', __('documents.discount_share'), 'x-bind:style="previewVisibility"'] as $text) {
+                $this->assertStringContainsString($text, $html);
+            }
+            foreach ([null, '0.00'] as $discount) {
+                $this->assertSame('<bdi>98.84</bdi>', trim(Blade::render($template, compact('discount'))));
+            }
+        }
+    }
+
     public function test_review_and_print_use_saved_line_amounts_and_only_label_a_discount_when_applied(): void
     {
         $document = ['currency_code' => 'ILS', 'subtotal' => '172.00', 'discount_total' => '2.00', 'tax_total' => '0', 'grand_total' => '170.00'];
