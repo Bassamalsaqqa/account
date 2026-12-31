@@ -1300,7 +1300,6 @@ new file mode 100644
 +    'window' => 'فترة انتهاء الصلاحية قريبًا',
 +    'inclusive' => 'من تاريخ التقرير حتى اليوم الثلاثين بعده، بما في ذلك اليومان.',
 +];
-diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantInsightsTest.php
 --- a/tests/Feature/AssistantInsightsTest.php
 +++ b/tests/Feature/AssistantInsightsTest.php
 @@ -6,6 +6,7 @@
@@ -1319,11 +1318,12 @@ diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantIn
  use App\Models\AiCompanyPolicy;
  use App\Models\Company;
  use App\Models\CompanyUser;
-@@ -22,11 +24,13 @@
+@@ -22,11 +24,14 @@
  use App\Models\ProductUnit;
  use App\Models\User;
  use App\Models\Vendor;
 +use App\Models\Warehouse;
++use App\Services\Inventory\ProductCatalogService;
  use App\Support\Tenancy\CompanyContext;
  use Illuminate\Auth\Access\AuthorizationException;
  use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -1333,21 +1333,24 @@ diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantIn
  use Tests\Support\AssistantSaleFixture;
  use Tests\TestCase;
  
-@@ -205,6 +209,65 @@
-         $this->assertSame([], $insights->available($this->company, $reader));
-         $this->expectException(AuthorizationException::class);
+@@ -207,6 +212,79 @@
          $insights->answer($this->company, $reader, 'cash balance');
-+    }
-+
+     }
+ 
 +    public function test_expiry_counts_each_stocked_lot_per_warehouse_and_only_reports_measured_statuses(): void
 +    {
 +        $this->travelTo(now()->parse('2026-10-31 10:00:00 UTC'));
 +        app(CompanyContext::class)->clear();
 +        $this->assistantSaleFixture();
 +        $this->enableReports();
++        $tracked = app(ProductCatalogService::class)->createProduct($this->company, [
++            'name_ar' => 'حليب', 'name_en' => 'Milk', 'sku' => 'MILK-01',
++            'base_unit_id' => $this->products[0]->base_unit_id, 'track_stock' => true,
++            'track_expiry' => true, 'default_price' => '20.000000',
++        ], $this->owner->id);
 +        $other = Warehouse::create([
 +            'public_id' => (string) Str::ulid(), 'company_id' => $this->company->id,
-+            'code' => 'WH-B', 'name_en' => 'East Warehouse', 'name_ar' => 'المستودع الشرقي',
++            'code' => 'WH-B', 'name_en' => 'East', 'name_ar' => 'الشرق',
 +            'is_default' => false, 'is_active' => true, 'created_by' => $this->owner->id,
 +        ]);
 +        foreach ([
@@ -1356,10 +1359,10 @@ diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantIn
 +            [$this->warehouse, 'DAY30', '2026-11-30'],
 +            [$this->warehouse, 'DAY31', '2026-12-01'],
 +            [$this->warehouse, 'UNDATED', null],
-+            [$other, 'UNDATED', null],
++            [$other, 'NO-DATE', null],
 +        ] as [$warehouse, $lot, $expiry]) {
 +            app(PostOpeningStockAction::class)->execute(
-+                company: $this->company, product: $this->products[0], warehouse: $warehouse,
++                company: $this->company, product: $tracked, warehouse: $warehouse,
 +                quantity: Quantity::of(7), unitCostBase: '4', user: $this->owner,
 +                idempotencyKey: (string) Str::ulid(), movementDate: '2026-10-29',
 +                lotNumber: $lot, expiryDate: $expiry,
@@ -1386,6 +1389,15 @@ diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantIn
 +            $this->assertSame($total, $values[__('reports.totals.total_active_lots')]);
 +        }
 +
++        foreach (['en' => 'Expiry report in warehouse East', 'ar' => 'تقرير الصلاحية للمستودع الشرق'] as $locale => $text) {
++            app()->setLocale($locale);
++            $answer = $insights->answer($this->company, $this->owner, $text);
++            $values = array_column($answer['rows'], 'value', 'label');
++            $this->assertSame('1', $values[__('reports.totals.unknown_count')]);
++            $this->assertSame('1', $values[__('reports.totals.total_active_lots')]);
++            $this->assertSame('0', $values[__('reports.totals.soon_count')]);
++        }
++
 +        app()->setLocale('en');
 +        foreach (['Expiring items' => 'soon', 'Expired stock' => 'expired'] as $text => $status) {
 +            $answer = $insights->answer($this->company, $this->owner, $text);
@@ -1396,9 +1408,11 @@ diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantIn
 +            }
 +            $this->assertSame($status === 'soon', isset($values[__('assistant_expiry.window')]));
 +        }
-     }
- 
++    }
++
      public function test_scoped_stock_barcode_product_and_warehouse_keep_units_without_revealing_costs(): void
+     {
+         $foreign = $this->customer->public_id;
 diff --git a/resources/js/assistant/workspace.js b/resources/js/assistant/workspace.js
 index 27bc129..1c863e5 100644
 --- a/resources/js/assistant/workspace.js
@@ -1417,41 +1431,40 @@ index 27bc129..1c863e5 100644
              if (payroll) {
                  if (payroll.amount && company && actor && company === config.company && actor === config.actor
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
-index 1ddb66a..82eece0 100644
+index 1ddb66a..5289044 100644
 --- a/resources/lang/ar/assistant_workspace.php
 +++ b/resources/lang/ar/assistant_workspace.php
 @@ -794,6 +794,7 @@ return [
              'payroll_reversal_number' => 'أدخل الرقم كما هو، حتى 120 حرفًا، دون مسافات في الطرفين أو رموز مخفية.',
              'payroll_reversal_reason' => 'أدخل السبب حتى 200 حرف، دون مسافات في الطرفين أو رموز مخفية.',
              'payroll_reversal_unavailable' => 'تحقّق من الرقم ونوع العملية. يمكنك عكس العمليات التي أكّدتها أنت عبر المساعد إذا لم تبقَ عمليات مرتبطة بها.',
-+            'expiry_guidance' => 'هل تريد المدة من اليوم حتى ٣٠ يومًا؟ اكتب «تقرير الصلاحية» لكل المخزون أو «تقرير الصلاحية في المستودع الرئيسي» مع اسم مستودعك.',
++            'expiry_guidance' => 'هل تريد المدة من اليوم حتى ٣٠ يومًا؟ اكتب «تقرير الصلاحية» لكل المخزون أو «تقرير الصلاحية للمستودع الشرق» مع اسم مستودعك.',
              'advance_guidance' => 'لم يُرسل شيء. للرواتب والسلف، ابدأ مهمة جديدة من خيارات الرواتب المتاحة.',
              'payroll_unavailable' => 'تحقّق من الموظف والصندوق والرصيد المتبقي. راجع سلف اليوم وفترات الرواتب المسجّلة قبل المحاولة مجددًا.',
              'payroll_amount' => 'أدخل مبلغًا أكبر من صفر، حتى 12 خانة وخانتين عشريتين.',
 diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
-index c7e537d..2d037b9 100644
+index c7e537d..6978dc5 100644
 --- a/resources/lang/en/assistant_workspace.php
 +++ b/resources/lang/en/assistant_workspace.php
 @@ -794,6 +794,7 @@ return [
              'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
              'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
              'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
-+            'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in Main Warehouse” with your warehouse name.',
++            'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in warehouse East” with your warehouse name.',
              'advance_guidance' => 'Nothing was sent. For payroll, start a new task from the available payroll options.',
              'payroll_unavailable' => 'Check the employee, account and open balance. Check today’s advances and existing salary periods before trying again.',
              'payroll_amount' => 'Enter a positive amount with up to 12 digits and two decimal places.',
 diff --git a/tests/JavaScript/assistant-workspace-profiles.test.mjs b/tests/JavaScript/assistant-workspace-profiles.test.mjs
-index ba0ca64..c887dd9 100644
+index ba0ca64..a849148 100644
 --- a/tests/JavaScript/assistant-workspace-profiles.test.mjs
 +++ b/tests/JavaScript/assistant-workspace-profiles.test.mjs
-@@ -82,6 +82,26 @@ function fixture(overrides = {}, options = {}) {
+@@ -82,6 +82,31 @@ function fixture(overrides = {}, options = {}) {
      return { ui, calls, replies, focus, advance: ms => { elapsed += ms; } };
  }
  
 +test('an unclear expiry horizon or stock scope asks for clarification without a report request', async () => {
 +    const { ui, calls } = fixture();
 +    await ui.start();
-+    ui.profile.metrics.push('inventory.expiry');
 +    const before = calls.length;
 +    for (const text of ['قديش قرب ينتهي؟', 'What expires soon?', 'How much is expiring soon?']) {
 +        ui.message = text;
@@ -1466,6 +1479,12 @@ index ba0ca64..c887dd9 100644
 +    assert.equal(ui.error, '');
 +    assert.equal(calls.at(-1).action, 'profiles/ask');
 +    assert.equal(calls.at(-1).body.text, 'Expiry report');
++
++    ui.profile.metrics = ui.profile.metrics.filter(metric => metric !== 'inventory.expiry');
++    ui.message = 'What expires soon?';
++    await ui.sendMessage();
++    assert.notEqual(ui.error, 'expiry_guidance');
++    assert.equal(calls.at(-1).body.text, 'What expires soon?');
 +});
 +
  test('opt-in report preserves exact values and context, retries a lost reply with the same key and rejects other scopes', async () => {
