@@ -17,6 +17,7 @@ use App\Domain\Sales\Calculators\SalesDocumentTotalsCalculator;
 use App\Domain\Sales\Calculators\SalesLineCalculationInput;
 use App\Domain\Sales\Calculators\SalesLineCalculator;
 use App\Exceptions\NoActiveCompanyException;
+use App\Models\AuditEvent;
 use App\Models\Company;
 use App\Models\CompanyLanguage;
 use App\Models\Quotation;
@@ -224,9 +225,18 @@ final class SalesDrafts implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $query = $action === 'sale.draft' ? SalesInvoice::query() : Quotation::query();
-        $document = $query->where('company_id', $who->company->id)->where('created_by', $who->actor->id)
-            ->where('public_id', $record['id'])->lockForUpdate()->first();
-        if (! $document || $document->public_id !== $record['id']
+        $document = $query->where('company_id', $who->company->id)->where('public_id', $record['id'])->lockForUpdate()->first();
+        if (! $document && $action === 'sale.draft' && $record['number'] === null) {
+            $events = AuditEvent::where('company_id', $who->company->id)->where('event_key', 'sales_invoice.draft_deleted')
+                ->where('before_json->public_id', $record['id'])->limit(2)->lockForUpdate()->get();
+            $event = $events->first();
+            if ($event && $events->count() === 1 && $event->subject_type === SalesInvoice::class
+                && $event->actor_user_id && $event->subject_id && ($event->before_json['public_id'] ?? null) === $record['id']
+                && ! SalesInvoice::where('company_id', $who->company->id)->whereKey($event->subject_id)->lockForUpdate()->first()) {
+                return 'removed';
+            }
+        }
+        if (! $document || $document->created_by !== $who->actor->id || $document->public_id !== $record['id']
             || ($document instanceof Quotation ? $document->quotation_number : null) !== $record['number']) {
             throw new AuthorizationException;
         }

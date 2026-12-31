@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
+use App\Models\SalesInvoice;
 use App\Models\Vendor;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use App\Support\Tenancy\CompanyContext;
@@ -104,6 +106,34 @@ final class AssistantEditWorkflowTest extends TestCase
         }
 
         return $state;
+    }
+
+    public function test_deleted_sale_recovers_only_with_current_view_and_matching_owner_deletion(): void
+    {
+        [$event, $saved] = $this->createDraft('sale');
+        $opened = $this->openDraft('sale', $saved['operation_ref'])->assertOk()->json();
+        $edit = $this->event('drafts', $this->propose($opened, '3')->assertOk()->json());
+        $edited = $this->sendProfile('drafts', 'confirm', $edit)->assertOk()->json();
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $invoice = SalesInvoice::where('public_id', $saved['record']['id'])->sole();
+        app(DeleteSalesInvoiceDraftAction::class)->execute($invoice, $this->owner);
+        $before = $this->effects();
+        $this->statusOf('records', $event)->assertOk()->assertExactJson($saved)->assertHeader(self::STATUS, 'removed');
+        $this->statusOf('drafts', $edit)->assertOk()->assertExactJson($edited)->assertHeader(self::STATUS, 'removed');
+        $this->sendProfile('records', 'confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader(self::STATUS, 'removed');
+        $this->assertDatabaseMissing('sales_invoices', ['public_id' => $invoice->public_id]);
+        self::assertSame($before, $this->effects());
+
+        $audit = DB::table('audit_events')->where('event_key', 'sales_invoice.draft_deleted')->where('subject_id', $invoice->id);
+        self::assertSame(1, $audit->update(['subject_type' => Vendor::class]));
+        $this->statusOf('records', $event)->assertForbidden()->assertJsonMissingPath('record');
+        $audit->update(['subject_type' => SalesInvoice::class, 'event_key' => 'unknown']);
+        $this->statusOf('records', $event)->assertForbidden()->assertJsonMissingPath('record');
+        DB::table('audit_events')->where('subject_type', SalesInvoice::class)->where('subject_id', $invoice->id)
+            ->where('event_key', 'unknown')->update(['event_key' => 'sales_invoice.draft_deleted']);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.view');
+        $this->statusOf('records', $event)->assertForbidden()->assertJsonMissingPath('record');
     }
 
     #[TestWith(['sale', 'sales_invoices', 'invoice_number'])]

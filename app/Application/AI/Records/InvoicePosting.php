@@ -196,7 +196,7 @@ final class InvoicePosting extends DocumentPosting
         return [['id' => $posted->public_id, 'number' => $posted->invoice_number], hash('sha256', $invoice->id.'|'.$token)];
     }
 
-    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): string
+    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): PostingProof
     {
         return PostedInvoiceMatch::verify($who, $this->sources->postedSource($who, $source), $terms, $record, $key, $executionHash);
     }

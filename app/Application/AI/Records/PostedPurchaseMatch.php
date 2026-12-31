@@ -43,7 +43,7 @@ final class PostedPurchaseMatch
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
      */
-    public static function verify(AssistantIdentity $who, array $source, array $terms, array $record, string $key, ?string $executionHash): string
+    public static function verify(AssistantIdentity $who, array $source, array $terms, array $record, string $key, ?string $executionHash): PostingProof
     {
         $invoice = $source['terms'];
         $company = $who->company->id;
@@ -56,7 +56,7 @@ final class PostedPurchaseMatch
         }
         $purchase = Purchase::where('company_id', $company)->where('public_id', $record['id'])->lockForUpdate()->first();
         if (! $purchase || $purchase->public_id !== $record['id'] || $purchase->purchase_number !== $record['number']
-            || ! $purchase->isPosted() || $purchase->posted_by !== $who->actor->id || $purchase->created_by !== $who->actor->id
+            || (! $purchase->isPosted() && ! $purchase->isVoid()) || $purchase->posted_by !== $who->actor->id || $purchase->created_by !== $who->actor->id
             || $purchase->is_staged || $purchase->getRawOriginal('response_snapshot') !== null
             || $purchase->goodsReceiptNotes()->lockForUpdate()->first() || $purchase->landedCostAllocations()->lockForUpdate()->first()
             || ! BigDecimal::of($purchase->grand_total_currency)->isEqualTo($invoice['total'])
@@ -89,9 +89,8 @@ final class PostedPurchaseMatch
 
         $rows = [$command, $purchase, ...$purchase->lines, ...self::stock($purchase), ...self::journal($purchase)];
         app(PurchasePostingCommandBuilder::class)->validatePosted($purchase);
-        $facts = array_map(static fn (Model $row): array => $row->getRawOriginal(), $rows);
 
-        return hash('sha256', json_encode([$source, $terms, $facts], JSON_THROW_ON_ERROR));
+        return PostingProof::verify($purchase, [$source, $terms], $rows);
     }
 
     /** @return list<Model> */
@@ -101,7 +100,7 @@ final class PostedPurchaseMatch
         foreach ($purchase->lines as $line) {
             $key = "purchase_{$purchase->id}_line_{$line->id}_stock";
             $operation = StockEvidence::operation($purchase->company_id, $key);
-            $movement = StockEvidence::movements($operation, $key, 1)->firstOrFail();
+            $movement = StockEvidence::originalMovements($operation, $key, 1)->firstOrFail();
             if ($line->lots->isNotEmpty() || $movement->lot_id !== null || $movement->id !== $line->stock_movement_id
                 || $movement->idempotency_key !== $key || $operation->idempotency_key !== $key
                 || $operation->operation_type !== InventoryOperation::TYPE_MOVEMENT || $operation->line_count !== 1
@@ -142,8 +141,7 @@ final class PostedPurchaseMatch
         }
         $batch = $batches->first();
         if (! $batch || $batches->count() !== 1 || $batch->id !== $purchase->posting_batch_id
-            || $batch->posted_at === null || $batch->reversal_of_id !== null || $batch->reversed_by_batch_id !== null
-            || PostingBatch::where('company_id', $purchase->company_id)->where('reversal_of_id', $batch->id)->lockForUpdate()->first()) {
+            || $batch->posted_at === null || $batch->reversal_of_id !== null) {
             throw AssistantFault::unavailable();
         }
         $batch->setRelation('lines', $batch->lines()->orderBy('line_number')->lockForUpdate()->get());

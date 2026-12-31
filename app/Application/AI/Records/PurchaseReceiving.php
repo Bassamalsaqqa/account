@@ -140,7 +140,7 @@ final class PurchaseReceiving extends DocumentPosting
         return [['id' => $posted->public_id, 'number' => $posted->purchase_number], hash('sha256', $purchase->id.'|'.$token)];
     }
 
-    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): string
+    protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): PostingProof
     {
         return PostedPurchaseMatch::verify($who, $this->sources->postedSource($who, $source), $terms, $record, $key, $executionHash);
     }

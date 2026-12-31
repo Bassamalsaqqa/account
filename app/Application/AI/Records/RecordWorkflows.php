@@ -598,7 +598,7 @@ final readonly class RecordWorkflows
                 ? $service->lifecycle($who, $action, $terms, $record, $key, $evidence)
                 : $service->lifecycle($who, $action, $terms, $record, $key);
             if ($status !== 'posted' && ! (($service instanceof TradeOpenings || $service instanceof PayrollRecords) && $status === 'reversed')
-                && ! ($returnsGoods && $status === 'void')) {
+                && ! (($returnsGoods || $service instanceof DocumentPosting) && $status === 'void')) {
                 throw AssistantFault::unavailable();
             }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Purchasing\PostVendorPaymentAction;
+use App\Actions\Purchasing\VoidPurchaseAction;
 use App\Models\DocumentSequence;
 use App\Models\PostingBatch;
 use App\Models\Purchase;
@@ -160,6 +161,22 @@ final class AssistantPurchaseReceivingTest extends TestCase
         $this->lookup($event)->assertForbidden()->assertJsonMissingPath('record');
     }
 
+    public function test_void_after_lost_confirmation_preserves_receiving_and_requires_inverse_journal(): void
+    {
+        $event = $this->confirmation($this->review($this->original()['operation_ref'])->assertOk()->json());
+        $saved = $this->api('receiving/confirm', $event)->assertOk()->json();
+        $this->tenant();
+        $this->travel(1)->minute();
+        $purchase = app(VoidPurchaseAction::class)->execute(Purchase::sole(), $this->owner, 'Duplicate delivery');
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->api('receiving/confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        self::assertSame(1, DB::table('posting_batches')->where('reversal_of_id', $purchase->posting_batch_id)->count());
+        self::assertSame(1, DB::table('stock_movements')->where('source_type', 'purchase_void')->count());
+        self::assertSame(1, DB::table('posting_lines')->where('posting_batch_id', $purchase->void_posting_batch_id)
+            ->where('line_number', 1)->update(['transaction_amount' => '2.040001']));
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+    }
+
     public function test_only_the_latest_edit_can_receive_free_stock_without_a_journal(): void
     {
         $original = $this->original();
@@ -178,6 +195,10 @@ final class AssistantPurchaseReceivingTest extends TestCase
         self::assertSame(0, PostingBatch::where('source_type', 'purchase')->count());
         self::assertSame('2.000000', StockMovement::where('source_type', 'purchase')->sole()->quantity_delta_base);
         $this->lookup($saved)->assertOk()->assertExactJson($saved);
+        $this->tenant();
+        $void = app(VoidPurchaseAction::class)->execute($purchase, $this->owner, 'Free delivery cancelled');
+        self::assertNull($void->void_posting_batch_id);
+        $this->lookup($saved)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
     }
 
     public function test_receipt_failure_rolls_back_all_effects_and_allows_exact_retry(): void

@@ -59,7 +59,7 @@ abstract class DocumentPosting implements PostedRecord
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
      */
-    abstract protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): string;
+    abstract protected function verify(AssistantIdentity $who, string $source, array $terms, array $record, string $key, ?string $executionHash): PostingProof;
 
     /** @return list<string> */
     final public function receiptEvidence(): array
@@ -84,12 +84,12 @@ abstract class DocumentPosting implements PostedRecord
             }
             $proof = $this->verify($who, $source, $terms, $record, $key, $hash);
             if ($hash !== null) {
-                $this->proof = $proof;
-            } elseif ($evidence !== [$proof]) {
+                $this->proof = $proof->digest;
+            } elseif ($evidence !== [$proof->digest] && $evidence !== [$proof->legacy]) {
                 throw AssistantFault::unavailable();
             }
 
-            return 'posted';
+            return $proof->status;
         } catch (InvalidArgumentException|AuthorizationException|ModelNotFoundException) {
             throw AssistantFault::unavailable();
         }

@@ -23,7 +23,7 @@ final class PostedInvoiceMatch
      * @param  array<string,mixed>  $terms
      * @param  array<string,mixed>  $record
      */
-    public static function verify(AssistantIdentity $who, array $source, array $terms, array $record, string $key, ?string $executionHash): string
+    public static function verify(AssistantIdentity $who, array $source, array $terms, array $record, string $key, ?string $executionHash): PostingProof
     {
         $company = $who->company->id;
         $sale = $source['terms'];
@@ -37,7 +37,7 @@ final class PostedInvoiceMatch
         }
         $invoice = SalesInvoice::where('company_id', $company)->where('public_id', $record['id'])->lockForUpdate()->first();
         if (! $invoice || $invoice->public_id !== $record['id'] || $invoice->invoice_number !== $record['number']
-            || ! $invoice->isPosted() || $invoice->posted_at === null || $invoice->quotation_id !== null
+            || (! $invoice->isPosted() && ! $invoice->isVoid()) || $invoice->posted_at === null || $invoice->quotation_id !== null
             || $invoice->posted_by !== $who->actor->id || $invoice->created_by !== $who->actor->id
             || ! $invoice->customer_snapshot || ! $invoice->company_snapshot
             || $invoice->getRawOriginal('issue_date') !== $sale['issue_date'] || $invoice->getRawOriginal('due_date') !== $sale['form']['due_date']
@@ -78,9 +78,8 @@ final class PostedInvoiceMatch
         }
 
         $rows = [$command, $invoice, ...$invoice->lines, ...self::stock($invoice), ...self::journal($invoice)];
-        $facts = array_map(static fn (Model $row): array => $row->getRawOriginal(), $rows);
 
-        return hash('sha256', json_encode([$source['digest'], $source['evidence'], $terms, $facts], JSON_THROW_ON_ERROR));
+        return PostingProof::verify($invoice, [$source['digest'], $source['evidence'], $terms], $rows);
     }
 
     /** @return list<Model> */
@@ -94,7 +93,7 @@ final class PostedInvoiceMatch
             || $allocations->isEmpty()) {
             throw AssistantFault::unavailable();
         }
-        $movements = StockEvidence::movements($operation, $key, $allocations->count());
+        $movements = StockEvidence::originalMovements($operation, $key, $allocations->count());
         $ids = StockMovement::where('company_id', $invoice->company_id)->where('source_type', 'sales_invoice')
             ->where('source_id', $invoice->id)->orderBy('id')->lockForUpdate()->pluck('id')->all();
         if ($ids !== $movements->modelKeys()) {
@@ -144,10 +143,9 @@ final class PostedInvoiceMatch
             ->where(['source_type' => 'sales_invoice', 'source_id' => $invoice->id])->limit(2)->lockForUpdate()->get();
         $batch = $batches->first();
         if (! $batch || $batches->count() !== 1 || $batch->id !== $invoice->posting_batch_id
-            || $batch->idempotency_key !== "sales_invoice_{$invoice->id}_posting" || $batch->status !== PostingBatch::STATUS_POSTED
+            || $batch->idempotency_key !== "sales_invoice_{$invoice->id}_posting"
             || $batch->posted_by !== $invoice->posted_by || $batch->posted_at === null
-            || $batch->reversal_of_id !== null || $batch->reversed_by_batch_id !== null
-            || PostingBatch::where('company_id', $invoice->company_id)->where('reversal_of_id', $batch->id)->lockForUpdate()->first()
+            || $batch->reversal_of_id !== null
             || $batch->getRawOriginal('posting_date') !== $invoice->getRawOriginal('issue_date')
             || $batch->base_currency_code !== 'ILS' || $batch->transaction_currency_code !== 'ILS'
             || ! BigDecimal::of($batch->exchange_rate)->isEqualTo(1)) {

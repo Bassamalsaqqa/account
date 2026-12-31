@@ -46,13 +46,24 @@ final class StockEvidence
     /** @return Collection<int,StockMovement> */
     public static function movements(InventoryOperation $operation, string $key, int $count): Collection
     {
+        $rows = self::originalMovements($operation, $key, $count);
+        if (StockMovement::where('company_id', $operation->company_id)->whereIn('reversal_of_id', $rows->modelKeys())
+            ->lockForUpdate()->first()) {
+            throw AssistantFault::unavailable();
+        }
+
+        return $rows;
+    }
+
+    /** For document postings whose compensating movements are checked separately.
+     * @return Collection<int,StockMovement> */
+    public static function originalMovements(InventoryOperation $operation, string $key, int $count): Collection
+    {
         $rows = StockMovement::where('company_id', $operation->company_id)
             ->where(fn ($query) => $query->where('inventory_operation_id', $operation->id)
                 ->orWhere('idempotency_key', $key)->orWhereRaw("idempotency_key LIKE ? ESCAPE '!'", [self::legPattern($key)]))
             ->orderBy('id')->limit($count + 1)->lockForUpdate()->get();
-        if ($rows->count() !== $count || $rows->contains(fn ($row) => $row->inventory_operation_id !== $operation->id)
-            || StockMovement::where('company_id', $operation->company_id)->whereIn('reversal_of_id', $rows->modelKeys())
-                ->lockForUpdate()->first()) {
+        if ($rows->count() !== $count || $rows->contains(fn ($row) => $row->inventory_operation_id !== $operation->id)) {
             throw AssistantFault::unavailable();
         }
 

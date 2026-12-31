@@ -104,7 +104,8 @@ final readonly class PurchaseEdits implements DocumentRecord
             throw new InvalidArgumentException;
         }
         $receipt = $this->sourceReceipt($who, $source, false);
-        if ($this->drafts->lifecycle($who, self::DRAFT, $receipt['terms'], $receipt['record'], $receipt['evidence']) !== 'posted') {
+        $status = $this->drafts->lifecycle($who, self::DRAFT, $receipt['terms'], $receipt['record'], $receipt['evidence']);
+        if (! in_array($status, ['posted', 'cancelled'], true)) {
             throw AssistantFault::unavailable();
         }
 

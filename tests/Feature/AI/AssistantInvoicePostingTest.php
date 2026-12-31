@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
+use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\AI\Records\RecordWorkflows;
 use App\Models\CompanyMobileSetting;
 use App\Models\SalesInvoice;
@@ -97,6 +98,23 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->customer->update(['name_en' => 'Renamed customer']);
         config(['assistant_platform.posting_enabled' => false]);
         $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+    }
+
+    public function test_void_after_lost_confirmation_preserves_the_sale_and_requires_inverse_stock(): void
+    {
+        $event = $this->event($this->posting($this->draft())->assertOk()->json());
+        $saved = $this->api('posting/confirm', $event)->assertOk()->json();
+        $this->context();
+        $invoice = SalesInvoice::where('public_id', $saved['record']['id'])->sole();
+        $this->travel(1)->minute();
+        app(VoidSalesInvoiceAction::class)->execute($invoice, $this->owner, 'Duplicate order');
+        $before = $this->effects();
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->api('posting/confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        self::assertSame($before, $this->effects());
+        self::assertSame(1, DB::table('stock_movements')->where(['source_type' => 'sales_invoice_void', 'source_id' => $invoice->id])
+            ->update(['quantity_delta_base' => '1.999999']));
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
     }
 
     public function test_command_history_is_limited_to_this_key_and_invoice(): void
