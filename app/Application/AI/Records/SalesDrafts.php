@@ -80,9 +80,10 @@ final class SalesDrafts implements DocumentRecord
 
     /**
      * @param  array<string,mixed>  $form
+     * @param  array<string,array{string,string}>  $handoff  Previously sealed selection, never from the wire.
      * @return array<string,mixed>
      */
-    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, array $handoff = []): array
     {
         $permissions = $this->authorize($who, $action);
         $company = Company::whereKey($who->company->id)->where('status', 'active')->lockForUpdate()->first();
@@ -101,8 +102,19 @@ final class SalesDrafts implements DocumentRecord
         }
         $rules->header($company, 'ILS', $fx, $date, $locale);
         $catalogue = new SalesDraftCatalogue($company->id);
-        $customer = $catalogue->customer($form['customer']);
-        $warehouse = $sale ? $catalogue->warehouse($form['warehouse']) : null;
+        // Changed fields must resolve normally, including barcode and ambiguity checks.
+        $pins = [];
+        $selection = static function (string $key, ?string $label) use ($handoff, &$pins): ?string {
+            if (isset($handoff[$key]) && $handoff[$key][0] === $label) {
+                $pins[$key] = $handoff[$key];
+
+                return $pins[$key][1];
+            }
+
+            return null;
+        };
+        $customer = $catalogue->customer($form['customer'], $selection('customer', $form['customer']));
+        $warehouse = $sale ? $catalogue->warehouse($form['warehouse'], $selection('warehouse', $form['warehouse'])) : null;
         $terms = ['form' => $form, 'customer' => self::named($customer, $locale),
             'warehouse' => $warehouse ? self::named($warehouse, $locale) : null,
             'issue_date' => $date, 'currency' => 'ILS', 'lines' => []];
@@ -114,9 +126,9 @@ final class SalesDrafts implements DocumentRecord
         $results = [];
         $ratios = [];
         try {
-            foreach ($form['lines'] as $line) {
+            foreach ($form['lines'] as $i => $line) {
                 $quantity = $rules->quantity($line['quantity']);
-                [$product, $mapping, $unit, $barcode] = $catalogue->item($line['product'], $line['unit_code'], $quantity);
+                [$product, $mapping, $unit, $barcode] = $catalogue->item($line['product'], $line['unit_code'], $quantity, $selection('product'.$i, $line['product']));
                 $tax = $catalogue->tax($line['tax_code']);
                 array_push($dependencies, $product, $mapping, $unit, $barcode, $tax);
                 $ratios[] = (string) $mapping->conversion_to_base;
@@ -153,7 +165,9 @@ final class SalesDrafts implements DocumentRecord
         // Bind snapshot and catalogue changes, including values invisible after currency rounding.
         $versions = array_map(static fn (?Model $model) => $model?->getRawOriginal(), $dependencies);
 
-        return ['action' => $action, 'terms' => $terms, 'private' => ['data' => $data, 'ratios' => $ratios,
+        return ['action' => $action, 'terms' => $terms, 'private' => [
+            ...($pins ? ['handoff' => $pins] : []),
+            'data' => $data, 'ratios' => $ratios,
             'dependencies' => hash('sha256', json_encode($versions, JSON_THROW_ON_ERROR))]];
     }
 
@@ -182,7 +196,8 @@ final class SalesDrafts implements DocumentRecord
         if (! is_string($quote['action'] ?? null) || ! is_array($quote['terms']['form'] ?? null)) {
             throw new InvalidArgumentException;
         }
-        $fresh = $this->prepare($who, $quote['action'], $quote['terms']['form']);
+        $fresh = $this->prepare($who, $quote['action'], $quote['terms']['form'],
+            $quote['private']['handoff'] ?? []);
         if ($quote !== $fresh) {
             throw new InvalidArgumentException;
         }

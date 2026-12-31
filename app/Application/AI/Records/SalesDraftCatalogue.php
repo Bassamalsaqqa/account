@@ -22,15 +22,17 @@ final readonly class SalesDraftCatalogue
 {
     public function __construct(private int $companyId) {}
 
-    public function customer(string $name): Customer
+    public function customer(string $name, ?string $publicId = null): Customer
     {
-        return $this->exact(Customer::where('company_id', $this->companyId)->where('status', 'active'),
+        return $this->exact(Customer::where('company_id', $this->companyId)->where('status', 'active')
+            ->when($publicId !== null, fn ($q) => $q->where('public_id', $publicId)),
             ['name_en', 'name_ar', 'code', 'business_name_en', 'business_name_ar'], $name);
     }
 
-    public function warehouse(?string $name): Warehouse
+    public function warehouse(?string $name, ?string $publicId = null): Warehouse
     {
-        $query = Warehouse::where('company_id', $this->companyId)->where('active', true)->where('is_transit', false);
+        $query = Warehouse::where('company_id', $this->companyId)->where('active', true)->where('is_transit', false)
+            ->when($publicId !== null, fn ($q) => $q->where('public_id', $publicId));
         if ($name !== null) {
             return $this->exact($query, ['name_en', 'name_ar', 'code'], $name);
         }
@@ -53,13 +55,15 @@ final readonly class SalesDraftCatalogue
     }
 
     /** @return array{Product,ProductUnit,Unit,?ProductBarcode} */
-    public function item(string $name, ?string $code, Quantity $quantity): array
+    public function item(string $name, ?string $code, Quantity $quantity, ?string $publicId = null): array
     {
-        $barcode = ProductBarcode::where('company_id', $this->companyId)->where('barcode', $name)->lockForUpdate()->first();
+        // A handoff carries an already selected product label, never a barcode scan.
+        $barcode = $publicId !== null ? null : ProductBarcode::where('company_id', $this->companyId)->where('barcode', $name)->lockForUpdate()->first();
         if ($barcode && $barcode->barcode !== $name) {
             throw new InvalidArgumentException;
         }
-        $products = Product::where('company_id', $this->companyId)->where('active', true);
+        $products = Product::where('company_id', $this->companyId)->where('active', true)
+            ->when($publicId !== null, fn ($q) => $q->where('public_id', $publicId));
         $fields = ['name_en', 'name_ar', 'sku'];
         if ($barcode) {
             $product = (clone $products)->whereKey($barcode->product_id)->lockForUpdate()->first() ?? throw new InvalidArgumentException;

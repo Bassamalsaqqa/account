@@ -103,7 +103,7 @@ final readonly class RecordWorkflows
             $sale = $this->operations->unpack($row)['quote'];
             app(SaleQuote::class)->recheck($who->company, $who->actor, $sale);
             $form = SaleHandoff::form($who, $sale);
-            $draft = $this->drafts->prepare($who, 'sale.draft', $form);
+            $draft = $this->drafts->prepare($who, 'sale.draft', $form, SaleHandoff::selections($sale['terms'], $form));
             SaleHandoff::verify($sale, $draft);
             if (DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
                 ->where('review_ref', $row->review_ref)->where('state', 'awaiting_confirmation')->whereNull('request_key')
@@ -318,6 +318,7 @@ final readonly class RecordWorkflows
                 $previous = $this->current($who, $row, $permissions, true);
             }
             $quote = match (true) {
+                $service instanceof SalesDrafts => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['handoff'] ?? []),
                 $service instanceof StaffDirectory => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['source'] ?? null),
                 $service instanceof PayrollReversals => $service->prepare($who, $input['action'], $input['form'], $previous['quote'] ?? null),
                 $service instanceof PayrollRecords => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['terms']['employee'] ?? null),

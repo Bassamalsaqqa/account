@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\AI;
 
 use App\Application\AI\Sales\PartialSaleText;
+use App\Models\Customer;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +55,42 @@ final class AssistantSaleHandoffTest extends TestCase
         $event = $this->handoff($sale) + ['protocol_version' => 1, 'client_event_id' => (string) Str::uuid(), 'action_ref' => $sale['action_ref']];
 
         return $event + ['payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_explicit_choices_survive_duplicate_names_when_switching_to_unpaid(): void
+    {
+        Customer::create(['company_id' => $this->company->id, 'name_en' => 'Al Nada Books', 'name_ar' => 'الندى',
+            'preferred_locale' => 'en', 'created_by' => $this->owner->id]);
+        $this->products[1]->update(['name_en' => 'A4 paper']);
+        $card = $this->api('turn', ['request_key' => (string) Str::uuid(), 'input' => [
+            'kind' => 'text', 'text' => 'Sell 2 A4 paper to Al Nada Books, ILS 1 cash received',
+        ]])->assertOk()->json();
+        foreach (['customer' => substr($this->customer->public_id, -6), 'product' => 'ST-301'] as $field => $suffix) {
+            self::assertSame($field, $card['field']);
+            self::assertCount(2, $card['options']);
+            $option = collect($card['options'])->sole(fn ($item) => str_ends_with($item['label'], ' · '.$suffix));
+            $card = $this->api('revise', Arr::except($this->handoff($card), 'review_digest') + [
+                'change' => ['kind' => 'choose', 'choice_ref' => $option['choice_ref']],
+            ])->assertOk()->json();
+        }
+        $request = $this->handoff($card);
+        $draft = $this->api('sale-handoff', $request, self::OPT_IN)->assertOk()
+            ->assertJsonPath('terms.customer.id', $this->customer->public_id)
+            ->assertJsonPath('terms.lines.0.product.id', $this->products[0]->public_id)->json();
+        $this->api('sale-handoff', $request, self::OPT_IN)->assertExactJson($draft);
+        $this->api('confirm', $this->approval($card))->assertStatus(409);
+        $this->assertDatabaseCount('sales_invoices', 1);
+        $form = $draft['terms']['form'];
+        $form['lines'][0]['quantity'] = '3';
+        $revised = $this->api('records/revise', Arr::except($this->handoff($draft), 'review_digest') + [
+            'record_version' => 1, 'action' => 'sale.draft', 'form' => $form,
+        ])->assertOk()->assertJsonPath('terms.total', '75.00')->json();
+        $this->api('records/confirm', $this->event($draft, 'records'))->assertStatus(409);
+        $this->api('records/confirm', $this->event($revised, 'records'))->assertOk();
+        $invoice = DB::table('sales_invoices')->where('status', 'draft')->sole();
+        self::assertSame($this->customer->id, $invoice->customer_id);
+        self::assertSame($this->products[0]->id, DB::table('sales_invoice_lines')->where('sales_invoice_id', $invoice->id)->sole()->product_id);
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_successive_arabic_corrections_retire_every_previous_approval_before_unpaid_handoff(): void

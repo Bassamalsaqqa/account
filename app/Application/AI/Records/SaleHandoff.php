@@ -36,6 +36,26 @@ final class SaleHandoff
             'document_locale' => $private['document_locale'], 'due_date' => $private['due_date'], 'lines' => $lines], true);
     }
 
+    /**
+     * Only the server can supply these identities, from the rechecked cash review.
+     *
+     * @param  array<string,mixed>  $terms
+     * @param  array<string,mixed>  $form
+     * @return array<string,array{string,string}>
+     */
+    public static function selections(array $terms, array $form): array
+    {
+        $pins = [];
+        foreach (['customer', 'warehouse'] as $field) {
+            $pins[$field] = [$form[$field], $terms[$field]['id']];
+        }
+        foreach ($form['lines'] as $i => $line) {
+            $pins['product'.$i] = [$line['product'], $terms['lines'][$i]['product']['id']];
+        }
+
+        return $pins;
+    }
+
     /** @param array<string,mixed> $sale
      * @param array<string,mixed> $draft */
     public static function verify(array $sale, array $draft): void
