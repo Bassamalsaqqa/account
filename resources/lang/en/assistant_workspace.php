@@ -86,7 +86,7 @@ return [
     'transcript' => 'Check and edit what I heard',
     'uncertain' => 'Some words were unclear. Check names and amounts carefully.',
     'accept_text' => 'Use this text',
-    'document_warning' => 'Unverified invoice details from the photo. No purchase or payment was recorded.',
+    'document_warning' => 'Invoice details and payment are unverified. No purchase or payment was recorded.',
     'supplier' => 'Supplier',
     'number' => 'Invoice number',
     'page' => 'Page',

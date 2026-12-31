@@ -286,7 +286,8 @@ test('profile views use isolated text and have no executable image or approval b
     const review = source('media-review');
     assert.doesNotMatch(review + source('profiles'), /x-html|approve\(|:href|@submit/);
     assert.match(review, /type="button" @click="acceptTranscript\(\)"/);
-    assert.match(review, /<bdi dir="ltr" x-text="preview.number"/);
+    assert.match(review, /<bdi x-text="invoiceField\(preview\.supplier\)"/);
+    assert.match(review, /<bdi dir="ltr" x-text="invoiceField\(preview\.number\)"/);
     assert.match(source('conversation'), /row.currency \? row.value/);
 });
 
@@ -536,5 +537,23 @@ test('only an exact capabilities echo enables local follow-up resolution', async
         if (value !== null) reply.headers.set('X-Assistant-Follow-Up', value);
         const result = await post('profiles/capabilities', examples.capabilities[0].request, 'csrf', async () => reply);
         assert.equal(result.followUps, value === '1');
+    }
+});
+
+test('invoice fields cannot add payment status lines and the evidence is unchanged', async () => {
+    for (const [supplier, status] of [['Shop', 'Paid'], ['المتجر', 'مدفوع']]) {
+        const card = { ...example('media/review', 1), supplier: supplier + '\r\n' + status, number: 'P-42\u0085A\u2028B\u2029' + status };
+        const { ui, calls } = fixture({ 'profiles/media/review': card });
+        await ui.start();
+        ui.media.preview(new Blob(['test'], { type: 'image/png' }));
+        await ui.sendMessage();
+        assert.deepEqual(ui.preview, card);
+        assert.equal(ui.invoiceField(ui.preview.supplier), supplier + ' ' + status);
+        assert.equal(ui.invoiceField(ui.preview.number), 'P-42 A B ' + status);
+        assert.equal(ui.invoiceField('A\rB\nC\tD'), 'A B C D');
+        assert.equal(ui.preview.confidence, 'unverified');
+        assert.deepEqual(ui.preview, card);
+        assert.equal(calls.at(-1).action, 'profiles/media/review');
+        ui.dismissMedia();
     }
 });

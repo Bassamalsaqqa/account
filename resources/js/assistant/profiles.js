@@ -135,6 +135,9 @@ export function profileControls(config, call, active, now) {
                 await this.loadProfiles(token);
             });
         },
+        invoiceField(value) {
+            return value.replace(/[\t\r\n\u0085\u2028\u2029]+/gu, ' ').trim();
+        },
         async reviewMedia(token, input, audio) {
             const { operation_ref, media_ref } = input;
             const { card, time } = await this.profileCall(token, 'media/review', { operation_ref, media_ref });

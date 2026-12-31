@@ -14,8 +14,8 @@
         <template x-if="preview.kind === 'invoice_document'">
             <div class="aw-answer" tabindex="-1" x-ref="documentReview">
                 <strong>{{ __('assistant_workspace.document_warning') }}</strong>
-                <div class="aw-between">{{ __('assistant_workspace.supplier') }} <bdi x-text="preview.supplier"></bdi></div>
-                <div class="aw-between">{{ __('assistant_workspace.number') }} <bdi dir="ltr" x-text="preview.number"></bdi></div>
+                <div class="aw-between">{{ __('assistant_workspace.supplier') }} <bdi x-text="invoiceField(preview.supplier)"></bdi></div>
+                <div class="aw-between">{{ __('assistant_workspace.number') }} <bdi dir="ltr" x-text="invoiceField(preview.number)"></bdi></div>
                 <div class="aw-between">{{ __('assistant_workspace.page') }} <bdi dir="ltr" x-text="preview.page"></bdi></div>
             </div>
         </template>
