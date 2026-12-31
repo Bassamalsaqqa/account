@@ -14,6 +14,7 @@ return [
     'catalog_enabled' => env('ASSISTANT_CATALOG_ENABLED', false),
     'directories_enabled' => env('ASSISTANT_DIRECTORIES_ENABLED', false),
     'staff_enabled' => env('ASSISTANT_STAFF_ENABLED', false),
+    'payroll_reversals_enabled' => env('ASSISTANT_PAYROLL_REVERSALS_ENABLED', false),
     'payroll_enabled' => env('ASSISTANT_PAYROLL_ENABLED', false),
     'quotes_enabled' => env('ASSISTANT_QUOTES_ENABLED', false),
     'purchases_enabled' => env('ASSISTANT_PURCHASES_ENABLED', false),

@@ -10,6 +10,7 @@ use App\Application\AI\Records\InventoryDirectories;
 use App\Application\AI\Records\MasterRecordForm;
 use App\Application\AI\Records\PartyEdits;
 use App\Application\AI\Records\PayrollForm;
+use App\Application\AI\Records\PayrollReversals;
 use App\Application\AI\Records\ProductEdits;
 use App\Application\AI\Records\PurchaseDraftForm;
 use App\Application\AI\Records\PurchaseReturnForm;
@@ -145,6 +146,7 @@ final class AssistantWire
                         'sale.post_credit' => self::check(count($message['form']) === 1 && self::uuid($object->form->source ?? null)
                             && $object->form->source !== ($message['request_key'] ?? null)),
                         'sale.edit', 'quotation.edit', 'purchase.edit' => self::checkDraftForm($object->form, $message),
+                        'employee.advance.reverse', 'salary.entry.reverse', 'salary.payment.reverse' => PayrollReversals::normalize($message['form']),
                         'employee.advance', 'salary.entry', 'salary.payment' => PayrollForm::normalize($message['action'], $message['form']),
                         'employee.create', 'employee.edit' => StaffDirectory::normalize($message['action'], $message['form']),
                         'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => InventoryDirectories::normalize($message['action'], $message['form']),
@@ -253,7 +255,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
                 'metric' => in_array($value, StatementPolicy::KEYS, true),
                 'query' => StatementPolicy::staffReference($value, 64) && mb_strlen($value) >= 2,
                 'party_code' => isset($data['staff_report_version'])

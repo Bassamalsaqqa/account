@@ -58,6 +58,22 @@ final class AssistantRecordMenuTest extends TestCase
             ->assertJsonPath('cards.2.actions', ['unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit']);
     }
 
+    public function test_reversal_menu_requires_both_flags_and_independent_salary_reversal_permission(): void
+    {
+        $request = self::VERSION + ['profiles' => ['records', 'payroll_reversals']];
+        foreach ([[false, true], [true, false], [true, 'true']] as [$payroll, $reversals]) {
+            config(['assistant_platform.payroll_enabled' => $payroll, 'assistant_platform.payroll_reversals_enabled' => $reversals]);
+            $this->api('payroll_reversals/capabilities', RecordProfile::PayrollReversals->version())->assertNotFound();
+            $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', []);
+        }
+        config(['assistant_platform.payroll_reversals_enabled' => true]);
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', RecordProfile::PayrollReversals->actions());
+        $this->actingAs($this->owner);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('payroll.salary.reverse');
+        $this->api('records/menu', $request)->assertOk()->assertJsonPath('cards.1.actions', ['employee.advance.reverse']);
+    }
+
     public function test_payroll_menu_keeps_employee_identity_and_cash_grants_separate(): void
     {
         $request = self::VERSION + ['profiles' => ['records', 'payroll', 'staff']];

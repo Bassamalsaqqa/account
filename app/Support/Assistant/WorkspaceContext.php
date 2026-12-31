@@ -21,7 +21,7 @@ final class WorkspaceContext
 {
     private const RECORDS = 'assistant_workspace_records';
 
-    /** @return array{enabled:bool, profiles:bool, statements:bool, staffReports:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, staff:bool, payroll:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, purchaseReturns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
+    /** @return array{enabled:bool, profiles:bool, statements:bool, staffReports:bool, baseCurrency:string, privacy:bool, workflows:bool, records:bool, recordMenu:bool, updates:bool, drafts:bool, catalog:bool, directories:bool, staff:bool, payroll:bool, payrollReversals:bool, quotes:bool, purchases:bool, inventory:bool, corrections:bool, stockOpenings:bool, openings:bool, returns:bool, purchaseReturns:bool, posting:bool, receiving:bool, amendments:bool, messaging:bool, linkedReview:?string, full:bool, company:string, actor:string, key:string, proof:string, canChangePrice:bool, context:?array{ref:string,type:string}}|null */
     public static function forRequest(Request $request, bool $full = false): ?array
     {
         $tenant = app(CompanyContext::class);
@@ -61,6 +61,7 @@ final class WorkspaceContext
             'directories' => RecordProfile::Directories->enabled(),
             'staff' => RecordProfile::Staff->enabled(),
             'payroll' => RecordProfile::Payroll->enabled(),
+            'payrollReversals' => RecordProfile::PayrollReversals->enabled(),
             'quotes' => RecordProfile::Quotes->enabled(),
             'purchases' => RecordProfile::Purchases->enabled(),
             'inventory' => RecordProfile::Inventory->enabled(),

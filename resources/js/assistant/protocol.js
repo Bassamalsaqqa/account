@@ -13,6 +13,7 @@ import corrections from '../../../contracts/assistant/corrections/v1/corrections
 import inventory from '../../../contracts/assistant/inventory/v1/inventory.json' with { type: 'json' };
 import purchases from '../../../contracts/assistant/purchases/v1/purchases.json' with { type: 'json' };
 import quotes from '../../../contracts/assistant/quotes/v1/quotes.json' with { type: 'json' };
+import payrollReversals from '../../../contracts/assistant/payroll_reversals/v1/payroll_reversals.json' with { type: 'json' };
 import payroll from '../../../contracts/assistant/payroll/v1/payroll.json' with { type: 'json' };
 import staff from '../../../contracts/assistant/staff/v1/staff.json' with { type: 'json' };
 import directories from '../../../contracts/assistant/directories/v1/directories.json' with { type: 'json' };
@@ -21,8 +22,8 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
-const recordContracts = [records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
+const extensions = { payroll_reversals: payrollReversals, staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
+const recordContracts = [records, payrollReversals, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
 const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
 export function check(condition, code = 'UNVERIFIED') {
@@ -128,12 +129,13 @@ export const correctionActions = corrections.$defs.Action.enum;
 export const validInvoiceNumber = value => valid(value, purchases.$defs.VendorInvoiceNumber);
 export const validQuoteField = (value, rule) => valid(value, quotes.$defs[rule], quotes.$defs);
 export const validStaffField = (value, key) => valid(value, staff.$defs.EmployeeCreateForm.properties[key], staff.$defs);
+export const validPayrollReversal = (value, key) => valid(value, payrollReversals.$defs[key], payrollReversals.$defs);
 export const validPayroll = (value, key) => valid(value, payroll.$defs[key], payroll.$defs);
 export const staffAction = action => valid(action, staff.$defs.Action, staff.$defs);
 export const validDirectoryField = (value, rule) => valid(value, directories.$defs[rule], directories.$defs);
 
 export function validRecord(value, rule) {
-    const definitions = (value?.payroll_version === 1 ? payroll : value?.return_version === 1 ? returns
+    const definitions = (value?.payroll_reversal_version === 1 ? payrollReversals : value?.payroll_version === 1 ? payroll : value?.return_version === 1 ? returns
         : value?.stock_opening_version === 1 ? stockOpenings
         : value?.receiving_version === 1 ? receiving : value?.posting_version === 1 ? posting : value?.opening_version === 1 ? openings : value?.correction_version === 1 ? corrections : value?.amendment_version === 1 ? amendments
         : value?.inventory_version === 1 ? inventory : value?.purchase_version === 1 ? purchases : value?.quote_version === 1 ? quotes

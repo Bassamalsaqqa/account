@@ -14,6 +14,7 @@ enum RecordProfile: string
     case Catalog = 'catalog';
     case Directories = 'directories';
     case Staff = 'staff';
+    case PayrollReversals = 'payroll_reversals';
     case Payroll = 'payroll';
     case Quotes = 'quotes';
     case Purchases = 'purchases';
@@ -35,6 +36,7 @@ enum RecordProfile: string
             self::Catalog => 'catalog_version',
             self::Directories => 'directory_version',
             self::Staff => 'staff_version',
+            self::PayrollReversals => 'payroll_reversal_version',
             self::Payroll => 'payroll_version',
             self::Quotes => 'quote_version',
             self::Purchases => 'purchase_version',
@@ -59,6 +61,7 @@ enum RecordProfile: string
             self::Catalog => ['product.edit'],
             self::Directories => InventoryDirectories::ACTIONS,
             self::Staff => StaffDirectory::ACTIONS,
+            self::PayrollReversals => PayrollReversals::ACTIONS,
             self::Payroll => PayrollRecords::ACTIONS,
             self::Quotes => QuotationStatus::ACTIONS,
             self::Purchases => ['purchase.draft'],
@@ -75,7 +78,7 @@ enum RecordProfile: string
 
     public function posts(): bool
     {
-        return in_array($this, [self::Inventory, self::Corrections, self::StockOpenings, self::Openings, self::Payroll, self::Posting, self::Receiving, self::Returns], true);
+        return in_array($this, [self::Inventory, self::Corrections, self::StockOpenings, self::Openings, self::Payroll, self::PayrollReversals, self::Posting, self::Receiving, self::Returns], true);
     }
 
     public function editsDraft(): bool
@@ -102,6 +105,7 @@ enum RecordProfile: string
         return config('assistant_platform.workflows_enabled') === true
             && config('assistant_platform.records_enabled') === true
             && (! in_array($this, [self::Corrections, self::StockOpenings], true) || self::Inventory->enabled())
+            && ($this !== self::PayrollReversals || self::Payroll->enabled())
             && ($this !== self::Receiving || self::Amendments->enabled())
             && ($this !== self::Posting || config('assistant_platform.drafts_enabled') === true)
             && ($this !== self::Amendments || config('assistant_platform.purchases_enabled') === true)

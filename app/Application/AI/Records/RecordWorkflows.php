@@ -32,6 +32,7 @@ final readonly class RecordWorkflows
         private ProductEdits $products,
         private InventoryDirectories $directories,
         private StaffDirectory $staff,
+        private PayrollReversals $payrollReversals,
         private PayrollRecords $payroll,
         private QuotationStatus $quotations,
         private PurchaseDrafts $purchases,
@@ -74,6 +75,7 @@ final readonly class RecordWorkflows
             'purchase.return' => $this->purchaseReturns,
             'stock.increase', 'stock.increase_priced', 'stock.decrease', 'stock.damage', 'stock.dispose', StockCorrections::OPENING => $this->corrections,
             'purchase.edit' => $this->amendments,
+            'employee.advance.reverse', 'salary.entry.reverse', 'salary.payment.reverse' => clone $this->payrollReversals,
             'employee.advance', 'salary.entry', 'salary.payment' => $this->payroll,
             'employee.create', 'employee.edit' => $this->staff,
             'unit.create', 'unit.edit', 'warehouse.create', 'warehouse.edit' => $this->directories,
@@ -122,6 +124,7 @@ final readonly class RecordWorkflows
             RecordProfile::Catalog => $this->products->available($who, $permissions),
             RecordProfile::Directories => $this->directories->available($who, $permissions),
             RecordProfile::Staff => $this->staff->available($who, $permissions),
+            RecordProfile::PayrollReversals => $this->payrollReversals->available($who, $permissions),
             RecordProfile::Payroll => $this->payroll->available($who, $permissions),
             RecordProfile::Quotes => $this->quotations->available($who, $permissions),
             RecordProfile::Purchases => $this->purchases->available($who, $permissions),
@@ -229,6 +232,7 @@ final readonly class RecordWorkflows
             }
             $quote = match (true) {
                 $service instanceof StaffDirectory => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['source'] ?? null),
+                $service instanceof PayrollReversals => $service->prepare($who, $input['action'], $input['form'], $previous['quote'] ?? null),
                 $service instanceof PayrollRecords => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['terms']['employee'] ?? null),
                 default => $service->prepare($who, $input['action'], $input['form']),
             };
@@ -257,6 +261,11 @@ final readonly class RecordWorkflows
 
         if (in_array($newQuote['action'], SaleReturns::ACTIONS, true)) {
             SaleReturns::checkSelections($oldQuote, $newQuote);
+
+            return;
+        }
+        if (in_array($newQuote['action'], PayrollReversals::ACTIONS, true)) {
+            PayrollReversals::checkSelections($oldQuote, $newQuote);
 
             return;
         }
@@ -486,6 +495,9 @@ final readonly class RecordWorkflows
                 || (! $service instanceof PurchaseReturns && PurchaseReturns::hasEvidence($who->company->id, $key))) {
                 throw AssistantFault::unavailable();
             }
+            if (! $service instanceof PayrollReversals && PayrollReversals::hasEvidence($who->company->id, $key)) {
+                throw AssistantFault::unavailable();
+            }
             if (! $service instanceof PayrollRecords && PayrollRecords::hasEvidence($who->company->id, $key)) {
                 throw AssistantFault::unavailable();
             }
@@ -527,6 +539,7 @@ final readonly class RecordWorkflows
         return DocumentPosting::hasEvidence($who->company->id, $key)
             || SaleReturns::hasEvidence($who->company->id, $key)
             || PurchaseReturns::hasEvidence($who->company->id, $key)
+            || PayrollReversals::hasEvidence($who->company->id, $key)
             || PayrollRecords::hasEvidence($who->company->id, $key)
             || TradeOpenings::hasEvidence($who->company->id, $key)
             || StockEvidence::exists($who->company->id, $key);
