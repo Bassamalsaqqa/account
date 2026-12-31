@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Benchmarks;
 
 use App\Support\Tenancy\CompanyContext;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -21,8 +22,8 @@ use Tests\TestCase;
  * order preserves a genuinely unused idle state before creating one pending review.
  * Disabled turns off both launcher flags while retaining the same entitlement.
  * Active means a completed turn awaiting human approval, not concurrent traffic.
- * Only the in-process GET (including middleware and rendering) is measured. No
- * turn time, browser, Vite assets, network latency or provider work is included.
+ * After the GETs, time a separate series of quantity corrections, each followed
+ * by a dashboard GET. No browser, network, Vite assets or provider calls.
  */
 final class AssistantOrdinaryBenchmarkTest extends TestCase
 {
@@ -58,10 +59,11 @@ final class AssistantOrdinaryBenchmarkTest extends TestCase
                 if ($state === 'active_pending_review') {
                     $this->token = session()->token();
                     $this->selection = (string) session('assistant_company_generation');
-                    $operation = $this->api('turn', [
+                    $card = $this->api('turn', [
                         'request_key' => (string) Str::uuid(),
                         'input' => ['kind' => 'text', 'text' => self::SALE_AR],
-                    ])->assertOk()->assertJsonPath('terms.total', '172.00')->json('operation_ref');
+                    ])->assertOk()->assertJsonPath('terms.total', '172.00')->json();
+                    $operation = $card['operation_ref'];
                     self::assertIsString($operation);
                     $this->assertPending($operation);
                 } else {
@@ -81,6 +83,33 @@ final class AssistantOrdinaryBenchmarkTest extends TestCase
                         'elapsed_us' => self::percentiles($times),
                     ];
                 }
+            }
+            $edits = $editTimes = $gets = $getTimes = [];
+            $url = 'https://localhost'.route('dashboard', [], false);
+            for ($i = 0; $i <= (int) $samples; $i++) {
+                $quantity = $i % 2 === 0 ? '5' : '4';
+                $input = Arr::only($card, ['operation_ref', 'review_ref', 'revision']) + [
+                    'request_key' => (string) Str::uuid(),
+                    'change' => ['kind' => 'set_quantity', 'line_ref' => $card['terms']['lines'][0]['line_ref'], 'quantity' => $quantity],
+                ];
+                $this->queries = 0;
+                $start = hrtime(true);
+                $response = $this->api('revise', $input);
+                $time = intdiv(hrtime(true) - $start, 1000);
+                $queries = $this->queries;
+                $card = $response->assertOk()->assertJsonPath('terms.total', $quantity === '5' ? '197.00' : '172.00')
+                    ->assertJsonPath('operation_ref', $operation)->assertJsonPath('revision', $i + 2)->json();
+                [$get, $getTime] = $this->measureGet($url, true);
+                if ($i > 0) {
+                    $edits[] = $queries;
+                    $editTimes[] = $time;
+                    $gets[] = $get;
+                    $getTimes[] = $getTime;
+                }
+            }
+            foreach ([['revise', $edits, $editTimes], ['dashboard', $gets, $getTimes]] as [$route, $counts, $times]) {
+                $rows[] = ['state' => 'active_correction', 'route' => $route, 'samples' => (int) $samples,
+                    'sql_count' => self::percentiles($counts), 'elapsed_us' => self::percentiles($times)];
             }
             $this->assertPending($operation);
             $this->assertDatabaseCount('sales_invoices', 1);
