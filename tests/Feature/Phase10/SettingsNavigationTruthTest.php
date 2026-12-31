@@ -365,6 +365,19 @@ class SettingsNavigationTruthTest extends TestCase
         $this->assertSame('New shop name', $this->company->fresh()->name_en);
     }
 
+    public function test_settings_shortcuts_keep_their_destination_and_other_query_parameters(): void
+    {
+        $this->actingAs($this->owner);
+
+        foreach (['documents', 'ai'] as $section) {
+            foreach (['identity', ['identity']] as $conflict) {
+                $this->get(route('settings.'.$section, ['section' => $conflict, 'from' => 'qa']))
+                    ->assertStatus(301)
+                    ->assertRedirect(route('settings.index', ['section' => $section, 'from' => 'qa']));
+            }
+        }
+    }
+
     public function test_owner_can_navigate_to_document_settings_and_catalogs(): void
     {
         $docResponse = $this->actingAs($this->owner)->get(route('settings.documents'));
