@@ -1,11 +1,11 @@
-name: Assistant statement handoff verification
+name: Assistant sales follow-up verification
 on:
   push:
     branches: [qa/assistant-payroll-44e8d1f3]
 permissions:
   contents: read
 env:
-  CANDIDATE: ca753d58457e11266d68edbd58048ec7311405da
+  CANDIDATE: 4e71de0cdc4daed65004aac11472989835f63b03
 jobs:
   capture:
     runs-on: ubuntu-24.04
@@ -68,7 +68,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-ca753d58-${{ matrix.group }}-${{ matrix.mode }}
+          name: sales-4e71de0c-${{ matrix.group }}-${{ matrix.mode }}
           path: out/
           if-no-files-found: error
           retention-days: 5

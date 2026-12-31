@@ -93,164 +93,44 @@ async function run(browser,lang,width,height,large=false){
   await p.waitForSelector('.aw-page')
   if(large)assert.equal(await p.locator('html').evaluate(el=>getComputedStyle(el).fontSize),'32px')
   const key=lang+width, f=cases[key], ar=lang==='ar'
-  const details=box.locator('.aw-record-details:visible')
-  const form=box.locator('form.aw-record-form:visible')
-  const submit=form.locator('button[type=submit]')
-  async function clearTarget(el,name){
-   await p.waitForTimeout(100)
-   const m=await el.evaluate(e=>{
-    const r=e.getBoundingClientRect()
-    const nav=document.querySelector('.mobile-bottom-nav')?.getBoundingClientRect()
-    const bottom=nav?.height?Math.min(nav.top,innerHeight):innerHeight
-    const clear=[.1,.5,.9].every(y=>[.1,.5,.9].every(x=>e.contains(document.elementFromPoint(r.x+x*r.width,r.y+y*r.height))))
-    return {top:r.top,bottom:r.bottom,limit:bottom,clear,width:r.width,height:r.height,inside:r.left>=0&&r.right<=innerWidth}
-   })
-   report.geometry.push({name,...m})
-   check(name+' visible and clear of navigation',m.clear&&m.inside&&m.top>=0&&m.bottom<=m.limit+0.5)
-   if(await el.evaluate(e=>e.matches('button,input,select,a')))check(name+' touch size',m.width>=44&&m.height>=44)
-  }
-  async function tab(el,name){
-   await el.waitFor()
-   for(let i=0;i<18&&!await el.evaluate(e=>document.activeElement===e);i++)await p.keyboard.press('Tab')
-   assert(await el.evaluate(e=>document.activeElement===e))
-   await clearTarget(el,name)
-  }
   const composer=p.locator('#aw-message')
-  const send=async text=>{await composer.fill(text);await composer.press('Enter')}
-  const code=form.locator('[x-ref=party_code]')
-  const marker='probe749'
+  const first=ar?'كم بعنا هالشهر USD؟':'Sales this month in USD'
+  const next=ar?'نفس الشي الشهر الماضي بعد المرتجعات؟':'Same as last month but after returns'
+  const resolved=ar?'كم بعنا الشهر الماضي USD بعد المرتجعات؟':'Sales last month in USD after returns'
   const writes=[]
-  report.observations=[]
-  const prior=results.runs.length-1
-  async function observeStage(reviews=0,terminal=0){
-   const counts=await observe(key)
-   report.observations.push(counts)
-   assert.deepEqual(counts,{reviews,pending:reviews-terminal,terminal,captures:terminal,
-    allReviews:prior+reviews,allCaptures:prior+terminal,shares:4,outbox:0,events:0,jobs:0})
-   check('expected simulation counts and no delivery '+report.stage,true)
-  }
-  async function action(path,press){
-   const [response]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/sharing/'+path)),press()])
-   assert.equal(response.status(),200)
-   const card=await response.json()
-   assert(!/15550102030|SYNTHETIC_2030/.test(JSON.stringify(card)))
-   return [response.request().postDataJSON(),card]
-  }
   await composer.waitFor()
-  await observeStage()
-  report.forwarded=0
-  p.on('request',req=>{
-   const data=[req.url(),req.postData()||'',JSON.stringify(req.headers())].join(' ')
-   if(data.toLowerCase().includes(marker))report.forwarded++
-   if(req.method()!=='GET'||['fetch','xhr'].includes(req.resourceType()))writes.push(new URL(req.url()).pathname.split('/').slice(-2).join('/'))
-  })
-  const allowed=['sharing/capabilities','statements/read','sharing/review','sharing/approve']
-  let next=0,approvalArmed=false
+  const before=await observe(key)
   await p.route('**/*',route=>{
    const req=route.request(),u=new URL(req.url())
    if(u.origin===url&&req.method()==='GET'&&u.pathname.startsWith('/build/')&&['font','stylesheet','script','image'].includes(req.resourceType()))return route.continue()
-   if((next!==3||approvalArmed)&&u.origin===url&&req.method()==='POST'&&u.pathname==='/api/assistant/v1/'+allowed[next]&&!u.search
-     &&!(req.postData()||'').includes(marker)){
-    next++
+   if(u.origin===url&&req.method()==='POST'&&u.pathname==='/api/assistant/v1/profiles/ask'&&!u.search&&writes.length<2){
+    writes.push(req.postDataJSON().text)
     return route.continue()
    }
    report.blocked++
    return route.abort()
   })
-  phase('refusal')
-  await send((ar?'يرجى تحويل بيانات حساب الزبون إلى ':'Email my bank statement to ')+marker+'@invalid.test')
-  await box.getByText(ar?'لا يمكنني إرسال الكشوف':'I can’t send statements',{exact:false}).first().waitFor()
-  await snap('refusal')
-  await clearTarget(box.locator('.aw-feedback'),'refusal')
-  check('refusal focused',await box.locator('.aw-feedback:focus').count()===1)
-  assert(!await code.isVisible())
-  assert.equal(writes.length,0)
-  phase('local selection')
-  const [,cap]=await action('capabilities',()=>send((ar?'ارسل بيان حساب الزبون إلى ':'Please resend the customer statement to ')+marker+'@invalid.test'))
-  assert.equal(cap.available,true)
-  await box.getByText(ar?'لم يتم اختيار مستلم':'No recipient has been selected',{exact:false}).first().waitFor()
-  await code.waitFor()
-  await snap('selection')
-  check('code receives focus',await code.evaluate(e=>e===document.activeElement))
-  await clearTarget(code,'code')
-  assert.equal(await code.inputValue(),'')
-  assert.equal(await composer.count()?await composer.inputValue():'','')
-  assert.deepEqual(writes,['sharing/capabilities'])
-  await observeStage()
-  phase('read')
-  await tab(code,'customer code')
-  await p.keyboard.type(f.code)
-  for(const [name,value] of Object.entries({currency:'ILS',from:f.from,to:f.to})){
-   const field=form.locator('[x-ref='+name+']')
-   await tab(field,name)
-   await field.fill(value)
+  for(const [text,expected,scene] of [[first,first,'sales'],[next,resolved,'follow']]){
+   phase(scene)
+   await composer.fill(text)
+   const [r]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/profiles/ask')),composer.press('Enter')])
+   const req=r.request(), card=await r.json()
+   check(scene+' request',req.postDataJSON().text===expected&&Object.keys(req.postDataJSON()).length===4)
+   check(scene+' opt-in',req.headers()['x-assistant-follow-up']===(scene==='sales'?undefined:'1'))
+   check(scene+' fresh result',r.status()===200&&card.kind==='insight'&&card.metric==='sales.summary'&&card.rows.some(row=>row.value==='USD'))
+   await box.locator('.aw-sent').getByText(expected,{exact:true}).or(box.locator('.aw-sent').filter({hasText:expected})).first().waitFor()
+   await snap(scene)
   }
-  await tab(submit,'read')
-  await snap('period')
-  assert.deepEqual(writes,['sharing/capabilities'])
-  const [read]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/statements/read')),p.keyboard.press('Space')])
-  assert.equal(read.status(),200)
-  const request=read.request().postDataJSON()
-  for(const [name,value] of Object.entries({party_id:null,party_code:f.code,metric:'customers.statement',from:f.from,to:f.to,currency:'ILS'}))assert.equal(request[name],value)
-  assert.equal((await read.json()).party.id,f.id)
-  const title=details.locator('h3')
-  await title.waitFor()
-  await snap('result')
-  check('result receives focus',await title.evaluate(e=>e===document.activeElement))
-  await clearTarget(title,'result')
-  const opt=box.getByRole('button',{name:ar?'مراجعة كل العملات للمحاكاة':'Review all currencies for simulation',exact:true})
-  const approve=box.getByRole('button',{name:ar?'الموافقة على محاكاة واتساب':'Approve WhatsApp simulation',exact:true})
-  const status=box.locator('[x-ref=sharingResult]')
-  await tab(opt,'all currencies')
-  assert.equal(await approve.count(),0)
-  await snap('scope')
-  assert.deepEqual(writes,['sharing/capabilities','statements/read'])
-  await observeStage()
-  phase('review')
-  const [selection,card]=await action('review',()=>p.keyboard.press('Enter'))
-  const scope={channel:'synthetic_whatsapp',scope:'all_currencies'}
-  for(const [k,v] of Object.entries({...scope,party_code:f.code,party_id:f.id,from:f.from,to:f.to})){
-   assert.equal(selection[k],v);assert.equal(card[k],v)
-  }
-  assert.equal(card.share_id,f.share)
-  assert.equal(card.locale,lang)
-  assert.equal(card.recipient,'•••• 2030')
-  assert.deepEqual(card.currencies.map(c=>c.currency),['ILS','USD'])
-  assert.equal(card.currencies[1].closing,'33.90')
-  await approve.waitFor()
-  await status.getByText(ar?'كشف ثابت · كل العملات · محمي بكلمة مرور':'Frozen statement · All currencies · Password protected',{exact:true}).waitFor()
-  await snap('review')
-  check('review receives focus',await status.evaluate(e=>document.activeElement===e))
-  await clearTarget(status,'review')
-  const frozen=details.filter({has:p.locator('[x-text="copy.recipient"]')})
-  for(const field of ['from','to','recipient'])assert.equal(await frozen.locator('[x-text="copy.'+field+'"]').innerText(),card[field])
-  for(const [index,ledger] of card.currencies.entries()){
-   const heading=frozen.locator('h4 bdi[dir=ltr]').nth(index)
-   assert.equal(await heading.innerText(),ledger.currency)
-   for(const field of ['opening','debits','credits','closing']){
-    assert.equal(await frozen.locator('bdi[dir=ltr][x-text="ledger.'+field+'"]').nth(index).innerText(),ledger[field])
-   }
-   await heading.evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}))
-   await snap(ledger.currency)
-  }
-  await tab(approve,'approve simulation')
-  await snap('approval')
-  await observeStage(1)
-  phase('simulation')
-  approvalArmed=true
-  const [decision,receipt]=await action('approve',()=>p.keyboard.press('Space'))
-  for(const [k,v] of Object.entries({...scope,review_ref:card.request_key,review_digest:card.review_digest,share_id:f.share}))assert.equal(decision[k],v)
-  assert.equal(decision.approved,true)
-  assert.equal(receipt.state,'simulated')
-  assert(receipt.simulated_at)
-  await status.getByText(ar?'تم تسجيل المحاكاة دون إرسال أي شيء.':'Simulation recorded. Nothing was sent.',{exact:true}).waitFor()
-  await snap('simulated')
-  check('receipt receives focus',await status.evaluate(e=>document.activeElement===e))
-  await clearTarget(status,'receipt')
-  assert.equal(await approve.count(),0)
-  await observeStage(1,1)
-  assert.deepEqual(writes,allowed)
-  check('no recipient forwarded',report.forwarded===0)
+  phase('guidance')
+  await composer.fill(next)
+  await composer.press('Enter')
+  await box.locator('.aw-feedback .aw-error:visible').waitFor()
+  check('retains unanswered input',await composer.inputValue()===next)
+  check('guidance focused',await box.locator('.aw-feedback').evaluate(e=>e===document.activeElement))
+  await snap('guidance')
+  assert.deepEqual(writes,[first,resolved])
+  assert.deepEqual(await observe(key),before)
+  check('no operation or delivery',before.allReviews===0&&before.outbox===0&&before.jobs===0&&before.operations===0)
   phase('done')
  } catch(e) {
   report.failure={type:e.name,strict:e.message.includes("strict mode"),timeout:e.name==="TimeoutError",line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
@@ -270,7 +150,7 @@ async function observe(key){
  for(let i=0;i<200&&!fs.existsSync(done);i++)await new Promise(resolve=>setTimeout(resolve,100))
  const result=JSON.parse(fs.readFileSync(done,'utf8'))
  fs.unlinkSync(done)
- assert.deepEqual(Object.keys(result),["reviews","pending","terminal","captures","allReviews","allCaptures","shares","outbox","events","jobs"])
+ assert.deepEqual(Object.keys(result),["reviews","pending","terminal","captures","allReviews","allCaptures","shares","outbox","events","jobs","operations"])
  return result
 }
 ;(async()=>{

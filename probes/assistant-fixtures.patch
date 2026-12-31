@@ -12,7 +12,7 @@
 +        \Tests\Support\AssistantPlatformFixture::enable($company);
 +        $customer->update(['code' => '001', 'whatsapp' => '15550102030']);
 +        \App\Models\AiCompanyPolicy::where('company_id', $company->id)->sole()->update([
-+            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'],
++            'follow_up_enabled' => true, 'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'],
 +                'statement_reports' => ['customers.statement']]]]);
 +        \Tests\Support\SyntheticStatementRecipient::configure();
 +        $today = now($company->timezone);

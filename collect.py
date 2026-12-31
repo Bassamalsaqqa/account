@@ -16,9 +16,9 @@ raw = report.read_text()
 if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|15550102030|SYNTHETIC_2030|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
     sys.exit('Private data in observations')
 data = json.loads(raw)
-if data['candidate'] != '4e71de0cdc4daed65004aac11472989835f63b03':
+if data['candidate'] != 'b347a1bc5977ed5c60909f10f6e2387a64b5619d3556864d6aa53c9b601141f1':
     sys.exit('Wrong candidate')
-scenes = set('refusal selection period result scope review ILS USD approval simulated stopped'.split())
+scenes = set('sales follow guidance stopped'.split())
 files = []
 if len(data['runs']) != 4 or {(r['lang'], r['width']) for r in data['runs']} != {(lang, w) for lang in ('en','ar') for w in (320,390)}:
     sys.exit('Incomplete sessions')
