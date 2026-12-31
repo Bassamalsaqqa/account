@@ -101,6 +101,7 @@
                   .finally(() => { this.saving = false; this.flushPendingPreview(); });
           }
       }"
+      @change.capture="if ($event.target.hasAttribute('data-purchase-preview-change')) previewRevision++"
       @input="if (!$event.target.closest('[role=dialog], [role=combobox], #purchase-barcodeSearch')) edited = true;
               if ($event.target.hasAttribute('data-purchase-preview-input')) schedulePurchasePreview()"
       @click="if ($event.target.closest('[data-touch-stepper] button, [data-purchase-discount]')) edited = true"

@@ -16,7 +16,7 @@
                                type="radio"
                                name="purchase_settlement_mode"
                                value="{{ $mode }}"
-                               wire:model.live="settlement.mode"
+                               wire:model.live="settlement.mode" data-purchase-preview-change
                                class="accent-primary"
                                :disabled="documentBusy || saving" />
                         <span>{{ __('purchase_settlement.mode_'.$mode) }}</span>
@@ -33,7 +33,7 @@
                         {{ __('purchase_settlement.payment_method') }}&nbsp;<span class="text-danger">*</span>
                     </label>
                     <select id="purchase-settlement-payment_method"
-                            wire:model.live="settlement.payment_method"
+                            wire:model.live="settlement.payment_method" data-purchase-preview-change
                             @error('settlement.payment_method') aria-invalid="true" aria-describedby="purchase-settlement-payment_method-error" @enderror
                             class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                             :disabled="documentBusy || saving">
@@ -51,7 +51,7 @@
                         {{ __('purchase_settlement.money_account_id') }} <span class="text-danger">*</span>
                     </label>
                     <select id="purchase-settlement-money_account_id"
-                            wire:model.live="settlement.money_account_id"
+                            wire:model.live="settlement.money_account_id" data-purchase-preview-change
                             @error('settlement.money_account_id') aria-invalid="true" aria-describedby="purchase-settlement-money_account_id-error" @enderror
                             class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                             :disabled="documentBusy || saving">

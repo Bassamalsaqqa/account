@@ -349,6 +349,25 @@ test('purchase amounts stay hidden through debounce, lookup, older replies and f
     assert.equal(stale(), false);
 });
 
+test('live purchase choices invalidate amounts before dispatch without scheduling another commit', () => {
+    const form = mount();
+    const { state, messageCreated, runTimers } = form;
+    const change = template.match(/@change\.capture="([^"]+)"/)[1];
+    const select = marked => vm.runInNewContext('with (state) { ' + change + ' }', {
+        state, $event: { target: { hasAttribute: name => marked && name === 'data-purchase-preview-change' } },
+    });
+    select(false);
+    assert.equal(state.previewRevision, 0);
+    select(true);
+    const send = messageCreated();
+    send();
+    assert.notEqual(state.previewRevision, state.renderedRevision);
+    runTimers();
+    assert.equal(form.commits, 0);
+    send.respond({html: 'recalculated'})();
+    assert.equal(state.previewRevision, state.renderedRevision);
+});
+
 test('an older outgoing message does not discard a newer pending edit', () => {
     const form = mount();
     form.state.schedulePurchasePreview();

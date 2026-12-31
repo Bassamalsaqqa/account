@@ -90,7 +90,7 @@
                 <label for="purchase-currency" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.currency') }} <span class="text-danger">*</span>
                 </label>
-                <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
+                <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" data-purchase-preview-change dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
                     @foreach($currencies as $currency)
                         <option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>
                     @endforeach
