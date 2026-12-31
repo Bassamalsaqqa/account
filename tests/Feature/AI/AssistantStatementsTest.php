@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
@@ -63,12 +64,19 @@ final class AssistantStatementsTest extends TestCase
             'from' => $this->today, 'to' => $this->today];
     }
 
+    private function revokeOwnerPermission(string $permission): void
+    {
+        $role = $this->owner->roles()->firstOrFail();
+        $this->assertInstanceOf(Role::class, $role);
+        $role->revokePermissionTo($permission);
+    }
+
     public function test_statement_sharing_handoff_requires_current_share_permission(): void
     {
         $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
             ->get('/assistant')->assertOk()->assertSee('statementReviewUrl()', false);
         $this->tenant();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.document.share');
+        $this->revokeOwnerPermission('sales.document.share');
         $this->startAssistantSession();
         $this->withCookie(config('session.cookie'), $this->sessionId)
             ->get('/assistant')->assertOk()->assertDontSee('statementReviewUrl()', false);
@@ -123,7 +131,7 @@ final class AssistantStatementsTest extends TestCase
             ->assertUnprocessable()->assertDontSee($replacement->public_id)->assertJsonMissingPath('summary');
 
         $this->tenant();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('customers.view');
+        $this->revokeOwnerPermission('customers.view');
         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['vendors.statement']);
         $this->api('statements/read', ['party_code' => 'Ab-001'] + $this->requestPage())->assertForbidden()
             ->assertDontSee($replacement->public_id)->assertJsonMissingPath('rows');
@@ -141,7 +149,7 @@ final class AssistantStatementsTest extends TestCase
             ->assertJsonPath('rows.0.balance', '3.25')->assertJsonPath('summary.closing', '3.25')
             ->assertDontSee('PRIVATE_NOTE');
         $this->tenant();
-        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
+        $this->revokeOwnerPermission('purchasing.cost.view');
         $this->api('statements/read', $request)->assertForbidden()->assertJsonMissingPath('summary');
         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['customers.statement']);
     }
