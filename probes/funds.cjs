@@ -904,7 +904,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await (modal || focusedViewport ? p : p.locator('main#app-main')).screenshot({
         path: path.join(outDir, file),
         animations: 'disabled',
-        ...(focusedViewport ? { fullPage: false, mask: [p.locator('[aria-controls="account-options"] :text-matches("@")')] } : {}),
+        ...(focusedViewport ? { fullPage: false, mask: [p.locator('[aria-controls="account-options"] [title]:visible')] } : {}),
         caret: 'hide'
       })
       for (const key of targets) output[key].screenshots.push(file)
@@ -2962,7 +2962,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       await ready(p)
       await localized(p)
       check(await p.locator('.app-company').first().getAttribute('title') === spec.companyName &&
-        await p.locator('[aria-controls="account-options"] :text-matches("@") [title]').getAttribute('title') === auth.viewer.email,
+        await p.locator('[aria-controls="account-options"] [title]').getAttribute('title') === auth.viewer.email,
       'Signed in as the dedicated Viewer in the posting company')
       const main = p.locator('main#app-main')
       const visibleText = async (node, text) => await node.isVisible() && clean(await node.innerText()) === text
