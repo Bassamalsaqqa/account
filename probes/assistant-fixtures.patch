@@ -1,6 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -341,7 +341,25 @@
+@@ -341,7 +341,40 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -10,16 +10,31 @@
 +            throw new \RuntimeException('Disposable fixture required.');
 +        }
 +        \Tests\Support\AssistantPlatformFixture::enable($company);
-+        $customer->update(['code' => '001']);
++        $customer->update(['code' => '001', 'whatsapp' => '15550102030']);
 +        \App\Models\AiCompanyPolicy::where('company_id', $company->id)->sole()->update([
 +            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'],
 +                'statement_reports' => ['customers.statement']]]]);
++        \Tests\Support\SyntheticStatementRecipient::configure();
 +        $today = now($company->timezone);
-+        $cases = array_fill_keys(['en390','ar390','en320','ar320'], [
-+            'id' => $customer->public_id, 'code' => '001',
-+            'from' => $today->copy()->subDays(9)->toDateString(),
-+            'to' => $today->copy()->subDay()->toDateString(),
++        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($company, $user, [
++            'customer_id' => $customer->id, 'currency_code' => 'USD', 'exchange_rate' => '3.50',
++            'issue_date' => $today->toDateString(), 'lines' => [[
++                'item_description' => 'Synthetic sale',
++                'quantity' => '1', 'unit_price' => '33.90',
++            ]],
 +        ]);
++        app(PostSalesInvoiceAction::class)->execute($draft, $user);
++        $cases = [];
++        foreach (['en390','ar390','en320','ar320'] as $i => $case) {
++            $scope = ['from' => $today->copy()->subDays(9 + $i)->toDateString(),
++                'to' => $today->toDateString(), 'locale' => substr($case, 0, 2)];
++            $share = app(\App\Services\Sales\PublicShareService::class)->createShare(
++                $company, $user, \App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT,
++                $customer->id, now()->addDay(), bin2hex(random_bytes(16)), scope: $scope
++            )['share'];
++            \Tests\Support\SyntheticStatementRecipient::grant($share, $customer);
++            $cases[$case] = $scope + ['id' => $customer->public_id, 'code' => '001', 'share' => $share->public_id];
++        }
 +
          return [
 +            'cases' => $cases,
@@ -28,7 +43,7 @@
              'purchase' => [
 --- a/tests/Support/ReleaseUi/router.php
 +++ b/tests/Support/ReleaseUi/router.php
-@@ -11,4 +11,10 @@
+@@ -11,4 +11,11 @@
      return;
  }
  
@@ -37,6 +52,7 @@
 +    http_response_code(421);
 +    return;
 +}
++define('U40_LOCAL_PROBE', true);
 +$_SERVER['HTTPS'] = 'on';
  return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
 --- a/tests/Support/ReleaseUi/serve.php
@@ -77,3 +93,22 @@
          usleep(250000);
      }
  } finally {
+--- a/config/assistant_messaging.php
++++ b/config/assistant_messaging.php
+@@ -3,6 +3,16 @@
+ declare(strict_types=1);
+ 
+ // Offline adapter only. No production provider, recipient, template or credential is installed.
++if (defined('U40_LOCAL_PROBE') && PHP_SAPI === 'cli-server' && getenv('APP_ENV') === 'local'
++    && getenv('DB_HOST') === '127.0.0.1' && getenv('DB_PORT') === '3342' && ! getenv('DB_URL')
++    && str_starts_with((string) getenv('DB_DATABASE'), 'accounting_p8_tmp_') && getenv('RELEASE_UI_READINESS_TOKEN')) {
++    return [
++        'business_id' => '701', 'phone_number_id' => '702', 'app_secret' => 'test-app', 'verify_token' => 'test-token',
++        'display_number' => '+000 000', 'enabled' => true, 'support' => 'help@example.test',
++        'statement_sharing' => true, 'approved_templates' => [],
++    ];
++}
++
+ return [
+     'statement_sharing' => false,
+     'enabled' => false,

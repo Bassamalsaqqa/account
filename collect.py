@@ -13,17 +13,24 @@ report = source / 'results.json'
 if report.is_symlink() or not report.is_file():
     sys.exit('Missing observations')
 raw = report.read_text()
-if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
+if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|15550102030|SYNTHETIC_2030|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
     sys.exit('Private data in observations')
 data = json.loads(raw)
-if data['candidate'] != 'ca753d58457e11266d68edbd58048ec7311405da':
+if data['candidate'] != 'd3ec41285a0aa22d57eac6c824d85165f20e1b3e':
     sys.exit('Wrong candidate')
-scenes = set('refusal selection period result review handoff issuance stopped'.split())
+scenes = set('refusal selection period result scope review ILS USD approval simulated stopped'.split())
 files = []
+if len(data['runs']) != 4 or {(r['lang'], r['width']) for r in data['runs']} != {(lang, w) for lang in ('en','ar') for w in (320,390)}:
+    sys.exit('Incomplete sessions')
 for run in data['runs']:
     size = (run['width'], run['height'])
     if run['lang'] not in ('en', 'ar') or size not in ((390, 844), (320, 740)):
         sys.exit('Invalid session')
+    names = [c['file'].split('__')[0] for c in run['captures']]
+    if len(names) != len(set(names)):
+        sys.exit('Duplicate screenshot')
+    if run['stage'] == 'done' and set(names) != (scenes - {'stopped'} if data['mode'] == 'enabled' else set()):
+        sys.exit('Incomplete screenshots')
     for capture in run['captures']:
         name = capture['file']
         scene = name.split('__')[0]

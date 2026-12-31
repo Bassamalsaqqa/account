@@ -1,3 +1,275 @@
+diff --git a/app/Application/AI/Insights/FrozenStatement.php b/app/Application/AI/Insights/FrozenStatement.php
+new file mode 100644
+index 00000000..1c43aab9
+--- /dev/null
++++ b/app/Application/AI/Insights/FrozenStatement.php
+@@ -0,0 +1,68 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Application\AI\Insights;
++
++use App\Application\AI\Operations\AssistantFault;
++use App\Application\AI\Records\StockCorrectionForm;
++use Brick\Math\BigDecimal;
++
++final class FrozenStatement
++{
++    /** @param array<string,mixed> $groups
++     * @return list<array<string,mixed>> */
++    public static function currencies(array $groups, string $from, string $to): array
++    {
++        if (! $groups || count($groups) > 8) {
++            throw AssistantFault::denied();
++        }
++        ksort($groups, SORT_STRING);
++        $result = [];
++        $count = 0;
++        foreach ($groups as $currency => $group) {
++            if ($group['currency'] !== $currency) {
++                throw AssistantFault::denied();
++            }
++            $balance = self::amount($group['opening_balance']);
++            $sumDebit = $sumCredit = BigDecimal::zero();
++            $date = $from;
++            $rows = [];
++            foreach ($group['entries'] as $item) {
++                if (++$count > 100 || ! StatementPolicy::staffReference($item['number'], 120)
++                    || ! StockCorrectionForm::validDate($item['date'])
++                    || $item['date'] < $date || $item['date'] > $to) {
++                    throw AssistantFault::denied();
++                }
++                $date = $item['date'];
++                $debit = self::amount($item['debit']);
++                $credit = self::amount($item['credit']);
++                $balance = $balance->plus($debit)->minus($credit);
++                if ($debit->isNegative() || $credit->isNegative() || ! $balance->isEqualTo(self::amount($item['balance']))) {
++                    throw AssistantFault::denied();
++                }
++                $sumDebit = $sumDebit->plus($debit);
++                $sumCredit = $sumCredit->plus($credit);
++                $rows[] = array_intersect_key($item, array_flip(['date', 'number', 'debit', 'credit', 'balance']));
++            }
++            if (! $balance->isEqualTo(self::amount($group['closing_balance']))
++                || ! $sumDebit->isEqualTo(self::amount($group['total_debits']))
++                || ! $sumCredit->isEqualTo(self::amount($group['total_credits']))) {
++                throw AssistantFault::denied();
++            }
++            $result[] = ['currency' => $currency, 'opening' => $group['opening_balance'], 'debits' => $group['total_debits'],
++                'credits' => $group['total_credits'], 'closing' => $group['closing_balance'], 'rows' => $rows];
++        }
++
++        return $result;
++    }
++
++    private static function amount(mixed $value): BigDecimal
++    {
++        if (! is_string($value) || $value === '-0.00' || ! preg_match('/^-?(0|[1-9][0-9]{0,17})\.[0-9]{2}$/D', $value)) {
++            throw AssistantFault::denied();
++        }
++
++        return BigDecimal::of($value);
++    }
++}
+diff --git a/app/Application/AI/Insights/StatementSharing.php b/app/Application/AI/Insights/StatementSharing.php
+new file mode 100644
+index 00000000..ad0bd2ef
+--- /dev/null
++++ b/app/Application/AI/Insights/StatementSharing.php
+@@ -0,0 +1,178 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Application\AI\Insights;
++
++use App\Application\AI\Messaging\MessagingChannel;
++use App\Application\AI\Operations\AssistantFault;
++use App\Application\AI\Operations\AssistantIdentity;
++use App\Application\AI\Operations\AssistantOperations;
++use App\Application\AI\Sales\SaleCandidates;
++use App\Models\Customer;
++use App\Models\PublicShare;
++use App\Services\Sales\FinancialSharePolicy;
++use App\Services\Sales\IssuedFinancialShares;
++use Carbon\CarbonImmutable;
++use Carbon\CarbonInterface;
++use Illuminate\Contracts\Encryption\DecryptException;
++use Illuminate\Support\Arr;
++use Illuminate\Support\Facades\Crypt;
++use Illuminate\Support\Facades\DB;
++use InvalidArgumentException;
++use stdClass;
++
++final readonly class StatementSharing
++{
++    private const SUBJECT = PublicShare::SUBJECT_CUSTOMER_STATEMENT;
++
++    public function __construct(private StatementPolicy $policy, private AssistantOperations $operations, private FinancialSharePolicy $shares) {}
++
++    public static function enabled(): bool
++    {
++        return config('assistant_messaging.statement_sharing') === true && MessagingChannel::enabled();
++    }
++
++    /** @param array<string,mixed> $input
++     * @return array<string,mixed> */
++    public function handle(AssistantIdentity $who, string $verb, array $input): array
++    {
++        StatementPolicy::requireChannel($who);
++        if (! self::enabled()) {
++            throw new AssistantFault(404, 'NOT_FOUND');
++        }
++
++        return DB::transaction(function () use ($who, $verb, $input): array {
++            $allowed = in_array('customers.statement', $this->policy->permitted($who), true)
++                && ! array_diff($this->shares->permissions(self::SUBJECT), $who->lock(true));
++            $labels = Arr::only(StatementPolicy::scope($who), ['actor', 'company']);
++            if ($verb === 'capabilities') {
++                return $labels + $input + ['kind' => 'sharing_capabilities', 'available' => $allowed];
++            }
++            if (! $allowed) {
++                throw AssistantFault::denied();
++            }
++            $this->shares->authorize($who->company->id, $who->actor, self::SUBJECT);
++            $review = $verb === 'review';
++            $proof = Arr::except($input, 'approved');
++            $prior = $review ? $this->operations->claim($who, 'sharing/review', $proof) : null;
++            $key = $who->ids() + ['binding' => MessagingChannel::digest($who->channel, $who->workspace()),
++                'review_ref' => $review ? $input['request_key'] : $input['review_ref']];
++            $row = DB::table('assistant_statement_reviews')->where($key)->lockForUpdate()->first();
++            if ($review) {
++                if ($input['to'] > now($who->company->timezone)->toDateString()) {
++                    throw new AssistantFault;
++                }
++                if ($prior && ! $row) {
++                    throw AssistantFault::stale();
++                }
++                $party = Customer::where('company_id', $who->company->id)->where('public_id', $input['party_id'])->lockForUpdate()->first();
++                if (! $party || $party->public_id !== $input['party_id'] || $party->code !== $input['party_code']) {
++                    throw AssistantFault::denied();
++                }
++                $choices = DB::table('assistant_statement_consents as c')->join('public_shares as s', 's.id', '=', 'c.share_id')
++                    ->where('c.company_id', $who->company->id)->where('c.customer_id', $party->id)->where('s.created_by', $who->actor->id)
++                    ->where('c.from_date', $input['from'])->where('c.to_date', $input['to'])->whereNull('c.withdrawn_at')
++                    ->where('s.is_active', true)->whereNull('s.revoked_at')->where('c.expires_at', '>', now('UTC'))
++                    ->where('s.expires_at', '>', now())->limit(2)->lockForUpdate()->pluck('c.id');
++                if ($choices->count() !== 1) {
++                    throw AssistantFault::denied();
++                }
++                [$card,$share,$grant] = $this->resolve($who, $choices->sole(), $key, $row);
++                foreach ($input as $field => $value) {
++                    if ($card[$field] !== $value) {
++                        throw AssistantFault::stale();
++                    }
++                }
++                if (! $row) {
++                    DB::table('assistant_statement_reviews')->insert($key + ['consent_id' => $grant->id, 'share_ref' => $share->public_id,
++                        'review_digest' => $card['review_digest'], 'expires_at' => CarbonImmutable::parse($card['review_expires_at']), 'state' => 'pending']);
++                }
++
++                return $labels + $card;
++            }
++            if (! $row) {
++                throw new AssistantFault(404, 'NOT_FOUND');
++            }
++            if ($row->share_ref !== $input['share_id'] || ! hash_equals($row->review_digest, $input['review_digest'])
++                || ($row->approval_key !== null && $row->approval_key !== $input['request_key'])) {
++                throw AssistantFault::conflict();
++            }
++            if ($row->state === 'pending') {
++                // Recovery survives a fresh login. Only the issuing session can approve.
++                $this->operations->claim($who, 'sharing/decision', $proof);
++                $at = null;
++                if ($verb === 'approve') {
++                    [, $share,$grant] = $this->resolve($who, $row->consent_id, $key, $row);
++                    $at = now('UTC')->toDateTimeString();
++                    // The synthetic sink has no network adapter. The unique share key also covers parallel reviews.
++                    DB::table('assistant_statement_simulations')->insert(['share_id' => $share->id, 'review_id' => $row->id,
++                        'recipient_digest' => $grant->phone, 'content_hash' => $grant->content_hash, 'simulated_at' => $at]);
++                }
++                $row->state = $at === null ? 'not_simulated' : 'simulated';
++                $row->simulated_at = $at;
++                DB::table('assistant_statement_reviews')->where('id', $row->id)->update(['approval_key' => $input['request_key'], 'state' => $row->state, 'simulated_at' => $at]);
++            }
++
++            return $labels + $proof + ['kind' => 'sharing_receipt', 'state' => $row->state,
++                'simulated_at' => $row->simulated_at === null ? null : CarbonImmutable::parse($row->simulated_at, 'UTC')->toIso8601ZuluString()];
++        }, 3);
++    }
++
++    /** @param array<string,mixed> $key
++     * @return array{array<string,mixed>,PublicShare,stdClass} */
++    private function resolve(AssistantIdentity $who, int $id, array $key, ?stdClass $row): array
++    {
++        $grant = DB::table('assistant_statement_consents')->where('company_id', $who->company->id)->where('id', $id)->lockForUpdate()->first();
++        if (! $grant || $grant->withdrawn_at !== null || ($row && ($row->state !== 'pending' || $row->consent_id !== $id))) {
++            throw AssistantFault::stale();
++        }
++        $party = Customer::where('company_id', $who->company->id)->lockForUpdate()->find($grant->customer_id);
++        $share = PublicShare::where('company_id', $who->company->id)->lockForUpdate()->find($grant->share_id);
++        if (! $party || ! $party->active || $party->status !== 'active' || ! $party->whatsapp
++            || ! preg_match('/^[1-9][0-9]{6,14}$/D', $party->whatsapp)
++            || in_array($party->public_id, [$who->company->public_id, $who->actor->public_id], true)
++            || ! hash_equals($grant->phone, MessagingChannel::digest('phone', $party->whatsapp))
++            || DB::table('assistant_message_suppressions')->whereIn('sender', [$grant->sender, $grant->phone])->lockForUpdate()->first()
++            || ! $share || $share->created_by !== $who->actor->id || $share->subject_id !== $party->id || $share->subject_type !== self::SUBJECT
++            || ! $share->isValid() || ! $share->password_hash || ! $share->expires_at || ! ($issued = $share->getAttribute('issued_at')) instanceof CarbonInterface
++            || $share->access_profile !== IssuedFinancialShares::PROFILE || $share->content_hash !== $grant->content_hash
++            || DB::table('assistant_statement_simulations')->where('share_id', $share->id)->lockForUpdate()->first()) {
++            throw AssistantFault::denied();
++        }
++        try {
++            if (! hash_equals($share->token_lookup_hash, hash('sha256', Crypt::decryptString($share->encrypted_token)))) {
++                throw AssistantFault::denied();
++            }
++            $doc = app(IssuedFinancialShares::class)->content($share);
++        } catch (InvalidArgumentException|DecryptException) {
++            throw AssistantFault::denied();
++        }
++        $named = SaleCandidates::named($party, $doc->locale);
++        if ($doc->type !== 'customer_statement' || $doc->document['number'] !== $party->code || $doc->customer['name'] !== $named['label']
++            || $doc->statement['from_date'] !== $grant->from_date || $doc->statement['to_date'] !== $grant->to_date) {
++            throw AssistantFault::denied();
++        }
++        $currencies = FrozenStatement::currencies($doc->statement['currencies'], $grant->from_date, $grant->to_date);
++        $now = CarbonImmutable::now('UTC');
++        $until = min($now->addMinutes(5), CarbonImmutable::parse($grant->expires_at, 'UTC'), $share->expires_at->toImmutable()->utc());
++        if ($row) {
++            $until = min($until, CarbonImmutable::parse($row->expires_at, 'UTC'));
++        }
++        if ($until->startOfSecond() <= $now || $issued > $now || CarbonImmutable::parse($grant->verified_at, 'UTC') > $now) {
++            throw AssistantFault::stale();
++        }
++        $card = ['protocol_version' => 1, 'sharing_version' => 1, 'kind' => 'sharing_review', 'request_key' => $key['review_ref'],
++            'party' => $named, 'party_id' => $party->public_id, 'party_code' => $party->code, 'share_id' => $share->public_id,
++            'channel' => 'synthetic_whatsapp', 'scope' => 'all_currencies', 'recipient' => '•••• '.substr($party->whatsapp, -4),
++            'from' => $grant->from_date, 'to' => $grant->to_date, 'locale' => $doc->locale, 'currencies' => $currencies,
++            'issued_at' => $issued->toIso8601ZuluString(), 'expires_at' => $share->expires_at->toIso8601ZuluString(),
++            'review_expires_at' => $until->toIso8601ZuluString()];
++        $digest = 'sha256:'.MessagingChannel::digest('sharing/v1', json_encode([$key, $who->binding, $card, $grant, $share->password_hash, $share->token_lookup_hash], JSON_THROW_ON_ERROR));
++        if ($row && ! hash_equals($row->review_digest, $digest)) {
++            throw AssistantFault::stale();
++        }
++
++        return [$card + ['review_digest' => $digest], $share, $grant];
++    }
++}
+diff --git a/app/Application/AI/Messaging/Enrollment.php b/app/Application/AI/Messaging/Enrollment.php
+index 47d5c75f..1c7fcaac 100644
+--- a/app/Application/AI/Messaging/Enrollment.php
++++ b/app/Application/AI/Messaging/Enrollment.php
+@@ -153,6 +153,9 @@ public function suppress(string $sender, ?string $phone, string $reason): void
+             $this->revoke($link, $reason);
+         }
+         $keys = array_unique(array_filter($keys));
++        DB::table('assistant_statement_consents')->whereNull('withdrawn_at')
++            ->where(fn ($q) => $q->whereIn('sender', $keys)->orWhereIn('phone', $keys))
++            ->update(['withdrawn_at' => now()]);
+         foreach ($keys as $key) {
+             $query = DB::table('assistant_message_suppressions')->where('sender', $key);
+             if ($query->lockForUpdate()->value('reason') !== 'block') {
 diff --git a/app/Application/AI/Messaging/WebhookController.php b/app/Application/AI/Messaging/WebhookController.php
 index ac8ffb09..ae5ccb2e 100644
 --- a/app/Application/AI/Messaging/WebhookController.php
@@ -29,14 +301,444 @@ index ac8ffb09..ae5ccb2e 100644
          if ($status || $stop || $type === 'system') {
              $this->enrollment->suppress($sender->key, $sender->phone, $status ? 'block' : ($stop ? 'stop' : 'identity_change'));
              $event->update(['state' => 'suppressed']);
+diff --git a/app/Application/AI/Operations/AssistantWire.php b/app/Application/AI/Operations/AssistantWire.php
+index af16ac10..edf6b0be 100644
+--- a/app/Application/AI/Operations/AssistantWire.php
++++ b/app/Application/AI/Operations/AssistantWire.php
+@@ -50,6 +50,32 @@ public static function parse(string $action, string $raw): array
+             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+         }
+ 
++        if (str_starts_with($action, 'sharing/')) {
++            self::check(is_int($message['sharing_version'] ?? null));
++            if ($message['sharing_version'] !== 1) {
++                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
++            }
++            $decision = ['request_key', 'review_ref', 'review_digest', 'share_id', 'channel', 'scope'];
++            $fields = match ($action) {
++                'sharing/capabilities' => [],
++                'sharing/review' => ['request_key', 'party_id', 'party_code', 'from', 'to', 'channel', 'scope'],
++                'sharing/status' => $decision,
++                'sharing/approve' => [...$decision, 'approved'],
++                default => throw new AssistantFault(404, 'NOT_FOUND'),
++            };
++            self::fields($message, ['protocol_version', 'sharing_version', ...$fields]);
++            if ($action === 'sharing/review') {
++                $utc = new DateTimeZone('UTC');
++                $start = new DateTimeImmutable($message['from'], $utc);
++                $end = new DateTimeImmutable($message['to'], $utc);
++                self::check(isset($message['party_id']) && $start <= $end && $start->diff($end)->days < AssistantReportPlan::MAX_INCLUSIVE_DAYS);
++            } elseif (isset($message['review_ref'])) {
++                self::check($message['review_ref'] !== $message['request_key']);
++            }
++
++            return $message;
++        }
++
+         $staffReport = str_starts_with($action, 'staff_reports/');
+         if ($staffReport || str_starts_with($action, 'statements/')) {
+             $version = $staffReport ? 'staff_report_version' : 'statement_version';
+@@ -256,6 +282,11 @@ private static function fields(array $data, array $fields): void
+         foreach ($data as $key => $value) {
+             $valid = match ($key) {
+                 'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
++                'approved' => $value === true,
++                'sharing_version' => $value === 1,
++                'channel' => $value === 'synthetic_whatsapp',
++                'scope' => $value === 'all_currencies',
++                'share_id' => is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value),
+                 'metric' => in_array($value, StatementPolicy::KEYS, true),
+                 'query' => StatementPolicy::staffReference($value, 64) && mb_strlen($value) >= 2,
+                 'party_code' => isset($data['staff_report_version'])
+diff --git a/app/Http/Controllers/AssistantController.php b/app/Http/Controllers/AssistantController.php
+index 7a15a492..a811b246 100644
+--- a/app/Http/Controllers/AssistantController.php
++++ b/app/Http/Controllers/AssistantController.php
+@@ -5,6 +5,7 @@
+ namespace App\Http\Controllers;
+ 
+ use App\Application\AI\Insights\StaffReports;
++use App\Application\AI\Insights\StatementSharing;
+ use App\Application\AI\Insights\TradeStatements;
+ use App\Application\AI\Operations\AssistantCommands;
+ use App\Application\AI\Operations\AssistantIdentity;
+@@ -45,9 +46,13 @@ public function __invoke(Request $request, AssistantCommands $commands): JsonRes
+ 
+             return $response;
+         }
+-        if (str_starts_with($action, 'statements/') || str_starts_with($action, 'staff_reports/')) {
++        if (str_starts_with($action, 'sharing/') || str_starts_with($action, 'statements/') || str_starts_with($action, 'staff_reports/')) {
+             [$profile, $verb] = explode('/', $action, 2);
+-            $statements = $profile === 'staff_reports' ? app(StaffReports::class) : app(TradeStatements::class);
++            $statements = match ($profile) {
++                'sharing' => app(StatementSharing::class),
++                'staff_reports' => app(StaffReports::class),
++                default => app(TradeStatements::class),
++            };
+             $card = $statements->handle($identity, $verb, $data);
+ 
+             return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+diff --git a/config/assistant_messaging.php b/config/assistant_messaging.php
+index c656e5a6..ccc04ff4 100644
+--- a/config/assistant_messaging.php
++++ b/config/assistant_messaging.php
+@@ -4,6 +4,7 @@
+ 
+ // Offline adapter only. No production provider, recipient, template or credential is installed.
+ return [
++    'statement_sharing' => false,
+     'enabled' => false,
+     'business_id' => null,
+     'phone_number_id' => null,
+diff --git a/database/migrations/2026_12_31_010001_create_assistant_statement_sharing.php b/database/migrations/2026_12_31_010001_create_assistant_statement_sharing.php
+new file mode 100644
+index 00000000..5340fb68
+--- /dev/null
++++ b/database/migrations/2026_12_31_010001_create_assistant_statement_sharing.php
+@@ -0,0 +1,58 @@
++<?php
++
++declare(strict_types=1);
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('assistant_statement_consents', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('company_id')->constrained();
++            $table->foreignId('customer_id')->constrained();
++            $table->foreignId('share_id')->unique()->constrained('public_shares');
++            $table->uuid('epoch')->unique();
++            $table->char('sender', 64)->index();
++            $table->char('phone', 64)->index();
++            $table->char('content_hash', 64);
++            $table->date('from_date');
++            $table->date('to_date');
++            $table->dateTime('verified_at');
++            $table->dateTime('expires_at');
++            $table->dateTime('withdrawn_at')->nullable();
++        });
++        Schema::create('assistant_statement_reviews', function (Blueprint $table) {
++            $table->id();
++            $table->foreignId('company_id')->constrained();
++            $table->foreignId('actor_id')->constrained('users');
++            $table->foreignId('consent_id')->constrained('assistant_statement_consents');
++            $table->char('binding', 64);
++            $table->uuid('review_ref');
++            $table->char('share_ref', 26);
++            $table->char('review_digest', 71);
++            $table->dateTime('expires_at');
++            $table->uuid('approval_key')->nullable();
++            $table->string('state', 20);
++            $table->dateTime('simulated_at')->nullable();
++            $table->unique(['company_id', 'actor_id', 'review_ref'], 'statement_review_identity');
++        });
++        Schema::create('assistant_statement_simulations', function (Blueprint $table) {
++            $table->foreignId('share_id')->primary()->constrained('public_shares');
++            $table->foreignId('review_id')->unique()->constrained('assistant_statement_reviews');
++            $table->char('recipient_digest', 64);
++            $table->char('content_hash', 64);
++            $table->dateTime('simulated_at');
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::dropIfExists('assistant_statement_simulations');
++        Schema::dropIfExists('assistant_statement_reviews');
++        Schema::dropIfExists('assistant_statement_consents');
++    }
++};
+diff --git a/resources/js/assistant/protocol.js b/resources/js/assistant/protocol.js
+index dd730e0f..a5080311 100644
+--- a/resources/js/assistant/protocol.js
++++ b/resources/js/assistant/protocol.js
+@@ -1,3 +1,4 @@
++import { checkSharing, validSharingRequest } from './sharing-wire.js';
+ import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
+ import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
+ import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
+@@ -230,6 +231,17 @@ export async function post(action, request, csrf, send = fetch) {
+     const [family, ...parts] = action.split('/');
+     const contract = Object.hasOwn(extensions, family) ? extensions[family] : null;
+     const verb = parts.join('/');
++    if (family === 'sharing') {
++        check(csrf && validSharingRequest(verb, request), 'INVALID_REQUEST');
++        const result = await exchange(send, path, csrf, JSON.stringify(request), { 'Content-Type': 'application/json' });
++        if (result.status !== 200) {
++            const rule = schemas['Error' + result.status];
++            check(rule && valid(result.card, rule));
++            throw Object.assign(Error(result.card.code), { status: result.status });
++        }
++        checkSharing(verb, request, result);
++        return result;
++    }
+     const operations = contract?.['x-operations'];
+     const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
+     const body = JSON.stringify(request);
+diff --git a/resources/js/assistant/sharing-wire.js b/resources/js/assistant/sharing-wire.js
+new file mode 100644
+index 00000000..94f460a6
+--- /dev/null
++++ b/resources/js/assistant/sharing-wire.js
+@@ -0,0 +1,79 @@
++import { check, validStatement as valid } from './protocol.js';
++
++export const sharingVersion = { protocol_version: 1, sharing_version: 1 };
++export const sharingScope = { channel: 'synthetic_whatsapp', scope: 'all_currencies' };
++const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value)
++    && Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
++const echoes = (value, fields) => Object.entries(fields).every(([key, expected]) => value[key] === expected);
++const matches = (value, pattern) => typeof value === 'string' && pattern.test(value);
++
++export function validSharingRequest(verb, body) {
++    if (!body || !echoes(body, sharingVersion)) return false;
++    const keys = Object.keys(sharingVersion);
++    if (verb === 'capabilities') return exact(body, keys);
++    if (!valid(body.request_key, 'RequestId') || !echoes(body, sharingScope)) return false;
++    keys.push('request_key', 'channel', 'scope');
++    if (verb === 'review') return exact(body, [...keys, 'party_id', 'party_code', 'from', 'to'])
++        && valid(body.party_id, 'PublicId') && valid(body.party_code, 'PartyCode')
++        && valid(body.from, 'BusinessDate') && valid(body.to, 'BusinessDate') && body.from <= body.to
++        && Date.parse(body.to) - Date.parse(body.from) < 366 * 86400000;
++    if (verb === 'approve' && body.approved === true) keys.push('approved');
++    else if (verb !== 'status') return false;
++    return exact(body, [...keys, 'review_ref', 'review_digest', 'share_id'])
++        && valid(body.review_ref, 'RequestId') && body.review_ref !== body.request_key
++        && valid(body.share_id, 'PublicId') && matches(body.review_digest, /^sha256:[a-f0-9]{64}$/);
++}
++
++function cents(value, signed = false) {
++    check(matches(value, /^-?(0|[1-9][0-9]{0,17})\.[0-9]{2}$/) && value !== '-0.00'
++        && (signed || !value.startsWith('-')));
++    return BigInt(value.replace('.', ''));
++}
++
++function checkCurrencies({ currencies, from, to }) {
++    check(Array.isArray(currencies) && currencies.length >= 1 && currencies.length <= 8);
++    let previous = '', count = 0;
++    for (const item of currencies) {
++        check(exact(item, ['currency', 'opening', 'debits', 'credits', 'closing', 'rows'])
++            && valid(item.currency, 'Currency') && item.currency > previous && Array.isArray(item.rows));
++        previous = item.currency;
++        count += item.rows.length;
++        check(count <= 100);
++        let balance = cents(item.opening, true), debits = 0n, credits = 0n, date = from;
++        for (const row of item.rows) {
++            check(exact(row, ['number', 'date', 'debit', 'credit', 'balance'])
++                && valid(row.date, 'BusinessDate') && row.date >= date && row.date <= to
++                && valid(row.number, 'Label') && [...row.number].length <= 120);
++            date = row.date;
++            const debit = cents(row.debit), credit = cents(row.credit);
++            debits += debit;
++            credits += credit;
++            balance += debit - credit;
++            check(balance === cents(row.balance, true));
++        }
++        check(debits === cents(item.debits) && credits === cents(item.credits) && balance === cents(item.closing, true));
++    }
++}
++
++export function checkSharing(verb, request, { card, time }) {
++    const { approved, ...fields } = request;
++    const keys = [...Object.keys(fields), 'company', 'actor', 'kind'];
++    check(validSharingRequest(verb, request) && valid(time, 'Instant') && card && echoes(card, fields)
++        && valid(card.company, 'Named') && valid(card.actor, 'Named') && card.company.id !== card.actor.id);
++    if (verb === 'capabilities') return check(exact(card, [...keys, 'available'])
++        && card.kind === 'sharing_capabilities' && typeof card.available === 'boolean');
++    if (verb !== 'review') return check(exact(card, [...keys, 'state', 'simulated_at'])
++        && card.kind === 'sharing_receipt' && (card.state === 'simulated'
++            ? valid(card.simulated_at, 'Instant') && card.simulated_at <= time
++            : card.state === 'not_simulated' && card.simulated_at === null));
++    check(exact(card, [...keys, 'party', 'share_id', 'recipient', 'issued_at', 'expires_at',
++        'review_expires_at', 'locale', 'review_digest', 'currencies']) && card.kind === 'sharing_review'
++        && valid(card.party, 'Named') && card.party.id === request.party_id && valid(card.share_id, 'PublicId')
++        && new Set([card.actor.id, card.company.id, card.party.id, card.share_id]).size === 4
++        && matches(card.recipient, /^•••• [0-9]{4}$/) && ['ar', 'en'].includes(card.locale)
++        && matches(card.review_digest, /^sha256:[a-f0-9]{64}$/)
++        && [card.issued_at, card.expires_at, card.review_expires_at].every(value => valid(value, 'Instant'))
++        && card.issued_at <= time && time < card.review_expires_at && card.review_expires_at <= card.expires_at
++        && Date.parse(card.review_expires_at) - Date.parse(time) <= 300000);
++    checkCurrencies(card);
++}
+diff --git a/resources/js/assistant/sharing.js b/resources/js/assistant/sharing.js
+new file mode 100644
+index 00000000..ae17f5f4
+--- /dev/null
++++ b/resources/js/assistant/sharing.js
+@@ -0,0 +1,145 @@
++import { check } from './protocol.js';
++import { recoveryStore } from './recovery.js';
++import { checkSharing, sharingScope, sharingVersion, validSharingRequest } from './sharing-wire.js';
++
++export function sharingControls(config, call, active, now, granted, supplied) {
++    let store, pending, timer, snapshot, generation = 0;
++    const permitted = ui => config.sharing === true && config.statementReview && ui.sharingStatement
++        && ui.phase === 'statement' && ui.statementForm?.metric === 'customers.statement'
++        && granted(ui, 'customers.statement');
++    const selected = ui => permitted(ui) && ui.statementPage?.party?.id
++        && ui.statementPage.company.id === config.company && ui.statementPage.actor.id === config.actor
++        && Object.entries(ui.statementForm).every(([key, value]) => ui.statementPage[key] === value);
++    const focus = ui => ui.$nextTick?.(() => ui.$refs.sharingResult?.focus());
++    async function send(ui, token, verb, body) {
++        check(permitted(ui), 'DENIED_WITHOUT_DATA');
++        const result = await call(token, 'sharing/' + verb, body);
++        check(permitted(ui) && result.card?.company?.id === config.company && result.card.actor?.id === config.actor,
++            'DENIED_WITHOUT_DATA');
++        checkSharing(verb, body, result);
++        return result.card;
++    }
++    async function restore(ui, token, direction = 0) {
++        const page = store.browse ? await store.browse(direction ? pending : null, direction) : { saved: await store.read() };
++        const { saved } = page;
++        if (!active(token)) return;
++        check(permitted(ui), 'DENIED_WITHOUT_DATA');
++        if (saved) check(saved.company === config.company && saved.actor === config.actor
++            && saved.client_event_id === saved.status?.request_key && validSharingRequest('status', saved.status), 'storage');
++        pending = saved;
++        ui.sharingDamaged = !!page.damaged;
++        ui.sharingPosition = page.position ?? 1;
++        ui.sharingCount = page.count ?? Number(!!saved);
++        ui.sharingPending = !!saved || ui.sharingDamaged;
++    }
++    async function settle(ui, token, approve) {
++        const proof = pending;
++        const receipt = await send(ui, token, approve ? 'approve' : 'status',
++            approve ? { ...proof.status, approved: true } : { ...proof.status });
++        if (!active(token)) return;
++        await store.forget(proof);
++        if (!active(token)) return;
++        check(permitted(ui), 'DENIED_WITHOUT_DATA');
++        pending = null;
++        ui.sharingPending = false;
++        ui.sharingOutcome = receipt.state;
++        await restore(ui, token);
++        focus(ui);
++    }
++    return {
++        sharingDamaged: false, sharingPosition: 0, sharingCount: 0,
++        sharingAvailable: false, sharingPending: false, sharingReview: null, sharingOutcome: '',
++        clearSharing(reset = false) {
++            generation++;
++            clearTimeout(timer);
++            snapshot = this.sharingReview = null;
++            this.sharingOutcome = '';
++            if (reset) {
++                pending = null;
++                this.sharingDamaged = this.sharingPending = this.sharingAvailable = false;
++                this.sharingCount = this.sharingPosition = 0;
++            }
++        },
++        discoverSharing() {
++            if (!permitted(this) || this.busy) return;
++            return this.run('sharing', async token => {
++                try {
++                    const card = await send(this, token, 'capabilities', { ...sharingVersion });
++                    if (!active(token) || !card.available) return;
++                    store = supplied ?? (config.key && recoveryStore(config.key, localStorage, 'assistant.web.sharing.v1'));
++                    check(store, 'storage');
++                    await restore(this, token);
++                    if (active(token)) this.sharingAvailable = true;
++                } catch (error) {
++                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
++                    if (error.message === 'storage') throw error;
++                }
++            });
++        },
++        canReviewSharing() {
++            return !!(this.sharingAvailable && !this.sharingPending && !this.sharingOutcome && selected(this));
++        },
++        reviewSharing() {
++            if (this.busy || !this.canReviewSharing() || this.sharingReview) return;
++            const { party, party_code, from, to, request_key } = this.statementPage;
++            const current = generation;
++            return this.run('sharing', async token => {
++                const body = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
++                    party_id: party.id, party_code, from, to };
++                const card = await send(this, token, 'review', body);
++                if (!active(token) || current !== generation || !this.canReviewSharing()
++                    || this.statementPage.request_key !== request_key || this.statementPage.party.id !== body.party_id) return;
++                snapshot = JSON.stringify([this.statementPage, card]);
++                this.sharingReview = card;
++                timer = setTimeout(() => {
++                    if (current !== generation) return;
++                    this.clearSharing();
++                    this.error = 'STALE_REVIEW';
++                    this.focusResult();
++                }, Date.parse(card.review_expires_at) - Date.parse(now()));
++                focus(this);
++            });
++        },
++        approveSharing() {
++            if (this.busy || !this.sharingReview) return;
++            if (!permitted(this)) return this.invalidate();
++            const card = this.sharingReview;
++            const original = snapshot;
++            this.clearSharing();
++            const current = generation;
++            const fresh = () => current === generation && this.canReviewSharing()
++                && original === JSON.stringify([this.statementPage, card]) && now() < card.review_expires_at;
++            return this.run('sharing', async token => {
++                check(fresh(), 'STALE_REVIEW');
++                await restore(this, token);
++                if (!active(token)) return;
++                check(fresh(), 'STALE_REVIEW');
++                const status = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
++                    review_ref: card.request_key, review_digest: card.review_digest, share_id: card.share_id };
++                check(validSharingRequest('status', status));
++                const proof = { client_event_id: status.request_key, company: config.company, actor: config.actor, status };
++                await store.save(proof);
++                if (!active(token)) return;
++                check(permitted(this), 'DENIED_WITHOUT_DATA');
++                const ready = fresh();
++                pending = proof;
++                this.sharingPending = true;
++                check(ready, 'STALE_REVIEW');
++                await settle(this, token, true);
++            });
++        },
++        moveSharing(direction) {
++            if (this.busy || !this.sharingPending || ![-1, 1].includes(direction) || !permitted(this)) return;
++            this.sharingOutcome = '';
++            return this.run('sharing', async token => {
++                await restore(this, token, direction);
++                if (active(token)) focus(this);
++            });
++        },
++        lookupSharing() {
++            if (this.busy || !pending || !this.sharingPending) return;
++            if (!permitted(this)) return this.invalidate();
++            return this.run('sharing', token => settle(this, token, false));
++        },
++    };
++}
 diff --git a/resources/js/assistant/statements.js b/resources/js/assistant/statements.js
-index 080e351c..95fbffe8 100644
+index 080e351c..3678ae18 100644
 --- a/resources/js/assistant/statements.js
 +++ b/resources/js/assistant/statements.js
-@@ -77,6 +77,16 @@ export function statementControls(config, call, active) {
+@@ -1,3 +1,4 @@
++import { sharingControls } from './sharing.js';
+ import { payrollEnabled } from './record-payroll.js';
+ import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
+ import { check, validStaffReport, validStatement } from './protocol.js';
+@@ -70,16 +71,28 @@ function problem(form, today) {
+     return '';
+ }
+ 
+-export function statementControls(config, call, active) {
++export function statementControls(config, call, active, now, sharingStore) {
+     let scope, revision = 0;
+     const inScope = () => scope?.company === config.company && scope?.actor === config.actor;
+     const enabled = metric => config.enabled && config.profiles && config.statements === true && online()
          && (metric !== payroll || config.staffReports === true);
      const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
      return {
++        ...sharingControls(config, call, active, now, granted, sharingStore),
 +        sharingStatement: false,
 +        statementReviewUrl() {
 +            const page = this.statementPage;
@@ -50,19 +752,43 @@ index 080e351c..95fbffe8 100644
          statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
          advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
          clearStatementPage(codeChanged = false) {
-@@ -98,6 +108,7 @@ export function statementControls(config, call, active) {
++            this.clearSharing();
+             revision++;
+             this.staffResults = null;
+             if (codeChanged) this.staffChoice = null;
+@@ -97,7 +110,9 @@ export function statementControls(config, call, active) {
+             });
          },
          resetStatementForm() {
++            this.clearSharing(true);
              revision++;
 +            this.sharingStatement = false;
              this.advanceName = '';
              this.staffSearching = false;
              this.staffQuery = '';
 diff --git a/resources/js/assistant/workspace.js b/resources/js/assistant/workspace.js
-index ef36f4d1..71c81c97 100644
+index ef36f4d1..bd08b8a3 100644
 --- a/resources/js/assistant/workspace.js
 +++ b/resources/js/assistant/workspace.js
-@@ -550,6 +550,36 @@ export function workspace(config, services = {}) {
+@@ -63,7 +63,7 @@ export function workspace(config, services = {}) {
+ 
+     return {
+         ...recordControls(config, services, call, active, now, () => root),
+-        ...statementControls(config, call, active),
++        ...statementControls(config, call, active, now, services.sharingStore),
+         ...profileControls(config, call, active, now),
+         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
+         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
+@@ -292,7 +292,7 @@ export function workspace(config, services = {}) {
+                     this.edit = null;
+                 }
+                 this.error = code;
+-                if (saved) this.focusResult();
++                if (saved || name === 'sharing') this.focusResult();
+             } finally {
+                 if (active(token)) this.busy = '';
+             }
+@@ -550,6 +550,37 @@ export function workspace(config, services = {}) {
              const text = this.message.trim();
              const file = this.media.file;
              if ((!text && !file) || (file && (!this.canAttach || text))) return;
@@ -88,6 +814,7 @@ index ef36f4d1..71c81c97 100644
 +                    this.chooseStatement('customers.statement');
 +                    if (this.statementForm) {
 +                        this.sharingStatement = sharing;
++                        if (sharing && config.sharing === true) return this.discoverSharing();
 +                        return;
 +                    }
 +                    this.message = text;
@@ -100,20 +827,44 @@ index ef36f4d1..71c81c97 100644
                  && this.profile.metrics.includes('inventory.expiry')
                  && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
-index 7984da44..8f708d5e 100644
+index 7984da44..f0adb259 100644
 --- a/resources/lang/ar/assistant_workspace.php
 +++ b/resources/lang/ar/assistant_workspace.php
-@@ -362,6 +362,9 @@
+@@ -362,6 +362,25 @@
          'recordSaved' => 'تم الحفظ بنجاح.',
      ],
      'statements' => [
++        'simulation' => [
++            'damaged' => 'تعذّر فتح هذه المحاولة المحفوظة. يمكنك التحقق من المحاولات الأخرى.',
++            'scope' => 'راجع الكشف الموجود المحمي بكلمة مرور لكل العملات. هذه نسخة ثابتة وقد تختلف عن الأرصدة الحالية. لن يتم إرسال أي شيء.',
++            'opt_in' => 'مراجعة كل العملات للمحاكاة',
++            'frozen' => 'كشف ثابت · كل العملات · محمي بكلمة مرور',
++            'channel' => 'محاكاة واتساب فقط. لن يتم إرسال أي شيء.',
++            'issued_at' => 'تاريخ الإصدار',
++            'expires_at' => 'انتهاء الرابط',
++            'review_expires_at' => 'انتهاء المراجعة',
++            'locale' => 'لغة الكشف',
++            'approve' => 'الموافقة على محاكاة واتساب',
++            'pending' => 'نتيجة المحاكاة السابقة غير مؤكدة. إذا لم تُسجّل المحاكاة، سيُغلق التحقق المراجعة. لن يتم إرسال أي شيء.',
++            'lookup' => 'التحقق من المحاكاة السابقة',
++            'simulated' => 'تم تسجيل المحاكاة دون إرسال أي شيء.',
++            'not_simulated' => 'أُغلقت المراجعة دون محاكاة أو إرسال.',
++        ],
 +        'share_select' => 'أدخل رمز الزبون وتحقّق من التواريخ. لم يتم اختيار مستلم.',
 +        'share_review' => 'يشمل الكشف الكامل جميع العملات. راجع الزبون والتواريخ قبل إنشاء رابط مؤقت. تحقّق من المستلم قبل إرسال الرابط بنفسك. لم يُنشأ رابط ولم يُرسل شيء.',
 +        'share_open' => 'مراجعة الكشف الكامل للمشاركة',
          'find_employee' => 'البحث عن موظف',
          'use_code' => 'إدخال الرمز الكامل',
          'query' => 'بداية اسم الموظف أو رمزه',
-@@ -785,6 +788,7 @@
+@@ -745,6 +764,7 @@
+         ],
+         'progress' => [
+             'staffSearch' => 'جارٍ البحث عن موظف…',
++            'sharing' => 'جارٍ التحقق من المحاكاة…',
+             'statementRead' => 'جارٍ تحميل الكشف…',
+             'recordOpen' => 'جارٍ فتح المسودة المحفوظة…',
+             'recordPrepare' => 'جارٍ تحضير المراجعة…',
+@@ -785,6 +805,7 @@
              'cash_received' => 'تعديل المقبوض نقدًا',
          ],
          'error' => [
@@ -122,20 +873,44 @@ index 7984da44..8f708d5e 100644
              'credit_unavailable' => 'تحقّق من اسم الزبون ووجود مبلغ مستحق وتوفّر المخزون في مسودة اليوم. افتح المبيعات للخيارات الأخرى.',
              'receiving_unavailable' => 'تحقّق من مسودة اليوم وأصناف المخزون. لتواريخ الصلاحية أو الاستلام الجزئي أو الدفع، افتح المشتريات.',
 diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
-index 21b3ca6f..0f54e208 100644
+index 21b3ca6f..23c4efd6 100644
 --- a/resources/lang/en/assistant_workspace.php
 +++ b/resources/lang/en/assistant_workspace.php
-@@ -362,6 +362,9 @@
+@@ -362,6 +362,25 @@
          'recordSaved' => 'Saved successfully.',
      ],
      'statements' => [
++        'simulation' => [
++            'damaged' => 'This saved attempt could not be opened. You can check other attempts.',
++            'scope' => 'Review the existing password-protected statement for all currencies. This is a frozen copy and may differ from current balances. Nothing will be sent.',
++            'opt_in' => 'Review all currencies for simulation',
++            'frozen' => 'Frozen statement · All currencies · Password protected',
++            'channel' => 'WhatsApp simulation only. Nothing will be sent.',
++            'issued_at' => 'Issued',
++            'expires_at' => 'Link expires',
++            'review_expires_at' => 'Review expires',
++            'locale' => 'Statement language',
++            'approve' => 'Approve WhatsApp simulation',
++            'pending' => 'The previous simulation is unconfirmed. Checking closes the review if no simulation was recorded. Nothing will be sent.',
++            'lookup' => 'Check previous simulation',
++            'simulated' => 'Simulation recorded. Nothing was sent.',
++            'not_simulated' => 'Review closed without simulation. Nothing was sent.',
++        ],
 +        'share_select' => 'Enter the customer code and check the dates. No recipient has been selected.',
 +        'share_review' => 'The full statement covers all currencies. Check the customer and dates before creating a temporary link. Verify the recipient before sending it yourself. Nothing has been created or sent.',
 +        'share_open' => 'Review full statement for sharing',
          'find_employee' => 'Find employee',
          'use_code' => 'Enter exact code',
          'query' => 'Start of employee name or code',
-@@ -785,6 +788,7 @@
+@@ -745,6 +764,7 @@
+         ],
+         'progress' => [
+             'staffSearch' => 'Searching for employees…',
++            'sharing' => 'Checking the simulation…',
+             'statementRead' => 'Loading the statement…',
+             'recordOpen' => 'Opening the saved draft…',
+             'recordPrepare' => 'Preparing your review…',
+@@ -785,6 +805,7 @@
              'cash_received' => 'Change cash received',
          ],
          'error' => [
@@ -144,23 +919,108 @@ index 21b3ca6f..0f54e208 100644
              'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
              'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
 diff --git a/resources/views/assistant/entry.blade.php b/resources/views/assistant/entry.blade.php
-index 2f50cdff..8b13edf7 100644
+index 2f50cdff..a7407026 100644
 --- a/resources/views/assistant/entry.blade.php
 +++ b/resources/views/assistant/entry.blade.php
-@@ -3,6 +3,11 @@
+@@ -3,6 +3,14 @@
      $company = app(\App\Support\Tenancy\CompanyContext::class)->company();
      $workspace['timezone'] = $company->timezone;
      $workspace['recordLocales'] = $workspace['records'] && $workspace['enabled'] && $company->isLanguageEnabled('en') ? ['ar', 'en'] : ['ar'];
 +    if (($workspace['statements'] ?? false) && auth()->user()->can(
 +        app(\App\Services\Sales\FinancialSharePolicy::class)->permissions(\App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT)
 +    )) {
++        if (\App\Application\AI\Insights\StatementSharing::enabled()) {
++            $workspace['sharing'] = true;
++        }
 +        $workspace['statementReview'] = route('customers.statement', 'RECORD_ID', false);
 +    }
      $workspace['recordRoutes'] = [
          'customer.edit' => route('customers.show', 'RECORD_ID', false),
          'vendor.edit' => route('vendors.show', 'RECORD_ID', false),
+diff --git a/resources/views/assistant/sharing.blade.php b/resources/views/assistant/sharing.blade.php
+new file mode 100644
+index 00000000..9182e46b
+--- /dev/null
++++ b/resources/views/assistant/sharing.blade.php
+@@ -0,0 +1,76 @@
++@php($sim = $st['simulation'])
++<div x-show="sharingStatement && sharingAvailable" class="space-y-3 [overflow-wrap:anywhere] tabular-nums">
++    <div role="status" tabindex="-1" x-ref="sharingResult">
++        <p x-show="sharingOutcome === 'simulated'">{{ $sim['simulated'] }}</p>
++        <p x-show="sharingOutcome === 'not_simulated'">{{ $sim['not_simulated'] }}</p>
++        <p x-show="sharingPending && !sharingDamaged && !busy">{{ $sim['pending'] }}</p>
++        <p x-show="sharingDamaged">{{ $sim['damaged'] }}</p>
++        <p x-show="sharingPending && sharingCount > 1">{{ __('assistant_workspace.attempt') }} <bdi dir="ltr" x-text="sharingPosition + ' / ' + sharingCount"></bdi></p>
++        <p x-show="sharingReview">{{ $sim['frozen'] }}</p>
++    </div>
++    <div x-show="sharingPending && sharingCount > 1" class="flex flex-wrap gap-2">
++        <x-secondary-button @click="moveSharing(-1)" x-bind:disabled="!!busy || sharingPosition <= 1">{{ __('assistant_workspace.previous_attempt') }}</x-secondary-button>
++        <x-secondary-button @click="moveSharing(1)" x-bind:disabled="!!busy || sharingPosition >= sharingCount">{{ __('assistant_workspace.next_attempt') }}</x-secondary-button>
++    </div>
++    <x-secondary-button x-show="sharingPending && !sharingDamaged" @click="lookupSharing()" x-bind:disabled="!!busy">
++        {{ $sim['lookup'] }}
++    </x-secondary-button>
++    <template x-if="canReviewSharing() && !sharingReview">
++        <div class="space-y-2">
++            <p>{{ $sim['scope'] }}</p>
++            <x-secondary-button @click="reviewSharing()" x-bind:disabled="!!busy">{{ $sim['opt_in'] }}</x-secondary-button>
++        </div>
++    </template>
++    <template x-for="copy in (canReviewSharing() && sharingReview ? [sharingReview] : [])" :key="copy.request_key">
++        <div class="aw-record-details">
++            <h3 class="flex-wrap"><bdi x-text="copy.party.label"></bdi> <bdi x-text="copy.party_code"></bdi></h3>
++            <p>{{ $st['from'] }} <bdi dir="ltr" x-text="copy.from"></bdi> {{ $st['to'] }} <bdi dir="ltr" x-text="copy.to"></bdi></p>
++            <dl>
++                <div class="aw-between">
++                    <dt>{{ $sim['locale'] }}</dt>
++                    <dd><bdi x-text="copy.locale === 'ar' ? 'العربية' : 'English'"></bdi></dd>
++                </div>
++                @foreach (['issued_at', 'expires_at', 'review_expires_at'] as $field)
++                    <div class="aw-between">
++                        <dt>{{ $sim[$field] }}</dt>
++                        <dd><bdi x-text="shopTime(copy.{{ $field }})"></bdi></dd>
++                    </div>
++                @endforeach
++            </dl>
++            <template x-for="ledger in copy.currencies" :key="ledger.currency">
++                <div>
++                    <h4 class="font-semibold"><bdi dir="ltr" x-text="ledger.currency"></bdi></h4>
++                    <dl>
++                        @foreach (['opening', 'debits', 'credits', 'closing'] as $field)
++                            <div class="aw-between">
++                                <dt>{{ $st[$field] }}</dt>
++                                <dd><bdi dir="ltr" x-text="ledger.{{ $field }}"></bdi></dd>
++                            </div>
++                        @endforeach
++                    </dl>
++                    <p x-show="!ledger.rows.length">{{ $st['carried'] }}</p>
++                    <ol class="aw-items">
++                        <template x-for="(entry, index) in ledger.rows" :key="index">
++                            <li>
++                                <div class="aw-between">
++                                    <bdi x-text="entry.number"></bdi>
++                                    <bdi dir="ltr" x-text="entry.date"></bdi>
++                                </div>
++                                <dl>
++                                    @foreach (['debit', 'credit', 'balance'] as $field)
++                                        <div class="aw-between">
++                                            <dt>{{ $st[$field] }}</dt>
++                                            <dd><bdi dir="ltr" x-text="entry.{{ $field }}"></bdi></dd>
++                                        </div>
++                                    @endforeach
++                                </dl>
++                            </li>
++                        </template>
++                    </ol>
++                </div>
++            </template>
++            <p>{{ $sim['channel'] }} <strong><bdi dir="ltr" x-text="copy.recipient"></bdi></strong></p>
++            <x-primary-button type="button" @click="approveSharing()" x-bind:disabled="!!busy">{{ $sim['approve'] }}</x-primary-button>
++        </div>
++    </template>
++</div>
 diff --git a/resources/views/assistant/statements.blade.php b/resources/views/assistant/statements.blade.php
-index 8e6be371..a0d53ee8 100644
+index 8e6be371..60cbc89e 100644
 --- a/resources/views/assistant/statements.blade.php
 +++ b/resources/views/assistant/statements.blade.php
 @@ -6,6 +6,7 @@
@@ -186,6 +1046,15 @@ index 8e6be371..a0d53ee8 100644
                  <p x-show="!report.summary">{{ $st['empty'] }}</p>
                  <template x-if="report.kind === 'staff_statement'">
                      <div>
+@@ -136,5 +145,8 @@
+                 </div>
+             </div>
+         </template>
++        @if (($workspace['sharing'] ?? false) === true)
++            @include('assistant.sharing')
++        @endif
+     </section>
+ </template>
 diff --git a/resources/views/livewire/financial-share-manager.blade.php b/resources/views/livewire/financial-share-manager.blade.php
 index 8e453c24..454ee638 100644
 --- a/resources/views/livewire/financial-share-manager.blade.php
@@ -199,474 +1068,68 @@ index 8e453c24..454ee638 100644
                      {{ __('sharing.create') }}
                  </button>
                  <span role="status" aria-live="polite" wire:loading wire:target="create" class="text-xs text-text-secondary font-medium flex items-center gap-1.5">
-diff --git a/tests/Feature/AI/AssistantStatementsTest.php b/tests/Feature/AI/AssistantStatementsTest.php
-index 2f6a27c1..d9428bf3 100644
---- a/tests/Feature/AI/AssistantStatementsTest.php
-+++ b/tests/Feature/AI/AssistantStatementsTest.php
-@@ -15,6 +15,7 @@
- use Illuminate\Support\Facades\DB;
- use Illuminate\Support\Facades\Http;
- use Illuminate\Support\Str;
-+use Spatie\Permission\Models\Role;
- use Tests\Support\AssistantWebFixture;
- use Tests\TestCase;
- 
-@@ -63,6 +64,25 @@ private function requestPage(): array
-             'from' => $this->today, 'to' => $this->today];
+diff --git a/routes/assistant.php b/routes/assistant.php
+index be92ea46..65cb6d99 100644
+--- a/routes/assistant.php
++++ b/routes/assistant.php
+@@ -23,7 +23,7 @@
+         $records[] = $profile->value.'/'.$verb;
      }
- 
-+    private function revokeOwnerPermission(string $permission): void
-+    {
-+        $role = $this->owner->roles()->firstOrFail();
-+        $this->assertInstanceOf(Role::class, $role);
-+        $role->revokePermissionTo($permission);
-+    }
-+
-+    public function test_statement_sharing_handoff_requires_current_share_permission(): void
-+    {
-+        $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
-+            ->get('/assistant')->assertOk()->assertSee('statementReviewUrl()', false);
-+        $this->tenant();
-+        $this->revokeOwnerPermission('sales.document.share');
-+        $this->startAssistantSession();
-+        $this->withCookie(config('session.cookie'), $this->sessionId)
-+            ->get('/assistant')->assertOk()->assertDontSee('statementReviewUrl()', false);
-+        $this->api('statements/read', $this->requestPage())->assertOk();
-+    }
-+
-     public function test_customer_pages_carry_opening_value_and_match_the_current_party_without_disclosing_private_fields(): void
-     {
-         $numbers = [];
-@@ -111,7 +131,7 @@ public function test_reassigned_or_wrong_case_code_does_not_reveal_a_replacement
-             ->assertUnprocessable()->assertDontSee($replacement->public_id)->assertJsonMissingPath('summary');
- 
-         $this->tenant();
--        $this->owner->roles()->firstOrFail()->revokePermissionTo('customers.view');
-+        $this->revokeOwnerPermission('customers.view');
-         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['vendors.statement']);
-         $this->api('statements/read', ['party_code' => 'Ab-001'] + $this->requestPage())->assertForbidden()
-             ->assertDontSee($replacement->public_id)->assertJsonMissingPath('rows');
-@@ -129,7 +149,7 @@ public function test_vendor_credits_increase_the_payable_and_access_stops_immedi
-             ->assertJsonPath('rows.0.balance', '3.25')->assertJsonPath('summary.closing', '3.25')
-             ->assertDontSee('PRIVATE_NOTE');
-         $this->tenant();
--        $this->owner->roles()->firstOrFail()->revokePermissionTo('purchasing.cost.view');
-+        $this->revokeOwnerPermission('purchasing.cost.view');
-         $this->api('statements/read', $request)->assertForbidden()->assertJsonMissingPath('summary');
-         $this->api('statements/capabilities', self::VERSION)->assertOk()->assertJsonPath('metrics', ['customers.statement']);
-     }
-diff --git a/tests/Feature/AssistantMessagingTest.php b/tests/Feature/AssistantMessagingTest.php
-index ab4fbb46..962247f8 100644
---- a/tests/Feature/AssistantMessagingTest.php
-+++ b/tests/Feature/AssistantMessagingTest.php
-@@ -30,8 +30,10 @@
- use Illuminate\Support\Facades\Schedule;
- use Illuminate\Support\Str;
- use Illuminate\Testing\TestResponse;
-+use PHPUnit\Framework\Attributes\DataProvider;
- use RuntimeException;
- use Spatie\Permission\Models\Permission;
-+use Symfony\Component\HttpFoundation\Response;
- use Tests\Support\AssistantPlatformFixture;
- use Tests\TestCase;
- 
-@@ -104,7 +106,10 @@ private function message(array $input, ?string $sender = self::SENDER): array
-         return $input + ['id' => 'wamid.'.Str::uuid(), 'timestamp' => (string) now()->timestamp, 'from_user_id' => $sender];
-     }
- 
--    /** @param array<string,mixed> $input */
-+    /**
-+     * @param  array<string,mixed>  $input
-+     * @return TestResponse<Response>
-+     */
-     private function webhook(array $input, string $business = '701', string $number = '702', string $field = 'messages'): TestResponse
-     {
-         return $this->signed(json_encode(['object' => 'whatsapp_business_account',
-@@ -113,6 +118,7 @@ private function webhook(array $input, string $business = '701', string $number
-             ]]]]]], JSON_THROW_ON_ERROR));
-     }
- 
-+    /** @return TestResponse<Response> */
-     private function signed(string $raw, string $secret = 'test-app'): TestResponse
-     {
-         return $this->call('POST', self::HOOK, [], [], [], ['CONTENT_TYPE' => 'application/json',
-@@ -173,7 +179,9 @@ private function link(bool $private = true, bool $alerts = true): object
-      * @return array<string,mixed> */
-     private function button(array $delivery, string $label, string $sender = self::SENDER): array
-     {
--        $id = collect($delivery['message']['buttons'])->firstWhere('label', $label)['id'];
-+        $buttons = $delivery['message']['buttons'];
-+        $this->assertIsArray($buttons);
-+        $id = collect($buttons)->firstWhere('label', $label)['id'];
- 
-         return $this->message(['type' => 'interactive', 'context' => ['id' => $delivery['id']],
-             'interactive' => ['type' => 'button_reply', 'button_reply' => ['id' => $id, 'title' => 'untrusted']]], $sender);
-@@ -335,6 +343,53 @@ public function test_reselecting_shop_invalidates_the_previous_epoch_buttons_and
-         $this->assertDatabaseHas('assistant_message_inbox', ['binding' => $prior->binding, 'state' => 'suppressed', 'payload' => null]);
-     }
- 
-+    /** @return array<string,array{string}> */
-+    public static function standaloneStops(): array
-+    {
-+        return [
-+            'English' => ["\u{00A0}sToP!?\u{2003}"],
-+            'Arabic' => ["\u{2003}إِيـقَافْ؟!\u{00A0}"],
-+            'without hamza' => ['ايـقاف.'],
-+            'Arabic comma' => ['توقف،'],
-+            'alternate command' => ['تَـوَقَّفْ…'],
-+        ];
-+    }
-+
-+    #[DataProvider('standaloneStops')]
-+    public function test_standalone_stop_invalidates_pending_alert_once_with_switches_off_and_zero_budget(string $body): void
-+    {
-+        $this->setupShop();
-+        $link = $this->link();
-+        $this->inventoryAlert();
-+        $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'pending']);
-+        config(['assistant_platform.enabled' => false, 'assistant_messaging.enabled' => false]);
-+        DB::table('assistant_platform')->update(['ceiling' => 0]);
-+
-+        $stop = $this->message(['type' => 'text', 'text' => ['body' => $body]]);
-+        $this->webhook($stop)->assertOk();
-+        $this->webhook($stop)->assertOk();
-+
-+        $this->assertDatabaseHas('assistant_message_suppressions', ['sender' => $link->sender, 'reason' => 'stop']);
-+        $this->assertDatabaseHas('assistant_message_links', ['binding' => $link->binding, 'destination' => null, 'alerts' => 0]);
-+        $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'invalidated']);
-+        $this->assertSame(1, DB::table('assistant_message_events')->where('event', 'stop')->count());
-+        $this->drain();
-+        $this->assertCount(1, $this->transport->sent);
-+        $this->assertDatabaseHas('assistant_platform', ['ceiling' => 0, 'held' => 0, 'settled' => 1]);
-+    }
-+
-+    public function test_stop_inside_a_request_or_split_word_does_not_revoke_consent(): void
-+    {
-+        $this->setupShop();
-+        $link = $this->link();
-+        foreach (['stop payment', 'إيقاف فاتورة', 'STOP! payment', 'تَوَقَّفْ؟ الآن', 's.top', 'إي قاف', 'STOP_'] as $body) {
-+            $this->text($body);
-+        }
-+
-+        $this->assertDatabaseMissing('assistant_message_suppressions', ['sender' => $link->sender]);
-+        $this->assertDatabaseHas('assistant_message_links', ['binding' => $link->binding, 'revoked_at' => null, 'alerts' => 1]);
-+    }
-+
-     public function test_stop_survives_both_switches_and_budget_exhaustion_and_replays(): void
-     {
-         $this->setupShop();
-@@ -804,6 +859,7 @@ public function test_alerts_opt_out_stop_and_block_are_processed_while_waiting()
-         $this->assertDatabaseHas('assistant_message_outbox', ['kind' => 'alert', 'state' => 'invalidated']);
-         $this->text('STOP');
-         $this->webhook(['id' => 'wamid.block', 'timestamp' => (string) now()->timestamp, 'recipient_user_id' => self::SENDER, 'status' => 'blocked'], field: 'statuses')->assertOk();
-+        $this->text('تَوَقَّفْ!');
-         $this->assertDatabaseHas('assistant_message_suppressions', ['reason' => 'block']);
-         $this->drain();
-         $this->assertCount(1, $this->transport->sent);
-@@ -995,6 +1051,7 @@ public function test_scheduled_slice_renders_a_scoped_balance_and_an_offered_cho
- 
- final class AssistantMessagingCommands
- {
-+    /** @var list<array{binding:string,action:string,data:array<string,mixed>}> */
-     public array $calls = [];
- 
-     public string $operation;
-@@ -1003,22 +1060,29 @@ final class AssistantMessagingCommands
- 
-     public bool $loseLookup = false;
- 
-+    /** @var array<string,mixed> */
-     public array $reviewed = [];
- 
-     public ?string $readCard = null;
- 
-     // This suite uses example cards without ledger rows. AssistantMessagingSaleTest
-     // and AssistantMessagingCashTest exercise the corresponding canonical records.
-+    /**
-+     * @param  array<string,mixed>  $payload
-+     * @return array<string,mixed>
-+     */
-     public function resolve(AssistantIdentity $who, object $job, array $payload): array
-     {
-         return $payload;
-     }
- 
-+    /** @param array<string,mixed> $card */
-     public function receiptStatus(AssistantIdentity $who, array $card): string
-     {
-         return 'posted';
-     }
- 
-+    /** @param array<string,mixed> $card */
-     public function requireCurrent(Company $company, User $actor, object $job, array $card): void
-     {
-         if ($job->operation !== $this->operation || $job->revision !== $card['revision']) {
-@@ -1048,6 +1112,10 @@ private function consumeButton(Company $company, User $actor, string $binding, i
-         });
-     }
- 
-+    /**
-+     * @param  array<string,mixed>  $data
-+     * @return array<string,mixed>
-+     */
-     public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data, ?int $claimedEvent = null): array
-     {
-         app(SenderAuthority::class)->requireCurrent($company, $actor, $binding);
-diff --git a/tests/Feature/Phase9/IssuedStatementScopeTest.php b/tests/Feature/Phase9/IssuedStatementScopeTest.php
+ }
+-$statements = ['statements/capabilities', 'statements/read', 'staff_reports/capabilities', 'staff_reports/search', 'staff_reports/read'];
++$statements = ['sharing/capabilities', 'sharing/review', 'sharing/approve', 'sharing/status', 'statements/capabilities', 'statements/read', 'staff_reports/capabilities', 'staff_reports/search', 'staff_reports/read'];
+ foreach ([...$workflows, ...$records, 'records/menu', ...$statements, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
+         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
+diff --git a/tests/Support/SyntheticStatementRecipient.php b/tests/Support/SyntheticStatementRecipient.php
 new file mode 100644
-index 00000000..ebc9a37d
+index 00000000..b82a35a3
 --- /dev/null
-+++ b/tests/Feature/Phase9/IssuedStatementScopeTest.php
-@@ -0,0 +1,87 @@
++++ b/tests/Support/SyntheticStatementRecipient.php
+@@ -0,0 +1,46 @@
 +<?php
 +
 +declare(strict_types=1);
 +
-+namespace Tests\Feature\Phase9;
++namespace Tests\Support;
 +
-+use App\Actions\Sales\CreateSalesInvoiceDraftAction;
-+use App\Actions\Sales\PostSalesInvoiceAction;
-+use App\Domain\Sales\Queries\CustomerStatementQuery;
++use App\Application\AI\Messaging\Sender;
 +use App\Models\Customer;
 +use App\Models\PublicShare;
-+use App\Models\SalesInvoice;
 +use App\Services\Sales\IssuedFinancialShares;
-+use App\Services\Sales\PublicShareService;
-+use Illuminate\Support\Facades\RateLimiter;
-+use Tests\Feature\Phase5E\Phase5ETestCase;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Str;
++use LogicException;
 +
-+class IssuedStatementScopeTest extends Phase5ETestCase
++final class SyntheticStatementRecipient
 +{
-+    private function invoice(Customer $customer, string $date, string $currency, string $amount): SalesInvoice
++    public static function configure(): void
 +    {
-+        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
-+            'customer_id' => $customer->id,
-+            'currency_code' => $currency,
-+            'exchange_rate' => $currency === 'USD' ? '3.5' : '1',
-+            'issue_date' => $date,
-+            'lines' => [['item_description' => 'Statement fixture', 'quantity' => '1', 'unit_price' => $amount]],
-+        ]);
-+
-+        return app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
++        if (! app()->environment('testing')) {
++            throw new LogicException;
++        }
++        DisposableMariaDbSchema::assertPrimarySchema(DB::connection()->getDatabaseName());
++        config(['assistant_messaging' => [
++            'business_id' => '701', 'phone_number_id' => '702', 'app_secret' => 'test-app', 'verify_token' => 'test-token',
++            'display_number' => '+000 000', 'enabled' => true, 'support' => 'help@example.test',
++            'statement_sharing' => true, 'approved_templates' => [],
++        ]]);
 +    }
 +
-+    public function test_issued_statement_freezes_inclusive_rows_by_currency_and_enforces_expiry_and_revocation(): void
++    public static function grant(PublicShare $share, Customer $customer): void
 +    {
-+        RateLimiter::clear('financial-ip:'.hash('sha256', '127.0.0.1'));
-+        $customer = Customer::create([
-+            'company_id' => $this->company->id, 'created_by' => $this->owner->id,
-+            'name_ar' => 'عميل الاختبار', 'name_en' => 'Statement customer', 'active' => true,
++        self::configure();
++        if ($customer->whatsapp !== '15550102030' || $share->subject_id !== $customer->id || $share->company_id !== $customer->company_id
++            || $share->subject_type !== PublicShare::SUBJECT_CUSTOMER_STATEMENT || ! $share->password_hash || ! $share->expires_at) {
++            throw new LogicException;
++        }
++        $statement = app(IssuedFinancialShares::class)->content($share)->statement;
++        $sender = new Sender('SYNTHETIC_2030', $customer->whatsapp);
++        DB::table('assistant_statement_consents')->insert([
++            'company_id' => $customer->company_id, 'customer_id' => $customer->id, 'share_id' => $share->id,
++            'sender' => $sender->key, 'phone' => $sender->phone, 'epoch' => (string) Str::uuid(),
++            'content_hash' => $share->content_hash, 'from_date' => $statement['from_date'], 'to_date' => $statement['to_date'],
++            'verified_at' => now('UTC'), 'expires_at' => $share->expires_at->copy()->utc(),
 +        ]);
-+        $from = '2026-10-02';
-+        $to = '2026-10-04';
-+        $this->invoice($customer, '2026-10-01', 'ILS', '11');
-+        $ils = $this->invoice($customer, $from, 'ILS', '23');
-+        $usd = $this->invoice($customer, $to, 'USD', '37');
-+        $this->invoice($customer, '2026-10-05', 'USD', '41');
-+
-+        $service = app(PublicShareService::class);
-+        $expires = now('UTC')->addMinutes(5)->startOfSecond();
-+        $issued = $service->createShare(
-+            $this->company, $this->owner, PublicShare::SUBJECT_CUSTOMER_STATEMENT, $customer->id,
-+            expiresAt: $expires, password: 'statement-pass', scope: ['from' => $from, 'to' => $to, 'locale' => 'en'],
-+        );
-+        // Issued grants serve sealed content. Only legacy grants use executeForShare().
-+        $this->assertSame(IssuedFinancialShares::PROFILE, $issued['share']->access_profile);
-+        $url = $issued['url'];
-+        $json = $url.'?format=json';
-+        $password = ['password' => 'statement-pass'];
-+        $this->post($url, $password)->assertRedirect();
-+        $original = $this->get($json)->assertOk()
-+            ->assertJsonPath('document.from_date', $from)
-+            ->assertJsonPath('document.to_date', $to)
-+            ->json();
-+        $currencies = $original['statement']['currencies'];
-+        $this->assertEqualsCanonicalizing(['ILS', 'USD'], array_keys($currencies));
-+        $this->assertSame([$ils->invoice_number], array_column($currencies['ILS']['entries'], 'number'));
-+        $this->assertSame([$usd->invoice_number], array_column($currencies['USD']['entries'], 'number'));
-+        $this->assertSame('11.00', $currencies['ILS']['opening_balance']);
-+        $this->assertSame('34.00', $currencies['ILS']['closing_balance']);
-+        $this->assertSame('37.00', $currencies['USD']['closing_balance']);
-+
-+        $later = $this->invoice($customer, '2026-10-03', 'USD', '53');
-+        $live = app(CustomerStatementQuery::class)->execute($customer, $from, $to);
-+        $this->assertContains($later->invoice_number, array_column($live['currencies']['USD']['entries'], 'number'));
-+        $this->assertSame($original, $this->get($json)->assertOk()->json());
-+
-+        $this->travelTo($expires, function () use ($url, $json, $password): void {
-+            $this->get($json)->assertNotFound();
-+            $this->post($url, $password)->assertNotFound();
-+        });
-+
-+        $this->post($url, $password)->assertRedirect();
-+        $this->get($json)->assertOk();
-+        $service->revokeShare($issued['share'], $this->owner);
-+        $this->get($json)->assertNotFound();
-+        $this->post($url, $password)->assertNotFound();
 +    }
 +}
-diff --git a/tests/JavaScript/assistant-statements.test.mjs b/tests/JavaScript/assistant-statements.test.mjs
-index 54fe19c3..82c4dff1 100644
---- a/tests/JavaScript/assistant-statements.test.mjs
-+++ b/tests/JavaScript/assistant-statements.test.mjs
-@@ -222,3 +222,117 @@ test('a one-cent mismatch above safe integer range is rejected without rounding'
-         assert.equal(!!ui.statementPage, closing.endsWith('.99'));
-     }
- });
-+
-+test('sharing stays local until explicit read and offers only the verified customer and period', async () => {
-+    for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat'],
-+        ['en', 'Please resend the customer statement to pat@example.com'],
-+        ['ar', 'أرسل بياناً لحساب الزبون إلى أحمد'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد'],
-+        ['en', 'Please deliver my customer statement to pat@example.com'], ['ar', 'حول كشف حساب الزبون إلى أحمد']]) {
-+        const { ui, requests, cfg } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
-+        const form = { ...ui.statementForm };
-+        ui.leaveStatement();
-+        ui.actions = ['sale'];
-+        ui.message = message;
-+        const before = requests.length;
-+        await ui.sendMessage();
-+        assert.equal(requests.length, before);
-+        assert.equal(ui.message, '');
-+        assert.equal(ui.statementForm.party_code, '');
-+        assert.equal(ui.statementReviewUrl(), '');
-+        Object.assign(ui.statementForm, form);
-+        await ui.readStatement();
-+        assert.equal(requests.length, before + 1);
-+        assert.equal(requests.at(-1).action, 'statements/read');
-+        assert.equal(ui.statementReviewUrl(), '/customers/' + read[0].response.party.id
-+            + '/statement?from=' + form.from + '&to=' + form.to);
-+        ui.statementForm.to = '';
-+        assert.equal(ui.statementReviewUrl(), '');
-+        ui.statementForm.to = form.to;
-+        cfg.actor = 'different';
-+        assert.equal(ui.statementReviewUrl(), '');
-+        ui.leaveStatement();
-+        assert.equal(ui.sharingStatement, false);
-+    }
-+});
-+
-+test('no sharing grant or missing statement access keeps the request local and ordinary reads unchanged', async () => {
-+    for (const config of [{}, { statements: false, statementReview: '/customers/RECORD_ID/statement' }]) {
-+        const { ui, requests } = await setup(0, { config });
-+        if (ui.statementForm) {
-+            await ui.readStatement();
-+            assert.equal(ui.statementReviewUrl(), '');
-+            ui.leaveStatement();
-+        }
-+        ui.actions = ['sale'];
-+        ui.message = 'Share a customer statement with Pat';
-+        const before = requests.length;
-+        await ui.sendMessage();
-+        assert.equal(ui.error, 'share_guidance');
-+        assert.equal(ui.statementForm, null);
-+        assert.equal(requests.length, before);
-+    }
-+});
-+
-+test('an ordinary statement question does not start a sharing review', async () => {
-+    for (const [locale, question] of [['en', 'Whats my customer statement balance?'], ['ar', 'لدي سؤال حول كشف حساب الزبون'],
-+        ['ar', 'حول كشف حساب الزبون، كم الرصيد؟'], ['en', 'How do I send a customer statement?']]) {
-+        const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
-+        ui.leaveStatement();
-+        ui.actions = ['sale'];
-+        ui.message = question;
-+        const before = requests.length;
-+        await ui.sendMessage();
-+        assert.equal(ui.sharingStatement, false);
-+        assert.equal(ui.statementForm?.metric, 'customers.statement');
-+        assert.equal(requests.length, before);
-+    }
-+});
-+
-+test('unknown statement wording cannot leak a recipient to chat', async () => {
-+    const { ui, requests } = await setup();
-+    ui.leaveStatement();
-+    ui.actions = ['sale'];
-+    const before = requests.length;
-+    ui.message = 'Route my customer statement via Pat at pat@example.com';
-+    await ui.sendMessage();
-+    assert.equal(requests.length, before);
-+    assert.equal(ui.sharingStatement, false);
-+});
-+
-+test('noncustomer share requests never transmit a recipient or select a customer', async () => {
-+    for (const [locale, message] of [
-+        ['en', 'Email my bank statement to pat@example.com'], ['ar', 'أرسل كشف البنك إلى أحمد'],
-+        ['en', 'Share my supplier statement with Pat'], ['ar', 'ابعث كشف المورد للزبون'],
-+        ['en', 'Send my credit union statement to Pat'], ['en', 'Please resend the statement to pat@example.com'],
-+        ['en', 'Forward my employee statement'], ['ar', 'أعد إرسال بيان حساب الموظف'],
-+    ]) {
-+        const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
-+        ui.leaveStatement();
-+        ui.actions = ['sale'];
-+        const before = requests.length;
-+        ui.message = message;
-+        await ui.sendMessage();
-+        assert.equal(requests.length, before);
-+        assert.equal(ui.error, 'share_guidance');
-+        assert.equal(ui.statementForm, null);
-+        assert.equal(ui.sharingStatement, false);
-+    }
-+});
-+
-+test('Arabic account details stay distinct from statements and sharing stays local', async () => {
-+    for (const message of ['كيف أعدل بيانات الحساب؟', 'اعرض بيانات حساب الزبون', 'أرسل بيانات حساب الزبون إلى أحمد', 'يرجى تحويل بيانات حساب الزبون إلى أحمد']) {
-+        const { ui, requests } = await setup(0, { config: { locale: 'ar', statementReview: '/customers/RECORD_ID/statement' } });
-+        ui.leaveStatement();
-+        ui.actions = ['sale'];
-+        ui.message = message;
-+        const before = requests.length;
-+        await ui.sendMessage();
-+        assert.ok(!ui.statementForm);
-+        if (message.includes('إلى أحمد')) {
-+            assert.equal(requests.length, before);
-+            assert.equal(ui.error, 'share_guidance');
-+        } else {
-+            assert.equal(requests.length, before + 1);
-+        }
-+    }
-+});
-diff --git a/tools/test_verify.py b/tools/test_verify.py
-index 7544296d..efe551aa 100644
---- a/tools/test_verify.py
-+++ b/tools/test_verify.py
-@@ -1,5 +1,6 @@
- """Regression checks for hosted verification and trusted local fallback."""
- import unittest
-+from pathlib import Path
- 
- from verify import decision
- 
-@@ -7,6 +8,13 @@ from verify import decision
- class VerificationTest(unittest.TestCase):
-     refusal = ["Job was not started because your account has exceeded its quota"]
- 
-+    def test_all_assistant_validators_are_wired_once(self):
-+        tools = Path(__file__).resolve().parent
-+        script = (tools / "verify-web.sh").read_text().splitlines()
-+        expected = [f"python3 -OB tools/{p.name}" for p in tools.glob("validate-assistant-*.py")]
-+        self.assertTrue(expected)
-+        self.assertCountEqual(expected, [line for line in script if line.startswith("python3 -OB tools/validate-assistant-")])
-+
-     def test_first_attempt_refusal_allows_local_checks(self):
-         run = dict(status="completed", conclusion="failure", run_attempt=1)
-         self.assertEqual(decision(run, self.refusal), "local")
-diff --git a/tools/verify-web.sh b/tools/verify-web.sh
-index e38e35ee..126a970e 100644
---- a/tools/verify-web.sh
-+++ b/tools/verify-web.sh
-@@ -36,6 +36,13 @@ python3 -OB tools/validate-assistant-corrections.py
- python3 -OB tools/validate-assistant-openings.py
- python3 -OB tools/validate-assistant-posting.py
- python3 -OB tools/validate-assistant-receiving.py
-+python3 -OB tools/validate-assistant-payroll-reversals.py
-+python3 -OB tools/validate-assistant-payroll.py
-+python3 -OB tools/validate-assistant-returns.py
-+python3 -OB tools/validate-assistant-staff-reports.py
-+python3 -OB tools/validate-assistant-staff.py
-+python3 -OB tools/validate-assistant-statements.py
-+python3 -OB tools/validate-assistant-stock-openings.py
- base=${MARIADB_BASE:-/usr}
- work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
- echo "QA directory $work"

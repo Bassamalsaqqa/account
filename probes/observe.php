@@ -28,8 +28,22 @@ setPermissionsTeamId($company->id);
 auth()->setUser($user);
 $customer = DB::table('customers')->where('company_id', $company->id)->where('code', $f['code'])->sole();
 if ($customer->public_id !== $f['id']) exit(1);
+$grant = DB::table('assistant_statement_consents as c')->join('public_shares as s', 's.id', '=', 'c.share_id')
+    ->where('c.company_id', $company->id)->where('c.customer_id', $customer->id)
+    ->where('s.public_id', $f['share'])->where('s.created_by', $user->id)
+    ->where('c.from_date', $f['from'])->where('c.to_date', $f['to'])->select('c.*')->sole();
+$reviews = DB::table('assistant_statement_reviews')->where('company_id', $company->id)
+    ->where('actor_id', $user->id)->where('consent_id', $grant->id)->where('share_ref', $f['share']);
+$terminal = (clone $reviews)->where('state', 'simulated')->whereNotNull('approval_key')->whereNotNull('simulated_at');
 // Global counts are intentional in this single-use synthetic schema, including unbound deliveries.
 echo json_encode([
+    'reviews' => $reviews->count(),
+    'pending' => (clone $reviews)->where('state', 'pending')->whereNull('approval_key')->whereNull('simulated_at')->count(),
+    'terminal' => $terminal->count(),
+    'captures' => DB::table('assistant_statement_simulations')->where('share_id', $grant->share_id)
+        ->where('content_hash', $grant->content_hash)->whereIn('review_id', $terminal->select('id'))->count(),
+    'allReviews' => DB::table('assistant_statement_reviews')->count(),
+    'allCaptures' => DB::table('assistant_statement_simulations')->count(),
     'shares' => DB::table('public_shares')->count(),
     'outbox' => DB::table('assistant_message_outbox')->count(),
     'events' => DB::table('assistant_message_events')->count(),
