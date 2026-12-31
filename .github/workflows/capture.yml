@@ -1,4 +1,4 @@
-name: Assistant price and guided payroll verification
+name: Assistant isolated guided lookup verification
 on:
   push:
     branches: [qa/assistant-payroll-44e8d1f3]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        group: [guidedflow]
+        group: [payrollflow]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -45,19 +45,12 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify scoped candidate on a disposable runner
+        run: |
+          set -euo pipefail
+          cd candidate
           git apply --check ../changes.patch
           git apply ../changes.patch
-          npm run build
-      - name: Run real workflows with synthetic records on loopback
-        env:
-          GROUP: ${{ matrix.group }}
-          MARIADB_ROOT: /usr
-        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
-      - name: Save only the public observations
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: jade-44e8d1f3-${{ matrix.group }}
-          path: out/
-          if-no-files-found: error
-          retention-days: 5
+          python3 -m pip install --no-cache-dir -r tools/requirements-qa.txt
+          python3 -OB tools/validate-assistant-profiles.py
+          bash ../run-checks
