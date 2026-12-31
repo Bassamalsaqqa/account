@@ -54,7 +54,14 @@ function mount() {
         runTimers: () => { for (const fn of [...timers.values()]) fn(); timers.clear(); },
         messageCreated: (...actions) => {
             let send = () => {};
-            interceptor({ message: { actions: actions.map(name => ({ name })) }, onSend: (fn) => { send = fn; } });
+            let success;
+            interceptor({ message: { actions: actions.map(name => ({ name })) },
+                onSend: fn => { send = fn; }, onSuccess: fn => { success = fn; } });
+            send.respond = effects => {
+                let morph = () => {};
+                success({ payload: { effects }, onMorphed: fn => { morph = fn; } });
+                return morph;
+            };
             return send;
         },
     };
@@ -316,6 +323,31 @@ for (const [control, action, binding] of [
         assert.equal(assistantHidden(), false);
     });
 }
+
+test('purchase amounts stay hidden through debounce, lookup, older replies and failed requests', () => {
+    const { state, messageCreated, runTimers } = mount();
+    const stale = () => vm.runInNewContext('(' + template.match(/:class="([^"]*purchase-preview-stale[^"]*)"/)[1] + ')', state)['purchase-preview-stale'];
+    assert.equal(stale(), false);
+    state.schedulePurchasePreview();
+    assert.equal(stale(), true);
+    messageCreated('searchSelector').respond({})();
+    runTimers();
+    const first = messageCreated();
+    first();
+    assert.equal(stale(), true);
+    state.schedulePurchasePreview();
+    first.respond({html: 'older'})();
+    assert.equal(stale(), true);
+    runTimers();
+    messageCreated()(); // Transport failure, no success callback.
+    assert.equal(stale(), true);
+    const retry = messageCreated('$refresh');
+    retry();
+    const render = retry.respond({html: 'latest'});
+    assert.equal(stale(), true);
+    render();
+    assert.equal(stale(), false);
+});
 
 test('an older outgoing message does not discard a newer pending edit', () => {
     const form = mount();

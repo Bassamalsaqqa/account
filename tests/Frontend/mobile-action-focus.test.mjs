@@ -144,6 +144,16 @@ test('cramped keyboards move actions into flow so editing retains usable space',
     assert.ok(f.field.getBoundingClientRect().bottom <= 242);
 });
 
+test('a wrapped action bar leaves room to review the net and deduction together without focus', () => {
+    const f = fixture({barHeight: 674, direction: 'rtl'});
+    f.page.activeElement = null;
+    const query = f.page.querySelector;
+    f.page.querySelector = selector => selector === '.line-total .line-net'
+        ? {getBoundingClientRect: () => ({height: 83})} : query(selector);
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), true);
+});
+
 test('visible controls do not jump; tall controls do not oscillate between edges', () => {
     assert.equal(focusScrollDelta({top: 80, bottom: 124, height: 44}, 64, 600), 0);
     assert.equal(focusScrollDelta({top: 50, bottom: 750, height: 700}, 64, 600), -22);

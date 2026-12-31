@@ -66,7 +66,10 @@ export function mobileActionFocus(browser = window, page = document) {
         const keepVisible = (salesButton || field?.matches('input, select, textarea, [contenteditable="true"]')) &&
             main?.contains(field) && !field.closest('dialog, [role="dialog"], [popover]') &&
             field.getClientRects().length;
-        const requiredSpace = keepVisible ? Math.max(60, field.getBoundingClientRect().height + 16) : 60;
+        // At large text sizes a net amount and its deduction must fit together.
+        const net = activeBars.length ? page.querySelector('.line-total .line-net') : null;
+        const requiredSpace = Math.max(60, (net?.getBoundingClientRect().height ?? 0) + 16,
+            keepVisible ? field.getBoundingClientRect().height + 16 : 0);
         const cramped = mobile && viewportBottom - top - navHeight - barHeight < requiredSpace;
         root.classList.toggle('mobile-actions-inline', cramped);
         const clearance = mobile ? inset + navHeight + (cramped ? 0 : barHeight) : 0;

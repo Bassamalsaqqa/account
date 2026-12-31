@@ -1,19 +1,22 @@
 <div data-entry-form data-document-save-review class="space-y-4 pb-4"
+      :class="{ 'purchase-preview-stale': renderedRevision !== previewRevision }"
       x-data="{
           saving: false, documentBusy: false, documentBlocked: false, documentRecovering: false,
           sentAction: null, retryAction: null,
           edited: false, discardOnce: false, lastField: null,
-          previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
+          previewTimer: null, previewRevision: 0, renderedRevision: 0, previewPending: false, removePreviewInterceptor: null,
           init() {
               this.edited = Boolean($wire.aiFormToken);
               this.removePreviewInterceptor = $wire.$interceptMessage(({ message, onSend, onSuccess }) => {
-                  onSuccess?.(({ payload, onRender }) => {
+                  const rev = this.previewRevision;
+                  onSuccess?.(({ payload, onRender, onMorphed }) => {
+                      // A lookup can sync the input without replacing the calculated amounts.
+                      if (payload.effects?.html) onMorphed(() => { this.renderedRevision = rev; });
                       if (payload.effects?.redirect) this.edited = false;
                       else if ([...message.actions].some(action => action.name === 'saveQuickVendor')) {
                           onRender(() => { if (!$wire.showQuickVendorModal) this.edited = true; });
                       }
                   });
-                  const rev = this.previewRevision;
                   onSend(() => {
                       // A failed quantity step can stop a queued save before it is sent.
                       const write = [...message.actions].find(action => ['saveDraft', 'saveAndConfirm'].includes(action.name));

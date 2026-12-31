@@ -812,6 +812,11 @@ input[type='radio']:focus {
 }
 .trade-summary-body { padding: .75rem; overflow-wrap: anywhere; }
 .trade-summary .mobile-document-actions { border: 0; }
+
+/* Reserve space for the new amounts throughout debounce and network delay. */
+.purchase-preview-stale :is([data-purchase-calculated], [data-purchase-summary] bdi, [data-mobile-total] bdi, .settlement-balance, [aria-labelledby="purchase-settlement-review-heading"]) {
+    visibility: hidden;
+}
 .trade-summary .settlement-choices { padding: .5rem; }
 .trade-summary .settlement-choices > div:first-of-type { gap: .125rem; }
 .trade-summary .settlement-choices label:has(input[type="radio"]) { padding-inline: .25rem; }
