@@ -117,7 +117,9 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->context();
         app(VoidSalesInvoiceAction::class)->execute($invoice, $this->owner, 'Duplicate order');
         $before = $this->effects();
-        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         self::assertSame($before, $this->effects());
         self::assertSame(1, DB::table('stock_movements')->where('source_type', 'sales_return')->update(['quantity_delta_base' => '1.000001']));
         $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
@@ -132,7 +134,9 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->travel(1)->minute();
         app(VoidSalesInvoiceAction::class)->execute($invoice, $this->owner, 'Duplicate order');
         $before = $this->effects();
-        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         $this->api('posting/confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         self::assertSame($before, $this->effects());
         self::assertSame(1, DB::table('stock_movements')->where(['source_type' => 'sales_invoice_void', 'source_id' => $invoice->id])

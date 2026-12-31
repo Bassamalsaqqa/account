@@ -263,7 +263,7 @@ test('a stopped review drops costs and can only be withdrawn', async () => {
     assert.equal(ui.phase, 'recordCancelled');
 });
 
-test('lost approval recovers only the original posted purchase, even during a stop', async () => {
+for (const lifecycle of ['posted', 'void']) test(lifecycle + ' — lost approval recovers only the original posted purchase, even during a stop', async () => {
     const { ui, review, services, calls, config } = await fixture(1);
     await ui.receiveGoods(click());
     await ui.saveRecord(review.review_ref, click());
@@ -284,10 +284,10 @@ test('lost approval recovers only the original posted purchase, even during a st
         assert.equal(next.phase, 'recordPending');
         assert.equal(services.receivingStore.pending, proof);
     }
-    services.observation = reply(result, 'posted');
+    services.observation = reply(result, lifecycle);
     await next.checkRecord();
     assert.equal(next.phase, 'recordSaved');
-    assert.equal(next.recordStatus, 'posted');
+    assert.equal(next.recordStatus, lifecycle);
     assert.equal(services.receivingStore.pending, null);
     assert.equal(calls.filter(([path]) => path === 'receiving/confirm').length, 1);
 });
@@ -307,4 +307,19 @@ test('known absence permits only cancellation of the exact parent', async () => 
     assert.equal(calls.at(-1)[0], 'receiving/cancel');
     assert.deepEqual(references(calls.at(-1)[1]), references(review));
     assert.equal(calls.filter(([path]) => path === 'receiving/confirm').length, 1);
+});
+
+test('void receipt recovery requires the lifecycle opt-in and response echo', async () => {
+    const { request, response } = examples.confirm[0];
+    const headers = { 'Cache-Control': 'no-store', 'X-Assistant-Time': time, 'X-Assistant-Started-At': time,
+        'X-Assistant-Shop-Date': time.slice(0, 10), 'X-Assistant-Record-Status': 'void' };
+    const exchange = () => post('receiving/confirm', request, 'csrf', async (_, init) => {
+        assert.equal(init.headers['X-Assistant-Receipt-Lifecycle'], '1');
+        return Response.json(response, { headers });
+    });
+    await assert.rejects(exchange());
+    headers['X-Assistant-Receipt-Lifecycle'] = '1';
+    assert.deepEqual(await exchange(), reply(response, 'void'));
+    headers['X-Assistant-Record-Status'] = 'removed';
+    await assert.rejects(exchange());
 });

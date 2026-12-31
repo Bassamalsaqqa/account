@@ -379,8 +379,8 @@
                 <p x-show="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.quote_version && !isPurchase() && !review.payroll_version && !review.payroll_reversal_version && !review.staff_version">{{ $r['effect'] }}</p>
                 <div class="aw-actions">
                     <x-primary-button type="button" x-bind:disabled="!!busy || !storageReady" @click="saveRecord(review.review_ref, $event)"
-                                      @keydown.enter="if (review.staff_version || review.payroll_version || review.payroll_reversal_version) $event.preventDefault()"
-                                      @keyup.enter="if (review.staff_version || review.payroll_version || review.payroll_reversal_version) $event.preventDefault()">
+                                      @keydown.enter="if (review.staff_version || review.payroll_version) $event.preventDefault()"
+                                      @keyup.enter="if (review.staff_version || review.payroll_version) $event.preventDefault()">
                         <span x-show="review.payroll_version || review.payroll_reversal_version" x-text="labels.approvePayroll[review.action]"></span>
                         <span x-show="review.staff_version">{{ $r['staff_save'] }}</span>
                         <span x-show="review.receiving_version">{{ $r['receive_confirm'] }}</span>
@@ -432,10 +432,10 @@
                 <p x-show="recordCard.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="recordCard.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="recordCard.amendment_version">{{ $r['amendment_saved'] }}</p>
-                <p x-show="!recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version && !recordCard.payroll_version && !recordCard.payroll_reversal_version && !recordCard.staff_version">{{ $r['effect'] }}</p>
+                <p x-show="recordStatus !== 'removed' && !recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version && !recordCard.payroll_version && !recordCard.payroll_reversal_version && !recordCard.staff_version">{{ $r['effect'] }}</p>
                 <p x-show="recordCard.staff_version">{{ $r['staff_effect'] }}</p>
-                <p x-show="recordCard.receiving_version">{{ $r['receive_receipt'] }}</p>
-                <p x-show="recordCard.posting_version">{{ $r['credit_receipt'] }}</p>
+                <p x-show="recordCard.receiving_version && recordStatus === 'posted'">{{ $r['receive_receipt'] }}</p>
+                <p x-show="recordCard.posting_version && recordStatus === 'posted'">{{ $r['credit_receipt'] }}</p>
                 <div class="aw-between" x-show="!recordCard.receiving_version && !recordCard.posting_version">
                     <span x-show="recordCard.payroll_reversal_version">{{ $p['reversal_status'] }}</span>
                     <span x-show="!recordCard.payroll_reversal_version">{{ $r['status'] }}</span>

@@ -1,0 +1,11 @@
+{
+  "header": "X-Assistant-Receipt-Lifecycle",
+  "value": "1",
+  "verbs": ["confirm", "cancel", "status"],
+  "profiles": {
+    "records": {"action": "sale.draft", "status": "removed"},
+    "drafts": {"action": "sale.edit", "status": "removed"},
+    "posting": {"action": "sale.post_credit", "status": "void"},
+    "receiving": {"action": "purchase.receive_unpaid", "status": "void"}
+  }
+}

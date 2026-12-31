@@ -180,7 +180,9 @@ final class AssistantPurchaseReceivingTest extends TestCase
         $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
         $this->tenant();
         app(VoidPurchaseAction::class)->execute($purchase, $this->owner, 'Duplicate delivery');
-        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         self::assertSame(1, DB::table('stock_movements')->where('source_type', 'purchase_void')
             ->update(['unit_cost_base' => '1.020001']));
         $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
@@ -194,7 +196,9 @@ final class AssistantPurchaseReceivingTest extends TestCase
         $this->tenant();
         $this->travel(1)->minute();
         $purchase = app(VoidPurchaseAction::class)->execute(Purchase::sole(), $this->owner, 'Duplicate delivery');
-        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->lookup($event)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         $this->api('receiving/confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
         self::assertSame(1, DB::table('posting_batches')->where('reversal_of_id', $purchase->posting_batch_id)->count());
         self::assertSame(1, DB::table('stock_movements')->where('source_type', 'purchase_void')->count());
@@ -224,7 +228,9 @@ final class AssistantPurchaseReceivingTest extends TestCase
         $this->tenant();
         $void = app(VoidPurchaseAction::class)->execute($purchase, $this->owner, 'Free delivery cancelled');
         self::assertNull($void->void_posting_batch_id);
-        $this->lookup($saved)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        $this->lookup($saved)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->lookup($saved)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
     }
 
     public function test_receipt_failure_rolls_back_all_effects_and_allows_exact_retry(): void

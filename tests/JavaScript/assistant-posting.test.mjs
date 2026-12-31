@@ -37,7 +37,7 @@ test('posting accepts all pinned warnings only for matching invoice terms', () =
     }
 });
 
-async function fixture(edit = false, legacy = false) {
+async function fixture(edit = false, legacy = false, status = 'draft') {
     const examples = edit ? drafts : records;
     const index = examples.confirm.findIndex(pair => pair.response.action === (edit ? 'sale.edit' : 'sale.draft'));
     const receipt = examples.confirm[index].response;
@@ -58,7 +58,7 @@ async function fixture(edit = false, legacy = false) {
         elapsed: () => 0, store: memory(), postingStore: memory(), [edit ? 'draftStore' : 'recordStore']: memory(proof),
         async send(path, body) {
             calls.push([path, body]);
-            if (path === (edit ? 'drafts/status' : 'records/status')) return reply(receipt, 'draft');
+            if (path === (edit ? 'drafts/status' : 'records/status')) return reply(receipt, status);
             if (path === 'drafts/capabilities') return reply(drafts.capabilities[0].response);
             if (path === 'posting/capabilities') return reply({ ...version, company, actor, kind: 'record_capabilities', actions: [action] });
             if (path === 'posting/prepare') return reply(review);
@@ -145,7 +145,7 @@ test('even a fresh digest cannot substitute a different invoice, source, settlem
     for (const verb of ['open', 'revise']) assert.throws(() => endpoint(version, verb));
 });
 
-test('a lost confirmation survives a pause and clears only on proof of the original numbered invoice', async () => {
+for (const lifecycle of ['posted', 'void']) test(lifecycle + ' — a lost confirmation survives a pause and clears only on proof of the original numbered invoice', async () => {
     const { ui, services, calls, review, receipt } = await fixture();
     await ui.reviewCredit();
     await ui.saveRecord(review.review_ref, { type: 'click', isTrusted: true });
@@ -168,11 +168,19 @@ test('a lost confirmation survives a pause and clears only on proof of the origi
         assert.equal(next.phase, 'recordPending');
         assert.equal(services.postingStore.pending, saved);
     }
-    services.observation = reply(result, 'posted');
+    services.observation = reply(result, lifecycle);
     await next.checkRecord();
     assert.equal(next.phase, 'recordSaved');
-    assert.equal(next.recordStatus, 'posted');
+    assert.equal(next.recordStatus, lifecycle);
     assert.equal(services.postingStore.pending, null);
     assert.equal(calls.filter(([path]) => path === 'posting/confirm').length, 1);
     assert.deepEqual(event(calls.at(-1)[1]), event(command));
+});
+
+for (const edit of [false, true]) test('removed sale cannot be reopened or posted, edit=' + edit, async () => {
+    const { ui } = await fixture(edit, false, 'removed');
+    assert.equal(ui.recordStatus, 'removed');
+    assert.equal(ui.savedRecordUrl(), null);
+    assert.equal(ui.canReviewCredit(), false);
+    assert.equal(ui.reopenAction(), '');
 });

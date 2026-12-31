@@ -289,7 +289,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         savedRecordUrl() {
             const card = this.recordCard;
-            if (this.phase !== 'recordSaved' || !verified || !validRecord(card, 'Result') || card.company_id !== config.company
+            if (this.phase !== 'recordSaved' || this.recordStatus === 'removed' || !verified || !validRecord(card, 'Result') || card.company_id !== config.company
                 || card.action !== verified.action || card.record.id !== verified.record.id) return null;
             // Only use a named detail route from the authenticated page, never an address from a reply.
             const template = config.recordRoutes?.[card.action];
@@ -605,6 +605,10 @@ export function recordControls(config, services, call, active, now, workspace) {
         },
         isIncrease() { return increase(this.recordAction); },
         stockLabel(key) {
+            if (key === 'recordSaved' && (this.recordStatus === 'removed'
+                || (this.recordStatus === 'void' && (this.isReceiving() || this.isPosting())))) {
+                return this.labels.recordStatus[this.recordStatus];
+            }
             if (this.isReceiving()) return this.labels.receiving[key];
             if (this.isPosting()) return this.labels.posting[key];
             if (this.isReturn()) {

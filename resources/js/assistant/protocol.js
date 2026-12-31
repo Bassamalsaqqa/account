@@ -268,6 +268,8 @@ export async function post(action, request, csrf, send = fetch, followUp = false
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
+    const lifecycle = ['records', 'drafts', 'posting', 'receiving'].includes(family) && ['confirm', 'status', 'cancel'].includes(verb);
+    if (lifecycle) headers['X-Assistant-Receipt-Lifecycle'] = '1';
     if (action === 'capabilities') headers[clarification.handoffHeader] = '1';
     if (action === 'profiles/capabilities' || balance) headers[clarification.balanceHeader] = '1';
     if (selecting) headers[clarification.selectionHeader] = balance;
@@ -306,6 +308,11 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     }
     if (isRecord(contract)) {
         check(valid(shopDate, 'BusinessDate'));
+        if (result.recordStatus === 'removed' || (result.recordStatus === 'void' && family !== 'returns')) {
+            check(lifecycle && result.lifecycle && card.kind === 'record_result'
+                && (result.recordStatus === 'removed' ? ['sale.draft', 'sale.edit'].includes(card.action)
+                    : ['posting', 'receiving'].includes(family)));
+        }
         return { card, started, time, shopDate, recordStatus: result.recordStatus };
     }
     if (contract === workflows) return { card, started, time, shopDate, documentStatus };
@@ -337,6 +344,7 @@ async function exchange(send, path, csrf, body, headers) {
         saleHandoff: response.headers.get(clarification.handoffHeader) === '1',
         balanceChoices: response.headers.get(clarification.balanceHeader) === '1',
         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
+        lifecycle: response.headers.get('X-Assistant-Receipt-Lifecycle') === '1',
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }
 

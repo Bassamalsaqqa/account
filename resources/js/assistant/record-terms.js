@@ -561,7 +561,7 @@ export async function verifyResult(result, parent) {
     }
     if (invoicePosting(card)) {
         const proof = parent.terms ? await targetProof(parent) : parent;
-        check(recordStatus === 'posted' && card.action === (card.receiving_version ? receivingAction : postingAction) && card.revision === 1
+        check(['posted', 'void'].includes(recordStatus) && card.action === (card.receiving_version ? receivingAction : postingAction) && card.revision === 1
             && card.record.number?.trim() && ![card.request_key, card.client_event_id, card.operation_ref, card.review_ref].includes(proof.source_ref)
             && proof.target_digest === await digest({ review_digest: card.review_digest, id: card.record.id }));
         return recordStatus;
@@ -585,6 +585,7 @@ export async function verifyResult(result, parent) {
         }
         return ['draft', 'posted', 'cancelled', 'changed'].includes(recordStatus) ? recordStatus : 'unverified';
     }
+    if (recordStatus === 'removed' && ['sale.draft', 'sale.edit'].includes(card.action)) return recordStatus;
     const statuses = draftEdit(card.action) || card.action.endsWith('.draft')
         ? ['draft', 'changed', 'converted', 'posted', 'cancelled', 'expired', 'accepted', 'rejected', 'sent']
         : ['active', 'changed', 'inactive'];

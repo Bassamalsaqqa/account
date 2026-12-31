@@ -27,6 +27,12 @@ final class AssistantController
     {
         $identity = AssistantIdentity::http($request);
         $action = (string) $request->route('assistantAction');
+        $lifecycle = 'X-Assistant-Receipt-Lifecycle';
+        $extended = $request->headers->has($lifecycle);
+        if ($extended && ($request->headers->all($lifecycle) !== ['1']
+            || ! preg_match('~^(records|drafts|posting|receiving)/(status|confirm|cancel)$~D', $action))) {
+            throw new AssistantFault;
+        }
         $handoff = 'X-Assistant-Sale-Handoff';
         if (($request->headers->has($handoff) || $action === 'sale-handoff')
             && (! in_array($action, ['capabilities', 'sale-handoff'], true) || $request->headers->all($handoff) !== ['1'])) {
@@ -55,6 +61,12 @@ final class AssistantController
             $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
             if ($card['kind'] === 'record_result' && $recordStatus !== null) {
+                if ($recordStatus === 'removed' || ($recordStatus === 'void' && ! str_starts_with($action, 'returns/'))) {
+                    if (! $extended) {
+                        throw AssistantFault::unavailable();
+                    }
+                    $response->headers->set($lifecycle, '1');
+                }
                 $response->headers->set('X-Assistant-Record-Status', $recordStatus);
             }
 

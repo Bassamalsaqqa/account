@@ -118,7 +118,9 @@ final class AssistantEditWorkflowTest extends TestCase
         $invoice = SalesInvoice::where('public_id', $saved['record']['id'])->sole();
         app(DeleteSalesInvoiceDraftAction::class)->execute($invoice, $this->owner);
         $before = $this->effects();
-        $this->statusOf('records', $event)->assertOk()->assertExactJson($saved)->assertHeader(self::STATUS, 'removed');
+        $this->statusOf('records', $event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader('X-Assistant-Receipt-Lifecycle', '1');
+        $this->statusOf('records', $event)->assertOk()->assertHeader('X-Assistant-Receipt-Lifecycle', '1')->assertExactJson($saved)->assertHeader(self::STATUS, 'removed');
         $this->statusOf('drafts', $edit)->assertOk()->assertExactJson($edited)->assertHeader(self::STATUS, 'removed');
         $this->sendProfile('records', 'confirm', $event)->assertOk()->assertExactJson($saved)->assertHeader(self::STATUS, 'removed');
         $this->assertDatabaseMissing('sales_invoices', ['public_id' => $invoice->public_id]);
