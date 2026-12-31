@@ -340,6 +340,7 @@ test('unsupported payroll variants never reach ask or turn regardless of discove
         for (const profile of [null, { actions: ['ask'], metrics: ['sales'] }]) {
             ui.profile = profile;
             for (const message of ['سلفت سامر ٥٠٠', 'أجر سامر ٥٠٠', 'أُجرة سامر ٥٠٠', 'Samer payslip 500', 'Samer pay slip 500',
+                'pay-roll for Ali 500', 'pay roll for Ali 500', 'payroll for Ali 500', 'pay  roll for Ali 500', 'pay‑roll for Ali 500', 'payrolls for Ali 500',
                 'I advanced Samer 500', 'Advancing 500 to Samer', 'كم أجري', 'دفعت لسامر أجره', 'أجرها ٥٠٠']) {
                 ui.message = message;
                 await ui.sendMessage();

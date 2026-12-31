@@ -151,7 +151,7 @@ export async function checkPayrollReversal(card, today, previous) {
 // requests must stay local even when payroll discovery is unavailable.
 export function payrollInstruction(raw) {
     const probe = raw.normalize('NFKC').replace(/[\p{Cf}\p{M}ـ]/gu, '');
-    if (!/(?:^|[^a-z])(?:advanc(?:es?|ed|ing)|salar(?:y|ies|ied)|payroll|wages?|pay[\s-]?(?:checks?|slips?|stubs?))(?![a-z])|سلف|راتب|رواتب|[أا]جور|[أا]جر(?:[ةه]|(?:ي|ك|نا|كم|كن|هما|هم|هن)?(?=$|[^ء-ي]))/iu.test(probe)) return null;
+    if (!/(?:^|[^a-z])(?:advanc(?:es?|ed|ing)|salar(?:y|ies|ied)|wages?|pay[\s\p{Pd}]*(?:rolls?|checks?|slips?|stubs?))(?![a-z])|سلف|راتب|رواتب|[أا]جور|[أا]جر(?:[ةه]|(?:ي|ك|نا|كم|كن|هما|هم|هن)?(?=$|[^ء-ي]))/iu.test(probe)) return null;
     if (raw.length > 128) return {};
     const text = raw.replace(/^ +| +$/g, '');
     const ar = /^سلفة +ل([ء-غف-ي]{2,32}) +([٠-٩۰-۹0-9.٫]+)$/u.exec(text);
