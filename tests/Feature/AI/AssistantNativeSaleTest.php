@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantInvoiceApproval;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantSaleFixture;
@@ -66,7 +67,8 @@ final class AssistantNativeSaleTest extends TestCase
         app(CompanyContext::class)->clear(true);
     }
 
-    /** @param array<string,mixed> $data */
+    /** @param array<string,mixed> $data
+     * @return TestResponse<Response> */
     private function api(string $action, array $data): TestResponse
     {
         return $this->withToken($this->bearer)->postJson('https://localhost/api/mobile/assistant/v1/companies/'.$this->company->public_id.'/'.$action,
@@ -104,6 +106,42 @@ final class AssistantNativeSaleTest extends TestCase
 
         return Arr::only($event, ['client_event_id', 'device_id', 'captured_at'])
             + ['event' => $event, 'payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_native_sales_follow_up_rechecks_the_policy_and_device_on_replay(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            config(['ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true,
+                'assistant_platform.profiles_enabled' => true]);
+            $policy = AiCompanyPolicy::where('company_id', $this->company->id)->sole();
+            $policy->update(['follow_up_enabled' => true, 'settings' => [
+                'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary']],
+            ]]);
+            $this->signIn();
+            $version = ['profile_version' => 1];
+            $ask = $version + ['request_key' => (string) Str::uuid(), 'text' => 'Sales last month after returns'];
+            $header = 'X-Assistant-Follow-Up';
+            $this->api('profiles/capabilities', $version)->assertOk()->assertHeaderMissing($header);
+            $this->withHeader($header, '1');
+            $this->api('workflows/prepare', ['workflow_version' => 1, 'request_key' => (string) Str::uuid(),
+                'text' => 'Receive 50 ILS cash from customer "Al Nada Books" into "Cash - ILS" today unallocated'])->assertStatus(400);
+            $this->api('profiles/capabilities', $version)->assertOk()->assertHeader($header, '1');
+            $this->api('profiles/ask', $ask)->assertOk()->assertJsonPath('metric', 'sales.summary')->assertHeaderMissing($header);
+            $this->api('profiles/ask', $version + ['request_key' => (string) Str::uuid(),
+                'text' => 'كم بعنا الشهر الماضي USD بعد المرتجعات؟'])->assertOk()->assertJsonPath('metric', 'sales.summary');
+            $policy->update(['follow_up_enabled' => false]);
+            $this->api('profiles/capabilities', $version)->assertOk()->assertHeaderMissing($header);
+            $this->api('profiles/ask', $ask)->assertForbidden()->assertJsonMissingPath('rows');
+            $policy->update(['follow_up_enabled' => true]);
+            $this->api('profiles/ask', $ask)->assertOk();
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('profiles/ask', $ask)->assertUnauthorized()->assertJsonMissingPath('rows');
+            $this->assertDatabaseCount('assistant_operations', 0);
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
     }
 
     public function test_native_price_discovery_is_optional_and_rechecks_the_device_on_replay(): void

@@ -8,6 +8,7 @@ use App\Application\AI\Insights\StaffReports;
 use App\Application\AI\Insights\StatementSharing;
 use App\Application\AI\Insights\TradeStatements;
 use App\Application\AI\Operations\AssistantCommands;
+use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
 use App\Application\AI\Operations\SaleReceipt;
@@ -25,6 +26,9 @@ final class AssistantController
     {
         $identity = AssistantIdentity::http($request);
         $action = (string) $request->route('assistantAction');
+        if ($request->headers->has('X-Assistant-Follow-Up') && ! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)) {
+            throw new AssistantFault;
+        }
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
         if (RecordProfile::tryFrom(explode('/', $action, 2)[0]) !== null) {
@@ -58,7 +62,14 @@ final class AssistantController
             return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
         }
         if (str_starts_with($action, 'profiles/')) {
-            return response()->json(app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request));
+            $advertiseFollowUp = false;
+            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp);
+            $response = response()->json($card);
+            if ($advertiseFollowUp) {
+                $response->headers->set('X-Assistant-Follow-Up', '1');
+            }
+
+            return $response;
         }
 
         $card = $commands->handle($identity, $action, $data, $request);

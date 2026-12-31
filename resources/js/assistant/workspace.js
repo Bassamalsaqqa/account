@@ -42,10 +42,18 @@ export function workspace(config, services = {}) {
         check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
         return fetch(url, { ...options, headers: { ...options.headers, 'X-Assistant-Workspace': config.proof } });
     };
-    const send = services.send ?? ((action, data) => post(action, data, csrf(), scopedFetch));
+    const send = services.send ?? ((action, data, followUp) => post(action, data, csrf(), scopedFetch, followUp));
     const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
+    let salesTurn;
+    let visibilityEpoch = 0;
+    const loseVisibility = () => {
+        if (document.hidden) {
+            visibilityEpoch++;
+            salesTurn = null;
+        }
+    };
     let store, saved, command, activeLookup, parent, timer, viewport, root;
     let cashCount = 0;
     let anchor, lastStatement = '', replacement;
@@ -53,9 +61,9 @@ export function workspace(config, services = {}) {
     // Age a server observation monotonically. Never trust the device calendar.
     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
     const active = token => token === epoch;
-    const call = async (token, action, body) => {
+    const call = async (token, action, body, followUp = false) => {
         check(active(token));
-        const result = await send(action, body);
+        const result = await send(action, body, followUp);
         check(active(token));
         anchor = { time: Date.parse(result.time), tick: elapsed() };
         return result;
@@ -137,6 +145,7 @@ export function workspace(config, services = {}) {
             // Event handlers run on transient Alpine templates. Keep the
             // owning element, then resolve the current target after rendering.
             root = this.$el;
+            globalThis.document?.addEventListener?.('visibilitychange', loseVisibility);
             viewport = () => {
                 const visual = window.visualViewport;
                 const height = visual?.height ?? window.innerHeight;
@@ -184,11 +193,13 @@ export function workspace(config, services = {}) {
             window.removeEventListener('resize', viewport);
         },
         destroy() {
+            globalThis.document?.removeEventListener?.('visibilitychange', loseVisibility);
             this.invalidate();
             this.detach();
         },
         invalidate() {
             epoch++;
+            salesTurn = null;
             this.clearCash();
             this.resetRecords();
             this.resetProfiles();
@@ -225,6 +236,7 @@ export function workspace(config, services = {}) {
         },
         async run(name, work) {
             if (this.busy) return;
+            salesTurn = null;
             const token = ++epoch;
             this.busy = name;
             this.notice = '';
@@ -494,6 +506,7 @@ export function workspace(config, services = {}) {
             return this.labels.records[action];
         },
         openTask({ action, kind }) {
+            salesTurn = null;
             if (kind === 'statement') this.chooseStatement(action);
             else if (kind === 'work') this.chooseWork(action);
             else if (kind === 'record') this.chooseRecord(action);
@@ -501,6 +514,7 @@ export function workspace(config, services = {}) {
         chooseWork(action) {
             if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file
                 || this.media.loading || this.media.recording || (action && !this.workActions.includes(action))) return;
+            salesTurn = null;
             this.workAction = action;
             this.error = '';
             if (action) return this.resetCash();
@@ -550,6 +564,36 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            // Only the immediately preceding visible typed read can supply context.
+            const previous = salesTurn;
+            salesTurn = null;
+            const visibleAtStart = visibilityEpoch;
+            const eligible = !file && !globalThis.document?.hidden && this.followUps === true && config.profiles && company && actor
+                && company === config.company && actor === config.actor && proof === config.proof
+                && this.phase === 'idle' && !this.context && !this.workAction && !this.card && !parent && !saved
+                && !this.recordForm && !this.recordCard && this.supports('ask') && this.profile.metrics.includes('sales.summary');
+            const english = /^same as last month but after returns[?؟]?$/iu.test(text);
+            if (!file && (english || /^نفس الشي الشهر الماضي بعد المرتجعات[?؟]?$/u.test(text))) {
+                const latest = this.lines.at(-1);
+                const age = previous ? elapsed() - previous.tick : NaN;
+                // Some monotonic clocks pause while the device sleeps. Either clock can expire a turn.
+                const wallAge = previous ? Date.now() - previous.wall : NaN;
+                if (eligible && previous && Math.min(age, wallAge) >= 0 && Math.max(age, wallAge) < 1_200_000
+                    && latest === previous.line) {
+                    const currency = previous.currency;
+                    const resolved = english
+                        ? `Sales last month${currency ? ' in ' + currency : ''} after returns`
+                        : `كم بعنا الشهر الماضي${currency ? ' ' + currency : ''} بعد المرتجعات؟`;
+                    return this.run('turn', async token => {
+                        const reply = await this.profileCall(token, 'ask', { text: resolved }, true);
+                        check(reply.card.metric === 'sales.summary');
+                        return this.showReply(token, reply, resolved);
+                    });
+                }
+                this.error = 'follow_up_guidance';
+                this.focusResult('start');
+                return;
+            }
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
             const statement = /\bstatements?\b|كشف|كشوف|بيانا?\s+ل?(?:ال|ل)?حساب/iu.test(localText);
@@ -623,7 +667,16 @@ export function workspace(config, services = {}) {
             return this.run('turn', async token => {
                 if (!file && this.supports('ask')) {
                     const fields = this.context ? { text, context_ref: this.context.ref } : { text };
-                    return this.showReply(token, await this.profileCall(token, 'ask', fields), text);
+                    const reply = await this.profileCall(token, 'ask', fields);
+                    await this.showReply(token, reply, text);
+                    if (eligible && visibleAtStart === visibilityEpoch && active(token) && reply.card.kind === 'insight' && reply.card.metric === 'sales.summary') {
+                        const match = /^(?:sales this month(?: in ([a-z]{3}))?|كم بعنا هالشهر(?: ([a-z]{3}))?)[?؟]?$/i.exec(text);
+                        const currency = (match?.[1] ?? match?.[2])?.toUpperCase();
+                        if (match && (!currency || ['ILS', 'USD', 'JOD', 'EUR'].includes(currency))) {
+                            salesTurn = { tick: elapsed(), wall: Date.now(), line: this.lines.at(-1), currency };
+                        }
+                    }
+                    return;
                 }
                 const body = { ...mutation(), input: { kind: 'text', text } };
                 if (file) {

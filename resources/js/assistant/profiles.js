@@ -8,7 +8,7 @@ export function profileControls(config, call, active, now) {
     let expiry;
 
     return {
-        profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
+        followUps: false, profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
         privacyAvailable: Boolean(config.profiles || config.privacy),
         previousPermission(item) {
             return item.allowed && ((item.purpose === 'memory' && !config.profiles)
@@ -27,6 +27,7 @@ export function profileControls(config, call, active, now) {
                 && this.profile.consent.some(entry => entry.purpose === purpose && entry.allowed);
         },
         resetProfiles() {
+            this.followUps = false;
             this.resetStatements();
             clearTimeout(expiry);
             retries.clear();
@@ -34,27 +35,28 @@ export function profileControls(config, call, active, now) {
             this.confirmForget = false;
             this.notice = this.transcript = '';
         },
-        async profileCall(token, verb, fields = {}) {
+        async profileCall(token, verb, fields = {}, followUp = false) {
             check(active(token));
             const body = { protocol_version: 1, profile_version: 1, ...fields };
             if (verb !== 'capabilities') check(this.supports(verb));
             if (!['capabilities', 'workspace'].includes(verb)) {
                 // A lost response must not turn a deliberate retry into another operation.
-                const payload = JSON.stringify(fields);
+                const payload = JSON.stringify([fields, followUp]);
                 const previous = retries.get(verb);
                 body.request_key = previous?.payload === payload ? previous.key : crypto.randomUUID();
                 retries.set(verb, { payload, key: body.request_key });
             }
-            const result = await call(token, 'profiles/' + verb, body);
+            const result = await call(token, 'profiles/' + verb, body, followUp);
             check(active(token));
             if (result.card.company) scoped(result.card);
             retries.delete(verb);
             return result;
         },
         async loadProfiles(token) {
-            let card;
+            this.followUps = false;
+            let card, followUps;
             try {
-                ({ card } = await this.profileCall(token, 'capabilities'));
+                ({ card, followUps } = await this.profileCall(token, 'capabilities'));
             } catch (error) {
                 if (!active(token) || error.message !== 'NOT_FOUND') throw error;
                 // With rollout off, the final withdrawal removes the recovery-only capability.
@@ -64,6 +66,7 @@ export function profileControls(config, call, active, now) {
             }
             check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
             this.profile = card;
+            this.followUps = followUps === true;
             this.privacyAvailable = true;
         },
         loadUnfinished() {

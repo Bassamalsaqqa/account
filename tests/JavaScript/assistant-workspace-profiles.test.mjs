@@ -43,6 +43,20 @@ test('all profile exchanges use the pinned operation schemas, CSRF and private P
     await assert.rejects(post('profiles/capabilities', request, 'csrf', async () => response(sale.denied, 403)), /DENIED_WITHOUT_DATA/);
 });
 
+test('follow-up transport is opt-in, ask-only and accepts only a fresh sales summary', async () => {
+    const body = { ...examples.ask[0].request, text: 'Sales last month in USD after returns' };
+    for (const followUp of [false, true]) {
+        await post('profiles/ask', body, 'csrf', async (_, options) => {
+            assert.equal(options.headers['X-Assistant-Follow-Up'], followUp ? '1' : undefined);
+            assert.deepEqual(JSON.parse(options.body), body);
+            return response({ ...example('ask'), as_of: time });
+        }, followUp);
+    }
+    await assert.rejects(post('profiles/ask', body, 'csrf', async () => response(example('ask', 1)), true), /UNVERIFIED/);
+    await assert.rejects(post('profiles/capabilities', examples.capabilities[0].request, 'csrf', assert.fail, true), /INVALID_REQUEST/);
+    await assert.rejects(post('profiles/ask', { ...body, context_ref: crypto.randomUUID() }, 'csrf', assert.fail, true), /INVALID_REQUEST/);
+});
+
 function fixture(overrides = {}, options = {}) {
     const calls = [];
     const focus = [];
@@ -56,18 +70,19 @@ function fixture(overrides = {}, options = {}) {
         'profiles/ask': { ...example('ask'), as_of: time },
         ...overrides,
     };
-    const ui = workspace({
+    const config = {
         enabled: true, profiles: true, company: sale.enabled.company.id, actor: sale.enabled.actor.id,
         labels: { voice: 'Voice' }, ...options,
-    }, {
+    };
+    const ui = workspace(config, {
         elapsed: () => elapsed,
         store: { read: async () => null },
         upload: async () => ({ ...other.media_turn.input, operation_ref: sale.prior.operation_ref }),
-        send: async (action, body) => {
-            calls.push({ action, body });
+        send: async (action, body, followUp) => {
+            calls.push({ action, body, followUp });
             const reply = replies[action] ?? example(action.slice(9));
             const card = typeof reply === 'function' ? await reply(body) : structuredClone(reply);
-            return { card, time, started: time };
+            return { card, time, started: time, followUps: action === 'profiles/capabilities' && options.followUps };
         },
     });
     // Synthetic DOM for the same Alpine focus and scroll hooks as the Blade tree.
@@ -79,7 +94,7 @@ function fixture(overrides = {}, options = {}) {
         return [name, node];
     }));
     ui.$nextTick = callback => callback();
-    return { ui, calls, replies, focus, advance: ms => { elapsed += ms; } };
+    return { ui, config, calls, replies, focus, advance: ms => { elapsed += ms; } };
 }
 
 test('a postdated cheque question stays local without inferring a payment direction or party', async () => {
@@ -359,5 +374,167 @@ test('handoff accepts either newly resolved state while still binding the operat
         assert.equal(ui.phase, choice ? 'choice' : 'review', ui.error);
         assert.equal(ui.ready, !choice);
         ui.invalidate();
+    }
+});
+
+const followUp = 'Same as last month but after returns';
+
+test('suspension expires the previous question even when the monotonic clock pauses', async t => {
+    const { ui, calls } = fixture({}, { followUps: true });
+    await ui.start();
+    ui.message = 'Sales this month';
+    await ui.sendMessage();
+    const count = calls.length;
+    const later = Date.now() + 1200000;
+    t.mock.method(Date, 'now', () => later);
+    ui.message = followUp;
+    await ui.sendMessage();
+    assert.equal(ui.error, 'follow_up_guidance');
+    assert.equal(calls.length, count);
+});
+
+test('the workspace sends the complete sales question with a separate follow-up header', async t => {
+    const asks = [];
+    const original = globalThis.document;
+    globalThis.document = { querySelector: () => ({ content: 'csrf' }) };
+    t.after(() => {
+        if (original === undefined) delete globalThis.document;
+        else globalThis.document = original;
+    });
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+        if (url.endsWith('/profiles/capabilities')) {
+            assert.equal(options.headers['X-Assistant-Follow-Up'], '1');
+            const reply = response(example('capabilities'));
+            reply.headers.set('X-Assistant-Follow-Up', '1');
+            return reply;
+        }
+        assert.equal(url, '/api/assistant/v1/profiles/ask');
+        asks.push([JSON.parse(options.body).text, options.headers['X-Assistant-Follow-Up']]);
+        return response({ ...example('ask'), as_of: time });
+    });
+    const ui = workspace({ enabled: true, profiles: true, proof: 'a'.repeat(64),
+        company: sale.enabled.company.id, actor: sale.enabled.actor.id });
+    await ui.loadProfiles(0);
+    ui.message = 'Sales this month in usd';
+    await ui.sendMessage();
+    ui.message = followUp;
+    await ui.sendMessage();
+    assert.deepEqual(asks, [['Sales this month in usd', undefined], ['Sales last month in USD after returns', '1']]);
+    assert.equal(ui.lines.at(-1).answer.metric, 'sales.summary');
+});
+
+const arabicFollowUp = 'نفس الشي الشهر الماضي بعد المرتجعات؟';
+
+test('typed sales follow-ups display and freshly ask the complete question with policy recheck', async () => {
+    for (const [first, next, resolved] of [
+        ['Sales this month in USD', followUp, 'Sales last month in USD after returns'],
+        ['كم بعنا هالشهر؟', arabicFollowUp, 'كم بعنا الشهر الماضي بعد المرتجعات؟'],
+        ['كم بعنا هالشهر ils؟', arabicFollowUp, 'كم بعنا الشهر الماضي ILS بعد المرتجعات؟'],
+        ['Sales this month in joD?', followUp, 'Sales last month in JOD after returns'],
+    ]) {
+        const { ui, calls, advance } = fixture({}, { followUps: true });
+        await ui.start();
+        ui.message = first;
+        await ui.sendMessage();
+        advance(1199999);
+        ui.message = next;
+        await ui.sendMessage();
+        assert.equal(calls.at(-1).action, 'profiles/ask');
+        assert.equal(calls.at(-1).body.text, resolved);
+        assert.equal(calls.at(-2).followUp, false);
+        assert.equal(calls.at(-1).followUp, true);
+        assert.equal(ui.lines.at(-1).text, resolved);
+        assert.equal(ui.lines.length, 2);
+    }
+});
+
+test('unresolved follow-ups retain input and clarify locally without a turn or write fallback', async () => {
+    for (const reason of ['missing', 'disabled', 'filtered', 'ambiguous', 'other', 'actor', 'company', 'expired',
+        'failed', 'forgotten', 'hidden', 'roundtrip', 'context', 'record', 'work', 'media', 'withdrawn']) {
+        const { ui, config, replies, calls, advance, focus } = fixture({}, { followUps: reason === 'disabled' ? 1 : true });
+        await ui.start();
+        if (reason === 'other') replies['profiles/ask'].metric = 'purchases.summary';
+        if (reason !== 'missing') {
+            ui.message = reason === 'filtered' ? 'Sales this month in USD for Ahmad'
+                : reason === 'ambiguous' ? 'Sales?' : 'Sales this month in USD';
+            await ui.sendMessage();
+            assert.equal(ui.lines.length, 1, reason);
+        }
+        if (reason === 'expired') advance(1200000);
+        if (reason === 'actor' || reason === 'company') config[reason] = crypto.randomUUID();
+        if (reason === 'failed') {
+            replies['profiles/ask'] = () => { throw new Error('UNAVAILABLE'); };
+            ui.message = 'Purchases today';
+            await ui.sendMessage();
+            assert.equal(ui.error, 'UNAVAILABLE');
+        }
+        if (reason === 'forgotten') {
+            ui.confirmForget = true;
+            await ui.forgetPrivate();
+            assert.equal(ui.lines.length, 0);
+        }
+        if (reason === 'roundtrip') {
+            ui.workActions = ['customer.receipt'];
+            ui.chooseWork('customer.receipt');
+            assert.equal(ui.workAction, 'customer.receipt');
+            ui.chooseWork('');
+        }
+        if (reason === 'work') {
+            ui.workActions = ['cash.receipt'];
+            ui.workAction = ui.workActions[0];
+        }
+        if (reason === 'media') {
+            ui.media.preview(new Blob(['audio'], { type: 'audio/mp4' }));
+            await ui.sendMessage();
+            assert.equal(ui.preview.kind, 'transcript');
+            ui.clearPreview();
+        }
+        if (reason === 'hidden') ui.lines = [];
+        if (reason === 'context') ui.context = { ref: 'other' };
+        if (reason === 'record') ui.recordForm = {};
+        if (reason === 'withdrawn') ui.profile.actions = ui.profile.actions.filter(action => action !== 'ask');
+        const count = calls.length;
+        ui.message = arabicFollowUp;
+        await ui.sendMessage();
+        assert.equal(ui.error, 'follow_up_guidance', reason);
+        assert.equal(ui.message, arabicFollowUp, reason);
+        assert.equal(focus.at(-1), 'result', reason);
+        assert.equal(calls.length, count, reason);
+    }
+});
+
+test('losing visibility while waiting for a sales result prevents later reuse', async t => {
+    const original = globalThis.document;
+    const page = globalThis.document = new EventTarget();
+    t.after(() => {
+        if (original === undefined) delete globalThis.document;
+        else globalThis.document = original;
+    });
+    const { ui, calls } = fixture({
+        'profiles/ask': () => {
+            page.hidden = true;
+            page.dispatchEvent(new Event('visibilitychange'));
+            page.hidden = false;
+            return { ...example('ask'), as_of: time };
+        },
+    }, { followUps: true });
+    ui.init();
+    await ui.start();
+    ui.message = 'Sales this month';
+    await ui.sendMessage();
+    assert.equal(ui.lines.length, 1);
+    const count = calls.length;
+    ui.message = followUp;
+    await ui.sendMessage();
+    assert.equal(ui.error, 'follow_up_guidance');
+    assert.equal(calls.length, count);
+});
+
+test('only an exact capabilities echo enables local follow-up resolution', async () => {
+    for (const value of [null, '0', '1, 1', '1']) {
+        const reply = response(example('capabilities'));
+        if (value !== null) reply.headers.set('X-Assistant-Follow-Up', value);
+        const result = await post('profiles/capabilities', examples.capabilities[0].request, 'csrf', async () => reply);
+        assert.equal(result.followUps, value === '1');
     }
 });

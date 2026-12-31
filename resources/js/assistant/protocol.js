@@ -224,7 +224,8 @@ async function postMenu(path, request, csrf, send) {
     return result;
 }
 
-export async function post(action, request, csrf, send = fetch) {
+export async function post(action, request, csrf, send = fetch, followUp = false) {
+    check(!followUp || (followUp === true && action === 'profiles/ask' && !Object.hasOwn(request, 'context_ref')), 'INVALID_REQUEST');
     const path = '/api/assistant/v1/' + action;
     if (action === 'records/menu') return postMenu(path, request, csrf, send);
     const operation = api.paths[path]?.post;
@@ -249,6 +250,7 @@ export async function post(action, request, csrf, send = fetch) {
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
+    if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
     if (action === 'profiles/capabilities' || action === 'profiles/ask') headers['X-Assistant-Catalogue-Price'] = '1';
     const result = await exchange(send, path, csrf, body, headers);
     const expected = operation?.responses[result.status];
@@ -258,6 +260,8 @@ export async function post(action, request, csrf, send = fetch) {
     check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
+    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps };
+    if (followUp) check(card.kind === 'insight' && card.metric === 'sales.summary');
     if (contract === statements || contract === staffReports) {
         check(valid(shopDate, 'BusinessDate'));
         return { card, started, time, shopDate };
@@ -291,6 +295,7 @@ async function exchange(send, path, csrf, body, headers) {
     check(!shopDate || /^\d{4}-\d{2}-\d{2}$/.test(shopDate));
     check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
     return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
+        followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }
 

@@ -815,6 +815,7 @@ return [
             'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
             'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
             'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
+            'follow_up_guidance' => 'Ask in full, e.g. “Sales last month after returns”.',
             'cheque_guidance' => 'Is the cheque incoming or outgoing? Check the drawer, amount, currency and due date. Nothing has been recorded.',
             'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in warehouse East” with your warehouse name.',
             'advance_guidance' => 'Nothing was sent. For payroll, start a new task from the available payroll options.',
