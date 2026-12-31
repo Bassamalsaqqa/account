@@ -24,6 +24,7 @@ use Tests\TestCase;
  * Outside both PHPUnit suites. With the standard PHASE8_TEST_DB_* settings:
  * APP_ENV=testing PHASE8_ALLOW_DISPOSABLE_DB=1 SALE_PRICING_SAMPLES=20 \
  * php tests/Support/run-phase8-disposable.php -- --no-progress tests/Benchmarks/SalePricingBenchmarkTest.php
+ * Add SALE_PRICING_DISTINCT_SKU_ONLY=1 to run only distinct products sharing one unit.
  * Compare identical runs on fresh schemas. Each JSON line excludes one warm-up.
  */
 final class SalePricingBenchmarkTest extends TestCase
@@ -33,7 +34,8 @@ final class SalePricingBenchmarkTest extends TestCase
 
     private SalePricingProbe $probe;
 
-    private Product $item;
+    /** @var list<Product> */
+    private array $items = [];
 
     /** @var list<Unit> */
     private array $units = [];
@@ -54,7 +56,9 @@ final class SalePricingBenchmarkTest extends TestCase
             $this->freezeTime();
             $this->startWebAssistant();
             $this->actingAs($this->owner);
-            $this->catalogue();
+            $skuOnly = getenv('SALE_PRICING_DISTINCT_SKU_ONLY') === '1';
+            $shapes = $skuOnly ? ['distinct-sku'] : ['repeated', 'distinct'];
+            $this->catalogue($skuOnly);
             $this->probe = new SalePricingProbe(DB::connection());
             $cell = 0;
             foreach ([true, false] as $history) {
@@ -62,9 +66,9 @@ final class SalePricingBenchmarkTest extends TestCase
                     $this->assistantOwnerRole()->revokePermissionTo('reports.sales.view');
                 }
                 foreach ([1, 10, 100] as $lines) {
-                    foreach (['repeated', 'distinct'] as $shape) {
+                    foreach ($shapes as $shape) {
                         $cell++;
-                        $indices = $shape === 'distinct' ? range(0, $lines - 1) : array_fill(0, $lines, 0);
+                        $indices = $shape === 'repeated' ? array_fill(0, $lines, 0) : range(0, $lines - 1);
                         $series = [];
                         for ($i = 0; $i <= (int) $samples; $i++) {
                             // Three HTTP requests every four simulated seconds respect both rate limits.
@@ -90,23 +94,35 @@ final class SalePricingBenchmarkTest extends TestCase
         }
     }
 
-    private function catalogue(): void
+    private function catalogue(bool $skuOnly): void
     {
         for ($i = 0; $i < 100; $i++) {
-            $code = sprintf('pack%03d', $i);
-            $this->units[] = $unit = Unit::create(['company_id' => $this->company->id, 'code' => $code,
-                'name_en' => $code, 'name_ar' => $code, 'allows_fraction' => false, 'decimal_places' => 0, 'active' => true]);
-            if ($i === 0) {
-                $this->item = Product::create(['company_id' => $this->company->id, 'sku' => 'BENCH1',
+            if (! $skuOnly || $i === 0) {
+                $code = sprintf('pack%03d', $i);
+                $unit = Unit::create(['company_id' => $this->company->id, 'code' => $code,
+                    'name_en' => $code, 'name_ar' => $code, 'allows_fraction' => false, 'decimal_places' => 0, 'active' => true]);
+            } else {
+                $unit = $this->units[0];
+            }
+            $base = $skuOnly || $i === 0;
+            if ($base) {
+                $item = Product::create(['company_id' => $this->company->id, 'sku' => 'BENCH'.($i + 1),
                     'name_en' => 'Sample', 'name_ar' => 'عينة', 'product_type' => 'stock', 'track_stock' => true,
                     'base_unit_id' => $unit->id, 'default_sale_price_base' => '25', 'active' => true, 'created_by' => $this->owner->id]);
+            } else {
+                $item = $this->items[0];
             }
-            $this->selections[] = ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $this->item->id,
-                'unit_id' => $unit->id, 'is_base' => $i === 0, 'is_default_sale' => $i === 0, 'is_default_purchase' => $i === 0,
+            $this->units[] = $unit;
+            $this->items[] = $item;
+            $this->selections[] = ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $item->id,
+                'unit_id' => $unit->id, 'is_base' => $base, 'is_default_sale' => $base, 'is_default_purchase' => $base,
                 'conversion_to_base' => '1']);
         }
-        app(PostOpeningStockAction::class)->execute($this->company, $this->item, $this->warehouse, Quantity::of(200000),
-            '4', $this->owner, (string) Str::ulid(), $this->units[0]->id, movementDate: now($this->company->timezone)->subDay()->toDateString());
+        $date = now($this->company->timezone)->subDay()->toDateString();
+        foreach ($skuOnly ? $this->items : [$this->items[0]] as $product) {
+            app(PostOpeningStockAction::class)->execute($this->company, $product, $this->warehouse, Quantity::of(200000),
+                '4', $this->owner, (string) Str::ulid(), $product->base_unit_id, movementDate: $date);
+        }
     }
 
     /**
@@ -115,17 +131,17 @@ final class SalePricingBenchmarkTest extends TestCase
      */
     private function trial(array $indices, bool $history, string $buyer): array
     {
-        // Each confirmation becomes history. A fresh buyer keeps exactly one eligible source per unit.
+        // Each confirmation becomes history. A fresh buyer keeps exactly one eligible source per product and unit.
         $customer = Customer::create(['company_id' => $this->company->id, 'name_en' => $buyer, 'name_ar' => $buyer,
             'preferred_locale' => 'en', 'created_by' => $this->owner->id]);
         $prior = [];
         foreach (array_unique($indices) as $i) {
-            $prior[] = ['product_id' => $this->item->id, 'product_unit_id' => $this->selections[$i]->id,
+            $prior[] = ['product_id' => $this->items[$i]->id, 'product_unit_id' => $this->selections[$i]->id,
                 'item_description' => 'Sample', 'quantity' => '1', 'unit_price' => sprintf('24.%02d', $i)];
         }
         $invoice = $this->invoice(currency: 'ILS', rate: '1', extra: ['customer_id' => $customer->id,
             'warehouse_id' => $this->warehouse->id, 'issue_date' => now($this->company->timezone)->toDateString(), 'lines' => $prior]);
-        $items = implode(', ', array_map(fn ($i) => '1 '.$this->units[$i]->code.' BENCH1', $indices));
+        $items = implode(', ', array_map(fn ($i) => '1 '.$this->units[$i]->code.' '.$this->items[$i]->sku, $indices));
         $turn = ['request_key' => (string) Str::uuid(), 'input' => ['kind' => 'text', 'text' => "Sell $items to $buyer, ILS 1 cash received"]];
         [$response, $preview] = $this->probe->measure(fn () => $this->api('turn', $turn));
         $card = $response->assertOk()->json();
@@ -152,9 +168,10 @@ final class SalePricingBenchmarkTest extends TestCase
             ->where('public_id', $receipt['invoice_id'])->where('status', 'posted')->sole();
         self::assertTrue(BigDecimal::of($posted->grand_total_currency)->isEqualTo($receipt['total']));
         $lines = DB::table('sales_invoice_lines')->where('sales_invoice_id', $posted->id)->orderBy('line_number')
-            ->get(['product_unit_id', 'quantity', 'unit_price']);
+            ->get(['product_id', 'product_unit_id', 'quantity', 'unit_price']);
         self::assertCount(count($indices), $lines);
         foreach ($lines as $position => $line) {
+            self::assertSame($this->items[$indices[$position]]->id, $line->product_id);
             self::assertSame($this->selections[$indices[$position]]->id, $line->product_unit_id);
             self::assertTrue(BigDecimal::of($line->quantity)->isEqualTo($position === 0 ? '2' : '1'));
             self::assertTrue(BigDecimal::of($line->unit_price)->isEqualTo('25.00'));
@@ -179,7 +196,7 @@ final class SalePricingBenchmarkTest extends TestCase
         self::assertCount(count($indices), $terms['lines']);
         foreach ($indices as $position => $i) {
             $line = $terms['lines'][$position];
-            self::assertSame($this->item->public_id, $line['product']['id']);
+            self::assertSame($this->items[$i]->public_id, $line['product']['id']);
             self::assertSame($this->units[$i]->public_id, $line['unit']['id']);
             self::assertSame($edited && $position === 0 ? '2' : '1', $line['quantity']);
             self::assertSame('25.00', $line['unit_price']);
