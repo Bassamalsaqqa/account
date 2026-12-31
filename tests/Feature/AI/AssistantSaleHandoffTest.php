@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Application\AI\Sales\PartialSaleText;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +54,38 @@ final class AssistantSaleHandoffTest extends TestCase
         $event = $this->handoff($sale) + ['protocol_version' => 1, 'client_event_id' => (string) Str::uuid(), 'action_ref' => $sale['action_ref']];
 
         return $event + ['payload_digest' => Json::computeDigest($event)];
+    }
+
+    public function test_successive_arabic_corrections_retire_every_previous_approval_before_unpaid_handoff(): void
+    {
+        $sale = $this->sale();
+        foreach ([
+            ['قصدي خمسة رزم مش أربعة', '197.00', '97.00'],
+            ['خلي الرزمة بآخر سعر بعناه للندى', '192.00', '92.00'],
+            ['قبضت ٨٠٫٥٠', '192.00', '111.50'],
+        ] as [$text, $total, $due]) {
+            $lines = array_map(static fn ($line) => [
+                'line_ref' => $line['line_ref'], 'unit' => $line['unit']['label'],
+                'quantity' => $line['quantity'], 'choice_ref' => $line['offer']['choice_ref'] ?? null,
+            ], $sale['terms']['lines']);
+            $change = PartialSaleText::correction($text, $lines, $sale['terms']['customer']['label']);
+            self::assertNotNull($change);
+            $edit = Arr::except($this->handoff($sale), 'review_digest') + ['change' => $change];
+            $next = $this->api('revise', $edit)->assertOk()->assertJsonPath('terms.total', $total)
+                ->assertJsonPath('terms.due', $due)->assertJsonPath('terms.lines.0.quantity', '5')->json();
+            $this->api('revise', $edit)->assertOk()->assertExactJson($next);
+            $this->api('confirm', $this->approval($sale))->assertStatus(409);
+            $sale = $next;
+        }
+
+        $handoff = $this->handoff($sale);
+        $draft = $this->api('sale-handoff', $handoff, self::OPT_IN)->assertOk()
+            ->assertJsonPath('terms.lines.0.unit_price', '24.00')->assertJsonPath('terms.total', '192.00')
+            ->assertJsonMissingPath('terms.cash_received')->json();
+        $this->api('sale-handoff', $handoff, self::OPT_IN)->assertOk()->assertExactJson($draft);
+        $this->api('confirm', $this->approval($sale))->assertStatus(409);
+        $this->assertDatabaseCount('sales_invoices', 1);
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_only_explicit_handoff_retires_cash_and_requires_two_more_approvals(): void
