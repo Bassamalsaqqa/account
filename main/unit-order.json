@@ -1,5 +1,5 @@
 {
-  "revision": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "revision": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
   "regionLeftTopRightBottomExclusive": [
     108,
     1149,
@@ -88,7 +88,7 @@
     ]
   },
   "candidate": {
-    "image": "native-label/journeys/selling-units-ar.png",
+    "image": "native-followup/journeys/selling-units-ar.png",
     "imageSha256": "fe6cd4429455c3c94f686edae333909f101cb6e7577fb11e163049cf385f9a7e",
     "width": 780,
     "height": 1389,

@@ -1,7 +1,7 @@
 {
-  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "commit": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
   "base": "3b96157333094630d7f5952a7dee68aae56852f1",
-  "source": "d65a8d2a4c1031939a09198cfc8813935ecb8785",
+  "source": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
   "unit": {
     "tests": 67,
     "errors": 0,
@@ -14,7 +14,7 @@
   "coverage": {
     "ANDROID": {
       "rows": 225,
-      "bilingual": 107,
+      "bilingual": 110,
       "open": 225
     },
     "JOURNEYS": {
@@ -51,17 +51,17 @@
     "lightContrast": 8.0132,
     "darkContrast": 8.0342
   },
-  "tree": "d33b5681e97162ec53117c297a5729488300dd87",
+  "tree": "75a4c576769547435146234c30a53fd4036a508c",
   "focused": {
-    "passed": 311,
+    "passed": 331,
     "failed": 0,
     "errors": 0,
     "skipped": 0,
-    "classes": 30,
+    "classes": 32,
     "correctionClass": 15,
-    "new": 8,
+    "new": 2,
     "additionalCoverage": 20,
-    "journeyClass": 29,
+    "journeyClass": 31,
     "partialSaleClass": 17,
     "launchRouting": 17,
     "peoplePager": 8,
@@ -69,7 +69,7 @@
     "results": "focused.csv"
   },
   "workflowCaptures": {
-    "frames": 169,
+    "frames": 179,
     "manifest": "journeys.json"
   }
 }

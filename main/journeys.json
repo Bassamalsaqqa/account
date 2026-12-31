@@ -1,9 +1,97 @@
 {
-  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
-  "tree": "d33b5681e97162ec53117c297a5729488300dd87",
+  "commit": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
+  "tree": "75a4c576769547435146234c30a53fd4036a508c",
   "testSource": "app/src/test/java/com/example/InkJadeJourneyTest.kt",
-  "testSourceSha256": "53623c7a24d36f6f26593bf28bf5123c894746de4a212c60c11a5f987fc549c0",
+  "testSourceSha256": "85c9471c69a8180be8413289b0957be26c4783f450458d7aa92f67cfaf6d3f03",
   "frames": {
+    "recent-missing-ar.png": {
+      "file": "journeys/recent-missing-ar.png",
+      "language": "ar",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "96f1a12237202260adf8941ba2e6c0cb92667af2024fb1228e0e322647b4a016",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "recent-empty-ar.png": {
+      "file": "journeys/recent-empty-ar.png",
+      "language": "ar",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "69e5c2e762344b854d47e4d3a56b10f4b9ea21ce25a18211764c7b74f00f6039",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "recent-loaded-ar.png": {
+      "file": "journeys/recent-loaded-ar.png",
+      "language": "ar",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054",
+        "A055"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "1093851a02373edda17b619a96a1e54537b078a707bca75eafe5ec97adb1d5e4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "collect-identity-200-ar.png": {
+      "file": "journeys/collect-identity-200-ar.png",
+      "language": "ar",
+      "testMethod": "chooseTheRightAccountAfterScrollingSimilarNamesAtDoubleText",
+      "register": [
+        "A128",
+        "A129",
+        "A216"
+      ],
+      "host": "320x648 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "532ac0b18a65bea003778ea68a3713dc35f270e552e3cdbc4482e5c330023afb",
+      "px": [
+        320,
+        596
+      ]
+    },
+    "pay-identity-200-ar.png": {
+      "file": "journeys/pay-identity-200-ar.png",
+      "language": "ar",
+      "testMethod": "chooseTheRightAccountAfterScrollingSimilarNamesAtDoubleText",
+      "register": [
+        "A128",
+        "A129",
+        "A216"
+      ],
+      "host": "320x648 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "39de3aa67e90a7306aa95818adeffab7f92baef3eb2a9a7bab21b2862757a2dd",
+      "px": [
+        320,
+        596
+      ]
+    },
     "statement-loading-200-ar.png": {
       "file": "journeys/statement-loading-200-ar.png",
       "language": "ar",
@@ -816,7 +904,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "f8d06529992e1a64e2df3a91313f1e39d87004f57b66ea74ad6962de3a65265b",
+      "sha256": "e4d5fcbae5e8fe57d7058f12d7f2b8903447986fed5878e557e147054efee67c",
       "px": [
         320,
         720
@@ -906,7 +994,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "5ec0865fad383996be48050b25c833366cf2d53e37f16b6443bf810984399eb7",
+      "sha256": "921e811ef0db683c442a26544e6e4e1087082b3757126056f325c8c4344baadd",
       "px": [
         320,
         720
@@ -923,7 +1011,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "3dfb40d25399532270e83658562c2300f1e5540d8486fa5388abccb08123815d",
+      "sha256": "1dc16b1825fe2808af279bc3d4c2a91b982d7f4830e33ee15cfa354f0f43a3f3",
       "px": [
         320,
         720
@@ -941,7 +1029,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "ce3cf8c7214844254d59e492ef4279b6abd715ae06920555a5213afeb661a5b9",
+      "sha256": "c27a444998cb97d1056993ff387b41e4fe16eac7bd5a30fda323eb20e968024a",
       "px": [
         320,
         720
@@ -958,7 +1046,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "8d54e8ea0ca09439c92f849d0180c82aec12137963180aa91f2c3208cec9706f",
+      "sha256": "aa73d736c5e463b2d5a2fece282d3699701ef1fbf850325e7bff23a3b6f3a9a7",
       "px": [
         320,
         720
@@ -976,7 +1064,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "ce3cf8c7214844254d59e492ef4279b6abd715ae06920555a5213afeb661a5b9",
+      "sha256": "c27a444998cb97d1056993ff387b41e4fe16eac7bd5a30fda323eb20e968024a",
       "px": [
         320,
         720
@@ -993,7 +1081,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "8d54e8ea0ca09439c92f849d0180c82aec12137963180aa91f2c3208cec9706f",
+      "sha256": "aa73d736c5e463b2d5a2fece282d3699701ef1fbf850325e7bff23a3b6f3a9a7",
       "px": [
         320,
         720
@@ -1010,7 +1098,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "dc3b04576249934318b740da23916621ed544344606e0b0d77da65e513c48722",
+      "sha256": "3312b8052ca62e866d277f85cd8f32f6147cd757231401d6374f44be2a5a8d02",
       "px": [
         320,
         720
@@ -1030,7 +1118,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "368908a7a925d569e1ddcd3d241f6a16239ade9c26dab3abe167e2c50033c71c",
+      "sha256": "165e4bbe2bee1c97aacd73308fe435848abac3379c56336a726b12515240ccbb",
       "px": [
         320,
         720
@@ -1049,7 +1137,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "491b58100a6bb836818d4348e40e890417f3c2ffbf90794e1dee2b74e817b492",
+      "sha256": "5e80f3c771492c2151adefbe20a6749045419feadfb90d660c30c12e9039f926",
       "px": [
         320,
         720
@@ -1516,6 +1604,94 @@
       "px": [
         320,
         298
+      ]
+    },
+    "recent-missing-en.png": {
+      "file": "journeys/recent-missing-en.png",
+      "language": "en",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "af575c2ea6ab3e690895f4e5fd2bd6dae3360a44b779fb22e8d0b2ae9047951c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "recent-empty-en.png": {
+      "file": "journeys/recent-empty-en.png",
+      "language": "en",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "7bcead8f5367fd4cf429f5b2436494a158691577dd4856a02747cfab2ed3910f",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "recent-loaded-en.png": {
+      "file": "journeys/recent-loaded-en.png",
+      "language": "en",
+      "testMethod": "homeDistinguishesMissingRecentInvoicesFromAConfirmedEmptyList",
+      "register": [
+        "A053",
+        "A054",
+        "A055"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "1513bb5356fae464e51e33d14aaac16b99ac4b2b2f76288fdab14522658711c9",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "collect-identity-200-en.png": {
+      "file": "journeys/collect-identity-200-en.png",
+      "language": "en",
+      "testMethod": "chooseTheRightAccountAfterScrollingSimilarNamesAtDoubleText",
+      "register": [
+        "A128",
+        "A129",
+        "A216"
+      ],
+      "host": "320x648 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "ec8792fd3006eae1aac073d0c2fbdc343c51db9730ba6fb1b7bba77d3d543052",
+      "px": [
+        320,
+        596
+      ]
+    },
+    "pay-identity-200-en.png": {
+      "file": "journeys/pay-identity-200-en.png",
+      "language": "en",
+      "testMethod": "chooseTheRightAccountAfterScrollingSimilarNamesAtDoubleText",
+      "register": [
+        "A128",
+        "A129",
+        "A216"
+      ],
+      "host": "320x648 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "2a040ee6929f2c18076994098ab3a68b774c6479bf598853630fed7f00c6cd9a",
+      "px": [
+        320,
+        596
       ]
     },
     "statement-loading-200-en.png": {
@@ -2330,7 +2506,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "66df2313dccfad9741c5b03ccfba9425d8476a1ab8056c265fa45c356e44498d",
+      "sha256": "68b4255be8627caa70ff06381cc23990de820ffabe3ff0bfbc10ae6f8d1575af",
       "px": [
         320,
         720
@@ -2420,7 +2596,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "c3638c2432ae47cc61175844041df03fe2f407ce4d6df1912e5a54e35d6a8b0a",
+      "sha256": "1f2b657f3b9bda44e9fa4a19d5d0066c3ad05c7cd6c7e13a49ab5e3fcebc8b52",
       "px": [
         320,
         720
@@ -2437,7 +2613,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "7d98b477ec2d6804fc5c8c2c5c025e01a4b831c1b373499fe04715b4d4be6745",
+      "sha256": "c35406a63a764ee4aad77aca479d4b44e9e0dbac17caedfec758e53939975087",
       "px": [
         320,
         720
@@ -2455,7 +2631,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "6fcb015b70be05120f410c50e104b1cf3b1b5e8d9ecc603e0bd627bf34d938e4",
+      "sha256": "bb06755753dcca670e193b43967eb302c706bde40fdae8bdbb03052d7a689163",
       "px": [
         320,
         720
@@ -2472,7 +2648,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "487585e205b501e840947d92343b180d99014b818efefd620c33dbdcef6c7b0e",
+      "sha256": "c4b6aa30161ed12e924f54b47a9067d41d850509c8512438c8816f6075fcddf8",
       "px": [
         320,
         720
@@ -2490,7 +2666,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "6fcb015b70be05120f410c50e104b1cf3b1b5e8d9ecc603e0bd627bf34d938e4",
+      "sha256": "bb06755753dcca670e193b43967eb302c706bde40fdae8bdbb03052d7a689163",
       "px": [
         320,
         720
@@ -2507,7 +2683,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "487585e205b501e840947d92343b180d99014b818efefd620c33dbdcef6c7b0e",
+      "sha256": "c4b6aa30161ed12e924f54b47a9067d41d850509c8512438c8816f6075fcddf8",
       "px": [
         320,
         720
@@ -2524,7 +2700,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "5dd053873427427edebfd1053769367f525b013233552f23001bfa84e56ca465",
+      "sha256": "c8cca3acbef169c0d3d19059926d5bad9e88d0c146a78c482ac4953f72a41316",
       "px": [
         320,
         720
@@ -2544,7 +2720,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "623f060622b9fe38b521887176cb9d6019d0184a40458c06f5545f763e49f96f",
+      "sha256": "02428053cf0fb211878337cd1be8440ef444e0043db782ef420e3e1bd9707dfe",
       "px": [
         320,
         720
@@ -2563,7 +2739,7 @@
       "host": "320x720 mdpi",
       "fontScale": 1,
       "window": "activity",
-      "sha256": "2ee66d2ffde52fa134a6461407a336ead78a18b1c7d010e3cd7e765840294ef1",
+      "sha256": "cbb447d2bce3342e4cc6df4165e7ea081dbebe9a3cb346477109d15df9f98f61",
       "px": [
         320,
         720

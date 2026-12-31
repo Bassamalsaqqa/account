@@ -1,6 +1,6 @@
 # Supplementary Android review evidence
 
-**Independent review pending.** This packet is a set of synthetic UI tests for Android #43 at commit `1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2`. It does not change an acceptance status, authorize a pilot or qualify a release.
+**Independent review pending.** This packet is a set of synthetic UI tests for Android #43 at commit `df5212895cbcd8fd281a008f7858b6ea97dafcc4`. It does not change an acceptance status, authorize a pilot or qualify a release.
 
 ## Start here
 
@@ -10,13 +10,9 @@
 
 ## Results
 
-**84 JUnit tests passed** with no failures, errors or skips in the focused class. JUnit does not report individual assertion counts. There are 107 EN/AR scene pairs (214 PNG files, 211 distinct hashes) linked to 180 of 225 register IDs, including 39 of the 41 window calls and all nine component IDs A217–A225. These are supplementary links only.
+**84 JUnit tests passed** with no failures, errors or skips in the focused class. JUnit does not report individual assertion counts. There are 107 EN/AR scene pairs (214 PNG files, 214 distinct hashes) linked to 181 of 225 register IDs, including 39 of the 41 window calls and all nine component IDs A217–A225. These are supplementary links only.
 
-The following capture steps yielded identical pixels and file bytes. Each step is retained under its own capture name for reproducibility.
-
-- `cash-count-ar.png`, `reports-ar.png`
-- `cash-count-en.png`, `reports-en.png`
-- `receipt-actions-ar.png`, `receipt-controls-ar.png`
+All captures have distinct file hashes. Visual approval remains separate.
 
 The Android register window calls span A176–A216. The two held calls are A176 (offline pilot controls) and A177 (leaving an unsaved offline basket). The authenticated shell checks the pilot flag before offering access. A002 and A006 remain held as well. The restricted workspace also returns no workspace with that flag off. A005 covers a direct mount of the no-access screen. A003 and A004 are isolated real row and expiry composables. They do not establish an active lease, permission to sell offline or access to either held dialog.
 
@@ -33,12 +29,15 @@ A015 refers to the renamed `SelectAllNumericField` with `NumericEditor` (A218). 
 - Compare the [English stock adjustment](frames/stock-en.png) to [the same dialog in Arabic](frames/stock-ar.png). The first preset should stay selected and follow the locale. The committed focused tests also change stock direction and preserve a typed reason.
 - [English partial invoices](frames/invoice-partial-en.png) and [Arabic partial invoices](frames/invoice-partial-ar.png) show the filter arrangement after a selection. The focused tests separately check all five available choices at 320 dp and 2× text, including settled returns.
 - Inspect availability and the basket amount on the [English scanner](frames/scanner-en.png) and [Arabic scanner](frames/scanner-ar.png). Check the [statement](frames/statement-ar.png), [quotation](frames/quotation-ar.png) and [transfer](frames/transfer-en.png) for telephone numbers, dates, references and monetary signs. Check the [customer name](frames/receipt-actions-en.png), [Current badge](frames/picker-en.png), [warehouse](frames/product-en.png), [receipt default and units](frames/goods-en.png), [return explanation](frames/purchase-return-en.png) and [void notice](frames/bill-void-en.png).
-- The [English expense dialog](frames/expense-en.png) and [Arabic expense dialog](frames/expense-ar.png) wrap amount presets and category choices. Inspect the default Transport selection. Separate native workflow images cover changing it at double text size, signed-in category retry, a missing category and resend.
-- The [cash count view](frames/cash-count-en.png) and [report](frames/reports-en.png) show the same unavailable drawer. This fixture intentionally has no approved drawer ID. The separate native workflow images include a synthetic approved drawer, the actual entry dialog, error and read-only recovery states. The 214-image supplement alone does not demonstrate cash count entry.
+- [Home in English](frames/balances-en.png) and [Home in Arabic](frames/balances-ar.png) show three synthetic sales totaling 172.00 USD. The list shows up to two recent invoices. After capturing the 390 × 844 dp activity, the test constrains the expanded Home component to 320 × 648 dp and checks both dimensions. A swipe reveals the second invoice reference and its 45.00 USD amount in each language. This example includes a cash balance of 100.00 and receivables of 72.00. Compare the [limited view](frames/balances-limited-ar.png) and [stock-only view](frames/balances-denied-en.png). Separate tests cover absent recent rows, a true zero and withdrawn invoice permission.
+- In the [English collection dialog](frames/collect-en.png) and [Arabic collection dialog](frames/collect-ar.png), the test swipes up from the initial list position to reach the fifth customer. It checks the full name, phone, address, reference and negative 50.00 balance, then taps the fifth and verifies the selected ID. The [English supplier picker](frames/pay-en.png) and [Arabic supplier picker](frames/pay-ar.png) check the third supplier and its 318.00 balance. Both pickers repeat the swipe and tap test with eight extra accounts ahead of the originals, starting again at the first row and checking the target is initially out of view. The images show the original lists. The swipe tests run at 390 × 844 dp and normal font scale. Both verify the selected ID using callbacks. No payment is taken.
+- The [English expense form](frames/expense-en.png) and [Arabic expense form](frames/expense-ar.png) show the current drawer balance after scrolling. Both the label and amount are tested for clipped text. No expense is recorded.
+- Compare the [English report](frames/reports-en.png) and [Arabic report](frames/reports-ar.png) without a drawer ID against the [English count entry](frames/cash-count-en.png) and [Arabic count entry](frames/cash-count-ar.png) with an approved synthetic drawer. The test enters 1899.75 against 1900.00 USD and stops before submitting.
+- Inspect [English sharing controls](frames/receipt-actions-en.png) and [Arabic sharing controls](frames/receipt-actions-ar.png) under the expanded receipt. Compare the [English return control](frames/receipt-controls-en.png) and [Arabic return control](frames/receipt-controls-ar.png) after closing the details. Only a demo return preview opens. The test does not share, copy, print or post anything.
 
 ## Capture environment
 
-The source and the tested candidate are the same commit, with Git tree `d33b5681e97162ec53117c297a5729488300dd87` before the test addition. There is no separate reference image set in this packet. The runner used Linux x86-64, Eclipse Adoptium JDK 21.0.13, Gradle 9.3.1, Android Gradle Plugin 9.1.1, Kotlin 2.2.10, Compose BOM 2024.09.00, native runtime 1.0.18 and UTC. The app version is 1.4.15 (21), targeting API 36 and compiling with SDK 36.1. [FONTS.sha256](FONTS.sha256) records the five bundled application fonts relative to the source tree. System font fallback can vary.
+The source and the tested candidate are the same commit, with Git tree `75a4c576769547435146234c30a53fd4036a508c` before the test addition. There is no separate reference image set in this packet. The runner used Linux x86-64, Eclipse Adoptium JDK 21.0.13, Gradle 9.3.1, Android Gradle Plugin 9.1.1, Kotlin 2.2.10, Compose BOM 2024.09.00, native runtime 1.0.18 and UTC. The app version is 1.4.15 (21), targeting API 36 and compiling with SDK 36.1. [FONTS.sha256](FONTS.sha256) records the five bundled application fonts relative to the source tree. System font fallback can vary.
 
 ## What these frames can show
 
@@ -64,7 +63,8 @@ A fresh run verifies test names, outcomes, frame set, dimensions and language pa
 
 ## Inputs and audit notes
 
-- All 407 tracked files matched Git at the pinned candidate. The [test-only patch](test-only.patch) keeps all 84 tests and all 107 pairs. The former 72.00 substring assertion also matched the newly visible 172.00 invoice total on d65a8d2. The updated harness checks each complete isolated currency token, including 172.00, 100.00 and 72.00, and verifies the new receipt label in both languages. The old run had 83 passes and one ambiguous selector failure. That incomplete run is excluded from the comparison. Applying it to a fresh export reproduced the same Kotlin file. No tracked app or build file was modified for capture.
-- [PNG comparison](delta.json) against the last complete supplement at `5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d` found 33 changed and 181 identical PNGs across the same 214 names. The timestamps and dates of synthetic data can differ.
-- The native inventory at this SHA supplied the primary keys and source locations. Its `ANDROID.csv` SHA-256 is `f5074c303041034c063d1f69893c567ff4e41c00b97a12b6372a89e13088b870`.
+- An initial attempt stalled in Robolectric waiting for the list to settle after a Home swipe. The completed run uses the same lazy-layout clock instrumentation as the existing native tests for Home and both pickers. The first attempt is excluded from these results. Swipes and taps are injected Compose touch events in Robolectric. The small Home viewport is a component size check, not a separate 320 dp capture. Physical insets, TalkBack and keyboard behavior on a device remain open.
+- All 407 tracked files matched Git at the pinned candidate. The [test-only patch](test-only.patch) keeps all 84 tests and all 107 pairs. The former 72.00 substring assertion also matched the newly visible 172.00 invoice total on d65a8d2. The previous fix remains in this harness. It checks each complete isolated currency token, including 172.00, 100.00 and 72.00, and verifies the new receipt label in both languages. The old run had 83 passes and one ambiguous selector failure. That incomplete run is excluded from the comparison. Applying this test patch to a fresh export reproduced the same Kotlin file. No tracked app or build file was modified for capture.
+- [PNG comparison](delta.json) against the last complete supplement at `1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2` found 26 changed and 188 identical PNGs across the same 214 names. The timestamps and dates of synthetic data can differ.
+- The native inventory at this SHA supplied the primary keys and source locations. Its `ANDROID.csv` SHA-256 is `d73605b47481158a43c554eb306763ceca249d38829eb7c4c98f75ce1ac24530`.
 - The independent brief `Small-Trader-Independent-Review.md` SHA-256 is `81df91e8840b4e02e338ed2369d8c15cfb12e9c458c710009430f57521aa2ee7`.

@@ -76,6 +76,7 @@ for scene in scenes:
         require(hashes[path] == scene[lang + '_sha256'], f'Hash index mismatch for {path}')
         for ident in scene['ids'].split():
             links.setdefault((ident, lang), set()).add(path)
+require(len(expected) == len(set(hashes[path] for path in expected)) == 214, 'Incomplete or duplicate capture')
 require(orders == set(range(1, len(expected) + 1)), 'Capture order mismatch')
 ids = {f'A{i:03d}' for i in range(1,226)}
 require(len(coverage) == len(ids) and {r['id'] for r in coverage} == ids, 'Register identity mismatch')

@@ -1,6 +1,6 @@
 {
   "source": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
-  "revision": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "revision": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
   "method": "Physical pixels in original API 35 PNGs. The label at xhdpi uses ink whose RGB channels are all below 130 in rows 375 through 475. The compact mdpi editor uses the white glyph core with all channels over 224 in rows 59 through 84 and the solid #FFDD87 caret. The clear and scanner targets occupy the opposing 96px. Coordinates are inclusive. Margins count pixels beyond the nearest glyph or caret on the typing edge. Compose separately verifies the exact 13 characters, ordering and available width.",
   "preceding": {
     "07_compact_catalog_360dp_font2_stress.png": {

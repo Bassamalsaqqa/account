@@ -1,15 +1,18 @@
 diff --git a/app/src/test/java/com/example/ExpandedNativeTest.kt b/app/src/test/java/com/example/ExpandedNativeTest.kt
 new file mode 100644
-index 0000000..e1cd379
+index 0000000..1d7c709
 --- /dev/null
 +++ b/app/src/test/java/com/example/ExpandedNativeTest.kt
-@@ -0,0 +1,649 @@
+@@ -0,0 +1,767 @@
 +package com.example
 +
 +import android.graphics.Bitmap
 +import android.graphics.Canvas
 +import androidx.activity.ComponentActivity
++import androidx.compose.foundation.layout.Box
 +import androidx.compose.foundation.layout.fillMaxSize
++import androidx.compose.foundation.layout.size
++import androidx.compose.ui.unit.dp
 +import androidx.compose.material3.Surface
 +import androidx.compose.runtime.*
 +import androidx.compose.ui.Modifier
@@ -103,7 +106,15 @@ index 0000000..e1cd379
 +    @Test fun scanner() = modal("scanner") { SimulatedBarcodeScannerSheet(it, {}, {}, {}, {}, {}, {}) }
 +    @Test fun printer() = modal("printer") { BluetoothPrinterModalSheet(it, {}, {}, {}, {}, {}, {}) }
 +    @Test fun quickItem() = modal("quick-item") { CustomQuickItemDialog(lang, {}, { _, _ -> }) }
-+    @Test fun expense() = modal("expense") { AddExpenseDialog(it, {}, {}, { _, _, _, _ -> }) }
++    @Test fun expense() = pair({ AddExpenseDialog(it, {}, {}, { _, _, _, _ -> error("No expense") }) }) {
++        val label = rule.onNodeWithText(lang.tr("الرصيد الدفتري الحالي بالصندوق", "Current drawer book cash"))
++        val cash = rule.onNodeWithText(StitchBidiUtils.formatIls(data.expectedBookCashIls), useUnmergedTree = true)
++        label.performScrollTo()
++        cash.performScrollTo().readable()
++        label.readable()
++        field("confirm_add_expense_button").assertIsDisplayed()
++        capture("expense", true)
++    }
 +    @Test fun shift() = modal("shift") { ShiftCloseDialog(it, {}, { _, _ -> }) }
 +    @Test fun customer() = modal("customer") { AddCustomerDialog(lang, {}, { _, _, _ -> }) }
 +    @Test fun denied() = modal("customer-denied") {
@@ -113,8 +124,67 @@ index 0000000..e1cd379
 +        CustomerPickerModalSheet(it.customers, null, 0.0, lang, {}, {}, state = it)
 +    }
 +    @Test fun quick() = modal("quick") { QuickActionSheet(it, {}, {}) }
-+    @Test fun collect() = modal("collect") { QuickPartyPickerDialog(it, MerchantAction.COLLECT, {}, {}, {}, {}, {}) }
-+    @Test fun pay() = modal("pay") { QuickPartyPickerDialog(it, MerchantAction.PAY, {}, {}, {}, {}, {}) }
++    // Use Robolectric's frame clock for lazy prefetch during touch swipes.
++    @Config(instrumentedPackages = ["androidx.compose.foundation.lazy.layout"])
++    @Test fun collect() = pickAccount(true)
++    @Config(instrumentedPackages = ["androidx.compose.foundation.lazy.layout"])
++    @Test fun pay() = pickAccount(false)
++
++    private fun pickAccount(collect: Boolean) {
++        val picked = mutableListOf<String>()
++        val action = if (collect) MerchantAction.COLLECT else MerchantAction.PAY
++        val customer = data.customers.last()
++        val supplier = data.suppliers.last()
++        check(customer.id == "cust_05" && customer.balanceExact == BigDecimal("-50.00"))
++        check(supplier.id == "sup_03" && supplier.netBalanceExact == BigDecimal("318.00"))
++        val last = if (collect) customer.id else supplier.id
++        val extra = (1..8).map { "extra_0$it" }
++        var longList by mutableStateOf(false)
++        pair({ base ->
++            key(longList) {
++                val state = if (!longList) base else base.copy(
++                    customers = extra.map { customer.copy(id = it, phone = "0595-2109${it.takeLast(2)}") } + base.customers,
++                    suppliers = extra.map { supplier.copy(id = it, phone = "09-23456${it.takeLast(2)}") } + base.suppliers)
++                QuickPartyPickerDialog(state, action, {}, {}, {},
++                    { p -> picked += "collect-${p.id}" }, { p -> picked += "pay-${p.id}" })
++            }
++        }) {
++            val tag = "quick_party_option_$last"
++            val row = field(tag)
++            val scene = if (collect) "collect" else "pay"
++            fun line(value: String) {
++                rule.onNode(hasAnyAncestor(hasTestTag(tag)) and hasText(value, substring = true),
++                    useUnmergedTree = true).readable()
++            }
++            fun visible() = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().singleOrNull()?.let {
++                it.boundsInRoot.height > 0 && row.getBoundsInRoot() == row.getUnclippedBoundsInRoot()
++            } == true
++            for (extend in listOf(false, true)) {
++                rule.runOnIdle { longList = extend }
++                val first = if (extend) extra.first() else if (collect) data.customers.first().id else data.suppliers.first().id
++                field("quick_party_option_$first").assertIsDisplayed()
++                if (extend) check(!visible())
++                val list = field("quick_party_options")
++                for (step in 1..6) {
++                    list.performTouchInput { swipeUp() }
++                    rule.waitForIdle()
++                    if (visible()) break
++                }
++                row.assertIsDisplayed()
++                check(visible())
++                line(if (collect) customer.name(lang) else supplier.name(lang))
++                line("#$last")
++                line(requireNotNull(if (collect) customer.phone else supplier.phone))
++                line(if (collect) customer.address(lang) else supplier.company(lang))
++                line(if (collect) "-50.00" else "318.00")
++                if (!extend) capture(scene, true)
++                val before = picked.size
++                row.performTouchInput { click() }
++                rule.runOnIdle { check(picked.size == before + 1 && picked.last() == "$scene-$last") }
++            }
++            rule.runOnIdle { longList = false }
++        }
++    }
 +    @Test fun supplier() = modal("supplier") { SupplierEditorDialog(null, true, lang, {}, { _, _, _ -> }) }
 +    @Test fun purchase() = modal("purchase") { ReceivePurchaseBillDialog(it, {}) }
 +    @Test fun goods() = modal("goods") {
@@ -369,9 +439,16 @@ index 0000000..e1cd379
 +        capture("statement", true)
 +    }
 +    @Test fun salesReturn() = shell(TraderScreen.RECEIPT) {
-+        reveal("share_receipt_button")
++        reveal("toggle_invoice_details_button").performClick()
++        field("thermal_receipt_paper").assertExists()
++        reveal("share_receipt_button").assertIsEnabled()
++        field("copy_receipt_text_button").assertIsDisplayed().assertIsEnabled()
++        field("thermal_receipt_paper").assertIsDisplayed()
 +        capture("receipt-actions")
++        reveal("toggle_invoice_details_button").performClick()
++        field("thermal_receipt_paper").assertDoesNotExist()
 +        reveal("open_sales_return_preview_button")
++        field("receipt_printer_settings_button").assertIsDisplayed()
 +        capture("receipt-controls")
 +        field("open_sales_return_preview_button").performClick()
 +        field("sales_return_impact_summary").assertIsDisplayed()
@@ -494,19 +571,36 @@ index 0000000..e1cd379
 +    @Test fun liveEdit() = edit("live-edit")
 +    @Test fun movement() = edit("movement")
 +    @Test fun liveMovement() = edit("live-movement")
-+    @Test fun reports() = pair({
++    @Test fun reports() {
++        var approved by mutableStateOf(false)
++        var open by mutableStateOf(false)
 +        val shift = com.example.data.mobile.merchantread.LiveShiftSummary(
 +            shiftDate = "2026-01-02", currency = "USD", currencyMinorUnits = 2, openingFloat = BigDecimal("200.00"),
 +            cashSales = BigDecimal("1500.00"), cashCollections = BigDecimal("350.00"), cashDisbursements = BigDecimal("100.00"),
 +            operatingExpenses = BigDecimal("50.00"), expectedCash = BigDecimal("1900.00"), salesCount = 14)
-+        FinancialReportsScreen(it.copy(currentSession = it.currentSession.copy(isDemoSession = false,
-+            permissions = setOf("reports.financial.view", "money.cash.view")), liveShiftSummary = shift))
-+    }) {
-+        field("expected_drawer_cash_value").assertIsDisplayed()
-+        capture("reports")
-+        field("financial_reports_screen").performScrollToKey("observation")
-+        field("live_shift_close_card").assertIsDisplayed()
-+        capture("cash-count")
++        pair({
++            val state = TraderUiState(language = lang, currentSession = it.currentSession.copy(isDemoSession = false,
++                permissions = setOf("reports.financial.view", "money.cash.view")),
++                liveShiftSummary = if (approved) shift.copy(approvedCashAccountId = id) else shift,
++                isShiftCloseDialogOpen = open)
++            FinancialReportsScreen(state, onOpenShiftCloseDialog = { show -> open = show })
++            if (open) ShiftCloseDialog(state, { open = false }, { _, _ -> error("No count submission") })
++        }) {
++            field("expected_drawer_cash_value").assertIsDisplayed()
++            field("financial_reports_screen").performScrollToKey("observation")
++            field("live_shift_close_card").assertIsDisplayed()
++            val button = field("open_shift_close_dialog_button")
++            button.assertDoesNotExist()
++            capture("reports")
++            rule.runOnIdle { approved = true }
++            button.performScrollTo().assertIsEnabled().performClick()
++            field("shift_close_dialog_expected_cash").assertTextEquals(
++                WesternFormatters.formatReceiptMoneyBidi(shift.expectedCash, shift.currency, lang)).readable()
++            field("shift_close_counted_cash_input").performScrollTo().performTextReplacement("1899.75")
++            field("shift_close_counted_cash_input").assertTextContains("1899.75")
++            capture("cash-count", true)
++            rule.runOnIdle { open = false; approved = false }
++        }
 +    }
 +    @Test fun taxOptions() = pair({ state ->
 +        val product = state.products.first().copy(saleCurrencyMinorUnits = 2)
@@ -561,13 +655,15 @@ index 0000000..e1cd379
 +        field("cash_tender_input").performScrollTo().assertTextContains("100.00")
 +    }
 +
++    private var compactHome by mutableStateOf(false)
 +    private fun balances(name: String, grants: Set<String>) = pair({ state ->
-+        val home = com.example.data.mobile.merchantread.LiveHomeMetrics("2026-01-02", 3,
-+            BigDecimal("172.00"), BigDecimal("100.00"), null, BigDecimal("72.00"), BigDecimal("43.10"),
-+            emptyList(), com.example.data.mobile.merchantread.HomeBusinessInfo("متجر", "Shop", "", "", "", "", "USD", 2))
-+        HomeScreen(TraderUiState(language = state.language, currentSession = state.currentSession.copy(
-+            isDemoSession = false, permissions = grants), liveHomeMetrics = home),
-+            {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
++        Box(Modifier.fillMaxSize()) {
++            val home = postedHomeSample(state.language)
++            HomeScreen(TraderUiState(language = state.language, currentSession = state.currentSession.copy(
++                isDemoSession = false, permissions = grants), liveHomeMetrics = home),
++                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
++                modifier = if (compactHome) Modifier.size(320.dp, 648.dp) else Modifier.fillMaxSize())
++        }
 +    }) {
 +        val summary = field("home_summary_toggle")
 +        if ("reports.financial.view" in grants) {
@@ -582,8 +678,30 @@ index 0000000..e1cd379
 +            val node = rule.onNodeWithText("\u2066$amount USD\u2069", useUnmergedTree = true)
 +            if (grant in grants) node.assertIsDisplayed() else node.assertDoesNotExist()
 +        }
++        val recent = field("recent_invoice_1048")
++        if ("sales.invoice.view" in grants) {
++            recent.assertIsDisplayed()
++            rule.onNodeWithText("INV-1048", substring = true, useUnmergedTree = true).readable()
++            rule.onNodeWithText(lang.tr("لا توجد فواتير بعد.", "No invoices yet.")).assertDoesNotExist()
++        } else {
++            recent.assertDoesNotExist()
++            rule.onNodeWithText("INV-1048", substring = true, useUnmergedTree = true).assertDoesNotExist()
++        }
 +        capture(name)
++        if ("sales.invoice.view" in grants) {
++            rule.runOnIdle { compactHome = true }
++            val list = field("home_screen_list").assertWidthIsEqualTo(320.dp).assertHeightIsEqualTo(648.dp)
++            field("home_sales_total").readable()
++            rule.onNodeWithText(lang.tr("الأرصدة الحالية", "Current balances")).readable()
++            list.performTouchInput { swipeUp() }
++            rule.waitForIdle()
++            field("recent_invoice_1047").assertIsDisplayed()
++            rule.onNodeWithText("INV-1047", substring = true, useUnmergedTree = true).readable()
++            rule.onNodeWithText("45.00", substring = true, useUnmergedTree = true).readable()
++            rule.runOnIdle { compactHome = false }
++        }
 +    }
++    @Config(instrumentedPackages = ["androidx.compose.foundation.lazy.layout"])
 +    @Test fun allBalances() = balances("balances", setOf("reports.financial.view", "customers.view",
 +        "vendors.view", "vendors.statement.view", "purchasing.cost.view", "money.cash.view", "sales.invoice.view"))
 +    @Test fun limitedBalances() = balances("balances-limited", setOf("reports.financial.view", "customers.view"))

@@ -8,7 +8,7 @@ if [[ $# != 2 ]]; then
 fi
 bundle=$(cd "$(dirname "$0")" && pwd -P)
 source_repo=$(cd "$1" && pwd -P)
-commit=1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2
+commit=df5212895cbcd8fd281a008f7858b6ea97dafcc4
 export GIT_OPTIONAL_LOCKS=0 GIT_NO_LAZY_FETCH=1
 [[ "$(git -C "$source_repo" rev-parse --verify "$commit^{commit}")" == "$commit" ]]
 (cd "$bundle" && sha256sum -c --quiet SHA256SUMS)

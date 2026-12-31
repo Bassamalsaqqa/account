@@ -1,5 +1,5 @@
 {
-  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "commit": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
   "native": true,
   "sdk": 35,
   "engine": "Robolectric native Android Canvas",
@@ -9,7 +9,7 @@
         1179,
         2556
       ],
-      "sha256": "2d39d21300d3b03a1b5f7dcf5e05a08e6ad77e84f950535e3e6f5c15a26c3db0"
+      "sha256": "27fa7ca09f8543d8d1f4e7e93a402bde9e50186b2bdddbf5b90608f556b550bb"
     },
     "02_populated_catalog_ar_light_393dp.png": {
       "px": [
@@ -51,7 +51,7 @@
         1179,
         2556
       ],
-      "sha256": "888e1e0c5920ec05a66ecc8904f424532cbe5b3e30d4d6619b16d230d069e5ca"
+      "sha256": "a6e166a8ce67e22050a130b7c0d421caaf5e21e59bf4bcc0194296d138b14ecd"
     },
     "07_compact_catalog_360dp_font2_stress.png": {
       "px": [
@@ -65,7 +65,7 @@
         1179,
         2556
       ],
-      "sha256": "1e7fc010a3f7001acb931cbc73ad6e2e58a8a6093461dc9d708198979b5818b4"
+      "sha256": "d065d348133624542451bf9bd1e6a0985c2a34f6c9532b1b416d5a0df32ccc2a"
     },
     "09_full_app_360dp_font2_stress.png": {
       "px": [
@@ -79,7 +79,7 @@
         1179,
         2556
       ],
-      "sha256": "7d8da7ccb455861cebd23b1ea469c54e4a7831b7db6abecb1e63630e0cb47659"
+      "sha256": "31f91a2dbcdb0dba607e7e3673e54683ec793f3a3e66512fe2871b15b0f98d4e"
     },
     "11_inventory_catalog_ar_light_393dp.png": {
       "px": [
@@ -149,28 +149,28 @@
         360,
         800
       ],
-      "sha256": "e02e9f54e4a0c0ae82bd52401afd7090339fc5c316590cc2129650105d3aa7e9"
+      "sha256": "c522acb61c9e0ddeab4d57de8155b81c279a63acce9e6acf28387795b2771376"
     },
     "balances-ar-light-360dp.png": {
       "px": [
         360,
         800
       ],
-      "sha256": "bf0f547b084f0862333fd2a254904063ef506ac6a618e57964ffb5a0405de19b"
+      "sha256": "566698a6ca6f803adc6d59423fc10c0f2b531a2850088d641393fd940a7479f4"
     },
     "balances-en-dark-360dp.png": {
       "px": [
         360,
         800
       ],
-      "sha256": "bbc43a1a25de874d36e811813f0c1323af20dc3d6cb8b401dd1623c16f751144"
+      "sha256": "19441230266bf0e48649d549d24cd2913f433cbcd3b5026a8567807dc6fbe40d"
     },
     "balances-en-light-360dp.png": {
       "px": [
         360,
         800
       ],
-      "sha256": "d2c0af0efe75f46b7d16a241da08aff23f3849184fe286b419d68f2c3cdc4c00"
+      "sha256": "fa603820d9cbbcdeb68438cda26c2e73b2b8dc6eb9e3015a8d999ea1405783c4"
     },
     "basket-ar-dark-320dp-200-resized.png": {
       "px": [
@@ -2221,7 +2221,7 @@
         320,
         720
       ],
-      "sha256": "cb550e2477734b071dc0350bed0ae6f6b42713da1dd59bbc51a94d45f1aafbc4"
+      "sha256": "7c10524a610e98a1a99862853b7c550c9a99552d0aae12cb76ba24fdc1c0ed85"
     },
     "shell-ar-dark-320dp-EXPENSES.png": {
       "px": [
@@ -2242,14 +2242,14 @@
         320,
         720
       ],
-      "sha256": "5e86f3c760b4d1c1ed028faf215454544ec5d0dfc665a73db82b5c3f3a88f669"
+      "sha256": "3bd651207259fc27934becaeb70ccab4d4d49009778e085152ae1c0c3a072079"
     },
     "shell-ar-dark-320dp-INVOICES_HISTORY.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "4fd389027bf5139f0a9ca4b819edcd986165007019f17995f3366b6c34e62aea"
+      "sha256": "971e166931b02a5fcb58bd8899e5f743b20ee947452bd12d22986dcfaac1f6eb"
     },
     "shell-ar-dark-320dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2298,7 +2298,7 @@
         320,
         720
       ],
-      "sha256": "e6e4cc8e1d9ecda266ebf643be2d5a9a30980afb0e79c62c0b6c9041c10def26"
+      "sha256": "1f33ab6d4458f27a002175e9acb9521c2b9b1d7fa9044b29e9f310aa8118a443"
     },
     "shell-ar-dark-320dp-SUPPLIERS.png": {
       "px": [
@@ -2347,7 +2347,7 @@
         390,
         844
       ],
-      "sha256": "1e3dea2df3511b5bffe990f05d3c8f990fec6cf693cd5275e5c10185bfaac932"
+      "sha256": "1eb841d12750d4277b9688086522ca8d5763c40a4af3092b8d407fe1628c4db1"
     },
     "shell-ar-dark-390dp-EXPENSES.png": {
       "px": [
@@ -2368,14 +2368,14 @@
         390,
         844
       ],
-      "sha256": "fd01a42e9bbdd6571f9c078b30f64e9d0c19f9b093f61c02e28659dfd6214762"
+      "sha256": "2076405e794e7807aaef7873addd97027ee3e802962e8d4c16a039e8adcd9aa9"
     },
     "shell-ar-dark-390dp-INVOICES_HISTORY.png": {
       "px": [
         390,
         844
       ],
-      "sha256": "b993496c01257b845a8643c8753e2b8199ee6bff050259e7aaeb76caafd8283f"
+      "sha256": "1b5cb3e875431d40e89bc4b98bc132890ab89f7778abc154b98ca5e1d88da5fe"
     },
     "shell-ar-dark-390dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2424,7 +2424,7 @@
         390,
         844
       ],
-      "sha256": "61d56b3c9ee28309e830cfe8a2920713a164be9fcefaf60852d03db8b3dc8701"
+      "sha256": "8fe9f67e8c2e7abbcc0f4dd4655b87362668a96de0178b72e158ba5b865a3167"
     },
     "shell-ar-dark-390dp-RECEIPT.png": {
       "px": [
@@ -2480,7 +2480,7 @@
         960,
         600
       ],
-      "sha256": "b7b98406fab827e5ee22eab3bff62f39c6cb241db9302b75d5b5c135fbd64bd9"
+      "sha256": "756f57b5c51b995564b381097859540053975a2d1a5b6caa7670b88822c7a2a4"
     },
     "shell-ar-dark-960dp-EXPENSES.png": {
       "px": [
@@ -2508,7 +2508,7 @@
         960,
         600
       ],
-      "sha256": "70a1af7eaa296728622b3092044627da9cfb46601942deeaf83140fa58ce8fdb"
+      "sha256": "5b724b7487af7692b8be87a95cae112e2ce87fac38f9faacec88c2083645d395"
     },
     "shell-ar-dark-960dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2557,7 +2557,7 @@
         960,
         600
       ],
-      "sha256": "fe1a454ca7054c9982d82378945205f16e1047384a83bbd87bb3845637da6052"
+      "sha256": "991448f0b1f6db99575d9eaced976a6b534e852a2cbdaaa157d4fe4d2f7660e6"
     },
     "shell-ar-dark-960dp-SUPPLIERS.png": {
       "px": [
@@ -2606,7 +2606,7 @@
         320,
         720
       ],
-      "sha256": "1db83ba9b8b15a71db096ecae9f1f014f00c11aef5bbc489c99b240b917c2790"
+      "sha256": "a9ffeb890aa6f17e46cdee3c37885a15371fb8572ce2525e9cbb655747db92aa"
     },
     "shell-ar-light-320dp-EXPENSES.png": {
       "px": [
@@ -2627,14 +2627,14 @@
         320,
         720
       ],
-      "sha256": "b7cfa37fece3459a12ba3fc40960691a3cf616d1e2dc49a5744cb7496e0035e3"
+      "sha256": "e553905872ad166704ada5506598eb7b7ceea5b001212007a7338bf0ec88d86d"
     },
     "shell-ar-light-320dp-INVOICES_HISTORY.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "95b39f50360baae26e151b7444ad3887add6232e484aeb6f9c9d1b0626503483"
+      "sha256": "fba243857a613b16ab0f66ea54beeae300373afa2c316da004e173f7eb86174e"
     },
     "shell-ar-light-320dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2683,7 +2683,7 @@
         320,
         720
       ],
-      "sha256": "2d81f3ac741fd44857ace8c87a30488bf7188fab850f48e013170880f56edec6"
+      "sha256": "5ba0a9f8260e978a1c85dfdc7b48a95f6eca8f1a1c20ef9a9b3cb5b9caf2257c"
     },
     "shell-ar-light-320dp-SUPPLIERS.png": {
       "px": [
@@ -2732,7 +2732,7 @@
         390,
         844
       ],
-      "sha256": "aaf0b9dbae12722f0bf0994a7f4797c55a46acf8eb563c953949bdf87538e639"
+      "sha256": "8d11e86d57d8396679d9aad70a9350ff5ca130cf46eb65478b1cdff4bfa54be6"
     },
     "shell-ar-light-390dp-EXPENSES.png": {
       "px": [
@@ -2753,14 +2753,14 @@
         390,
         844
       ],
-      "sha256": "f15dcc7d2cdf0a3c883a72fe913c6ab3fb30ffb68b6b873d27204449beb3b017"
+      "sha256": "1cd7124de1356d76d742f2a43c2255506932091e030416cc6a931d24b4a1d0b8"
     },
     "shell-ar-light-390dp-INVOICES_HISTORY.png": {
       "px": [
         390,
         844
       ],
-      "sha256": "5c90e3288931aada3e7068f8da6dbb148ca9e70598129f31314c3d6f6c14707d"
+      "sha256": "8f54f889efbeb7f73d38ea499451bcc803f90b656e2a76389df1563ed9a448b3"
     },
     "shell-ar-light-390dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2809,14 +2809,14 @@
         390,
         844
       ],
-      "sha256": "7ed1524114e4f59eb124d0d7ba7b0c878d54d9003607e806c987247f8f491cc5"
+      "sha256": "57e6ce1e71d701d3730a52f4fa453dc31edafd31e80bce00fa62091c9e257e27"
     },
     "shell-ar-light-390dp-RECEIPT.png": {
       "px": [
         390,
         844
       ],
-      "sha256": "07c93b34552bea8a1e66d63513fdab3774f73ec0907a84ac7290268dcf360ae3"
+      "sha256": "5d725772e2252fed2e5df96598832a021967a2e3bada09a4d34da358613f1613"
     },
     "shell-ar-light-390dp-SUPPLIERS.png": {
       "px": [
@@ -2865,7 +2865,7 @@
         960,
         600
       ],
-      "sha256": "047f61b27f4024cc9e8faee07e403baa065076f971f27ea269a2c9d77891fad7"
+      "sha256": "abce1a7da60d44b646de62aef6f59200bfd3d007581ec26a695fd8e53306275a"
     },
     "shell-ar-light-960dp-EXPENSES.png": {
       "px": [
@@ -2893,7 +2893,7 @@
         960,
         600
       ],
-      "sha256": "5903c4477f45483c1afcd2d75e79c23c8107c3082337545e0bdb07cc1fe63659"
+      "sha256": "acf226a99d0b88bca8a48709bc77f657a07ac096e77319f4ad670115ee017836"
     },
     "shell-ar-light-960dp-INVOICE_REVIEW.png": {
       "px": [
@@ -2942,7 +2942,7 @@
         960,
         600
       ],
-      "sha256": "e507cbe7a3f14d701913d08e92cf444190c1e2697128d8e248aea98af9ac8552"
+      "sha256": "db0f2a80bc7574ad2ef358adfca6f6af42c0fe94b3bc1aa08acc5a45e4cb0397"
     },
     "shell-ar-light-960dp-SUPPLIERS.png": {
       "px": [
@@ -2991,7 +2991,7 @@
         320,
         720
       ],
-      "sha256": "31ef2f737d000138fd05710443e79c381ede0dabf1e5af706ff23106ef061b02"
+      "sha256": "5671751c1f56435676e19dc484cc728a2bcef372eefb32cbd8af02daee6312aa"
     },
     "shell-en-dark-320dp-EXPENSES.png": {
       "px": [
@@ -3012,14 +3012,14 @@
         320,
         720
       ],
-      "sha256": "bbedb952932666d4465aafd5f251da1c658fd9601016ae1f8243c33c39817cca"
+      "sha256": "3c83477155dbf7b9bbc7a11d15539671e684be39af320805605f2aac5292ce5e"
     },
     "shell-en-dark-320dp-INVOICES_HISTORY.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "41be2c6501adc7614c7cfbab5b24343e02a872a2c28115ba9d6861eeecdaf869"
+      "sha256": "f8e0353177c0a74fc651f5935b96091cf4320dc1dd3b943c561ea2033c8f6971"
     },
     "shell-en-dark-320dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3068,7 +3068,7 @@
         320,
         720
       ],
-      "sha256": "27e4be5a6c1820b2af201c9a3d2ad84980273e518e122dee41b9a1746f005c74"
+      "sha256": "7b8cbe6b68ef1cfcc4e6d2ca82f7a6b8a19ade59e1009e340eab98232a9a3938"
     },
     "shell-en-dark-320dp-SUPPLIERS.png": {
       "px": [
@@ -3117,7 +3117,7 @@
         390,
         844
       ],
-      "sha256": "1ab39165a2b48b2fa99c62cc43881599ad06017fe6aa28062942d78b580ceeb1"
+      "sha256": "75f7afaf411455221df25b4f52e79f23ebe809bb46bdb46e372bffc291423dc8"
     },
     "shell-en-dark-390dp-EXPENSES.png": {
       "px": [
@@ -3138,14 +3138,14 @@
         390,
         844
       ],
-      "sha256": "57a80360b0c18374aced4d02316582dd0617f4d83bce620009b3d7e197d31420"
+      "sha256": "7e0ec3dac193593e4e761e0111e965cfcfc86c4950d524977a19b01c1c9df7a4"
     },
     "shell-en-dark-390dp-INVOICES_HISTORY.png": {
       "px": [
         390,
         844
       ],
-      "sha256": "c10d8596e501ed117b2da64dee7edc2a86967e77d1d272db7aad354fcd50953f"
+      "sha256": "799eb5c5fbbb866bc74e85b0862b5b5219b0b5f4e854448fd4dfae1354a42c9d"
     },
     "shell-en-dark-390dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3194,7 +3194,7 @@
         390,
         844
       ],
-      "sha256": "38759a8592b48cb51995abf87711ba8cc42b30c9aa6acaf554e4dc8b85d18fec"
+      "sha256": "130b09d5ae6414eb94a04fdfd4ae8b68f953ed4d78be9591c228d2d0cae4ad91"
     },
     "shell-en-dark-390dp-RECEIPT.png": {
       "px": [
@@ -3250,7 +3250,7 @@
         960,
         600
       ],
-      "sha256": "952d39dd9499fab8efe127cf859b6cd90874ec2d4ac5b1081c49a710bfb76a8d"
+      "sha256": "55f6c420caebbc78992a8a3d768d27ec8ca6d50e9d4c4b651dea5fa0db3d8fa2"
     },
     "shell-en-dark-960dp-EXPENSES.png": {
       "px": [
@@ -3278,7 +3278,7 @@
         960,
         600
       ],
-      "sha256": "59ebd36f41050af1afb60b1d3502786c226eccc8cb5a3baeab149b36f2afdd70"
+      "sha256": "fc6d2f390b5e47558b3c3078f3b57c13667f9bd2397dd14ed4dfa86239338bc6"
     },
     "shell-en-dark-960dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3327,7 +3327,7 @@
         960,
         600
       ],
-      "sha256": "b64f88e334e3efba1708291489ed3d04c336ceeb4135ea30e624941673669979"
+      "sha256": "05dfcc9b50d1fef5413abaabe81ea5eb64a3290c85f27fd0175f2225436da30c"
     },
     "shell-en-dark-960dp-SUPPLIERS.png": {
       "px": [
@@ -3376,7 +3376,7 @@
         320,
         720
       ],
-      "sha256": "dc132c2b512c26e4cb743604d47b1b95e311e725a44c481565358b4233637efb"
+      "sha256": "33dffda20654abb04fd38d4e79332c27277ce03009287a92e0b3f829871ac1e8"
     },
     "shell-en-light-320dp-EXPENSES.png": {
       "px": [
@@ -3397,14 +3397,14 @@
         320,
         720
       ],
-      "sha256": "64eaea9e7687a39f85def0eb72f3fc7dd340a37a1082cbcdc7988a6342b5fe70"
+      "sha256": "7f6392a1a0f2323a30b551f8691997cc2b62d03f92006ec409ecf0dcb8e9ad41"
     },
     "shell-en-light-320dp-INVOICES_HISTORY.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "08e9ea6199d527215415ff18fe7f12ce84c9da42823bc3ca9b7487ae1ffe6555"
+      "sha256": "c70a5ff5ff450887650b0dc00f34047ea73738761b73d86d74e3736c7dfc9807"
     },
     "shell-en-light-320dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3453,7 +3453,7 @@
         320,
         720
       ],
-      "sha256": "805b427dbc9ad4415d381ac8a13a1a20abc7af25ff51e7a5e27a1c8d11c2d8df"
+      "sha256": "bff0dfe228e622c0fa2b27dbf41ed72567026732662e2eebd26f8d25547ceccd"
     },
     "shell-en-light-320dp-SUPPLIERS.png": {
       "px": [
@@ -3502,7 +3502,7 @@
         390,
         844
       ],
-      "sha256": "aee21eadb6fdcb131cfa8caa0568854fec2ea78f14b7c6966e09a8d0f294b324"
+      "sha256": "f8ecfa490c48ba7634f3983ab327ee49f0b72de63b4081835417f0164bc72b0b"
     },
     "shell-en-light-390dp-EXPENSES.png": {
       "px": [
@@ -3523,14 +3523,14 @@
         390,
         844
       ],
-      "sha256": "88f3f8d0fc4441eff567808a068510d23e00886c97ef5ca7c5cd6b9bea8b74d1"
+      "sha256": "70816005da9fe4a6b58a7e74f00b7c113117480391652e0bc2b8f72507daedac"
     },
     "shell-en-light-390dp-INVOICES_HISTORY.png": {
       "px": [
         390,
         844
       ],
-      "sha256": "408a0bf19bd327de75b1ca885c0fe8888e1934fcff30fa6182503a553c9b36c8"
+      "sha256": "82bec849b2f5af96e148edcf9624fdacc857b282e804bd6ecf87506c55c8363d"
     },
     "shell-en-light-390dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3579,7 +3579,7 @@
         390,
         844
       ],
-      "sha256": "ea29b4df7dbf17e62843c2ccd61cba3570a2e332bae08f06467fc6824683ff01"
+      "sha256": "3c035c1c470d0b7741eaa326276fc7542f921577db7853c83af21c7366d8267f"
     },
     "shell-en-light-390dp-RECEIPT.png": {
       "px": [
@@ -3635,7 +3635,7 @@
         960,
         600
       ],
-      "sha256": "77a4a2f7bb1d9077dc4634105478a6a6226f42daf8f6cb8c4d334f58d1fd02c9"
+      "sha256": "12d2742884931d2fccd745f84858dfd25aa33fd44f7ce55de4c1d2aa130451b5"
     },
     "shell-en-light-960dp-EXPENSES.png": {
       "px": [
@@ -3663,7 +3663,7 @@
         960,
         600
       ],
-      "sha256": "b68c260154334939bda062fc1313571c9cd921d0a04eea25849860010fed615c"
+      "sha256": "2ee01fdbea080bb93de655c1fbbaa01ce46f71084570af185b62cad7e5c9f057"
     },
     "shell-en-light-960dp-INVOICE_REVIEW.png": {
       "px": [
@@ -3712,7 +3712,7 @@
         960,
         600
       ],
-      "sha256": "e134258c47fb3ae54eee31e9f933ba1f90b9469bda8d3f0f7c7524bc11ec7775"
+      "sha256": "e1848ddb2bfcabbfc6ecdb5bb00b6f47189faa9ef00399ae37a3d257d133cd77"
     },
     "shell-en-light-960dp-SUPPLIERS.png": {
       "px": [
@@ -3740,84 +3740,84 @@
         320,
         720
       ],
-      "sha256": "fd8c27ad3737549c4fbe1153e0d1390764bf941bd369ba46f8f8be563c7377a5"
+      "sha256": "dedaa73ab0b35d62a5207d997c69f2286675e3e85ab3db4761be11fba2352c8d"
     },
     "statement-ar-dark-320dp-150.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "94e2e055367ee6d7da51ec10f1aeedfc837b2db9ed3635fb78eef6f9ad68543b"
+      "sha256": "e872de83e864f29de22600d31caef48e4e98d167d8bc2ec266b662120dabd9a6"
     },
     "statement-ar-dark-320dp-200.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "00f7ba550492471d82466211de6b04bcc34f36b7d029e02447a59e25a8d4cf12"
+      "sha256": "97efa4c5fb416c86caa4218d43979d1950b4ca9d5feaeb2ef54ea6b578dc448f"
     },
     "statement-ar-light-320dp-100.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "68d063b6b87640266a3119ac08f5b754cfff25f89c6966edba07166cd5d836d6"
+      "sha256": "4e2a7527a8614d4e65c82c1b419635ffc216314a1c16396ef883db2b43cfbc19"
     },
     "statement-ar-light-320dp-150.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "aaf83fc578f31eb048dd3ba51c7b111e0efb56bcd9ba0ef287b3c4d90eee0216"
+      "sha256": "4bec6d851d862be844d32fd5a548d5b90673eb39be5e334cc948bf43b061bff9"
     },
     "statement-ar-light-320dp-200.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "5c7c874d8c35df4295ccbc3aef205522741bae7ff90c0f50d185379ce4f94bcc"
+      "sha256": "cb1885026fc4328e336ec7d701231218b116a74c7e178fc37470739d1af66767"
     },
     "statement-en-dark-320dp-100.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "ff5e7b6311b6ce3eb186860cb365cd91204b14663ee893634e767fbec069a982"
+      "sha256": "f937b19b8c20c10906a723a8ce3b00c8829d232db55a7ee3ae78a42407c1b85a"
     },
     "statement-en-dark-320dp-150.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "b28901124ee3631fe7fa408557dae17ee7d1892521b8c6e16172c50e3db75936"
+      "sha256": "9ffe0b02e7218f8993ef326ba7f05d3b299e52a6dff8825d5119eb22ee17a57c"
     },
     "statement-en-dark-320dp-200.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "eb5a31e5a7c0ab64d19fd19fea5f947c3c093037392a588af6d50bd441099234"
+      "sha256": "be67c82bcef61e911a79ffe65d1be99a70ad19876f636e1e025e5a3f1307d60d"
     },
     "statement-en-light-320dp-100.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "626c5e4db554c05ae960f00275e9588894228a875402f27eb01b97c6de278ac3"
+      "sha256": "6ecf66da819b5fb4ec1f5c5ae52f1ddbda2cacbbeaefd1be3f84d65327188e8a"
     },
     "statement-en-light-320dp-150.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "0c67b7a50a6d91e0513231f8ddae3f3ef72dd5f97eba81d78e3cc54f43ae7207"
+      "sha256": "c4c30d5b14e1764b0ab39a395636c862d9c3e38257891c44b30b528e1af19600"
     },
     "statement-en-light-320dp-200.png": {
       "px": [
         320,
         720
       ],
-      "sha256": "cc1475cca468fb9247ffa5ab1f55d78ce31e3988e0f4c280ef9a215fe8805fd8"
+      "sha256": "ca5832fcbc68706b00a61684ffef3099bcf729400d326eb4caefa21717c5f9af"
     },
     "supplier-ar-320dp-200.png": {
       "px": [

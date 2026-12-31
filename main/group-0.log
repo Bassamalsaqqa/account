@@ -37,4 +37,4 @@ Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Duser.
 > Task :app:processDebugUnitTestJavaRes UP-TO-DATE
 > Task :app:testDebugUnitTest
 Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Duser.timezone=UTC -Djava.io.tmpdir=$PRIVATE_TEMP
-BUILD SUCCESSFUL in 1m 53s
+BUILD SUCCESSFUL in 1m 46s

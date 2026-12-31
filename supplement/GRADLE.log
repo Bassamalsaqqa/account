@@ -41,5 +41,5 @@ Daemon will be stopped at the end of the build
 > Task :app:testDebugUnitTest
 Picked up JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -Duser.timezone=UTC -Drobolectric.offline=true -Drobolectric.dependency.dir=$LOCAL_ROBOLECTRIC_JARS -Djava.io.tmpdir=$PRIVATE_TEMP
 
-BUILD SUCCESSFUL in 4m 11s
+BUILD SUCCESSFUL in 4m 17s
 32 actionable tasks: 3 executed, 29 up-to-date
