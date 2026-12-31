@@ -1,0 +1,93 @@
+--- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
++++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
+@@ -126,6 +126,7 @@
+             'sku' => 'PRD-OIL-01',
++            'default_sale_price_base' => '12.50',
+             'product_type' => Product::TYPE_STOCK,
+             'track_stock' => true,
+             'track_expiry' => false,
+             'base_unit_id' => $pieceUnit->id,
+         ], $user->id);
+@@ -341,7 +342,28 @@
+             'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
+         ]);
+ 
++        if (! app()->environment('testing') || getenv('PHASE8_ALLOW_DISPOSABLE_DB') !== '1'
++            || getenv('PHASE8_TEST_DB_HOST') !== '127.0.0.1' || getenv('PHASE8_TEST_DB_PORT') !== '3342'
++            || ! str_starts_with(\Illuminate\Support\Facades\DB::connection()->getDatabaseName(), 'accounting_p8_tmp_')) {
++            throw new \RuntimeException('Disposable fixture required.');
++        }
++        \Tests\Support\AssistantPlatformFixture::enable($company);
++        \App\Models\AiCompanyPolicy::where('company_id', $company->id)->sole()->update([
++            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['inventory.expiry']]]]);
++        $cases = [];
++        foreach (['en390', 'en320', 'ar390', 'ar320'] as $index => $key) {
++            $lang = substr($key, 0, 2);
++            $clerk = app(CreateEmployeeAction::class)->execute($company, $user, [
++                'code' => 'PAY-00'.($index + 1),
++                'name' => ($lang === 'ar' ? 'سامر ' : 'Samer ').($index + 1),
++                'default_salary' => '100.00', 'salary_currency_code' => 'ILS', 'active' => true,
++            ]);
++            $cases[$key] = ['employee' => $clerk->code, 'employeeName' => $clerk->name,
++                'cash' => $cashAccount->getAttribute('name_'.$lang)];
++        }
++
+         return [
++            'cases' => $cases,
+             'user_email' => $email,
+             'company_id' => $company->id,
+             'purchase' => [
+--- a/tests/Support/ReleaseUi/router.php
++++ b/tests/Support/ReleaseUi/router.php
+@@ -11,4 +11,10 @@
+     return;
+ }
+ 
++// Local TLS terminates at the private test proxy. Keep readiness on the PHP socket.
++if (($_SERVER['HTTP_HOST'] ?? '') !== '127.0.0.1:8443') {
++    http_response_code(421);
++    return;
++}
++$_SERVER['HTTPS'] = 'on';
+ return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+--- a/tests/Support/ReleaseUi/serve.php
++++ b/tests/Support/ReleaseUi/serve.php
+@@ -129,6 +129,16 @@
+         'APP_NAME' => 'SmallTraderAccounting',
+         'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
+         'APP_ENV' => 'local',
++        'ASSISTANT_CATALOGUE_PRICES_ENABLED' => 'true',
++        'ASSISTANT_PAYROLL_ENABLED' => 'true',
++        'ASSISTANT_PAYROLL_REVERSALS_ENABLED' => 'true',
++        'AI_ASSISTANT_ENABLED' => 'true',
++        'AI_QUESTIONS_ENABLED' => 'true',
++        'ASSISTANT_PLATFORM_ENABLED' => 'true',
++        'ASSISTANT_PROFILES_ENABLED' => 'true',
++        'ASSISTANT_WORKFLOWS_ENABLED' => 'true',
++        'ASSISTANT_RECORDS_ENABLED' => 'true',
++        'ASSISTANT_PLATFORM_SOURCE' => 'synthetic',
+         'APP_KEY' => $env['APP_KEY'],
+         'APP_DEBUG' => 'false',
+         'APP_URL' => "http://127.0.0.1:{$port}",
+@@ -245,6 +254,21 @@
+                 break;
+             }
+         }
++        // Fixed, read-only CLI observer. No HTTP endpoint or credentials on disk.
++        $signal = dirname($root).'/observe.request';
++        if (is_file($signal)) {
++            $case = file_get_contents($signal);
++            unlink($signal);
++            if (! isset($fixtures['cases'][$case])) {
++                throw new RuntimeException('Unknown synthetic case.');
++            }
++            $observer = new Process([PHP_BINARY, dirname($root).'/observe.php', $case], $root, $env);
++            $observer->setInput(json_encode($fixtures, JSON_THROW_ON_ERROR));
++            $observer->setTimeout(15)->run();
++            $answer = $observer->isSuccessful() ? $observer->getOutput() : '{}';
++            file_put_contents($signal.'.tmp', $answer);
++            rename($signal.'.tmp', $signal.'.done');
++        }
+         usleep(250000);
+     }
+ } finally {
