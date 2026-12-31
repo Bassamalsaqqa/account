@@ -366,26 +366,26 @@ index 9624e27f..23af1c37 100644
                  const body = { ...mutation(), input: { kind: 'text', text } };
                  if (file) {
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
-index f0adb259..8f3151e1 100644
+index f0adb259..89328a3d 100644
 --- a/resources/lang/ar/assistant_workspace.php
 +++ b/resources/lang/ar/assistant_workspace.php
 @@ -815,6 +815,7 @@
              'payroll_reversal_number' => 'أدخل الرقم كما هو، حتى 120 حرفًا، دون مسافات في الطرفين أو رموز مخفية.',
              'payroll_reversal_reason' => 'أدخل السبب حتى 200 حرف، دون مسافات في الطرفين أو رموز مخفية.',
              'payroll_reversal_unavailable' => 'تحقّق من الرقم ونوع العملية. يمكنك عكس العمليات التي أكّدتها أنت عبر المساعد إذا لم تبقَ عمليات مرتبطة بها.',
-+            'follow_up_guidance' => 'اكتب السؤال كاملًا مع الفترة والعملة، مثل «كم بعنا الشهر الماضي بالدولار بعد المرتجعات؟».',
++            'follow_up_guidance' => 'اكتب السؤال كاملًا، مثل «كم بعنا الشهر الماضي بعد المرتجعات؟».',
              'cheque_guidance' => 'هل الشيك وارد أم صادر؟ تأكّد من اسم الساحب والمبلغ والعملة وتاريخ الاستحقاق. لم يُسجّل شيء.',
              'expiry_guidance' => 'هل تريد المدة من اليوم حتى ٣٠ يومًا؟ اكتب «تقرير الصلاحية» لكل المخزون أو «تقرير الصلاحية للمستودع الشرق» مع اسم مستودعك.',
              'advance_guidance' => 'لم يُرسل شيء. للرواتب والسلف، ابدأ مهمة جديدة من خيارات الرواتب المتاحة.',
 diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
-index 23c4efd6..ee1c7522 100644
+index 23c4efd6..71d4b242 100644
 --- a/resources/lang/en/assistant_workspace.php
 +++ b/resources/lang/en/assistant_workspace.php
 @@ -815,6 +815,7 @@
              'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
              'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
              'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
-+            'follow_up_guidance' => 'Please ask the full question, including the period and currency. For example, “Sales last month in USD after returns”.',
++            'follow_up_guidance' => 'Ask in full, e.g. “Sales last month after returns”.',
              'cheque_guidance' => 'Is the cheque incoming or outgoing? Check the drawer, amount, currency and due date. Nothing has been recorded.',
              'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in warehouse East” with your warehouse name.',
              'advance_guidance' => 'Nothing was sent. For payroll, start a new task from the available payroll options.',

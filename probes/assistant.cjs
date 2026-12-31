@@ -119,6 +119,9 @@ async function run(browser,lang,width,height,large=false){
    check(scene+' opt-in',req.headers()['x-assistant-follow-up']===(scene==='sales'?undefined:'1'))
    check(scene+' fresh result',r.status()===200&&card.kind==='insight'&&card.metric==='sales.summary'&&card.rows.some(row=>row.value==='USD'))
    await box.locator('.aw-sent').getByText(expected,{exact:true}).or(box.locator('.aw-sent').filter({hasText:expected})).first().waitFor()
+   const sent=box.locator('.aw-sent:visible').last()
+   await sent.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+   check(scene+' displayed question',await sent.innerText()===expected)
    await snap(scene)
   }
   phase('guidance')
@@ -127,6 +130,11 @@ async function run(browser,lang,width,height,large=false){
   await box.locator('.aw-feedback .aw-error:visible').waitFor()
   check('retains unanswered input',await composer.inputValue()===next)
   check('guidance focused',await box.locator('.aw-feedback').evaluate(e=>e===document.activeElement))
+  await p.waitForTimeout(100)
+  check('guidance unobscured',await box.locator('.aw-feedback .aw-error:visible').evaluate(e=>{
+   const r=e.getBoundingClientRect()
+   return [r.top+1,r.bottom-1].every(y=>e.contains(document.elementFromPoint(r.left+r.width/2,y)))
+  }))
   await snap('guidance')
   assert.deepEqual(writes,[first,resolved])
   assert.deepEqual(await observe(key),before)
