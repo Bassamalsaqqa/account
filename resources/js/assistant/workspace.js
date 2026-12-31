@@ -553,8 +553,8 @@ export function workspace(config, services = {}) {
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
             const statement = /\bstatements?\b|كشف|كشوف|بيانا?\s+ل?(?:ال|ل)?حساب/iu.test(localText);
-            const shareIntent = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|^حول\s+/iu.test(localText);
-            if (!file && !statement && shareIntent && /بيانات\s+ل?(?:ال|ل)?حساب/u.test(localText)) {
+            const shareIntent = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|تحويل|^حول\s+/iu.test(localText);
+            if (!file && !statement && (shareIntent || /[إا]لى\s/u.test(localText)) && /بيانات\s+ل?(?:ال|ل)?حساب/u.test(localText)) {
                 this.error = 'share_guidance';
                 this.focusResult('start');
                 return;
