@@ -74,10 +74,19 @@ final class SaleCandidates
         yield 'cash_account' => ['cash_account', MoneyAccount::where('company_id', $id)->where('is_active', true)
             ->where('account_type', 'cash')->where('currency_code', 'ILS')->limit(9)->lockForUpdate()->get()];
 
+        $candidates = [];
         foreach ($input['lines'] as $index => $line) {
             // A label can itself begin with a unit. Keep each interpretation paired
             // with its own unit evidence, including the unit encoded by a barcode.
             $readings = $this->readings($line);
+            // A different deliberate product choice can change the available units.
+            $key = json_encode([$readings, $input['chosen']['product'.$index] ?? null], JSON_THROW_ON_ERROR);
+            if (isset($candidates[$key])) {
+                yield 'product'.$index => ['product', $candidates[$key][0]];
+                yield 'unit'.$index => ['unit', $candidates[$key][1]];
+
+                continue;
+            }
             $names = array_map('strval', array_keys($readings));
             $barcodes = ProductBarcode::where('company_id', $id)->whereIn('barcode', $names)
                 ->limit(9)->lockForUpdate()->get()->filter(fn ($code) => isset($readings[$code->barcode]));
@@ -110,11 +119,13 @@ final class SaleCandidates
             $units = ProductUnit::where('company_id', $id)->where('product_id', $product->id)->where('active', true)
                 ->when($barcodeUnit, fn ($q) => $q->where('unit_id', $barcodeUnit))
                 ->when(! $aliases && ! $barcodeUnit, fn ($q) => $q->where('is_default_sale', true))->lockForUpdate()->pluck('unit_id');
-            yield 'unit'.$index => ['unit', Unit::where('company_id', $id)->whereIn('id', $units)->where('active', true)
+            $available = Unit::where('company_id', $id)->whereIn('id', $units)->where('active', true)
                 ->when($aliases, fn ($q) => $q->where(fn ($q) => $q->whereIn('name_en', $aliases)
                     ->orWhereIn('name_ar', $aliases)->orWhereIn('code', $aliases)))
                 ->limit(9)->lockForUpdate()->get()->filter(fn ($unit) => ! $aliases || self::exact($unit, $aliases)
-                    || in_array(strtolower($unit->code), $aliases, true))];
+                    || in_array(strtolower($unit->code), $aliases, true));
+            $candidates[$key] = [$products, $available];
+            yield 'unit'.$index => ['unit', $available];
         }
     }
 

@@ -74,13 +74,16 @@ final class SalePricing
             && $actor->hasPermissionTo('sales.invoice.change_price');
         $total = BigDecimal::zero();
         $lines = $details = $requirements = [];
+        // Reuse only within this build. Every revision and approval locks and reads afresh.
+        $mappings = $validated = $prior = [];
         foreach ($input['lines'] as $index => $line) {
             $product = $records['product'.$index];
             $unit = $records['unit'.$index];
-            $selected = ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)
+            $mapping = $mappings[$product->id][$unit->id] ??= ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)
                 ->where('unit_id', $unit->id)->where('active', true)->lockForUpdate()->firstOrFail();
             $quantity = $rules->quantity($line['quantity']);
-            $selected = $rules->selectedUnit($product, $selected->id, $quantity);
+            // Fraction and base precision depend on the quantity as well as the mapping.
+            $selected = $validated[$mapping->id][(string) $quantity->toBigDecimal()] ??= $rules->selectedUnit($product, $mapping->id, $quantity);
             $conversion = BigDecimal::of($selected->conversion_to_base)->strippedOfTrailingZeros();
             $base = $quantity->toBigDecimal()->multipliedBy($conversion)->strippedOfTrailingZeros();
             if ($base->getScale() > 6 || $base->isGreaterThan('99999999999999.999999')) {
@@ -93,7 +96,10 @@ final class SalePricing
             if ($exact !== null && ! $catalogue?->isEqualTo($exact)) {
                 throw new InvalidArgumentException('Catalogue price exceeds the review precision.');
             }
-            $source = $history ? $this->previousPrice($customer, $selected, $unit, $date, $locale) : null;
+            if ($history && ! array_key_exists($selected->id, $prior)) {
+                $prior[$selected->id] = $this->previousPrice($customer, $selected, $unit, $date, $locale);
+            }
+            $source = $prior[$selected->id] ?? null;
             $sourceId = $source['line_id'] ?? null;
             unset($source['line_id']);
             $basis = $line['basis'];

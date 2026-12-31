@@ -8,6 +8,7 @@ use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\AI\Sales\SaleQuote;
 use App\Application\AI\Sales\StaleQuote;
+use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Models\User;
@@ -44,6 +45,32 @@ final class SaleQuoteTest extends TestCase
         }
         $this->assertDatabaseCount('sales_invoices', 1);
         $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_repeated_unit_still_rejects_a_fraction_on_the_second_line(): void
+    {
+        $this->assistantSaleFixture();
+        $this->expectException(InvalidQuantityException::class);
+        app(SaleQuote::class)->start($this->company, $this->owner,
+            'Sell 1 reams ST-301, 1.5 reams ST-301 to Al Nada Books, ILS 1 cash received');
+    }
+
+    public function test_repeated_units_reuse_locked_reads_but_keep_independent_choices_and_recheck_history(): void
+    {
+        $this->assistantSaleFixture();
+        $service = app(SaleQuote::class);
+        $text = 'Sell 1 reams ST-301, 2 reams ST-301 to Al Nada Books, ILS 1 cash received';
+        $quote = $service->start($this->company, $this->owner, $text);
+        [$first, $second] = $quote['terms']['lines'];
+        $this->assertNotSame($first['line_ref'], $second['line_ref']);
+        $this->assertNotSame($first['offer']['choice_ref'], $second['offer']['choice_ref']);
+        $this->assertSame($first['offer']['source'], $second['offer']['source']);
+        $revised = $service->revise($this->company, $this->owner, $quote, ['kind' => 'choose', 'choice_ref' => $second['offer']['choice_ref']]);
+        $this->assertSame('catalogue', $revised['terms']['lines'][0]['basis']['kind']);
+        $this->assertSame('selected_prior', $revised['terms']['lines'][1]['basis']['kind']);
+        $this->products[0]->update(['default_sale_price_base' => '26']);
+        $this->expectException(StaleQuote::class);
+        $service->recheck($this->company, $this->owner, $revised);
     }
 
     public function test_prior_excludes_a_different_unit_currency_and_void_and_becomes_stale_after_a_new_sale(): void
