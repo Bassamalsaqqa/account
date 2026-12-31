@@ -74,7 +74,13 @@ if (isset($input['confirm'])) {
         }
         config(['assistant_platform.records_enabled' => true, 'assistant_platform.payroll_enabled' => true]);
     }
+    $handoff = ($input['handoff'] ?? false) === true;
+    if ($handoff) {
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+            'assistant_platform.posting_enabled' => true]);
+    }
     $path = match (true) {
+        $handoff => '/api/assistant/v1/sale-handoff',
         $payroll => '/api/assistant/v1/payroll/confirm',
         $receiving => '/api/assistant/v1/receiving/confirm',
         $amendment => '/api/assistant/v1/amendments/confirm',
@@ -89,6 +95,9 @@ if (isset($input['confirm'])) {
         'HTTP_ORIGIN' => 'https://localhost', 'HTTP_X_CSRF_TOKEN' => $input['csrf'],
         'HTTP_X_ASSISTANT_WORKSPACE' => $input['workspace'],
     ], $body);
+    if ($handoff) {
+        $request->headers->set('X-Assistant-Sale-Handoff', '1');
+    }
     $kernel = app(HttpKernel::class);
     fwrite(STDOUT, DB::scalar('SELECT CONNECTION_ID()')."\n");
     $response = $kernel->handle($request);

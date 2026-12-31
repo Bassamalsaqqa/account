@@ -1,3 +1,4 @@
+import { saleCorrection, salePrompt } from './sale-correction.js';
 import { forgetCommand } from './aliases.js';
 import { payrollInstruction } from './record-payroll.js';
 import { taskMenu as groupTasks } from './task-menu.js';
@@ -43,11 +44,11 @@ export function workspace(config, services = {}) {
         check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
         return fetch(url, { ...options, headers: { ...options.headers, 'X-Assistant-Workspace': config.proof } });
     };
-    const send = services.send ?? ((action, data, followUp) => post(action, data, csrf(), scopedFetch, followUp));
+    const send = services.send ?? ((action, data, followUp, balance) => post(action, data, csrf(), scopedFetch, followUp, balance));
     const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
-    let salesTurn;
+    let salesTurn, handoffRequest;
     let visibilityEpoch = 0;
     const loseVisibility = () => {
         if (document.hidden) {
@@ -62,9 +63,9 @@ export function workspace(config, services = {}) {
     // Age a server observation monotonically. Never trust the device calendar.
     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
     const active = token => token === epoch;
-    const call = async (token, action, body, followUp = false) => {
+    const call = async (token, action, body, followUp = false, balance = null) => {
         check(active(token));
-        const result = await send(action, body, followUp);
+        const result = await send(action, body, followUp, balance);
         check(active(token));
         anchor = { time: Date.parse(result.time), tick: elapsed() };
         return result;
@@ -74,7 +75,7 @@ export function workspace(config, services = {}) {
         ...recordControls(config, services, call, active, now, () => root),
         ...statementControls(config, call, active, now, services.sharingStore, () => root),
         ...profileControls(config, call, active, now),
-        open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
+        saleHandoff: false, open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
         labels: config.labels, media: mediaInput(),
         shopTime(instant) {
@@ -132,7 +133,7 @@ export function workspace(config, services = {}) {
         get terminal() { return ['cancelled', 'committed', 'rejected', 'recordSaved', 'recordCancelled', 'recordRejected'].includes(this.phase); },
         get paymentReversed() { return this.card?.kind === 'receipt' && this.documentStatus === 'reversed'; },
         get canCancel() {
-            return ['review', 'choice', 'stale', 'replace'].includes(this.phase)
+            return ['review', 'choice', 'stale', 'replace', 'handoffLost'].includes(this.phase)
                 || (!!saved && ['refresh', 'retry'].includes(this.phase));
         },
         get canRefresh() { return !this.workAction && ['refresh', 'stale'].includes(this.phase) && this.actions.includes(saleAction); },
@@ -169,7 +170,7 @@ export function workspace(config, services = {}) {
             await this.start();
         },
         close() {
-            if (['statementRead', 'staffSearch', 'alias'].includes(this.busy)) this.invalidate();
+            if (['statementRead', 'staffSearch', 'alias', 'balanceRead'].includes(this.busy)) this.invalidate();
             if (this.busy) return;
             this.open = false;
             this.clearCash();
@@ -206,7 +207,7 @@ export function workspace(config, services = {}) {
             this.resetProfiles();
             clearTimeout(timer);
             this.media.clear();
-            command = parent = saved = activeLookup = null;
+            handoffRequest = command = parent = saved = activeLookup = null;
             this.attemptCount = this.attemptPosition = 0;
             this.lines = [];
             this.message = this.error = this.busy = '';
@@ -256,6 +257,14 @@ export function workspace(config, services = {}) {
                 }
                 if (code === 'DENIED_WITHOUT_DATA') {
                     this.invalidate();
+                    if (name === 'balanceRead') {
+                        // A changed match set and revoked access are indistinguishable.
+                        // Clear private state and require rediscovery before another ask.
+                        this.phase = 'unavailable';
+                        this.error = 'balance_changed';
+                        this.focusResult();
+                        return;
+                    }
                 } else if (this.inRecords && name !== 'capabilities') {
                     if (code === 'STOPPED' && !this.recovering) {
                         this.pauseRecord();
@@ -299,7 +308,7 @@ export function workspace(config, services = {}) {
                     this.card = this.edit = parent = null;
                     this.documentStatus = null;
                     this.phase = 'unavailable';
-                } else if (['revise', 'cancel'].includes(name)) {
+                } else if (this.phase !== 'handoffLost' && ['revise', 'cancel'].includes(name)) {
                     // A lost edit may already have invalidated the old action.
                     this.phase = 'stale';
                     this.edit = null;
@@ -437,6 +446,7 @@ export function workspace(config, services = {}) {
             });
         },
         async negotiate(token) {
+            this.saleHandoff = false;
             this.actions = [];
             let result;
             try {
@@ -455,6 +465,7 @@ export function workspace(config, services = {}) {
             }
             const { card } = result;
             check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
+            this.saleHandoff = result.saleHandoff === true;
             this.actions = card.actions.filter(action => ['record.balance', 'media.prepare'].includes(action)
                 || (action === saleAction && this.storageReady));
             check(this.actions.some(action => action !== 'media.prepare'), this.storageReady ? 'UNSUPPORTED_VERSION' : 'storage');
@@ -574,6 +585,12 @@ export function workspace(config, services = {}) {
             // Only the immediately preceding visible typed read can supply context.
             const previous = salesTurn;
             salesTurn = null;
+            const guidance = !file && salePrompt(text);
+            if (guidance) {
+                this.error = guidance;
+                this.focusResult('start');
+                return;
+            }
             const visibleAtStart = visibilityEpoch;
             const eligible = !file && !globalThis.document?.hidden && this.followUps === true && config.profiles && company && actor
                 && company === config.company && actor === config.actor && proof === config.proof
@@ -674,7 +691,12 @@ export function workspace(config, services = {}) {
             return this.run('turn', async token => {
                 if (!file && this.supports('ask')) {
                     const fields = this.context ? { text, context_ref: this.context.ref } : { text };
-                    const reply = await this.profileCall(token, 'ask', fields);
+                    const choices = this.balanceEnabled && !this.context && !this.workAction && this.actions.includes('record.balance');
+                    const reply = await this.profileCall(token, 'ask', fields, false, choices ? true : null);
+                    if (reply.card.kind === 'balance_choices') {
+                        check(choices);
+                        return this.showBalanceChoices(reply, text);
+                    }
                     await this.showReply(token, reply, text);
                     if (eligible && visibleAtStart === visibilityEpoch && active(token) && reply.card.kind === 'insight' && reply.card.metric === 'sales.summary') {
                         const match = /^(?:sales this month(?: in ([a-z]{3}))?|كم بعنا هالشهر(?: ([a-z]{3}))?)[?؟]?$/i.exec(text);
@@ -706,7 +728,7 @@ export function workspace(config, services = {}) {
                 await this.showReply(token, await call(token, 'turn', body), sent);
             });
         },
-        async showReply(token, { card, time }, sent) {
+        async showReply(token, { card, time }, sent, accountCode = null) {
             if (!active(token)) return;
             if (card.kind === 'insight') {
                 check(this.profile.metrics.includes(card.metric) && card.as_of <= time);
@@ -716,7 +738,7 @@ export function workspace(config, services = {}) {
                 if (card.kind === 'answer') check(card.as_of <= time);
             }
             const answer = ['answer', 'insight'].includes(card.kind) ? card : null;
-            this.lines = [...this.lines.slice(-7), { text: sent, answer }];
+            this.lines = [...this.lines.slice(-7), { text: sent, answer, accountCode }];
             this.media.clear();
             this.clearPreview();
             this.message = '';
@@ -749,9 +771,9 @@ export function workspace(config, services = {}) {
             timer.unref?.();
         },
         beginEdit(field, line = null) {
-            if (!this.canEdit || (field === 'unit_price' && !config.canChangePrice)) return;
+            if (!this.canEdit || this.edit || (field === 'unit_price' && !config.canChangePrice)) return;
             this.error = '';
-            this.edit = { field, line, value: (line ?? this.card.terms)[field] };
+            this.edit = { field, line, value: field === 'correction' ? '' : (line ?? this.card.terms)[field] };
             this.$nextTick?.(() => {
                 this.$refs.amount?.focus();
                 this.$refs.amount?.select();
@@ -761,6 +783,14 @@ export function workspace(config, services = {}) {
             if (!this.edit || !this.canEdit) return;
             const { field, line, value } = this.edit;
             try {
+                if (field === 'correction') {
+                    const change = saleCorrection(value, this.card.terms, config.canChangePrice);
+                    if (change) return this.revise(change);
+                    this.error = salePrompt(value, true) ?? 'sale_unclear';
+                    if (this.error === 'sale_credit_review' && this.canSwitchToCredit()) this.error = 'sale_credit_offer';
+                    this.$refs?.amount?.focus();
+                    return;
+                }
                 const change = { kind: 'set_' + field, [field]: decimalInput(value, field, this.card.terms.total) };
                 if (line) change.line_ref = line.line_ref;
                 return this.revise(change);
@@ -788,6 +818,36 @@ export function workspace(config, services = {}) {
                 if (!active(token)) return;
                 if (saved) await this.finishAttempt();
                 if (active(token)) this.present(card);
+            });
+        },
+        async switchCredit(click) {
+            const retry = this.phase === 'handoffLost';
+            if (this.busy || !click?.isTrusted || click.type !== 'click' || !this.canSwitchToCredit() || this.workAction
+                || !parent || parent.kind !== 'review' || saved || (!retry && (this.phase !== 'review'
+                    || this.edit?.field !== 'correction' || salePrompt(this.edit.value, true) !== 'sale_credit_review'))) return;
+            if (!retry && parent.expires_at <= now()) return this.scheduleExpiry();
+            if (!retry) handoffRequest = { ...mutation(), ...references(parent), review_digest: parent.review_digest };
+            if (!handoffRequest) return;
+            clearTimeout(timer);
+            return this.run('revise', async token => {
+                // Once sent, even a lost response must take the old approval out of use.
+                this.phase = 'handoffLost';
+                this.edit = this.card = null;
+                const result = await call(token, 'sale-handoff', handoffRequest);
+                const { card, time, documentStatus } = result;
+                if (card.kind === 'receipt') {
+                    check(valid(card, 'Receipt') && card.company_id === config.company && card.posted_at <= time
+                        && card.operation_ref === parent.operation_ref && card.invoice_id !== card.payment_id
+                        && card.review_digest === parent.review_digest && ['posted', 'reversed'].includes(documentStatus)
+                        && ['currency', 'minor_units', 'total', 'cash_received', 'due'].every(key => card[key] === parent.terms[key]));
+                    this.documentStatus = documentStatus;
+                    this.card = card;
+                    this.phase = 'committed';
+                    this.focusResult();
+                } else {
+                    await this.acceptSaleDraft(token, result, parent, handoffRequest.request_key);
+                }
+                if (active(token)) handoffRequest = parent = null;
             });
         },
         async cancel() {
@@ -834,7 +894,7 @@ export function workspace(config, services = {}) {
                 this.message = lastStatement = '';
                 this.clearCash();
                 replacement = null;
-                parent = this.edit = null;
+                handoffRequest = parent = this.edit = null;
                 clearTimeout(timer);
                 this.focusResult();
             });

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'credit_switch' => 'Review unpaid draft',
     'shortcut' => [
         'specify' => 'Enter the shortcut you want to forget.',
         'search' => 'Find a customer by shortcut',
@@ -426,6 +427,8 @@ return [
         'next' => 'Next page',
     ],
     'dynamic' => [
+        'choose_customer' => 'Which customer?',
+        'choose_vendor' => 'Which supplier?',
         'taskGroups' => [
             'sales' => 'Sales and customers',
             'purchases' => 'Purchases and suppliers',
@@ -778,6 +781,7 @@ return [
             'terms' => 'Sale details',
         ],
         'progress' => [
+            'balanceRead' => 'Checking the account…',
             'alias' => 'Checking shortcut…',
             'staffSearch' => 'Searching for employees…',
             'sharing' => 'Checking the simulation…',
@@ -800,6 +804,7 @@ return [
             'status' => 'Checking the original sale…',
         ],
         'state' => [
+            'handoffLost' => 'The change is unconfirmed. Check again before starting another sale.',
             'statement' => '',
             'idle' => '',
             'review' => 'Check the items and payment. Nothing has been saved yet.',
@@ -816,6 +821,7 @@ return [
             'unavailable' => '',
         ],
         'edit' => [
+            'correction' => 'Correct this sale',
             'quantity' => 'Change quantity',
             'unit_price' => 'Change unit price',
             'cash_received' => 'Change cash received',
@@ -832,6 +838,16 @@ return [
             'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
             'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
             'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
+            'balance_changed' => 'Ask again to check the current accounts.',
+            'cash_digits' => 'Enter the exact cash received in digits, for example 95.00.',
+            'sale_details' => 'Who was the customer? Include each item, unit and quantity. No cash was recorded.',
+            'sale_credit' => 'For a sale on credit, enter the customer, items, units and quantities. No cash was recorded.',
+            'sale_credit_offer' => 'This replaces the cash review. Check the draft before saving. Posting on credit requires another approval.',
+            'sale_credit_review' => 'This review includes cash. Cancel it before starting an unpaid sale. No change has been made.',
+            'sale_direction' => 'Which transaction do you mean — a sale, receipt, payment or opening balance?',
+            'sale_unit' => 'Which customer, product and exact unit did you sell? Each unit has its own price.',
+            'sale_button' => 'Use the approval button after checking the details. A message cannot approve a sale.',
+            'sale_unclear' => 'Check the sale details. Use the quantity, price or cash controls to make an exact change.',
             'follow_up_guidance' => 'Ask in full, e.g. “Sales last month after returns”.',
             'cheque_guidance' => 'Is the cheque incoming or outgoing? Check the drawer, amount, currency and due date. Nothing has been recorded.',
             'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in warehouse East” with your warehouse name.',

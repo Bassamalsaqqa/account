@@ -66,7 +66,7 @@ final class AssistantBalanceChoicesTest extends TestCase
             self::assertMatchesRegularExpression('/Z$/', $card['expires_at']);
             foreach ($card['choices'] as $index => $choice) {
                 self::assertEqualsCanonicalizing(['id', 'label', 'code', 'token'], array_keys($choice));
-                self::assertSame(ucfirst($role).($index + 1), $choice['code']);
+                self::assertSame(($role === 'vendor' ? 'VENDOR' : 'Customer').($index + 1), $choice['code']);
             }
             $choice = $card['choices'][1];
             $headers = self::HEADER + ['X-Assistant-Balance-Choice' => $choice['token']];
@@ -118,6 +118,30 @@ final class AssistantBalanceChoicesTest extends TestCase
         $choice = $this->postJson($url, $this->ask() + ['protocol_version' => 1], self::HEADER)->assertOk()->json('choices.0');
         $this->postJson($url, $this->ask() + ['protocol_version' => 1], self::HEADER + ['X-Assistant-Balance-Choice' => $choice['token']])
             ->assertOk()->assertJsonPath('record.id', $choice['id']);
+    }
+
+    public function test_ambiguous_or_inactive_matches_never_disclose_money_or_offer_identical_options(): void
+    {
+        Customer::where('code', 'Customer2')->update(['status' => 'inactive']);
+        $this->api('profiles/ask', $this->ask(), self::HEADER)->assertStatus(422)->assertJsonMissingPath('balance');
+        $this->tenant();
+        Customer::where('name_en', 'Ahmad')->update(['status' => 'active', 'code' => null]);
+        $this->api('profiles/ask', $this->ask(), self::HEADER)->assertStatus(422)->assertJsonMissingPath('choices');
+    }
+
+    public function test_growth_past_five_never_selects_a_truncated_match(): void
+    {
+        $add = fn (int $number) => Customer::create(['company_id' => $this->company->id, 'name_en' => 'Ahmad',
+            'name_ar' => 'أحمد', 'code' => 'Customer'.$number]);
+        foreach ([3, 4, 5] as $number) {
+            $add($number);
+        }
+        $token = $this->api('profiles/ask', $this->ask(), self::HEADER)->assertOk()->assertJsonCount(5, 'choices')->json('choices.0.token');
+        $this->tenant();
+        $add(6);
+        $this->api('profiles/ask', $this->ask(), self::HEADER)->assertStatus(422)->assertJsonMissingPath('choices');
+        $this->api('profiles/ask', $this->ask(), self::HEADER + ['X-Assistant-Balance-Choice' => $token])
+            ->assertForbidden()->assertJsonMissingPath('balance');
     }
 
     public function test_selection_rechecks_live_permission(): void

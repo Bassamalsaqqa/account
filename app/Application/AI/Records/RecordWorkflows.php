@@ -7,7 +7,9 @@ namespace App\Application\AI\Records;
 use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantOperations;
+use App\Application\AI\Operations\SaleReceipt;
 use App\Application\AI\Sales\SaleCandidates;
+use App\Application\AI\Sales\SaleQuote;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Crypt;
@@ -53,6 +55,66 @@ final readonly class RecordWorkflows
             || ! in_array($who->channel, ['web', 'native'], true)) {
             throw new AssistantFault(404, 'NOT_FOUND');
         }
+    }
+
+    /** @param list<string> $permissions */
+    public function canHandoff(AssistantIdentity $who, array $permissions): bool
+    {
+        return $who->maySell($permissions) && RecordProfile::Posting->enabled()
+            && in_array('sale.draft', $this->drafts->available($who, $permissions), true)
+            && in_array('sale.post_credit', $this->posting->available($who, $permissions), true);
+    }
+
+    /** @param array<string,mixed> $input
+     * @return array<string,mixed> */
+    public function handoff(AssistantIdentity $who, array $input): array
+    {
+        return DB::transaction(function () use ($who, $input) {
+            $permissions = $who->lock(true);
+            $row = $this->operations->load($who, $input['operation_ref']);
+            $this->operations->checkParent($row, $input, true);
+            if ($row->binding !== $who->binding || $row->review_digest !== $input['review_digest']) {
+                throw AssistantFault::stale();
+            }
+            $prior = $this->operations->claim($who, 'sale-handoff', $input);
+            if ($row->state === 'committed') {
+                $who->requireSale($permissions, true);
+                $this->operations->attach($who, $input['request_key'], $input);
+
+                return app(SaleReceipt::class)->recover($who, $row);
+            }
+            $who->requireSale($permissions);
+            if (! $this->canHandoff($who, $permissions)) {
+                throw AssistantFault::denied();
+            }
+            if ($prior) {
+                $child = $this->load($who, $prior->operation_ref, RecordProfile::Records, $input);
+                if ($row->state !== 'cancelled' || $child->action_family !== 'sale.draft' || $child->revision !== $prior->revision) {
+                    throw AssistantFault::stale();
+                }
+
+                return $this->current($who, $child, $permissions)['card'];
+            }
+            $authority = $who->authority($permissions);
+            $this->operations->checkParent($row, $input);
+            if ($row->state !== 'awaiting_confirmation' || $row->request_key !== null || $row->authority !== $authority) {
+                throw AssistantFault::stale();
+            }
+            $sale = $this->operations->unpack($row)['quote'];
+            app(SaleQuote::class)->recheck($who->company, $who->actor, $sale);
+            $form = SaleHandoff::form($who, $sale);
+            $draft = $this->drafts->prepare($who, 'sale.draft', $form);
+            SaleHandoff::verify($sale, $draft);
+            if (DB::table('assistant_operations')->where($who->ids())->where('operation_ref', $row->operation_ref)
+                ->where('review_ref', $row->review_ref)->where('state', 'awaiting_confirmation')->whereNull('request_key')
+                ->where('expires_at', '>', now('UTC'))->update(['state' => 'cancelled', 'sealed_review' => null, 'updated_at' => now()]) !== 1) {
+                throw AssistantFault::stale();
+            }
+            $card = $this->review($who, $form, $draft, $authority, null, []);
+            $this->operations->attach($who, $input['request_key'], $card);
+
+            return $card;
+        }, 3);
     }
 
     /** @param list<string> $permissions */

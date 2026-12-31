@@ -915,3 +915,106 @@ test('an unreadable attempt survives and does not hide another receipt during a 
     assert.equal(calls[2].body.allowed, false);
     assert.deepEqual([...data], [[damaged, 'broken']]);
 });
+
+test('ambiguous sale instructions preserve the input and block cash approval until explicitly discarded', async () => {
+    const { create, calls } = harness([sale.enabled, sale.prior]);
+    const ui = create();
+    await ui.start();
+    const examples = [
+        ['قبضت مية إلا خمسة', 'cash_digits'], ['I received a hundred minus five', 'cash_digits'],
+        ['بعتله مش قبضت منه', 'sale_details'], ['I sold to him, not collected from him', 'sale_details'],
+        ['بعته عالدفتر وما قبضت إشي', 'sale_credit'], ['I sold on credit and received nothing', 'sale_credit'],
+        ['اعملها نقدي، لا، خلّيها عالحساب', 'sale_credit'], ['Make it cash, no, put it on account', 'sale_credit'],
+        ['سجّل لحسن مية', 'sale_direction'], ['Record 100 for Hasan', 'sale_direction'],
+        ['بكم آخر مرة بعنا الورق بالكرتونة؟', 'sale_unit'], ['Last price for paper by carton?', 'sale_unit'],
+        ['موافق اعتمدها', 'sale_button'], ['Approve it', 'sale_button'],
+    ];
+    for (const [text, reason] of examples) {
+        ui.message = text;
+        await ui.sendMessage();
+        assert.equal(ui.error, reason, text);
+        assert.equal(ui.message, text);
+        assert.equal(calls.length, 1);
+    }
+    ui.message = sale.turn.input.text;
+    await ui.sendMessage();
+    ui.beginEdit('correction');
+    for (const [text, reason] of examples) {
+        ui.edit.value = text;
+        await ui.applyEdit();
+        assert.equal(ui.error, reason === 'sale_credit' ? 'sale_credit_review' : reason, text);
+        assert.equal(ui.edit.value, text);
+        assert.equal(ui.ready, false);
+        await ui.approve(sale.prior.review_ref);
+        assert.equal(calls.length, 2);
+    }
+});
+
+import clarifications from '../../contracts/assistant/clarifications/v1/examples.json' with { type: 'json' };
+import { saleCorrection } from '../../resources/js/assistant/sale-correction.js';
+
+test('sale corrections choose only the matching named historical offer, replace one quantity and preserve exact cash', () => {
+    const terms = structuredClone(sale.prior.terms);
+    const price = 'خلي الرزمة بآخر سعر بعناه للندى';
+    assert.equal(saleCorrection(price, terms, true), null);
+    terms.customer.label = 'الندى';
+    assert.deepEqual(saleCorrection(price, terms, true), sale.edit.change);
+    assert.equal(saleCorrection(price, terms, false), null);
+    assert.deepEqual(saleCorrection('قصدي خمسة رزم مش أربعة', terms), {
+        kind: 'set_quantity', line_ref: terms.lines[0].line_ref, quantity: '5',
+    });
+    terms.lines[0].quantity = '3';
+    assert.equal(saleCorrection('I meant five reams not four', terms), null);
+    assert.deepEqual(saleCorrection('قبضت ٨٠٫٥٠', terms), { kind: 'set_cash_received', cash_received: '80.50' });
+    for (const text of ['قبضت ٨٠٫٥٠، لا', 'Received 80.', 'received 8\u200b0']) assert.equal(saleCorrection(text, terms), null);
+    terms.lines.push(terms.lines[0]);
+    assert.equal(saleCorrection(price, terms, true), null);
+});
+
+test('lost handoff can only retry the identical exchange, recover original receipt or show an unsaved matching draft', async () => {
+    const click = { isTrusted: true, type: 'click' };
+    for (const outcome of ['receipt', 'draft', 'wrong']) {
+        const draft = structuredClone(clarifications.draft);
+        if (outcome === 'wrong') {
+            draft.terms.customer = sale.revised.terms.warehouse;
+            draft.review_digest = await digest({ action: draft.action, terms: draft.terms });
+        }
+        const result = outcome === 'receipt' ? response(sale.receipt, 200, { 'X-Assistant-Document-Status': 'posted' })
+            : response(draft, 200, { 'X-Assistant-Shop-Date': '2026-12-29' });
+        const config = {};
+        const calls = [];
+        const steps = [sale.enabled, sale.prior, sale.revised, Error('UNAVAILABLE'), result];
+        const ui = workspace(Object.assign(config, scope, { enabled: true, canChangePrice: true }), {
+            store: { read: async () => null }, elapsed: () => 0,
+            send: async (action, body) => {
+                calls.push({ action, body });
+                const reply = steps.shift();
+                if (reply instanceof Error) throw reply;
+                return reply instanceof Response ? post(action, body, 'csrf', async () => reply)
+                    : { card: reply, started: now, time: now, saleHandoff: true };
+            },
+        });
+        await ui.start();
+        Object.assign(config, { workflows: true, records: true, drafts: true, posting: true });
+        ui.recordActions = ['sale.draft', 'sale.post_credit'];
+        ui.message = sale.turn.input.text;
+        await ui.sendMessage();
+        await ui.revise(sale.edit.change);
+        ui.beginEdit('correction');
+        ui.edit.value = 'اعملها نقدي، لا، خلّيها عالحساب';
+        await ui.applyEdit();
+        assert.equal(ui.error, 'sale_credit_offer');
+        await ui.switchCredit({ ...click, isTrusted: false });
+        assert.equal(calls.length, 3);
+        await ui.switchCredit(click);
+        assert.equal(ui.phase, 'handoffLost');
+        await ui.approve(sale.revised.review_ref);
+        assert.equal(ui.canRefresh, false);
+        await ui.switchCredit(click);
+        assert.equal(calls.length, 5);
+        assert.deepEqual(calls[3], calls[4]);
+        assert.equal(calls[4].action, 'sale-handoff');
+        assert.equal(ui.phase, { receipt: 'committed', draft: 'recordReview', wrong: 'handoffLost' }[outcome], ui.error);
+        if (outcome === 'draft') assert.equal(ui.recordCard.terms.total, '168.00');
+    }
+});

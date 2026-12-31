@@ -36,7 +36,7 @@ final readonly class BalanceChoices
         $scope = [];
         foreach ($matches as $party) {
             if (! $party->active) {
-                throw AssistantFault::denied();
+                throw $this->selection === null ? new InvalidArgumentException : AssistantFault::denied();
             }
             $scope[] = [$party->id, $party->public_id, $party->name_ar, $party->name_en, $party->code];
         }
@@ -51,11 +51,19 @@ final readonly class BalanceChoices
 
                 continue;
             }
-            $code = $party->code;
+            $code = trim((string) $party->code);
+            $code = $code === '' ? null : $code;
             if ($code !== null && ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,64}$/uD', $code)) {
                 throw new InvalidArgumentException;
             }
-            $choices[] = AssistantReads::identity($party->public_id, $party->displayName()) + compact('code', 'token');
+            $identity = AssistantReads::identity($party->public_id, $party->displayName());
+            $display = static fn (string $value): string => preg_replace('/[\s\p{Cf}]+/u', ' ', trim($value)) ?? '';
+            foreach ($choices as $other) {
+                if ($display($identity['label']) === $display($other['label']) && $display((string) $code) === $display((string) $other['code'])) {
+                    throw new InvalidArgumentException;
+                }
+            }
+            $choices[] = $identity + compact('code', 'token');
         }
         if ($this->selection !== null) {
             throw AssistantFault::denied();

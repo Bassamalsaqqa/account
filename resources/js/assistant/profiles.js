@@ -5,9 +5,55 @@ export function profileControls(config, call, active, now) {
     const retries = new Map();
     const scoped = card => check(card.company.id === config.company && card.actor.id === config.actor, 'DENIED_WITHOUT_DATA');
     let handoff;
-    let expiry;
+    let expiry, balanceTimer, selection;
 
     return {
+        balanceEnabled: false, balanceOptions: null,
+        clearBalance(restoreFocus = false) {
+            const composer = restoreFocus && this.$refs?.composer;
+            clearTimeout(balanceTimer);
+            selection = this.balanceOptions = null;
+            if (this.phase === 'balanceChoice') this.phase = 'idle';
+            if (composer) this.$nextTick(() => composer.focus());
+        },
+        showBalanceChoices({ card, time }, text) {
+            const delay = Date.parse(card.expires_at) - Date.parse(time);
+            const { choices, role } = card;
+            const unique = fn => new Set(choices.map(fn)).size === choices.length;
+            check(delay > 0 && delay <= 300000 && unique(item => item.id) && unique(item => item.token)
+                && unique(item => JSON.stringify([item.label.trim(), item.code?.trim()])));
+            selection = { card, text };
+            this.balanceOptions = { role, items: choices.map(({ id, label, code }) => ({ id, label, code })) };
+            this.phase = 'balanceChoice';
+            balanceTimer = setTimeout(() => {
+                if (selection?.card === card) {
+                    this.clearBalance(true);
+                    this.error = 'balance_changed';
+                }
+            }, delay);
+            balanceTimer.unref?.();
+            this.$nextTick?.(() => this.$refs.balanceTitle?.focus());
+        },
+        selectBalance(id, event) {
+            if (!event?.isTrusted || event.type !== 'click') return;
+            if (this.busy || this.phase !== 'balanceChoice' || !selection) return;
+            const { card, text } = selection;
+            const choice = card.choices.find(item => item.id === id);
+            const result = this.$refs?.result;
+            this.clearBalance();
+            if (!choice || !this.balanceEnabled || this.context || this.message.trim() !== text
+                || !this.actions.includes('record.balance') || card.expires_at <= now()) {
+                this.error = 'balance_changed';
+                return;
+            }
+            return this.run('balanceRead', async token => {
+                const reply = await this.profileCall(token, 'ask', { text }, false, choice.token);
+                check(reply.card.kind === 'answer' && reply.card.metric === 'record.balance'
+                    && reply.card.record.id === id && reply.card.record.label === choice.label);
+                await this.showReply(token, reply, text, choice.code);
+                if (active(token) && result) this.$nextTick(() => result.focus({ preventScroll: true }));
+            });
+        },
         followUps: false, profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
         privacyAvailable: Boolean(config.profiles || config.privacy),
         previousPermission(item) {
@@ -27,6 +73,8 @@ export function profileControls(config, call, active, now) {
                 && this.profile.consent.some(entry => entry.purpose === purpose && entry.allowed);
         },
         resetProfiles() {
+            this.clearBalance();
+            this.balanceEnabled = false;
             this.aliasMode = null;
             this.followUps = false;
             this.resetStatements();
@@ -36,18 +84,18 @@ export function profileControls(config, call, active, now) {
             this.confirmForget = false;
             this.notice = this.transcript = '';
         },
-        async profileCall(token, verb, fields = {}, followUp = false) {
+        async profileCall(token, verb, fields = {}, followUp = false, balance = null) {
             check(active(token));
             const body = { protocol_version: 1, profile_version: 1, ...fields };
             if (verb !== 'capabilities') check(this.supports(verb));
             if (!['capabilities', 'workspace'].includes(verb)) {
                 // A lost response must not turn a deliberate retry into another operation.
-                const payload = JSON.stringify([fields, followUp]);
+                const payload = JSON.stringify([fields, followUp, balance]);
                 const previous = retries.get(verb);
                 body.request_key = previous?.payload === payload ? previous.key : crypto.randomUUID();
                 retries.set(verb, { payload, key: body.request_key });
             }
-            const result = await call(token, 'profiles/' + verb, body, followUp);
+            const result = await call(token, 'profiles/' + verb, body, followUp, balance);
             check(active(token));
             if (result.card.company) scoped(result.card);
             retries.delete(verb);
@@ -57,9 +105,10 @@ export function profileControls(config, call, active, now) {
             this.aliasMode = null;
             this.clearAlias();
             this.followUps = false;
-            let card, followUps, aliases;
+            this.balanceEnabled = false;
+            let card, followUps, aliases, balanceChoices;
             try {
-                ({ card, followUps, aliases } = await this.profileCall(token, 'capabilities'));
+                ({ card, followUps, aliases, balanceChoices } = await this.profileCall(token, 'capabilities'));
             } catch (error) {
                 if (!active(token) || error.message !== 'NOT_FOUND') throw error;
                 // With rollout off, the final withdrawal removes the recovery-only capability.
@@ -70,6 +119,7 @@ export function profileControls(config, call, active, now) {
             check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
             this.aliasMode = ['1', 'erase'].includes(aliases) ? aliases : null;
             this.profile = card;
+            this.balanceEnabled = balanceChoices === true;
             this.followUps = followUps === true;
             this.privacyAvailable = true;
         },

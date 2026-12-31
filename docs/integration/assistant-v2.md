@@ -124,3 +124,11 @@ The [shortcut contract](../../contracts/assistant/aliases/v1/README.md) is optio
 In a synthetic shop with profiles and customer statements enabled, opt into shared memory, display a customer statement and save a nickname. Look it up on a new statement, select the suggestion and explicitly request the statement. Changing the nickname target requires deleting the old revision first. A shortcut never supplies a payment or transaction recipient. Withdrawing memory blocks matches immediately. A new grant cannot revive a shortcut tied to the previous grant. Forgetting private context removes the user’s shortcuts in that shop.
 
 The server stores a hash of the normalized nickname, the customer reference and identity fingerprint, the source channel, the memory revision and timestamps. It retains at most 50 shortcuts per user and shop, including expired entries until removal. To check for collisions it compares customer identity fields in batches of 250 during eligible saves and matches. Large shop latency remains unqualified.
+
+### Typed sale corrections and balance choices
+
+The [clarifications contract](../../contracts/assistant/clarifications/v1/README.md) adds two independent opt-ins to the existing web and mobile routes. Verify its fixtures offline with `python3 tools/validate-assistant-clarifications.py`. No new migration or provider is required. Without a capability echo, keep the existing refusal or cancellation path.
+
+A correction can request another review. It cannot confirm a transaction. Switching a partial cash proposal to an unpaid draft retires the original approval atomically. A competing successful cash approval returns its receipt. Use separate deliberate actions to save a draft and to post on credit. Ambiguous collection amounts and missing direction stay in the editor for clarification.
+
+For a named balance question, disambiguate only within the indicated role. The selection expires in five minutes and is checked against current permissions and all matching parties. Do not store choice tokens in transcripts, logs or local storage.

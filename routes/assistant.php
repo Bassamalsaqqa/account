@@ -25,7 +25,7 @@ foreach (RecordProfile::cases() as $profile) {
 }
 $statements = ['sharing/capabilities', 'sharing/review', 'sharing/approve', 'sharing/status', 'statements/capabilities', 'statements/read', 'staff_reports/capabilities', 'staff_reports/search', 'staff_reports/read'];
 $aliases = ['aliases/lookup', 'aliases/remember', 'aliases/forget'];
-foreach ([...$aliases, ...$workflows, ...$records, 'records/menu', ...$statements, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+foreach ([...$aliases, ...$workflows, ...$records, 'records/menu', ...$statements, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'sale-handoff', 'status'] as $action) {
     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
         ->withoutMiddleware(SetCompanyContext::class)

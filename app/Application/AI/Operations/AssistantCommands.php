@@ -13,6 +13,7 @@ use App\Application\AI\Messaging\CashMessages;
 use App\Application\AI\Messaging\SaleMessages;
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Reads\AssistantReads;
+use App\Application\AI\Records\RecordWorkflows;
 use App\Application\AI\Sales\SaleQuote;
 use App\Models\Company;
 use App\Models\User;
@@ -131,6 +132,10 @@ final readonly class AssistantCommands
                 $actions = [];
                 if ($who->maySell($permissions)) {
                     $actions[] = 'sale.cash.partial';
+                    if ($request?->headers->all('X-Assistant-Sale-Handoff') === ['1']
+                        && app(RecordWorkflows::class)->canHandoff($who, $permissions)) {
+                        $request->attributes->set('sale_handoff_available', true);
+                    }
                 }
                 if ($this->reads->available($who->company, $who->actor)) {
                     $actions[] = 'record.balance';

@@ -229,6 +229,7 @@ final class AssistantWire
             'confirm' => [...$parent, 'client_event_id', 'payload_digest', 'review_digest', 'action_ref'],
             'status' => [...$identity, 'lookup_id'],
             'cancel' => $parent,
+            'sale-handoff' => [...$parent, 'review_digest'],
             default => throw new AssistantFault(404, 'NOT_FOUND'),
         };
         if ($cash) {
@@ -267,7 +268,7 @@ final class AssistantWire
             self::check($message['client_event_id'] !== $message['request_key']);
         }
 
-        if ($cash || $records) {
+        if ($cash || $records || $action === 'sale-handoff') {
             $ids = array_intersect_key($message, array_flip(['operation_ref', 'review_ref', 'lookup_id', 'request_key', 'client_event_id']));
             self::check(count($ids) === count(array_unique($ids)));
         }

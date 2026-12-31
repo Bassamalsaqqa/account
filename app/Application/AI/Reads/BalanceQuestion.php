@@ -53,8 +53,18 @@ final readonly class BalanceQuestion
         if (preg_match('~^(?:(?:the |this )?(?:cash|bank|invoice|stock|account)|(?:ال)?(?:صندوقي|صندوق|بنك|فاتورة|حساب|مخزون)|هالفاتورة)\b~iu', $value)) {
             return null;
         }
-        if (preg_match('~^(?:(?:the selected|selected|this|the) )?(customer|vendor|supplier|الزبون|هالزبون|العميل|المورد|هالمورد|لمورد)(?: (.+))?$~iu', $value, $match)) {
-            $type = in_array(strtolower($match[1]), ['customer', 'الزبون', 'هالزبون', 'العميل'], true) ? 'customer' : 'vendor';
+        // Indefinite role words can be part of a registered name. Keep them
+        // intact for exact matching, but never accept a conflicting direction.
+        if (($type === 'vendor' && preg_match('~^(?:عميل|زبون)\b~u', $value))
+            || ($type === 'customer' && preg_match('~^مورد\b~u', $value))) {
+            return null;
+        }
+        if (preg_match('~^(?:(?:the selected|selected|this|the) )?(customer|vendor|supplier|الزبون|لزبون|لعميل|هالزبون|العميل|المورد|هالمورد|لمورد)(?: (.+))?$~iu', $value, $match)) {
+            $explicit = in_array(strtolower($match[1]), ['customer', 'الزبون', 'لزبون', 'لعميل', 'هالزبون', 'العميل'], true) ? 'customer' : 'vendor';
+            if ($type !== null && $explicit !== $type) {
+                return null;
+            }
+            $type = $explicit;
             if (! isset($match[2])) {
                 return new self($type);
             }

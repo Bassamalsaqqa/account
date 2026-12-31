@@ -71,7 +71,7 @@
                     <p class="aw-sent" dir="auto" x-text="line.text"></p>
                     <template x-if="line.answer?.kind === 'answer'">
                         <div class="aw-answer">
-                            <strong><bdi x-text="line.answer.record.label"></bdi></strong>
+                            <strong><bdi x-text="line.answer.record.label"></bdi> <bdi dir="ltr" x-text="line.accountCode"></bdi></strong>
                             <p><span x-text="labels.direction[line.answer.direction]"></span>
                                 <bdi dir="ltr" x-text="line.answer.balance + ' ' + line.answer.currency"></bdi>
                             </p>
@@ -95,6 +95,17 @@
                 </div>
             </template>
             @include('assistant.media-review')
+            <template x-if="phase === 'balanceChoice' && balanceOptions">
+                <div class="aw-choice">
+                    <h2 tabindex="-1" x-ref="balanceTitle" x-text="balanceOptions.role === 'customer' ? labels.choose_customer : labels.choose_vendor"></h2>
+                    <template x-for="item in balanceOptions.items" :key="item.id">
+                        <x-secondary-button type="button" @click="selectBalance(item.id, $event)" x-bind:disabled="!!busy">
+                            <bdi x-text="item.label"></bdi> <bdi dir="ltr" x-text="item.code"></bdi>
+                        </x-secondary-button>
+                    </template>
+                    <button type="button" class="aw-link" @click="clearBalance(true)">{{ __('assistant_workspace.back') }}</button>
+                </div>
+            </template>
             <div x-ref="latest"></div>
             <template x-if="phase === 'choice'">
                 <div class="aw-choice">
@@ -140,7 +151,7 @@
             @endcan
             <span x-show="!storageReady" class="aw-error">{{ __('assistant_workspace.dynamic.error.storage') }}</span>
         </div>
-        <div class="aw-recovery" x-show="!busy && (canBrowseAttempts || terminal || ['pending','stale','refresh','replace','unavailable'].includes(phase))">
+        <div class="aw-recovery" x-show="!busy && (canBrowseAttempts || terminal || ['pending','stale','refresh','replace','unavailable','handoffLost'].includes(phase))">
             <x-primary-button type="button" x-show="phase === 'pending'" @click="checkStatus()" x-bind:disabled="!!busy">
                 <span x-show="!useTransactionLabels">{{ __('assistant_workspace.check') }}</span>
                 <span x-show="useTransactionLabels">{{ __('assistant_workspace.work_check') }}</span>
@@ -148,7 +159,8 @@
             <button type="button" class="aw-link" x-show="phase === 'pending' && cashInputs" @click="clearCash()" :disabled="!!busy">
                 {{ __('assistant_workspace.cash_guide.reset') }}
             </button>
-            <x-primary-button type="button" x-show="canRefresh" @click="revise({kind: 'refresh'})" x-bind:disabled="!!busy">{{ __('assistant_workspace.refresh') }}</x-primary-button>
+            <x-primary-button type="button" x-show="phase === 'handoffLost' && canSwitchToCredit()" @click="switchCredit($event)">{{ __('assistant_workspace.check') }}</x-primary-button>
+            <x-primary-button type="button" x-show="canRefresh"  @click="revise({kind: 'refresh'})" x-bind:disabled="!!busy">{{ __('assistant_workspace.refresh') }}</x-primary-button>
             <button type="button" class="aw-cancel" x-show="!workAction && canCancel && !canReview && phase !== 'choice'" @click="cancel()" :disabled="!!busy">{{ __('assistant_workspace.cancel_proposal') }}</button>
             <button type="button" class="aw-cancel" x-show="workAction && canCancel && !canReview" @click="cancel()">{{ __('assistant_workspace.work_cancel') }}</button>
             <x-secondary-button type="button" x-show="canBrowseAttempts" @click="moveAttempt(-1)" x-bind:disabled="!!busy || attemptPosition === 1">

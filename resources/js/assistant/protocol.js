@@ -1,3 +1,4 @@
+import clarification from '../../../contracts/assistant/clarifications/v1/clarifications.json' with { type: 'json' };
 import { checkSharing, validSharingRequest } from './sharing-wire.js';
 import aliases from '../../../contracts/assistant/aliases/v1/aliases.json' with { type: 'json' };
 import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
@@ -225,10 +226,26 @@ async function postMenu(path, request, csrf, send) {
     return result;
 }
 
-export async function post(action, request, csrf, send = fetch, followUp = false) {
+export async function post(action, request, csrf, send = fetch, followUp = false, balance = null) {
+    const selecting = balance !== null && balance !== true;
+    check(balance === null || (action === 'profiles/ask' && !followUp && !Object.hasOwn(request, 'context_ref')
+        && !Object.hasOwn(request, 'operation_ref') && (!selecting || valid(balance, clarification.$defs.token))), 'INVALID_REQUEST');
     check(!followUp || (followUp === true && action === 'profiles/ask' && !Object.hasOwn(request, 'context_ref')), 'INVALID_REQUEST');
     const path = '/api/assistant/v1/' + action;
     if (action === 'records/menu') return postMenu(path, request, csrf, send);
+    if (action === 'sale-handoff') {
+        check(csrf && valid(request, clarification.handoff) && distinctIds(request), 'INVALID_REQUEST');
+        const result = await exchange(send, path, csrf, JSON.stringify(request),
+            { 'Content-Type': 'application/json', [clarification.handoffHeader]: '1' });
+        if (result.status !== 200) {
+            const error = schemas['Error' + result.status];
+            check(error && valid(result.card, error));
+            throw Error(result.card.code);
+        }
+        check(valid(result.card, 'Receipt') || (validRecord(result.card, 'Review')
+            && result.card.action === 'sale.draft' && valid(result.shopDate, 'BusinessDate')));
+        return result;
+    }
     const operation = api.paths[path]?.post;
     const [family, ...parts] = action.split('/');
     const contract = Object.hasOwn(extensions, family) ? extensions[family] : null;
@@ -251,10 +268,18 @@ export async function post(action, request, csrf, send = fetch, followUp = false
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
+    if (action === 'capabilities') headers[clarification.handoffHeader] = '1';
+    if (action === 'profiles/capabilities' || balance) headers[clarification.balanceHeader] = '1';
+    if (selecting) headers[clarification.selectionHeader] = balance;
     if (action === 'profiles/capabilities') headers['X-Assistant-Aliases'] = '1';
     if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
     if (action === 'profiles/capabilities' || action === 'profiles/ask') headers['X-Assistant-Catalogue-Price'] = '1';
     const result = await exchange(send, path, csrf, body, headers);
+    if (result.status === 200 && balance === true && result.card?.kind === 'balance_choices') {
+        check(valid(result.card, clarification.choices, clarification.$defs));
+        return result;
+    }
+    if (result.status === 200 && selecting) check(valid(result.card, 'Answer') && result.card.metric === 'record.balance');
     const expected = operation?.responses[result.status];
     const rule = optional
         ? (result.status === 200 ? optional.response : schemas['Error' + result.status])
@@ -262,7 +287,8 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
-    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps, aliases: result.aliases };
+    if (action === 'capabilities' && result.saleHandoff) return { card, started, time, saleHandoff: true };
+    if (action === 'profiles/capabilities') return { card, started, time, balanceChoices: result.balanceChoices, followUps: result.followUps, aliases: result.aliases };
     if (contract === aliases) {
         check(card.request_key === request.request_key && card.actor.id !== card.company.id);
         if (verb === 'lookup') {
@@ -308,6 +334,8 @@ async function exchange(send, path, csrf, body, headers) {
     check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
     const aliasMode = response.headers.get('X-Assistant-Aliases');
     return { aliases: ['1', 'erase'].includes(aliasMode) ? aliasMode : null, status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
+        saleHandoff: response.headers.get(clarification.handoffHeader) === '1',
+        balanceChoices: response.headers.get(clarification.balanceHeader) === '1',
         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }

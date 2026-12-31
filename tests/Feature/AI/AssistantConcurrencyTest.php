@@ -94,6 +94,37 @@ final class AssistantConcurrencyTest extends TestCase
         $this->assertDatabaseHas('assistant_entitlements', ['company_id' => $this->company->id] + compact('held', 'settled'));
     }
 
+    public function test_cash_approval_racing_credit_handoff_has_one_winner(): void
+    {
+        $this->startWebAssistant();
+        config(['assistant_platform.records_enabled' => true, 'assistant_platform.drafts_enabled' => true,
+            'assistant_platform.posting_enabled' => true]);
+        $review = $this->api('turn', ['request_key' => (string) Str::uuid(), 'input' => ['kind' => 'text', 'text' => self::SALE_AR]])->assertOk()->json();
+        $parent = ['protocol_version' => 1] + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest']);
+        $confirm = $parent + ['request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid(), 'action_ref' => $review['action_ref']];
+        $confirm['payload_digest'] = Json::computeDigest($confirm);
+        $job = ['csrf' => $this->token, 'cookies' => $this->prepareCookiesForRequest(),
+            'workspace' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, '')];
+        $before = $this->draftEffectsSnapshot();
+        $results = $this->race('companies', $this->company->id, [
+            'cash' => $job + compact('confirm'),
+            'credit' => $job + ['handoff' => true, 'confirm' => $parent + ['request_key' => (string) Str::uuid()]],
+        ]);
+        self::assertStringStartsWith('200:', $results['credit']);
+        if (str_starts_with($results['cash'], '200:')) {
+            self::assertSame($results['cash'], $results['credit']);
+            $this->assertDatabaseCount('customer_payments', 1);
+            $this->assertDatabaseCount('sales_invoices', 2);
+            $this->assertDatabaseMissing('assistant_operations', ['action_family' => 'sale.draft']);
+        } else {
+            self::assertStringStartsWith('409:', $results['cash']);
+            $this->assertDatabaseHas('assistant_operations', ['operation_ref' => $review['operation_ref'], 'state' => 'cancelled']);
+            $this->assertDatabaseHas('assistant_operations', ['action_family' => 'sale.draft', 'state' => 'awaiting_confirmation']);
+            $this->assertDatabaseCount('sales_invoices', 1);
+            self::assertSame($before, $this->draftEffectsSnapshot());
+        }
+    }
+
     public function test_concurrent_identical_web_approvals_post_one_partial_cash_sale(): void
     {
         $this->assistantSaleFixture();

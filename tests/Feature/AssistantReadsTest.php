@@ -153,7 +153,7 @@ final class AssistantReadsTest extends TestCase
     public function test_unrelated_or_negative_collections_do_not_become_balance_questions(): void
     {
         $reads = app(AssistantReads::class);
-        foreach (['ما قبضت من حسن', 'ما قبضت شو رصيده؟', 'I did not collect his balance', 'sell 3 pens', 'شو رصيد صندوقي؟', 'cash balance', 'قديش عليه مبارح؟',
+        foreach (['ما قبضت من حسن', 'ما قبضت شو رصيده؟', 'I did not collect his balance', 'sell 3 pens', 'شو رصيد صندوقي؟', 'cash balance', 'What do we owe customer Ahmad?', 'How much does vendor Ahmad owe us?', 'قديش علينا للزبون أحمد؟', 'قديش علينا لزبون أحمد؟', 'قديش إلنا عند مورد أحمد؟', 'قديش عليه مبارح؟',
             'How much does the selected customer owe as of yesterday?', 'شو آخر فاتورة إله؟'] as $text) {
             $this->assertNull($reads->answer(new Company, new User, $text));
         }

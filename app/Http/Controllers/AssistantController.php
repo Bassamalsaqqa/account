@@ -27,6 +27,11 @@ final class AssistantController
     {
         $identity = AssistantIdentity::http($request);
         $action = (string) $request->route('assistantAction');
+        $handoff = 'X-Assistant-Sale-Handoff';
+        if (($request->headers->has($handoff) || $action === 'sale-handoff')
+            && (! in_array($action, ['capabilities', 'sale-handoff'], true) || $request->headers->all($handoff) !== ['1'])) {
+            throw new AssistantFault;
+        }
         $choices = $request->headers->has('X-Assistant-Balance-Choices');
         $selection = $request->headers->all('X-Assistant-Balance-Choice');
         if (($choices && (! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)
@@ -95,8 +100,16 @@ final class AssistantController
             return $response;
         }
 
-        $card = $commands->handle($identity, $action, $data, $request);
+        $card = $action === 'sale-handoff'
+            ? app(RecordWorkflows::class)->handoff($identity, $data)
+            : $commands->handle($identity, $action, $data, $request);
         $response = response()->json($card);
+        if ($action === 'capabilities' && $request->attributes->get('sale_handoff_available') === true) {
+            $response->headers->set($handoff, '1');
+        }
+        if ($action === 'sale-handoff' && $card['kind'] === 'record_review') {
+            $response->headers->set('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+        }
         if (($card['kind'] ?? null) === 'receipt') {
             $response->headers->set('X-Assistant-Document-Status', app(SaleReceipt::class)->paymentStatus($identity, $card));
         }

@@ -303,6 +303,42 @@ export function recordControls(config, services, call, active, now, workspace) {
                 && this.recordCard?.operation_ref === verified?.operation_ref && this.recordCard.action === verified.action
                 && this.recordCard.company_id === config.company && matches(this.recordCard.record, verified.record) ? action : '';
         },
+        canSwitchToCredit() {
+            return this.saleHandoff && postingEnabled(config) && this.storageReady && !review && !saved
+                && !this.recordAction && this.recordActions.includes('sale.draft') && this.recordActions.includes(postingAction);
+        },
+        async acceptSaleDraft(token, result, previous, key) {
+            const { card, time, shopDate } = result;
+            check(this.canSwitchToCredit() && card.action === 'sale.draft' && card.record_version === 1
+                && card.operation_ref !== previous.operation_ref && card.review_ref !== previous.review_ref
+                && card.action_ref !== previous.action_ref);
+            const before = previous.terms, after = card.terms;
+            await checkRecordReview(result, config, { ...version, action: card.action, request_key: key, form: after.form });
+            check(before.business_date === after.issue_date && before.currency === after.currency && after.form.due_date === null
+                && before.customer.id === after.customer.id && before.warehouse.id === after.warehouse.id
+                && before.discount === '0.00' && before.tax === '0.00' && after.tax_amount === before.tax
+                && before.total === after.total && after.subtotal === before.total && before.lines.length === after.lines.length);
+            for (const [i, line] of before.lines.entries()) {
+                const next = after.lines[i];
+                check(line.product.id === next.product.id && line.unit.id === next.unit.id && line.quantity === next.quantity
+                    && line.unit_price === next.unit_price && line.line_total === next.total && line.tax === next.tax_amount
+                    && line.tax_rate === '0' && !line.tax_inclusive && line.discount === '0.00' && next.tax === null
+                    && next.basis === (line.basis.kind === 'catalogue' ? 'catalogue' : 'manual'));
+            }
+            const proof = await targetProof(card);
+            if (!active(token)) return;
+            target = proof;
+            verified = opened = replacement = null;
+            reviewedAt = time;
+            this.recordAction = card.action;
+            this.recordParent = true;
+            this.recordDate = shopDate;
+            this.recordForm = structuredClone(after.form);
+            review = this.recordCard = Object.freeze(card);
+            this.phase = 'recordReview';
+            expire(this);
+            focus(this);
+        },
         canReviewCredit() {
             return postingEnabled(config) && ['sale.draft', 'sale.edit'].includes(verified?.action)
                 && canPost(this, postingAction);

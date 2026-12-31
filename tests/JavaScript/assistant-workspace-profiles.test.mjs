@@ -78,11 +78,11 @@ function fixture(overrides = {}, options = {}) {
         elapsed: () => elapsed,
         store: { read: async () => null },
         upload: async () => ({ ...other.media_turn.input, operation_ref: sale.prior.operation_ref }),
-        send: async (action, body, followUp) => {
-            calls.push({ action, body, followUp });
+        send: async (action, body, followUp, balance) => {
+            calls.push({ action, body, followUp, balance });
             const reply = replies[action] ?? example(action.slice(9));
             const card = typeof reply === 'function' ? await reply(body) : structuredClone(reply);
-            return { card, time, started: time, followUps: action === 'profiles/capabilities' && options.followUps };
+            return { card, time, started: time, balanceChoices: options.balanceChoices, followUps: action === 'profiles/capabilities' && options.followUps };
         },
     });
     // Synthetic DOM for the same Alpine focus and scroll hooks as the Blade tree.
@@ -556,4 +556,79 @@ test('invoice fields cannot add payment status lines and the evidence is unchang
         assert.equal(calls.at(-1).action, 'profiles/media/review');
         ui.dismissMedia();
     }
+});
+
+function homonyms(role) {
+    const choices = ['1', '2'].map((n, i) => ({
+        label: 'Ahmad', code: role + n, id: sale.prior.terms.lines[i].product.id, token: n.repeat(74),
+    }));
+    return { protocol_version: 1, card_version: 1, kind: 'balance_choices', company: sale.enabled.company,
+        actor: sale.enabled.actor, role, choices, expires_at: '2026-12-29T08:07:00Z' };
+}
+
+test('balance selection uses a fresh scoped question and refuses another identity or an expired choice', async () => {
+    for (const [text, role] of [['قديش إلنا عند أحمد؟', 'customer'], ['What do we owe Ahmad?', 'vendor']]) {
+        for (const mode of ['accepted', 'wrong', 'expired', 'cancelled']) {
+            const card = homonyms(role);
+            const { ui, calls, replies, advance } = fixture({ 'profiles/ask': card }, { balanceChoices: true });
+            await ui.start();
+            ui.message = text;
+            await ui.sendMessage();
+            const first = calls.at(-1);
+            assert.equal(first.balance, true);
+            assert.equal(ui.phase, 'balanceChoice');
+            assert.equal(ui.lines.length, 0);
+            assert.equal(JSON.stringify(ui.balanceOptions).includes('token'), false);
+            const choice = card.choices[1];
+            const id = mode === 'wrong' ? card.choices[0].id : choice.id;
+            replies['profiles/ask'] = { ...other.balance, record: { id, label: 'Ahmad' }, as_of: time };
+            if (mode === 'expired') advance(300000);
+            if (mode === 'cancelled') ui.clearBalance();
+            await ui.selectBalance(choice.id, { type: 'click', isTrusted: false });
+            assert.equal(calls.at(-1), first);
+            await ui.selectBalance(choice.id, { type: 'click', isTrusted: true });
+            if (['expired', 'cancelled'].includes(mode)) assert.equal(calls.at(-1), first);
+            else {
+                assert.equal(calls.at(-1).balance, choice.token);
+                assert.equal(calls.at(-1).body.text, text);
+                assert.notEqual(calls.at(-1).body.request_key, first.body.request_key);
+            }
+            assert.equal(ui.lines.length, mode === 'accepted' ? 1 : 0);
+            if (mode === 'accepted') assert.equal(ui.lines[0].accountCode, choice.code);
+            assert.equal(ui.balanceOptions, null);
+        }
+    }
+});
+
+test('balance choices have a closed money-free wire shape and cannot recur on selection', async () => {
+    const card = homonyms('vendor');
+    const body = { ...examples.ask[0].request, text: 'What do we owe Ahmad?' };
+    const ask = (reply, choice) => post('profiles/ask', body, 'csrf', async (_, { headers }) => {
+        if (choice) assert.equal(headers['X-Assistant-Balance-Choices'], '1');
+        return response(reply);
+    }, false, choice);
+    assert.deepEqual((await ask(card, true)).card, card);
+    await assert.rejects(ask(card, null));
+    await assert.rejects(ask({ ...card, balance: '0.00' }, true));
+    await assert.rejects(ask(card, card.choices[0].token));
+    await assert.rejects(ask(other.balance, 'invalid'));
+    await assert.rejects(ask({ ...card, choices: card.choices.map(c => ({ ...c, balance: '0.00' })) }, true));
+});
+
+test('a refused balance selection clears private state and allows fresh discovery', async () => {
+    const card = homonyms('customer');
+    const { ui, replies } = fixture({ 'profiles/ask': card }, { balanceChoices: true });
+    await ui.start();
+    ui.message = 'How much does Ahmad owe us?';
+    await ui.sendMessage();
+    replies['profiles/ask'] = () => { throw Error('DENIED_WITHOUT_DATA'); };
+    await ui.selectBalance(card.choices[0].id, { type: 'click', isTrusted: true });
+    assert.equal(ui.phase, 'unavailable');
+    assert.equal(ui.error, 'balance_changed');
+    assert.equal(ui.message, '');
+    assert.equal(ui.balanceOptions, null);
+    assert.equal(ui.profile, null);
+    assert.deepEqual(ui.lines, []);
+    await ui.start();
+    assert.equal(ui.canSend, true);
 });

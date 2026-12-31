@@ -25,6 +25,8 @@
                         <span>{{ __('assistant_workspace.warehouse') }} <bdi x-text="card.terms.warehouse.label"></bdi></span>
                         <span>{{ __('assistant_workspace.cash_account') }} <bdi x-text="card.terms.cash_account.label"></bdi></span>
                     </div>
+                    <button type="button" class="aw-link" x-show="phase === 'review'" :disabled="!!busy || !!edit"
+                            @click="beginEdit('correction')">{{ __('assistant_workspace.dynamic.edit.correction') }}</button>
                     <ol class="aw-items">
                         <template x-for="line in card.terms.lines" :key="line.line_ref">
                             <li>
@@ -120,14 +122,16 @@
             <form @submit.prevent="applyEdit()" class="aw-editor" @keydown.escape.stop.prevent="edit = null; error = ''">
                 <label for="aw-amount">
                     <span x-text="labels.edit[edit.field]"></span>
-                    <bdi x-text="edit.line?.product.label ?? card.terms.currency"></bdi>
+                    <bdi x-text="edit.field === 'correction' ? '' : (edit.line?.product.label ?? card.terms.currency)"></bdi>
                 </label>
-                <x-text-input dir="ltr" inputmode="decimal" id="aw-amount" autocomplete="off"
-                              x-ref="amount" x-model="edit.value" x-bind:disabled="!!busy"
+                <x-text-input x-bind:dir="edit.field === 'correction' ? 'auto' : 'ltr'" x-bind:inputmode="edit.field === 'correction' ? 'text' : 'decimal'" id="aw-amount" autocomplete="off"
+                              x-ref="amount" x-model="edit.value" @input="error = ''" x-bind:disabled="!!busy"
                               x-bind:aria-invalid="!!error" aria-describedby="aw-amount-error" />
                 <p id="aw-amount-error" class="aw-error" role="alert" x-show="error" x-text="labels.error[error]"></p>
                 <div class="aw-actions">
-                    <x-primary-button type="submit" x-bind:disabled="!!busy">{{ __('assistant_workspace.apply') }}</x-primary-button>
+                    <button type="button" class="aw-link" x-show="error === 'sale_credit_offer'" :disabled="!!busy" @click="switchCredit($event)">{{ __('assistant_workspace.credit_switch') }}</button>
+                    <button type="button" class="aw-cancel" x-show="['sale_credit_offer', 'sale_credit_review'].includes(error)" :disabled="!!busy" @click="cancel()">{{ __('assistant_workspace.cancel_proposal') }}</button>
+                    <x-primary-button x-show="!['sale_credit_offer', 'sale_credit_review'].includes(error)" type="submit"  x-bind:disabled="!!busy">{{ __('assistant_workspace.apply') }}</x-primary-button>
                     <button type="button" class="aw-link" @click="edit = null; error = ''" :disabled="!!busy">{{ __('assistant_workspace.undo') }}</button>
                 </div>
             </form>
