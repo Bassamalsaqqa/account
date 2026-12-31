@@ -180,6 +180,16 @@ for(const quotation of fixture.drafts.slice(0,2)){
    const price=p.locator('.line-price input').first()
    if(buy){
      let release,seen
+     let modeRequests=0
+     const delayDiscount=async route=>{
+       if(!route.request().headers()["x-livewire"] && !route.request().postData()?.includes("discount_type"))return route.fallback()
+       const body=route.request().postDataJSON()
+       if(!body?.components?.some(c=>c.updates?.discount_type==='none'))return route.fallback()
+       modeRequests++
+       const result=await route.fetch()
+       await check('discount-in-flight')
+       await route.fulfill({response:result})
+     }
      const gate=new Promise(resolve=>release=resolve),waiting=new Promise(resolve=>seen=resolve)
      const hold=async route=>{
        if(!route.request().postData()?.includes('12345.67'))return route.fallback()
@@ -193,6 +203,14 @@ for(const quotation of fixture.drafts.slice(0,2)){
        console.log('PREVIEW',lang,phase,hidden)
        if(!hidden)throw Error('stale amounts visible '+phase)
      }
+     await p.route('**/*',delayDiscount)
+     await p.selectOption('#purchase-discount-type','none')
+     await p.waitForFunction(()=>document.querySelector('[data-document-total]')?.textContent.includes('127.30')&&!document.querySelector('.line-total [data-line-discount]'))
+     await p.unroute('**/*',delayDiscount)
+     if(modeRequests!==1)throw Error('discount update count '+modeRequests)
+     await p.selectOption('#purchase-discount-type','fixed')
+     await enter('#purchase-discount-value',quotation.discount)
+     await p.locator('[data-document-total]').filter({hasText:quotation.total}).first().waitFor()
      await p.route('**/*',hold)
      try{
        await price.fill('12345.67')
@@ -203,6 +221,7 @@ for(const quotation of fixture.drafts.slice(0,2)){
      }finally{release()}
      await p.waitForFunction(()=>{const el=document.querySelector('[data-mobile-total] bdi');return el?.textContent.includes('49,431.18')&&getComputedStyle(el).visibility==='visible'})
      await p.unroute('**/*',hold)
+     if((await first.locator('.line-total bdi').innerText()).trim()!=='49,380.68'||(await first.locator('[data-line-discount] > [dir=ltr]').evaluate(el=>el.firstChild.textContent.trim()))!=='−2.00')throw Error('incorrect refreshed net or deduction')
      console.log('PREVIEW',lang,'refreshed',await first.locator('.line-total').innerText())
    }else{await price.fill('12345.67');await price.press('Tab');await delay()}
    for(const percent of [100,150,200]){
@@ -217,6 +236,17 @@ for(const quotation of fixture.drafts.slice(0,2)){
      console.log('quantity',lang,percent,await p.locator('.line-quantity input').evaluateAll(els=>els.map(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height])))
      await snap(name+'-quantity-'+percent)
      if(percent===200){
+       await price.focus()
+       await p.keyboard.press('Shift+Tab')
+       await p.keyboard.press('Tab')
+       await p.waitForTimeout(250)
+       const focused=await price.evaluate(el=>{
+         const r=el.getBoundingClientRect()
+         return document.activeElement===el&&r.top>=document.querySelector('.app-topbar').getBoundingClientRect().bottom&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el
+       })
+       console.log('KEYBOARD-PRICE',name,lang,focused)
+       if(!focused)throw Error('price focus obscured')
+       await price.blur()
        const reach=await first.locator('.line-net').evaluate(async el=>{
          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
          const header=document.querySelector('.app-topbar').getBoundingClientRect().bottom
