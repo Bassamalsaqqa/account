@@ -15,6 +15,7 @@ jobs:
       max-parallel: 1
       matrix:
         group: [guidedflow]
+        mode: [enabled, disabled]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -61,17 +62,13 @@ jobs:
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
-        run: |
-          rc=0
-          for mode in enabled disabled; do
-            PROBE_MODE=$mode xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture || rc=$?
-          done
-          exit "$rc"
+          PROBE_MODE: ${{ matrix.mode }}
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
       - name: Save only the public observations
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-ca753d58-${{ matrix.group }}
+          name: jade-ca753d58-${{ matrix.group }}-${{ matrix.mode }}
           path: out/
           if-no-files-found: error
           retention-days: 5

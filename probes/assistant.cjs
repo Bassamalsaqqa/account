@@ -52,7 +52,6 @@ async function run(browser,lang,width,height,large=false){
     expiry:elements('.aw-records time').map(e=>({visible:e.innerText.trim(),instant:e.getAttribute('datetime')})),
     controls:buttons.length,small:buttons.map((el,i)=>[i,el.tagName,...['width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))]).filter(([,t,w,h])=>w<44||h<44),
     forms:elements('input,select,textarea').map(el=>({label:!!(el.labels?.length||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')),border:getComputedStyle(el).borderTopWidth})),
-    overflowDetails:buttons.map((e,i)=>({i,tag:e.tagName,w:e.clientWidth,sw:e.scrollWidth,x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y,classes:e.className,style:getComputedStyle(e).whiteSpace,wrap:getComputedStyle(e).overflowWrap})).filter(e=>e.sw>e.w+2),
     clipped:elements('.aw-history,.aw-record-form,.aw-actions,.aw-record-details,.aw-link,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
   })
   const file=scene+'__'+lang+'__'+width+'x'+height+'.png'
@@ -191,6 +190,8 @@ async function run(browser,lang,width,height,large=false){
   assert.equal(await p.locator('h1 + p bdi').last().innerText(),f.code)
   for(const name of ['from','to'])assert.equal(await p.locator('input[type=date][id^="customer-statement-"][id$="-'+name+'"]').inputValue(),f[name])
   await snap('handoff')
+  const issue=p.locator('button[type=submit]').filter({hasText:ar?'إنشاء الرابط المعتمد':'Create approved link'}).first()
+  await issue.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await clearTarget(issue,'issue');await snap('issuance')
   await zero()
   check('no recipient forwarded',report.forwarded===0)
   check('only statement read before navigation and capabilities after',writes[0]==='statements/read'&&writes.slice(1).every(x=>x.endsWith('/capabilities')))

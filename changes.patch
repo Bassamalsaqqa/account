@@ -186,6 +186,19 @@ index 8e6be371..a0d53ee8 100644
                  <p x-show="!report.summary">{{ $st['empty'] }}</p>
                  <template x-if="report.kind === 'staff_statement'">
                      <div>
+diff --git a/resources/views/livewire/financial-share-manager.blade.php b/resources/views/livewire/financial-share-manager.blade.php
+index 8e453c24..c37367ab 100644
+--- a/resources/views/livewire/financial-share-manager.blade.php
++++ b/resources/views/livewire/financial-share-manager.blade.php
+@@ -213,7 +213,7 @@ class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control px-3 py-1.5 bg-surfa
+                 @error('expiryDays')<p id="{{ $shareScope }}-expiry-days-error" role="alert" aria-live="assertive" class="text-xs font-semibold text-danger mt-1">{{ $message }}</p>@enderror
+             </div>
+             <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+-                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 lg:min-h-10 px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition disabled:opacity-50 cursor-pointer">
++                <button type="submit" wire:loading.attr="disabled" @disabled($reviewRequired || (!$preview && !$selected)) class="min-h-11 min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] lg:min-h-10 px-2 sm:px-5 rounded-control bg-primary hover:bg-primary-hover font-bold text-white text-sm transition disabled:opacity-50 cursor-pointer">
+                     {{ __('sharing.create') }}
+                 </button>
+                 <span role="status" aria-live="polite" wire:loading wire:target="create" class="text-xs text-text-secondary font-medium flex items-center gap-1.5">
 diff --git a/tests/Feature/AI/AssistantStatementsTest.php b/tests/Feature/AI/AssistantStatementsTest.php
 index 2f6a27c1..d9428bf3 100644
 --- a/tests/Feature/AI/AssistantStatementsTest.php
@@ -399,6 +412,99 @@ index ab4fbb46..962247f8 100644
      public function fromMessage(Company $company, User $actor, string $binding, string $action, array $data, ?int $claimedEvent = null): array
      {
          app(SenderAuthority::class)->requireCurrent($company, $actor, $binding);
+diff --git a/tests/Feature/Phase9/IssuedStatementScopeTest.php b/tests/Feature/Phase9/IssuedStatementScopeTest.php
+new file mode 100644
+index 00000000..ebc9a37d
+--- /dev/null
++++ b/tests/Feature/Phase9/IssuedStatementScopeTest.php
+@@ -0,0 +1,87 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Tests\Feature\Phase9;
++
++use App\Actions\Sales\CreateSalesInvoiceDraftAction;
++use App\Actions\Sales\PostSalesInvoiceAction;
++use App\Domain\Sales\Queries\CustomerStatementQuery;
++use App\Models\Customer;
++use App\Models\PublicShare;
++use App\Models\SalesInvoice;
++use App\Services\Sales\IssuedFinancialShares;
++use App\Services\Sales\PublicShareService;
++use Illuminate\Support\Facades\RateLimiter;
++use Tests\Feature\Phase5E\Phase5ETestCase;
++
++class IssuedStatementScopeTest extends Phase5ETestCase
++{
++    private function invoice(Customer $customer, string $date, string $currency, string $amount): SalesInvoice
++    {
++        $draft = app(CreateSalesInvoiceDraftAction::class)->execute($this->company, $this->owner, [
++            'customer_id' => $customer->id,
++            'currency_code' => $currency,
++            'exchange_rate' => $currency === 'USD' ? '3.5' : '1',
++            'issue_date' => $date,
++            'lines' => [['item_description' => 'Statement fixture', 'quantity' => '1', 'unit_price' => $amount]],
++        ]);
++
++        return app(PostSalesInvoiceAction::class)->execute($draft, $this->owner);
++    }
++
++    public function test_issued_statement_freezes_inclusive_rows_by_currency_and_enforces_expiry_and_revocation(): void
++    {
++        RateLimiter::clear('financial-ip:'.hash('sha256', '127.0.0.1'));
++        $customer = Customer::create([
++            'company_id' => $this->company->id, 'created_by' => $this->owner->id,
++            'name_ar' => 'عميل الاختبار', 'name_en' => 'Statement customer', 'active' => true,
++        ]);
++        $from = '2026-10-02';
++        $to = '2026-10-04';
++        $this->invoice($customer, '2026-10-01', 'ILS', '11');
++        $ils = $this->invoice($customer, $from, 'ILS', '23');
++        $usd = $this->invoice($customer, $to, 'USD', '37');
++        $this->invoice($customer, '2026-10-05', 'USD', '41');
++
++        $service = app(PublicShareService::class);
++        $expires = now('UTC')->addMinutes(5)->startOfSecond();
++        $issued = $service->createShare(
++            $this->company, $this->owner, PublicShare::SUBJECT_CUSTOMER_STATEMENT, $customer->id,
++            expiresAt: $expires, password: 'statement-pass', scope: ['from' => $from, 'to' => $to, 'locale' => 'en'],
++        );
++        // Issued grants serve sealed content. Only legacy grants use executeForShare().
++        $this->assertSame(IssuedFinancialShares::PROFILE, $issued['share']->access_profile);
++        $url = $issued['url'];
++        $json = $url.'?format=json';
++        $password = ['password' => 'statement-pass'];
++        $this->post($url, $password)->assertRedirect();
++        $original = $this->get($json)->assertOk()
++            ->assertJsonPath('document.from_date', $from)
++            ->assertJsonPath('document.to_date', $to)
++            ->json();
++        $currencies = $original['statement']['currencies'];
++        $this->assertEqualsCanonicalizing(['ILS', 'USD'], array_keys($currencies));
++        $this->assertSame([$ils->invoice_number], array_column($currencies['ILS']['entries'], 'number'));
++        $this->assertSame([$usd->invoice_number], array_column($currencies['USD']['entries'], 'number'));
++        $this->assertSame('11.00', $currencies['ILS']['opening_balance']);
++        $this->assertSame('34.00', $currencies['ILS']['closing_balance']);
++        $this->assertSame('37.00', $currencies['USD']['closing_balance']);
++
++        $later = $this->invoice($customer, '2026-10-03', 'USD', '53');
++        $live = app(CustomerStatementQuery::class)->execute($customer, $from, $to);
++        $this->assertContains($later->invoice_number, array_column($live['currencies']['USD']['entries'], 'number'));
++        $this->assertSame($original, $this->get($json)->assertOk()->json());
++
++        $this->travelTo($expires, function () use ($url, $json, $password): void {
++            $this->get($json)->assertNotFound();
++            $this->post($url, $password)->assertNotFound();
++        });
++
++        $this->post($url, $password)->assertRedirect();
++        $this->get($json)->assertOk();
++        $service->revokeShare($issued['share'], $this->owner);
++        $this->get($json)->assertNotFound();
++        $this->post($url, $password)->assertNotFound();
++    }
++}
 diff --git a/tests/JavaScript/assistant-statements.test.mjs b/tests/JavaScript/assistant-statements.test.mjs
 index 54fe19c3..34f8ee40 100644
 --- a/tests/JavaScript/assistant-statements.test.mjs

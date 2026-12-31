@@ -18,7 +18,7 @@ if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|5550000000
 data = json.loads(raw)
 if data['candidate'] != 'ca753d58457e11266d68edbd58048ec7311405da':
     sys.exit('Wrong candidate')
-scenes = set('refusal selection period result review handoff stopped'.split())
+scenes = set('refusal selection period result review handoff issuance stopped'.split())
 files = []
 for run in data['runs']:
     size = (run['width'], run['height'])
