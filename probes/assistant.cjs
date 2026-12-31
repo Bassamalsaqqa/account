@@ -223,6 +223,11 @@ async function run(browser,lang,width,height,large=false){
   const select=box.locator('form:has(input[x-ref=aliasInput]) .aw-answer button:visible')
   await select.waitFor()
   check('no automatic selection',await code.inputValue()==='')
+  await select.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}))
+  check('single line customer code',await select.locator('bdi').last().evaluate(e=>{
+   const range=document.createRange();range.selectNodeContents(e)
+   return e.innerText==='001'&&range.getClientRects().length===1&&getComputedStyle(e).direction==='ltr'
+  }))
   await snap('match')
   const fresh=await request('aliases/lookup',()=>select.tap())
   check('fresh request',fresh.request_key!==lookup.request_key)

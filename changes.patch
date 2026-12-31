@@ -1339,10 +1339,10 @@ index 71d4b242..3e6df499 100644
              'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
 diff --git a/resources/views/assistant/aliases.blade.php b/resources/views/assistant/aliases.blade.php
 new file mode 100644
-index 00000000..c0b36c6c
+index 00000000..0fe69949
 --- /dev/null
 +++ b/resources/views/assistant/aliases.blade.php
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,42 @@
 +@php($shortcut = __('assistant_workspace.shortcut'))
 +<form class="aw-record-form my-3" autocomplete="off" novalidate @submit.prevent="aliasAction('{{ $mode === 'remember' ? 'remember' : 'lookup' }}')">
 +    <fieldset :disabled="!!busy">
@@ -1368,9 +1368,11 @@ index 00000000..c0b36c6c
 +            <template x-if="aliasResult?.match">
 +                <div class="aw-answer [overflow-wrap:anywhere]" aria-live="polite">
 +                    <x-secondary-button @click="aliasAction('select')">
-+                        {{ $shortcut['choose'] }}
-+                        <bdi x-text="aliasResult.match.party.label"></bdi>
-+                        <bdi x-text="aliasResult.match.party_code"></bdi>
++                        <span class="block min-w-0">
++                            {{ $shortcut['choose'] }}
++                            <bdi class="block" x-text="aliasResult.match.party.label"></bdi>
++                            <bdi class="block tabular-nums" dir="ltr" x-text="aliasResult.match.party_code"></bdi>
++                        </span>
 +                    </x-secondary-button>
 +                    <small>
 +                        <span x-text="labels.channel[aliasResult.match.source]"></span>
