@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
@@ -59,8 +60,8 @@ final class AssistantStaffDirectoryTest extends TestCase
     }
 
     /**
-     * @param array<string,mixed> $data
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,mixed>  $data
+     * @return TestResponse<Response>
      */
     private function staff(string $verb, array $data = []): TestResponse
     {

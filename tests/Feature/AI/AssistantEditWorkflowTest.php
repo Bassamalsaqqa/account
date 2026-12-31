@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
@@ -38,8 +39,8 @@ final class AssistantEditWorkflowTest extends TestCase
     }
 
     /**
-     * @param array<string,mixed> $input
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,mixed>  $input
+     * @return TestResponse<Response>
      */
     private function sendProfile(string $profile, string $verb, array $input): TestResponse
     {
@@ -61,8 +62,8 @@ final class AssistantEditWorkflowTest extends TestCase
     }
 
     /**
-     * @param array<string,mixed> $event
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,mixed>  $event
+     * @return TestResponse<Response>
      */
     private function statusOf(string $profile, array $event): TestResponse
     {
@@ -83,7 +84,7 @@ final class AssistantEditWorkflowTest extends TestCase
         return [$event, $this->sendProfile('records', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')->json()];
     }
 
-    /** @return TestResponse<\Symfony\Component\HttpFoundation\Response> */
+    /** @return TestResponse<Response> */
     private function openDraft(string $family, string $source): TestResponse
     {
         return $this->sendProfile('drafts', 'open', ['action' => $family.'.edit', 'source' => $source]);
@@ -92,7 +93,7 @@ final class AssistantEditWorkflowTest extends TestCase
     /**
      * @param  array<string,mixed>  $opened
      * @param  array<string,mixed>  $parent
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @return TestResponse<Response>
      */
     private function propose(array $opened, string $quantity, array $parent = []): TestResponse
     {
@@ -462,8 +463,8 @@ final class AssistantEditWorkflowTest extends TestCase
     }
 
     /**
-     * @param array<string,string> $changes
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,string>  $changes
+     * @return TestResponse<Response>
      */
     private function productEdit(array $changes): TestResponse
     {

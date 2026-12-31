@@ -64,6 +64,7 @@ final class SalePricingProbe
         } finally {
             $this->active = false;
         }
+
         return [$response, $this->metrics($end - $start)];
     }
 

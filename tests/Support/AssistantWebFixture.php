@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpFoundation\Response;
 
 trait AssistantWebFixture
 {
@@ -57,7 +58,7 @@ trait AssistantWebFixture
 
     /** @param array<string,mixed> $input
      * @param  array<string,string>  $headers
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @return TestResponse<Response>
      */
     private function api(string $action, array $input, array $headers = []): TestResponse
     {

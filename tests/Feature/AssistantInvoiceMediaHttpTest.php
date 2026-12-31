@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Spatie\Permission\Models\Permission;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantMediaTestCase;
 use Tests\Support\AssistantPlatformFixture;
 use Tests\Support\AssistantWebFixture;
@@ -63,7 +64,7 @@ final class AssistantInvoiceMediaHttpTest extends AssistantMediaTestCase
         }
     }
 
-    /** @return TestResponse<\Symfony\Component\HttpFoundation\Response> */
+    /** @return TestResponse<Response> */
     private function prepareInvoice(string $jpeg): TestResponse
     {
         return $this->api('media/prepare', [

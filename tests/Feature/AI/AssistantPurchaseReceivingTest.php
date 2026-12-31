@@ -19,6 +19,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\AssistantWebFixture;
 use Tests\TestCase;
 
@@ -84,8 +85,8 @@ final class AssistantPurchaseReceivingTest extends TestCase
     }
 
     /**
-     * @param array<string,mixed> $choice
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,mixed>  $choice
+     * @return TestResponse<Response>
      */
     private function review(string $source, array $choice = ['received_in_full' => true]): TestResponse
     {
@@ -94,8 +95,8 @@ final class AssistantPurchaseReceivingTest extends TestCase
     }
 
     /**
-     * @param array<string,mixed> $event
-     * @return TestResponse<\Symfony\Component\HttpFoundation\Response>
+     * @param  array<string,mixed>  $event
+     * @return TestResponse<Response>
      */
     private function lookup(array $event): TestResponse
     {
