@@ -1,0 +1,324 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "sharing_capabilities",
+        "available": true
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "company": {
+          "id": "01J00000000000000000000003",
+          "label": "متجر تجريبي"
+        },
+        "actor": {
+          "id": "01J00000000000000000000004",
+          "label": "مستخدم تجريبي"
+        },
+        "kind": "sharing_capabilities",
+        "available": true
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "company": {
+          "id": "01J00000000000000000000003",
+          "label": "متجر تجريبي"
+        },
+        "actor": {
+          "id": "01J00000000000000000000004",
+          "label": "مستخدم تجريبي"
+        },
+        "kind": "sharing_capabilities",
+        "available": false
+      }
+    }
+  ],
+  "review": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000001",
+        "party_id": "01J00000000000000000000005",
+        "party_code": "0001",
+        "from": "2026-01-01",
+        "to": "2026-01-31",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies"
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000001",
+        "party_id": "01J00000000000000000000005",
+        "party_code": "0001",
+        "from": "2026-01-01",
+        "to": "2026-01-31",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "review_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "share_id": "01J00000000000000000000007",
+        "kind": "sharing_review",
+        "party": {
+          "id": "01J00000000000000000000005",
+          "label": "Example Customer"
+        },
+        "recipient": "•••• 1234",
+        "issued_at": "2026-02-01T09:00:00Z",
+        "expires_at": "2026-02-02T09:00:00Z",
+        "review_expires_at": "2026-02-01T09:05:00Z",
+        "locale": "en",
+        "currencies": [
+          {
+            "currency": "EUR",
+            "opening": "-0.10",
+            "debits": "10.01",
+            "credits": "10.00",
+            "closing": "-0.09",
+            "rows": [
+              {
+                "date": "2026-01-02",
+                "number": "INV-1",
+                "debit": "10.01",
+                "credit": "0.00",
+                "balance": "9.91"
+              },
+              {
+                "date": "2026-01-03",
+                "number": "PAY-2",
+                "debit": "0.00",
+                "credit": "10.00",
+                "balance": "-0.09"
+              }
+            ]
+          },
+          {
+            "currency": "USD",
+            "opening": "9007199254740993.01",
+            "debits": "0.00",
+            "credits": "0.00",
+            "closing": "9007199254740993.01",
+            "rows": []
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000002",
+        "party_id": "01J00000000000000000000006",
+        "party_code": "0002",
+        "from": "2026-01-01",
+        "to": "2026-01-31",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies"
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000002",
+        "party_id": "01J00000000000000000000006",
+        "party_code": "0002",
+        "from": "2026-01-01",
+        "to": "2026-01-31",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "company": {
+          "id": "01J00000000000000000000003",
+          "label": "متجر تجريبي"
+        },
+        "actor": {
+          "id": "01J00000000000000000000004",
+          "label": "مستخدم تجريبي"
+        },
+        "review_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "share_id": "01J00000000000000000000008",
+        "kind": "sharing_review",
+        "party": {
+          "id": "01J00000000000000000000006",
+          "label": "عميل تجريبي"
+        },
+        "recipient": "•••• 1234",
+        "issued_at": "2026-02-01T09:00:00Z",
+        "expires_at": "2026-02-02T09:00:00Z",
+        "review_expires_at": "2026-02-01T09:05:00Z",
+        "locale": "ar",
+        "currencies": [
+          {
+            "currency": "EUR",
+            "opening": "-0.10",
+            "debits": "10.01",
+            "credits": "10.00",
+            "closing": "-0.09",
+            "rows": [
+              {
+                "date": "2026-01-02",
+                "number": "INV-1",
+                "debit": "10.01",
+                "credit": "0.00",
+                "balance": "9.91"
+              },
+              {
+                "date": "2026-01-03",
+                "number": "PAY-2",
+                "debit": "0.00",
+                "credit": "10.00",
+                "balance": "-0.09"
+              }
+            ]
+          },
+          {
+            "currency": "USD",
+            "opening": "9007199254740993.01",
+            "debits": "0.00",
+            "credits": "0.00",
+            "closing": "9007199254740993.01",
+            "rows": []
+          }
+        ]
+      }
+    }
+  ],
+  "approve": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "review_ref": "00000000-0000-4000-8000-000000000001",
+        "review_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "share_id": "01J00000000000000000000007",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "approved": true
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "review_ref": "00000000-0000-4000-8000-000000000001",
+        "review_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "share_id": "01J00000000000000000000007",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "sharing_receipt",
+        "state": "simulated",
+        "simulated_at": "2026-02-01T09:01:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "review_ref": "00000000-0000-4000-8000-000000000001",
+        "review_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "share_id": "01J00000000000000000000007",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies"
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "review_ref": "00000000-0000-4000-8000-000000000001",
+        "review_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "share_id": "01J00000000000000000000007",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "sharing_receipt",
+        "state": "simulated",
+        "simulated_at": "2026-02-01T09:01:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000004",
+        "review_ref": "00000000-0000-4000-8000-000000000002",
+        "review_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "share_id": "01J00000000000000000000008",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies"
+      },
+      "response": {
+        "protocol_version": 1,
+        "sharing_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000004",
+        "review_ref": "00000000-0000-4000-8000-000000000002",
+        "review_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "share_id": "01J00000000000000000000008",
+        "channel": "synthetic_whatsapp",
+        "scope": "all_currencies",
+        "company": {
+          "id": "01J00000000000000000000003",
+          "label": "متجر تجريبي"
+        },
+        "actor": {
+          "id": "01J00000000000000000000004",
+          "label": "مستخدم تجريبي"
+        },
+        "kind": "sharing_receipt",
+        "state": "not_simulated",
+        "simulated_at": null
+      }
+    }
+  ]
+}
