@@ -170,7 +170,7 @@ async function run(browser,lang,width,height,large=false){
   const [again]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/profiles/ask')),p.touchscreen.tap(sx,sy)])
   check('fresh submission by touch',again.status()===200&&!again.request().headers()['x-assistant-follow-up']&&(await again.json()).metric==='sales.summary')
   assert.deepEqual(writes,[first,resolved,first])
-  const nickname=ar?'الندى':'Al Nada'
+  const nickname=(ar?'الندى':'Al Nada')+' '+width
   const trace=[]
   await p.route('**/api/assistant/v1/**',route=>{
    const req=route.request(),u=new URL(req.url()),action=u.pathname.slice('/api/assistant/v1/'.length)
@@ -199,7 +199,7 @@ async function run(browser,lang,width,height,large=false){
   const leave=box.locator('section.aw-records .aw-between button').first()
   async function open(){
    const choice=box.locator('[data-assistant-task="customers.statement"]')
-   if(!await choice.isVisible())await box.locator('.aw-record-choices button[aria-expanded=false]').first().tap()
+   await choice.waitFor()
    await choice.tap()
    await code.waitFor()
   }
@@ -215,7 +215,7 @@ async function run(browser,lang,width,height,large=false){
   check('confirmed statement only',save.party_id===f.id&&save.party_code===f.code&&save.nickname===nickname)
   check('one shortcut stored',(await observe(key)).aliases===1)
   await snap('saved')
-  await leave.tap()
+  await leave.tap();await composer.waitFor()
   await open()
   phase('lookup')
   await alias.fill(nickname)
@@ -231,9 +231,9 @@ async function run(browser,lang,width,height,large=false){
   check('pinned selection',read.party_code===f.code&&read.party_id===f.id)
   await box.locator('[x-ref=statementResult]').waitFor()
   await snap('pinned')
-  await leave.tap()
+  await leave.tap();await composer.waitFor()
   phase('forget')
-  await composer.fill(ar?'انسَ اختصار الندى':'Forget shortcut Al Nada')
+  await composer.fill((ar?'انسَ اختصار ':'Forget shortcut ')+nickname)
   await request('aliases/lookup',()=>composer.press('Enter'))
   await request('aliases/forget',()=>privacy.locator('.aw-cancel:visible').filter({hasText:nickname}).tap())
   await snap('forgotten')

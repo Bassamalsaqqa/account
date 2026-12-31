@@ -48,7 +48,7 @@ index edf6b0be..24854ce3 100644
                  'text' => is_string($value) && mb_strlen($value) <= 4096 && preg_match('/\S/u', $value)
 diff --git a/app/Application/AI/Profiles/CustomerAliases.php b/app/Application/AI/Profiles/CustomerAliases.php
 new file mode 100644
-index 00000000..7525db37
+index 00000000..21af34e1
 --- /dev/null
 +++ b/app/Application/AI/Profiles/CustomerAliases.php
 @@ -0,0 +1,212 @@
@@ -256,12 +256,12 @@ index 00000000..7525db37
 +    {
 +        $lower = mb_strtolower((string) Normalizer::normalize($value));
 +
-+        return (string) preg_replace('/[\x{034F}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]|\x{0640}|(?=\p{M})\p{scx:Arabic}/u', '', $lower);
++        return (string) preg_replace('/[\x{034F}\x{115F}\x{1160}\x{3164}\x{FFA0}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]|\x{0640}|(?=\p{M})\p{scx:Arabic}/u', '', $lower);
 +    }
 +
 +    private static function valid(string $value): bool
 +    {
-+        return preg_match('/\A(?!.*[\x{034F}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*\z/u', $value) === 1;
++        return preg_match('/\A(?!.*[\x{034F}\x{115F}\x{1160}\x{3164}\x{FFA0}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*\z/u', $value) === 1;
 +    }
 +}
 diff --git a/app/Application/AI/Profiles/Preferences.php b/app/Application/AI/Profiles/Preferences.php
@@ -388,7 +388,7 @@ index c0f1fad9..86898f53 100644
      'workflows_enabled' => env('ASSISTANT_WORKFLOWS_ENABLED', false),
 diff --git a/contracts/assistant/aliases/v1/README.md b/contracts/assistant/aliases/v1/README.md
 new file mode 100644
-index 00000000..d84f9025
+index 00000000..cff1f5a4
 --- /dev/null
 +++ b/contracts/assistant/aliases/v1/README.md
 @@ -0,0 +1,13 @@
@@ -404,10 +404,10 @@ index 00000000..d84f9025
 +
 +Resolve “Forget shortcut Al Nada” and “انسَ اختصار الندى” locally to lookup then confirm deletion of that specific revision. “Forget this shortcut” and “انسَ هالاختصار” require one unambiguous current shortcut. Otherwise ask for the nickname locally. Deletion affects only this user and company. No accounting history changes.
 +
-+Send party_label exactly as displayed on the selected statement when remembering a customer. A changed label requires a fresh statement. Invisible variation selectors and combining grapheme joiners are invalid in nicknames.
++Send party_label exactly as displayed on the selected statement when remembering a customer. A changed label requires a fresh statement. Invisible variation selectors, Hangul fillers and combining grapheme joiners are invalid in nicknames.
 diff --git a/contracts/assistant/aliases/v1/aliases.json b/contracts/assistant/aliases/v1/aliases.json
 new file mode 100644
-index 00000000..b5d47484
+index 00000000..01a4ae9c
 --- /dev/null
 +++ b/contracts/assistant/aliases/v1/aliases.json
 @@ -0,0 +1,306 @@
@@ -460,7 +460,7 @@ index 00000000..b5d47484
 +      "type": "string",
 +      "minLength": 1,
 +      "maxLength": 48,
-+      "pattern": "^(?!.*[\\u034F\\u180B-\\u180D\\u180F\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}])\\p{L}[\\p{L}\\p{M}\\p{Nd}]*(?:[ -][\\p{L}\\p{Nd}][\\p{L}\\p{M}\\p{Nd}]*)*(?![\\s\\S])"
++      "pattern": "^(?!.*[\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u180B-\\u180D\\u180F\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}])\\p{L}[\\p{L}\\p{M}\\p{Nd}]*(?:[ -][\\p{L}\\p{Nd}][\\p{L}\\p{M}\\p{Nd}]*)*(?![\\s\\S])"
 +    },
 +    "Match": {
 +      "type": "object",
@@ -866,12 +866,12 @@ index 00000000..21ccb052
 +}
 diff --git a/contracts/assistant/aliases/v1/manifest.sha256 b/contracts/assistant/aliases/v1/manifest.sha256
 new file mode 100644
-index 00000000..0862961e
+index 00000000..fba86755
 --- /dev/null
 +++ b/contracts/assistant/aliases/v1/manifest.sha256
 @@ -0,0 +1,3 @@
-+5cf81ba12a5557b13feaac39e9e18e3a1889c66e85b3dad10bba02ecc2f50fe4  README.md
-+bb51a804c8a6b83809d254cf527163be2a889b10f95cdc3b03d4bffe6820f816  aliases.json
++f03a2be9eb4aa3eb0317f4875c6e858761bf4a069213cfe674e56bae92bca91b  README.md
++604d630cd94c7f7e5615b6863d07edad800566df5d6817762c451dba18919b1a  aliases.json
 +00187faecbb60d6e69c07b9931db960fde79afd64bdc446fa8f819a2e20287a8  examples.json
 diff --git a/database/migrations/2026_12_31_020001_create_assistant_customer_aliases.php b/database/migrations/2026_12_31_020001_create_assistant_customer_aliases.php
 new file mode 100644
@@ -918,7 +918,7 @@ index 00000000..18fd7a79
 +};
 diff --git a/resources/js/assistant/aliases.js b/resources/js/assistant/aliases.js
 new file mode 100644
-index 00000000..cac61f41
+index 00000000..028dbe64
 --- /dev/null
 +++ b/resources/js/assistant/aliases.js
 @@ -0,0 +1,126 @@
@@ -927,7 +927,7 @@ index 00000000..cac61f41
 +const customer = 'customers.statement';
 +const kinds = { lookup: 'alias_lookup', remember: 'alias_saved', forget: 'alias_forgotten' };
 +const clean = value => value.trim().normalize('NFC');
-+const valid = value => [...value].length <= 48 && /^(?!.*[\u034F\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*$/u.test(value);
++const valid = value => [...value].length <= 48 && /^(?!.*[\u034F\u115F\u1160\u3164\uFFA0\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*$/u.test(value);
 +const memory = ui => ui.profile?.consent.find(item => item.purpose === 'memory' && item.allowed)?.revision;
 +
 +export function forgetCommand(text) {

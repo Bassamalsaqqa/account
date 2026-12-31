@@ -16,7 +16,7 @@ raw = report.read_text()
 if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|15550102030|SYNTHETIC_2030|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
     sys.exit('Private data in observations')
 data = json.loads(raw)
-if data['candidate'] != 'af87572cf74975cf3664712b3a076b4f20a6f1ed980bdb94e41e8a8660fda313':
+if data['candidate'] != 'f47d4448b474f55cd56ebafc8b8d105a0a35d485823c8ff7d25a21048e85bfc9':
     sys.exit('Wrong candidate')
 scenes = set('sales follow guidance edit send saved match pinned forgotten stopped'.split())
 files = []
