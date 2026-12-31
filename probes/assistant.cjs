@@ -148,11 +148,97 @@ async function run(browser,lang,width,height,large=false){
    return e===document.activeElement&&e.value===text&&e.selectionStart===text.length&&e.selectionEnd===text.length&&document.elementFromPoint(r.left+r.width/2,y)===e
   },first))
   await snap('edit')
-  const [again]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/profiles/ask')),composer.press('Enter')])
-  check('fresh standalone submission after guidance',again.status()===200&&!again.request().headers()['x-assistant-follow-up']&&(await again.json()).metric==='sales.summary')
+  phase('touch')
+  const send=box.locator('.aw-compose-row button[type=submit]')
+  const touch=await p.context().newCDPSession(p)
+  for(let i=0;i<6;i++){
+   const r=await send.boundingBox()
+   if(r.y+r.height<height*.78)break
+   const x=Math.round(width*.56),y=Math.round(height*.53)
+   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+   for(let j=1;j<=8;j++){
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-18*j}]})
+    await p.waitForTimeout(35)
+   }
+   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   await p.waitForTimeout(350)
+  }
+  const sr=await send.boundingBox()
+  const sx=sr.x+sr.width/2,sy=sr.y+sr.height/2
+  check('touch reachable',sr.width>=44&&sr.height>=44&&await send.evaluate((e,[x,y])=>e.contains(document.elementFromPoint(x,y)),[sx,sy]))
+  await snap('send')
+  const [again]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/profiles/ask')),p.touchscreen.tap(sx,sy)])
+  check('fresh submission by touch',again.status()===200&&!again.request().headers()['x-assistant-follow-up']&&(await again.json()).metric==='sales.summary')
   assert.deepEqual(writes,[first,resolved,first])
+  const nickname=ar?'الندى':'Al Nada'
+  const trace=[]
+  await p.route('**/api/assistant/v1/**',route=>{
+   const req=route.request(),u=new URL(req.url()),action=u.pathname.slice('/api/assistant/v1/'.length)
+   if(u.origin!==url||req.method()!=='POST'||u.search||!['profiles/consent','profiles/capabilities','aliases/remember','aliases/lookup','aliases/forget','statements/read','statements/capabilities'].includes(action)){
+    report.blocked++;return route.abort()
+   }
+   trace.push(action)
+   return route.continue()
+  })
+  const request=async (verb,fn)=>{
+    const [r]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/'+verb)),fn()])
+    assert.equal(r.status(),200)
+    return r.request().postDataJSON()
+  }
+  phase('memory')
+  const privacy=box.locator('details[x-ref=aliasPrivacy]')
+  await privacy.locator('summary').tap()
+  const memory=privacy.locator('label').filter({hasText:ar?'تذكّر تفضيلاتي':'Remember my preferences'}).locator('input')
+  if(!await memory.isChecked())await request('profiles/consent',()=>memory.tap())
+  await privacy.locator('input[x-ref=aliasInput]').waitFor()
+  await privacy.locator('summary').tap()
+  const code=box.locator('input[x-ref=party_code]')
+  const form=box.locator('form:has(input[x-ref=party_code])')
+  const alias=box.locator('input[x-ref=aliasInput]:visible')
+  const submit=box.locator('form:has(input[x-ref=aliasInput]):visible button[type=submit]')
+  const leave=box.locator('section.aw-records .aw-between button').first()
+  async function open(){
+   const choice=box.locator('[data-assistant-task="customers.statement"]')
+   if(!await choice.isVisible())await box.locator('.aw-record-choices button[aria-expanded=false]').first().tap()
+   await choice.tap()
+   await code.waitFor()
+  }
+  phase('statement')
+  await open()
+  await code.fill(f.code)
+  for(const [name,value] of Object.entries({currency:'ILS',from:f.from,to:f.to}))await form.locator('[x-ref='+name+']').fill(value)
+  await request('statements/read',()=>form.locator('button[type=submit]').tap())
+  await box.locator('[x-ref=statementResult]').waitFor()
+  phase('remember')
+  await alias.fill(nickname)
+  const save=await request('aliases/remember',()=>submit.tap())
+  check('confirmed statement only',save.party_id===f.id&&save.party_code===f.code&&save.nickname===nickname)
+  check('one shortcut stored',(await observe(key)).aliases===1)
+  await snap('saved')
+  await leave.tap()
+  await open()
+  phase('lookup')
+  await alias.fill(nickname)
+  const lookup=await request('aliases/lookup',()=>submit.tap())
+  const select=box.locator('form:has(input[x-ref=aliasInput]) .aw-answer button:visible')
+  await select.waitFor()
+  check('no automatic selection',await code.inputValue()==='')
+  await snap('match')
+  const fresh=await request('aliases/lookup',()=>select.tap())
+  check('fresh request',fresh.request_key!==lookup.request_key)
+  await p.waitForFunction(()=>document.querySelector('input[x-ref=party_code]')?.value==='001')
+  const read=await request('statements/read',()=>form.locator('button[type=submit]').tap())
+  check('pinned selection',read.party_code===f.code&&read.party_id===f.id)
+  await box.locator('[x-ref=statementResult]').waitFor()
+  await snap('pinned')
+  await leave.tap()
+  phase('forget')
+  await composer.fill(ar?'انسَ اختصار الندى':'Forget shortcut Al Nada')
+  await request('aliases/lookup',()=>composer.press('Enter'))
+  await request('aliases/forget',()=>privacy.locator('.aw-cancel:visible').filter({hasText:nickname}).tap())
+  await snap('forgotten')
   assert.deepEqual(await observe(key),before)
-  check('no operation or delivery',before.allReviews===0&&before.outbox===0&&before.jobs===0&&before.operations===0)
+  check('no remaining alias, operation or delivery',before.aliases===0&&before.allReviews===0&&before.outbox===0&&before.jobs===0&&before.operations===0)
   phase('done')
  } catch(e) {
   report.failure={type:e.name,strict:e.message.includes("strict mode"),timeout:e.name==="TimeoutError",line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
@@ -172,7 +258,7 @@ async function observe(key){
  for(let i=0;i<200&&!fs.existsSync(done);i++)await new Promise(resolve=>setTimeout(resolve,100))
  const result=JSON.parse(fs.readFileSync(done,'utf8'))
  fs.unlinkSync(done)
- assert.deepEqual(Object.keys(result),["reviews","pending","terminal","captures","allReviews","allCaptures","shares","outbox","events","jobs","operations"])
+ assert.deepEqual(Object.keys(result),["reviews","pending","terminal","captures","allReviews","allCaptures","shares","outbox","events","jobs","aliases","operations"])
  return result
 }
 ;(async()=>{

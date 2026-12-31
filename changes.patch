@@ -1,391 +1,1456 @@
-diff --git a/app/Application/AI/Profiles/ProfileCommands.php b/app/Application/AI/Profiles/ProfileCommands.php
-index c147a80b..ef5872cb 100644
---- a/app/Application/AI/Profiles/ProfileCommands.php
-+++ b/app/Application/AI/Profiles/ProfileCommands.php
-@@ -15,6 +15,7 @@
- use App\Application\AI\Platform\AssistantAccess;
- use App\Application\AI\Platform\AssistantStopped;
- use App\Application\AI\Reads\AssistantReads;
-+use App\Models\AiCompanyPolicy;
- use App\Support\Assistant\WorkspaceContext;
- use Illuminate\Http\Request;
- use Illuminate\Support\Facades\DB;
-@@ -36,8 +37,14 @@ public function __construct(private AssistantOperations $operations, private Ass
- 
-     /** @param array<string,mixed> $input
-      * @return array<string,mixed> */
--    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request): array
-+    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false): array
-     {
-+        $advertiseFollowUp = false;
-+        $followUp = $request->headers->has('X-Assistant-Follow-Up');
-+        if ($followUp && (! in_array($who->channel, ['web', 'native'], true) || $request->headers->all('X-Assistant-Follow-Up') !== ['1'] || ! in_array($verb, ['ask', 'capabilities'], true)
-+            || array_key_exists('context_ref', $input) || array_key_exists('operation_ref', $input))) {
-+            throw new AssistantFault;
-+        }
-         $work = ! in_array($verb, ['capabilities', 'forget'], true) && ! ($verb === 'consent' && $input['allowed'] === false);
-         if ($work && config('assistant_platform.profiles_enabled') !== true) {
-             throw new AssistantFault(404, 'NOT_FOUND');
-@@ -52,10 +59,16 @@ public function handle(AssistantIdentity $who, string $verb, array $input, Reque
-             return app(ReviewedMedia::class)->review($who, $input);
+diff --git a/app/Application/AI/Operations/AssistantWire.php b/app/Application/AI/Operations/AssistantWire.php
+index edf6b0be..24854ce3 100644
+--- a/app/Application/AI/Operations/AssistantWire.php
++++ b/app/Application/AI/Operations/AssistantWire.php
+@@ -50,6 +50,22 @@ public static function parse(string $action, string $raw): array
+             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
          }
  
--        return DB::transaction(function () use ($who, $verb, $input, $request, $work) {
-+        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp) {
-             $permissions = $who->lock($work);
-             if ($verb === 'capabilities') {
--                return $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
-+                $card = $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
-+                $advertiseFollowUp = $followUp && in_array('sales.summary', $card['metrics'], true) && $this->allowsFollowUp($who);
-+
-+                return $card;
++        if (str_starts_with($action, 'aliases/')) {
++            self::check(is_int($message['alias_version'] ?? null));
++            if ($message['alias_version'] !== 1) {
++                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
 +            }
-+            if ($followUp) {
-+                return $this->followUp($who, $input);
-             }
- 
-             // A disabled profile can erase remaining private context or replay
-@@ -124,6 +137,42 @@ public function handle(AssistantIdentity $who, string $verb, array $input, Reque
-         }, 3);
-     }
- 
++            $extra = match ($action) {
++                'aliases/lookup' => [],
++                'aliases/remember' => ['party_code', 'party_id', 'party_label', 'memory_revision'],
++                'aliases/forget' => ['revision'],
++                default => throw new AssistantFault(404, 'NOT_FOUND'),
++            };
++            self::fields($message, ['protocol_version', 'alias_version', 'request_key', 'nickname', ...$extra]);
++            self::check($action !== 'aliases/remember' || isset($message['party_id']));
++
++            return $message;
++        }
+         if (str_starts_with($action, 'sharing/')) {
+             self::check(is_int($message['sharing_version'] ?? null));
+             if ($message['sharing_version'] !== 1) {
+@@ -283,7 +299,10 @@ private static function fields(array $data, array $fields): void
+             $valid = match ($key) {
+                 'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                 'approved' => $value === true,
+-                'sharing_version' => $value === 1,
++                'sharing_version', 'alias_version' => $value === 1,
++                'memory_revision' => self::uuid($value),
++                'party_label' => StatementPolicy::reference($value, 200),
++                'nickname' => StatementPolicy::staffReference($value, 48),
+                 'channel' => $value === 'synthetic_whatsapp',
+                 'scope' => $value === 'all_currencies',
+                 'share_id' => is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value),
+@@ -300,7 +319,7 @@ private static function fields(array $data, array $fields): void
+                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
+                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),
+                 'input', 'change' => self::variant($key, $value),
+-                'byte_count', 'revision' => $key === 'revision' && isset($data['purpose']) ? self::uuid($value)
++                'byte_count', 'revision' => $key === 'revision' && (isset($data['purpose']) || isset($data['alias_version'])) ? self::uuid($value)
+                     : is_int($value) && $value > 0 && $value <= 2147483647,
+                 'content_type' => in_array($value, ['image/jpeg', 'image/png', 'audio/mp4', 'audio/ogg'], true),
+                 'text' => is_string($value) && mb_strlen($value) <= 4096 && preg_match('/\S/u', $value)
+diff --git a/app/Application/AI/Profiles/CustomerAliases.php b/app/Application/AI/Profiles/CustomerAliases.php
+new file mode 100644
+index 00000000..7525db37
+--- /dev/null
++++ b/app/Application/AI/Profiles/CustomerAliases.php
+@@ -0,0 +1,212 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Application\AI\Profiles;
++
++use App\Application\AI\AssistantUnavailable;
++use App\Application\AI\Insights\StatementPolicy;
++use App\Application\AI\Operations\AssistantFault;
++use App\Application\AI\Operations\AssistantIdentity;
++use App\Application\AI\Operations\AssistantOperations;
++use App\Application\AI\Platform\AssistantStopped;
++use App\Application\AI\Records\ResolvesRecord;
++use App\Application\AI\Sales\SaleCandidates;
++use App\Models\Company;
++use App\Models\Customer;
++use App\Models\User;
++use Illuminate\Auth\Access\AuthorizationException;
++use Illuminate\Support\Carbon;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Str;
++use InvalidArgumentException;
++use Normalizer;
++use stdClass;
++
++final readonly class CustomerAliases
++{
++    use ResolvesRecord;
++
++    private const TABLE = 'assistant_customer_aliases';
++
++    private const LIMIT = 50;
++
++    private const NAMES = ['name_ar', 'name_en', 'business_name_ar', 'business_name_en'];
++
++    public function __construct(
++        private StatementPolicy $policy,
++        private Preferences $preferences,
++        private AssistantOperations $operations,
++    ) {}
++
++    public static function hasOwned(Company $company, User $actor): bool
++    {
++        return DB::table(self::TABLE)->where(['company_id' => $company->id, 'actor_id' => $actor->id])->exists();
++    }
++
++    public static function discard(AssistantIdentity $who): void
++    {
++        DB::table(self::TABLE)->where($who->ids())->delete();
++    }
++
++    public function capability(AssistantIdentity $who): ?string
++    {
++        if ($this->memory($who)) {
++            return '1';
++        }
++
++        return self::hasOwned($who->company, $who->actor) ? 'erase' : null;
++    }
++
++    /** @return array{revision:string,expires_at:string}|null */
++    private function memory(AssistantIdentity $who): ?array
++    {
++        if (config('assistant_platform.aliases_enabled') !== true) {
++            return null;
++        }
++        try {
++            StatementPolicy::requireChannel($who);
++            if (! in_array('customers.statement', $this->policy->permitted($who), true)) {
++                return null;
++            }
++        } catch (AssistantFault|AssistantStopped|AssistantUnavailable|AuthorizationException) {
++            return null;
++        }
++
++        return $this->preferences->memoryGrant($who);
++    }
++
 +    /**
 +     * @param  array<string,mixed>  $input
 +     * @return array<string,mixed>
 +     */
-+    private function followUp(AssistantIdentity $who, array $input): array
++    public function handle(AssistantIdentity $who, string $verb, array $input): array
 +    {
-+        if (! $this->allowsFollowUp($who)) {
++        if (! in_array($who->channel, ['web', 'native'], true) || ! in_array($verb, ['lookup', 'remember', 'forget'], true)) {
 +            throw AssistantFault::denied();
++        }
++        $nickname = $input['nickname'];
++        $normalized = self::normalize($nickname);
++        if (! Normalizer::isNormalized($nickname) || mb_strlen($nickname) > 48
++            || ! self::valid($nickname) || ! self::valid($normalized)) {
++            throw new AssistantFault;
 +        }
 +
-+        // Bind the header to the request key. Even a retry must run a fresh report.
-+        $prior = $this->operations->claim($who, 'profiles/ask/follow-up', $input);
-+        if ($prior?->operation_ref !== null) {
-+            throw AssistantFault::conflict();
-+        }
-+        $text = $input['text'];
-+        // Accept only the two complete read questions generated by the workspace.
-+        $currency = '(?:ILS|USD|JOD|EUR)';
-+        if (! preg_match('/\A(?:Sales last month(?: in '.$currency.')? after returns|كم بعنا الشهر الماضي(?: '.$currency.')? بعد المرتجعات؟)\z/u', $text)) {
-+            throw AssistantFault::denied();
-+        }
-+        $report = app(AssistantInsights::class)->answer($who->company, $who->actor, $text);
-+        if (($report['metric'] ?? null) !== 'sales.summary') {
-+            throw AssistantFault::denied();
-+        }
++        return DB::transaction(function () use ($who, $verb, $input, $nickname, $normalized): array {
++            $who->lock(false);
++            $scope = StatementPolicy::scope($who);
++            unset($scope['statement_version']);
++            $scope += ['alias_version' => 1, 'request_key' => $input['request_key']];
++            $key = $who->ids() + ['nickname_hash' => hash('sha256', $normalized)];
++            $row = DB::table(self::TABLE)->where($key)->lockForUpdate()->first();
++            $memory = $verb === 'forget' ? null : $this->memory($who);
++            $prior = $this->operations->claim($who, 'aliases/'.$verb, $input, $memory !== null || $row !== null);
 +
-+        return self::VERSION + $who->labels() + ['kind' => 'insight'] + $report;
++            if ($verb === 'forget') {
++                if (! $prior) {
++                    if ($row?->revision !== $input['revision']) {
++                        throw AssistantFault::stale();
++                    }
++                    DB::table(self::TABLE)->where($key)->where('revision', $input['revision'])->delete();
++                }
++
++                return $scope + ['kind' => 'alias_forgotten'];
++            }
++            if ($verb === 'lookup') {
++                $match = $row && $memory && $row->memory_revision === $memory['revision']
++                    ? $this->match($who, $row, $normalized) : null;
++
++                return $scope + ['kind' => 'alias_lookup', 'nickname' => $nickname, 'revision' => $row?->revision, 'match' => $match];
++            }
++
++            if (! $memory) {
++                throw AssistantFault::denied();
++            }
++            if ($memory['revision'] !== $input['memory_revision']) {
++                throw AssistantFault::stale();
++            }
++            if ($prior) {
++                if (! $row || $row->request_key !== $input['request_key'] || ! $this->match($who, $row, $normalized)) {
++                    throw AssistantFault::stale();
++                }
++            } else {
++                if ($row || DB::table(self::TABLE)->where($who->ids())->count() >= self::LIMIT) {
++                    throw AssistantFault::conflict();
++                }
++                $party = $this->customer($who, $input['party_id'], $normalized);
++                if (! $party || $party->code !== $input['party_code'] || SaleCandidates::named($party, app()->getLocale())['label'] !== $input['party_label']
++                    || $this->memory($who) !== $memory) {
++                    throw AssistantFault::stale();
++                }
++                DB::table(self::TABLE)->insert($key + [
++                    'revision' => (string) Str::uuid(), 'request_key' => $input['request_key'],
++                    'memory_revision' => $memory['revision'], 'party_id' => $party->public_id,
++                    'identity_hash' => self::fingerprint($party), 'source' => $who->channel,
++                    'confirmed_at' => now('UTC'), 'expires_at' => $memory['expires_at'],
++                ]);
++            }
++
++            return $scope + ['kind' => 'alias_saved'];
++        }, 3);
 +    }
 +
-+    private function allowsFollowUp(AssistantIdentity $who): bool
++    /** @return array<string,mixed>|null */
++    private function match(AssistantIdentity $who, stdClass $row, string $normalized): ?array
 +    {
-+        $policy = AiCompanyPolicy::where('company_id', $who->company->id)->lockForUpdate()->first();
++        $party = $this->customer($who, $row->party_id, $normalized);
++        if (! $party || self::fingerprint($party) !== $row->identity_hash
++            || $row->expires_at <= now('UTC')->toDateTimeString()
++            || ($this->memory($who)['revision'] ?? null) !== $row->memory_revision) {
++            return null;
++        }
 +
-+        return $policy?->enabled && $policy->follow_up_enabled;
++        return ['party' => SaleCandidates::named($party, app()->getLocale()), 'party_code' => $party->code,
++            'source' => $row->source, 'confirmed_at' => Carbon::parse($row->confirmed_at, 'UTC')->toIso8601ZuluString(),
++            'expires_at' => Carbon::parse($row->expires_at, 'UTC')->toIso8601ZuluString()];
 +    }
 +
-     /** @param list<string> $permissions */
-     private function active(AssistantIdentity $who, array $permissions): bool
++    private function customer(AssistantIdentity $who, string $id, string $normalized): ?Customer
++    {
++        $customers = Customer::where('company_id', $who->company->id);
++        try {
++            self::requireId($id);
++            $party = self::exact(clone $customers, 'public_id', $id);
++            if ($party->status !== 'active' || in_array($id, [$who->company->public_id, $who->actor->public_id], true)
++                || ! StatementPolicy::reference($party->code, 64)
++                || ! StatementPolicy::reference(SaleCandidates::named($party, app()->getLocale())['label'], 200)) {
++                return null;
++            }
++        } catch (InvalidArgumentException) {
++            return null;
++        }
++
++        // SQL collations do not implement the nickname comparison. Read only identity fields in bounded batches.
++        $fields = ['code', ...self::NAMES];
++        foreach ($customers->whereKeyNot($party->id)->select(['id', ...$fields])->sharedLock()->lazyById(250) as $other) {
++            foreach ($fields as $field) {
++                if (self::normalize((string) $other->getAttribute($field)) === $normalized) {
++                    return null;
++                }
++            }
++        }
++
++        return $party;
++    }
++
++    private static function fingerprint(Customer $party): string
++    {
++        return hash('sha256', json_encode($party->only(['id', 'public_id', 'code', ...self::NAMES]), JSON_THROW_ON_ERROR));
++    }
++
++    private static function normalize(string $value): string
++    {
++        $lower = mb_strtolower((string) Normalizer::normalize($value));
++
++        return (string) preg_replace('/[\x{034F}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]|\x{0640}|(?=\p{M})\p{scx:Arabic}/u', '', $lower);
++    }
++
++    private static function valid(string $value): bool
++    {
++        return preg_match('/\A(?!.*[\x{034F}\x{180B}-\x{180D}\x{180F}\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*\z/u', $value) === 1;
++    }
++}
+diff --git a/app/Application/AI/Profiles/Preferences.php b/app/Application/AI/Profiles/Preferences.php
+index 60a28230..c1e158d3 100644
+--- a/app/Application/AI/Profiles/Preferences.php
++++ b/app/Application/AI/Profiles/Preferences.php
+@@ -62,6 +62,7 @@ public function hasContext(Company $company, User $actor): bool
+         return AssistantMedia::hasOwned($company, $actor)
+             || DB::table('assistant_operations')->where(['company_id' => $company->id, 'actor_id' => $actor->id])
+                 ->whereNull('request_key')->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->exists()
++            || CustomerAliases::hasOwned($company, $actor)
+             || MessagingChannel::hasInstructions($company->id, $actor->id);
+     }
+ 
+@@ -142,6 +143,14 @@ public function list(AssistantIdentity $who, bool $active): array
+         return $this->capabilities($who, $active)['consent'];
+     }
+ 
++    /** @return array{revision:string,expires_at:string}|null */
++    public function memoryGrant(AssistantIdentity $who): ?array
++    {
++        $state = $this->current($who, 'memory');
++
++        return $state['effective'] ? ['revision' => $state['entry']['revision'], 'expires_at' => $state['row']->expires_at] : null;
++    }
++
+     public function remembers(AssistantIdentity $who): bool
      {
+         return config('assistant_platform.profiles_enabled') === true && $this->current($who, 'memory')['entry']['allowed'];
+diff --git a/app/Application/AI/Profiles/ProfileCommands.php b/app/Application/AI/Profiles/ProfileCommands.php
+index ef5872cb..1501a6e7 100644
+--- a/app/Application/AI/Profiles/ProfileCommands.php
++++ b/app/Application/AI/Profiles/ProfileCommands.php
+@@ -37,8 +37,9 @@ public function __construct(private AssistantOperations $operations, private Ass
+ 
+     /** @param array<string,mixed> $input
+      * @return array<string,mixed> */
+-    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false): array
++    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false, ?string &$aliases = null): array
+     {
++        $aliases = null;
+         $advertiseFollowUp = false;
+         $followUp = $request->headers->has('X-Assistant-Follow-Up');
+         if ($followUp && (! in_array($who->channel, ['web', 'native'], true) || $request->headers->all('X-Assistant-Follow-Up') !== ['1'] || ! in_array($verb, ['ask', 'capabilities'], true)
+@@ -59,12 +60,16 @@ public function handle(AssistantIdentity $who, string $verb, array $input, Reque
+             return app(ReviewedMedia::class)->review($who, $input);
+         }
+ 
+-        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp) {
++        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases) {
+             $permissions = $who->lock($work);
+             if ($verb === 'capabilities') {
+                 $card = $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
+                 $advertiseFollowUp = $followUp && in_array('sales.summary', $card['metrics'], true) && $this->allowsFollowUp($who);
+ 
++                if ($request->headers->all('X-Assistant-Aliases') === ['1']) {
++                    $aliases = app(CustomerAliases::class)->capability($who);
++                }
++
+                 return $card;
+             }
+             if ($followUp) {
+@@ -91,6 +96,7 @@ public function handle(AssistantIdentity $who, string $verb, array $input, Reque
+                 if (! $prior) {
+                     $this->handoff->discard($who);
+                     app(AssistantMedia::class)->forgetOwned($who);
++                    CustomerAliases::discard($who);
+                     WorkspaceContext::forget($request);
+                 }
+ 
 diff --git a/app/Http/Controllers/AssistantController.php b/app/Http/Controllers/AssistantController.php
-index a811b246..a637a239 100644
+index a637a239..335e05a1 100644
 --- a/app/Http/Controllers/AssistantController.php
 +++ b/app/Http/Controllers/AssistantController.php
-@@ -8,6 +8,7 @@
- use App\Application\AI\Insights\StatementSharing;
- use App\Application\AI\Insights\TradeStatements;
- use App\Application\AI\Operations\AssistantCommands;
-+use App\Application\AI\Operations\AssistantFault;
+@@ -12,6 +12,7 @@
  use App\Application\AI\Operations\AssistantIdentity;
  use App\Application\AI\Operations\AssistantWire;
  use App\Application\AI\Operations\SaleReceipt;
-@@ -25,6 +26,9 @@ public function __invoke(Request $request, AssistantCommands $commands): JsonRes
-     {
-         $identity = AssistantIdentity::http($request);
-         $action = (string) $request->route('assistantAction');
-+        if ($request->headers->has('X-Assistant-Follow-Up') && ! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)) {
++use App\Application\AI\Profiles\CustomerAliases;
+ use App\Application\AI\Profiles\ProfileCommands;
+ use App\Application\AI\Records\RecordProfile;
+ use App\Application\AI\Records\RecordWorkflows;
+@@ -29,8 +30,14 @@ public function __invoke(Request $request, AssistantCommands $commands): JsonRes
+         if ($request->headers->has('X-Assistant-Follow-Up') && ! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)) {
+             throw new AssistantFault;
+         }
++        if ($request->headers->has('X-Assistant-Aliases') && ($action !== 'profiles/capabilities' || $request->headers->all('X-Assistant-Aliases') !== ['1'])) {
 +            throw new AssistantFault;
 +        }
          $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
  
++        if (str_starts_with($action, 'aliases/')) {
++            return response()->json(app(CustomerAliases::class)->handle($identity, substr($action, 8), $data));
++        }
          if (RecordProfile::tryFrom(explode('/', $action, 2)[0]) !== null) {
-@@ -58,7 +62,14 @@ public function __invoke(Request $request, AssistantCommands $commands): JsonRes
+             $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
+             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+@@ -62,9 +69,13 @@ public function __invoke(Request $request, AssistantCommands $commands): JsonRes
              return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
          }
          if (str_starts_with($action, 'profiles/')) {
--            return response()->json(app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request));
-+            $advertiseFollowUp = false;
-+            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp);
-+            $response = response()->json($card);
-+            if ($advertiseFollowUp) {
-+                $response->headers->set('X-Assistant-Follow-Up', '1');
++            $aliases = null;
+             $advertiseFollowUp = false;
+-            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp);
++            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases);
+             $response = response()->json($card);
++            if ($aliases !== null) {
++                $response->headers->set('X-Assistant-Aliases', $aliases);
 +            }
+             if ($advertiseFollowUp) {
+                 $response->headers->set('X-Assistant-Follow-Up', '1');
+             }
+diff --git a/config/assistant_platform.php b/config/assistant_platform.php
+index c0f1fad9..86898f53 100644
+--- a/config/assistant_platform.php
++++ b/config/assistant_platform.php
+@@ -6,6 +6,7 @@
+     'enabled' => env('ASSISTANT_PLATFORM_ENABLED', false),
+     'catalogue_prices_enabled' => env('ASSISTANT_CATALOGUE_PRICES_ENABLED', false),
+     'profiles_enabled' => env('ASSISTANT_PROFILES_ENABLED', false),
++    'aliases_enabled' => env('ASSISTANT_ALIASES_ENABLED', false),
+     'statements_enabled' => env('ASSISTANT_STATEMENTS_ENABLED', false),
+     'staff_reports_enabled' => env('ASSISTANT_STAFF_REPORTS_ENABLED', false),
+     'workflows_enabled' => env('ASSISTANT_WORKFLOWS_ENABLED', false),
+diff --git a/contracts/assistant/aliases/v1/README.md b/contracts/assistant/aliases/v1/README.md
+new file mode 100644
+index 00000000..d84f9025
+--- /dev/null
++++ b/contracts/assistant/aliases/v1/README.md
+@@ -0,0 +1,13 @@
++# Customer statement shortcuts v1
 +
-+            return $response;
-         }
- 
-         $card = $commands->handle($identity, $action, $data, $request);
++Post to `aliases/lookup`, `aliases/remember` and `aliases/forget` under the existing web and mobile Assistant prefixes. Use profiles v1 session, device, no-store, error and timestamp rules. Require the exact company, actor and request key in replies. Retrying the same request uses its original key. Lookup always rechecks current access.
++
++Opt in with `X-Assistant-Aliases: 1` on `profiles/capabilities`. An exact response of `1` permits managing shortcuts with current shared memory consent and customer statement grants. An `erase` response permits removal only. Otherwise hide the controls. Never send a nickname as an ordinary chat question or payment instruction.
++
++Use a trimmed NFC nickname and preserve case in the request. Let the server decide collisions. Save only on explicit confirmation of a customer shown on a statement. Use the current memory consent revision. No overwrite. Display source and age for a match. A non-null match requires a revision. A revision alone permits erasure without identifying a customer. Two nulls mean no available shortcut.
++
++Even a single suggestion requires a deliberate selection. Fetch the nickname again with a fresh key on selection. Reject any changed revision, identity, label, code or expired match. Pin both customer ID and code on the separate statement request. Clear private state on switch, logout, withdrawal or loss of eligibility. Never substitute another record.
++
++Resolve “Forget shortcut Al Nada” and “انسَ اختصار الندى” locally to lookup then confirm deletion of that specific revision. “Forget this shortcut” and “انسَ هالاختصار” require one unambiguous current shortcut. Otherwise ask for the nickname locally. Deletion affects only this user and company. No accounting history changes.
++
++Send party_label exactly as displayed on the selected statement when remembering a customer. A changed label requires a fresh statement. Invisible variation selectors and combining grapheme joiners are invalid in nicknames.
+diff --git a/contracts/assistant/aliases/v1/aliases.json b/contracts/assistant/aliases/v1/aliases.json
+new file mode 100644
+index 00000000..b5d47484
+--- /dev/null
++++ b/contracts/assistant/aliases/v1/aliases.json
+@@ -0,0 +1,306 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "Assistant customer shortcuts v1",
++  "$defs": {
++    "PublicId": {
++      "type": "string",
++      "pattern": "^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"
++    },
++    "RequestId": {
++      "type": "string",
++      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
++      "format": "uuid"
++    },
++    "Named": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "id",
++        "label"
++      ],
++      "properties": {
++        "id": {
++          "$ref": "#/$defs/PublicId"
++        },
++        "label": {
++          "$ref": "#/$defs/Label"
++        }
++      }
++    },
++    "Label": {
++      "type": "string",
++      "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
++      "maxLength": 200
++    },
++    "PartyCode": {
++      "type": "string",
++      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
++      "minLength": 1,
++      "maxLength": 64
++    },
++    "Instant": {
++      "type": "string",
++      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
++      "format": "date-time"
++    },
++    "Nickname": {
++      "type": "string",
++      "minLength": 1,
++      "maxLength": 48,
++      "pattern": "^(?!.*[\\u034F\\u180B-\\u180D\\u180F\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}])\\p{L}[\\p{L}\\p{M}\\p{Nd}]*(?:[ -][\\p{L}\\p{Nd}][\\p{L}\\p{M}\\p{Nd}]*)*(?![\\s\\S])"
++    },
++    "Match": {
++      "type": "object",
++      "additionalProperties": false,
++      "required": [
++        "party",
++        "party_code",
++        "source",
++        "confirmed_at",
++        "expires_at"
++      ],
++      "properties": {
++        "party": {
++          "$ref": "#/$defs/Named"
++        },
++        "party_code": {
++          "$ref": "#/$defs/PartyCode"
++        },
++        "source": {
++          "enum": [
++            "web",
++            "native"
++          ]
++        },
++        "confirmed_at": {
++          "$ref": "#/$defs/Instant"
++        },
++        "expires_at": {
++          "$ref": "#/$defs/Instant"
++        }
++      }
++    }
++  },
++  "x-operations": {
++    "lookup": {
++      "request": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "nickname"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "nickname": {
++            "$ref": "#/$defs/Nickname"
++          }
++        }
++      },
++      "response": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "kind",
++          "company",
++          "actor",
++          "nickname",
++          "revision",
++          "match"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "kind": {
++            "const": "alias_lookup"
++          },
++          "company": {
++            "$ref": "#/$defs/Named"
++          },
++          "actor": {
++            "$ref": "#/$defs/Named"
++          },
++          "nickname": {
++            "$ref": "#/$defs/Nickname"
++          },
++          "revision": {
++            "oneOf": [
++              {
++                "type": "null"
++              },
++              {
++                "$ref": "#/$defs/RequestId"
++              }
++            ]
++          },
++          "match": {
++            "oneOf": [
++              {
++                "type": "null"
++              },
++              {
++                "$ref": "#/$defs/Match"
++              }
++            ]
++          }
++        }
++      }
++    },
++    "remember": {
++      "request": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "nickname",
++          "party_label",
++          "party_id",
++          "party_code",
++          "memory_revision"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "nickname": {
++            "$ref": "#/$defs/Nickname"
++          },
++          "party_label": {
++            "$ref": "#/$defs/Label"
++          },
++          "party_id": {
++            "$ref": "#/$defs/PublicId"
++          },
++          "party_code": {
++            "$ref": "#/$defs/PartyCode"
++          },
++          "memory_revision": {
++            "$ref": "#/$defs/RequestId"
++          }
++        }
++      },
++      "response": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "kind",
++          "company",
++          "actor"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "kind": {
++            "const": "alias_saved"
++          },
++          "company": {
++            "$ref": "#/$defs/Named"
++          },
++          "actor": {
++            "$ref": "#/$defs/Named"
++          }
++        }
++      }
++    },
++    "forget": {
++      "request": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "nickname",
++          "revision"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "nickname": {
++            "$ref": "#/$defs/Nickname"
++          },
++          "revision": {
++            "$ref": "#/$defs/RequestId"
++          }
++        }
++      },
++      "response": {
++        "type": "object",
++        "additionalProperties": false,
++        "required": [
++          "protocol_version",
++          "alias_version",
++          "request_key",
++          "kind",
++          "company",
++          "actor"
++        ],
++        "properties": {
++          "protocol_version": {
++            "const": 1
++          },
++          "alias_version": {
++            "const": 1
++          },
++          "request_key": {
++            "$ref": "#/$defs/RequestId"
++          },
++          "kind": {
++            "const": "alias_forgotten"
++          },
++          "company": {
++            "$ref": "#/$defs/Named"
++          },
++          "actor": {
++            "$ref": "#/$defs/Named"
++          }
++        }
++      }
++    }
++  }
++}
+diff --git a/contracts/assistant/aliases/v1/examples.json b/contracts/assistant/aliases/v1/examples.json
+new file mode 100644
+index 00000000..21ccb052
+--- /dev/null
++++ b/contracts/assistant/aliases/v1/examples.json
+@@ -0,0 +1,141 @@
++{
++  "lookup": [
++    {
++      "request": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000002",
++        "nickname": "الندى"
++      },
++      "response": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000002",
++        "company": {
++          "id": "01J00000000000000000000001",
++          "label": "Sample Shop"
++        },
++        "actor": {
++          "id": "01J00000000000000000000002",
++          "label": "Demo Reader"
++        },
++        "kind": "alias_lookup",
++        "match": {
++          "party": {
++            "id": "01J00000000000000000000003",
++            "label": "متجر الندى"
++          },
++          "party_code": "001",
++          "source": "web",
++          "confirmed_at": "2026-12-31T12:00:00Z",
++          "expires_at": "2027-01-29T12:00:00Z"
++        },
++        "revision": "00000000-0000-4000-8000-000000000008",
++        "nickname": "الندى"
++      }
++    },
++    {
++      "request": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000003",
++        "nickname": "الندى"
++      },
++      "response": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000003",
++        "company": {
++          "id": "01J00000000000000000000001",
++          "label": "Sample Shop"
++        },
++        "actor": {
++          "id": "01J00000000000000000000002",
++          "label": "Demo Reader"
++        },
++        "kind": "alias_lookup",
++        "match": null,
++        "revision": "00000000-0000-4000-8000-000000000008",
++        "nickname": "الندى"
++      }
++    },
++    {
++      "request": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000005",
++        "nickname": "الندى"
++      },
++      "response": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000005",
++        "company": {
++          "id": "01J00000000000000000000001",
++          "label": "Sample Shop"
++        },
++        "actor": {
++          "id": "01J00000000000000000000002",
++          "label": "Demo Reader"
++        },
++        "kind": "alias_lookup",
++        "match": null,
++        "revision": null,
++        "nickname": "الندى"
++      }
++    }
++  ],
++  "remember": [
++    {
++      "request": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000001",
++        "nickname": "الندى",
++        "party_label": "متجر الندى",
++        "party_id": "01J00000000000000000000003",
++        "party_code": "001",
++        "memory_revision": "00000000-0000-4000-8000-000000000007"
++      },
++      "response": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000001",
++        "company": {
++          "id": "01J00000000000000000000001",
++          "label": "Sample Shop"
++        },
++        "actor": {
++          "id": "01J00000000000000000000002",
++          "label": "Demo Reader"
++        },
++        "kind": "alias_saved"
++      }
++    }
++  ],
++  "forget": [
++    {
++      "request": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000004",
++        "nickname": "الندى",
++        "revision": "00000000-0000-4000-8000-000000000008"
++      },
++      "response": {
++        "protocol_version": 1,
++        "alias_version": 1,
++        "request_key": "00000000-0000-4000-8000-000000000004",
++        "company": {
++          "id": "01J00000000000000000000001",
++          "label": "Sample Shop"
++        },
++        "actor": {
++          "id": "01J00000000000000000000002",
++          "label": "Demo Reader"
++        },
++        "kind": "alias_forgotten"
++      }
++    }
++  ]
++}
+diff --git a/contracts/assistant/aliases/v1/manifest.sha256 b/contracts/assistant/aliases/v1/manifest.sha256
+new file mode 100644
+index 00000000..0862961e
+--- /dev/null
++++ b/contracts/assistant/aliases/v1/manifest.sha256
+@@ -0,0 +1,3 @@
++5cf81ba12a5557b13feaac39e9e18e3a1889c66e85b3dad10bba02ecc2f50fe4  README.md
++bb51a804c8a6b83809d254cf527163be2a889b10f95cdc3b03d4bffe6820f816  aliases.json
++00187faecbb60d6e69c07b9931db960fde79afd64bdc446fa8f819a2e20287a8  examples.json
+diff --git a/database/migrations/2026_12_31_020001_create_assistant_customer_aliases.php b/database/migrations/2026_12_31_020001_create_assistant_customer_aliases.php
+new file mode 100644
+index 00000000..18fd7a79
+--- /dev/null
++++ b/database/migrations/2026_12_31_020001_create_assistant_customer_aliases.php
+@@ -0,0 +1,37 @@
++<?php
++
++declare(strict_types=1);
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\DB;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration
++{
++    public function up(): void
++    {
++        Schema::create('assistant_customer_aliases', function (Blueprint $table) {
++            $table->foreignId('company_id')->constrained()->restrictOnDelete();
++            $table->foreignId('actor_id')->constrained('users')->restrictOnDelete();
++            $table->char('nickname_hash', 64);
++            $table->uuid('revision')->primary();
++            $table->uuid('request_key');
++            $table->uuid('memory_revision');
++            $table->ulid('party_id');
++            $table->char('identity_hash', 64);
++            $table->string('source', 6);
++            $table->dateTime('confirmed_at');
++            $table->dateTime('expires_at');
++            $table->unique(['company_id', 'actor_id', 'nickname_hash'], 'assistant_alias_owner');
++        });
++    }
++
++    public function down(): void
++    {
++        if (DB::table('assistant_customer_aliases')->exists()) {
++            throw new RuntimeException('Preserve customer shortcuts. Disable aliases instead.');
++        }
++        Schema::dropIfExists('assistant_customer_aliases');
++    }
++};
+diff --git a/resources/js/assistant/aliases.js b/resources/js/assistant/aliases.js
+new file mode 100644
+index 00000000..cac61f41
+--- /dev/null
++++ b/resources/js/assistant/aliases.js
+@@ -0,0 +1,126 @@
++import { check } from './protocol.js';
++
++const customer = 'customers.statement';
++const kinds = { lookup: 'alias_lookup', remember: 'alias_saved', forget: 'alias_forgotten' };
++const clean = value => value.trim().normalize('NFC');
++const valid = value => [...value].length <= 48 && /^(?!.*[\u034F\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{L}[\p{L}\p{M}\p{Nd}]*(?:[ -][\p{L}\p{Nd}][\p{L}\p{M}\p{Nd}]*)*$/u.test(value);
++const memory = ui => ui.profile?.consent.find(item => item.purpose === 'memory' && item.allowed)?.revision;
++
++export function forgetCommand(text) {
++    const match = /^(?:forget\b|انس[َ]?)(?=\s|$)\s*(.*)$/isu.exec(text.trim());
++    if (!match) return null;
++    if (/^(?:this shortcut|هالاختصار)$/iu.test(match[1])) return { current: true };
++    return { nickname: clean(/^(?:shortcut|اختصار)\s+(.+)$/iu.exec(match[1])?.[1] ?? '') };
++}
++
++export function aliasControls(config, call, active, granted) {
++    let generation = 0;
++    let pendingSave;
++    const scoped = card => card.company.id === config.company && card.actor.id === config.actor;
++    return {
++        aliasMode: null, aliasInput: '', aliasResult: null, aliasStatus: '', aliasChoice: null,
++        canUseAlias() {
++            return this.aliasMode === '1' && !!memory(this) && this.phase === 'statement'
++                && this.statementForm?.metric === customer && granted(this, customer);
++        },
++        clearAlias(clearInput = true) {
++            generation++;
++            this.aliasResult = null;
++            this.aliasStatus = '';
++            if (clearInput) {
++                pendingSave = null;
++                this.aliasInput = '';
++            }
++        },
++        handleForget(command) {
++            const previous = this.aliasResult?.nickname === clean(this.aliasInput) ? this.aliasResult : null;
++            this.message = '';
++            if (!this.aliasMode || !this.canManage) {
++                this.error = 'alias_guidance';
++                return;
++            }
++            if (this.$refs?.aliasPrivacy) this.$refs.aliasPrivacy.open = true;
++            this.clearAlias();
++            this.aliasInput = command.current ? previous?.nickname ?? '' : command.nickname;
++            this.$nextTick?.(() => this.$refs.aliasInput?.focus());
++            if (!this.aliasInput) {
++                this.aliasStatus = 'specify';
++                return;
++            }
++            return this.aliasAction('lookup', command.current ? previous : null);
++        },
++        aliasAction(action, expected = null) {
++            if (this.busy || !this.aliasMode || !['lookup', 'remember', 'select', 'forget'].includes(action)) return;
++            if (!this.profile || !scoped(this.profile)) return this.invalidate();
++            const privacy = this.canManage;
++            const page = this.statementPage;
++            const result = this.aliasResult;
++            const nickname = clean(this.aliasInput);
++            const selecting = action === 'select';
++            const verb = selecting ? 'lookup' : action;
++            if (!privacy && !this.canUseAlias()) return;
++            if (privacy && !['lookup', 'forget'].includes(action)) return;
++            if (!privacy && (action === 'forget' || !!page !== (action === 'remember'))) return;
++            if (selecting && !result?.match) return;
++            if ((selecting || action === 'forget') && (!result?.revision || result.nickname !== nickname)) return;
++            const fields = {};
++            if (action === 'remember') {
++                if (!scoped(page) || Object.entries(this.statementForm).some(([key, value]) => page[key] !== value)) return;
++                Object.assign(fields, { party_code: page.party_code, party_id: page.party.id, party_label: page.party.label, memory_revision: memory(this) });
++            }
++            if (action === 'forget') fields.revision = result.revision;
++            this.clearAlias(false);
++            if (!valid(nickname)) {
++                this.aliasStatus = 'invalid';
++                this.$nextTick?.(() => this.$refs.aliasInput?.focus());
++                return;
++            }
++            if (!privacy && action === 'lookup') {
++                this.aliasChoice = null;
++                this.statementForm.party_code = '';
++            }
++            const current = generation;
++            return this.run('alias', async token => {
++                const body = { protocol_version: 1, alias_version: 1, request_key: crypto.randomUUID(), nickname, ...fields };
++                // Retry an uncertain save with its original key only for the identical statement and consent.
++                if (verb === 'remember') {
++                    const payload = JSON.stringify([nickname, fields]);
++                    if (pendingSave?.payload === payload) body.request_key = pendingSave.key;
++                    pendingSave = { payload, key: body.request_key };
++                }
++                const { card, time } = await call(token, 'aliases/' + verb, body);
++                if (!active(token) || generation !== current || nickname !== clean(this.aliasInput)) return;
++                check(scoped(card), 'DENIED_WITHOUT_DATA');
++                check(card.kind === kinds[verb] && card.request_key === body.request_key);
++                if (!privacy && !this.canUseAlias()) return;
++                if (verb !== 'lookup') {
++                    pendingSave = null;
++                    this.aliasInput = '';
++                    this.aliasStatus = verb === 'remember' ? 'saved' : 'forgotten';
++                    return;
++                }
++                check(card.nickname === nickname);
++                const { match, revision } = card;
++                if (expected && expected.revision !== revision) {
++                    this.aliasStatus = 'changed';
++                } else if (privacy) {
++                    // Recovery never retains customer details, even if eligibility changed mid-request.
++                    if (revision) this.aliasResult = { nickname, revision };
++                    else this.aliasStatus = 'missing';
++                } else if (!revision || !match || match.expires_at <= time || match.confirmed_at > time) {
++                    this.aliasStatus = 'missing';
++                } else if (!selecting) {
++                    this.aliasResult = { nickname, revision, match };
++                } else if (revision !== result.revision || match.party_code !== result.match.party_code
++                    || match.party.id !== result.match.party.id || match.party.label !== result.match.party.label) {
++                    this.aliasStatus = 'changed';
++                } else {
++                    this.clearStatementPage(true);
++                    this.aliasChoice = { ...match.party, code: match.party_code };
++                    this.statementForm.party_code = match.party_code;
++                    this.$nextTick?.(() => this.$refs.party_code?.focus());
++                }
++            });
++        },
++    };
++}
 diff --git a/resources/js/assistant/profiles.js b/resources/js/assistant/profiles.js
-index a357b199..6a7f5e33 100644
+index 6a7f5e33..c4a648cd 100644
 --- a/resources/js/assistant/profiles.js
 +++ b/resources/js/assistant/profiles.js
-@@ -8,7 +8,7 @@ export function profileControls(config, call, active, now) {
-     let expiry;
- 
-     return {
--        profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
-+        followUps: false, profile: null, unfinished: null, preview: null, transcript: '', confirmForget: false, notice: '',
-         privacyAvailable: Boolean(config.profiles || config.privacy),
-         previousPermission(item) {
-             return item.allowed && ((item.purpose === 'memory' && !config.profiles)
 @@ -27,6 +27,7 @@ export function profileControls(config, call, active, now) {
                  && this.profile.consent.some(entry => entry.purpose === purpose && entry.allowed);
          },
          resetProfiles() {
-+            this.followUps = false;
++            this.aliasMode = null;
+             this.followUps = false;
              this.resetStatements();
              clearTimeout(expiry);
-             retries.clear();
-@@ -34,27 +35,28 @@ export function profileControls(config, call, active, now) {
-             this.confirmForget = false;
-             this.notice = this.transcript = '';
-         },
--        async profileCall(token, verb, fields = {}) {
-+        async profileCall(token, verb, fields = {}, followUp = false) {
-             check(active(token));
-             const body = { protocol_version: 1, profile_version: 1, ...fields };
-             if (verb !== 'capabilities') check(this.supports(verb));
-             if (!['capabilities', 'workspace'].includes(verb)) {
-                 // A lost response must not turn a deliberate retry into another operation.
--                const payload = JSON.stringify(fields);
-+                const payload = JSON.stringify([fields, followUp]);
-                 const previous = retries.get(verb);
-                 body.request_key = previous?.payload === payload ? previous.key : crypto.randomUUID();
-                 retries.set(verb, { payload, key: body.request_key });
-             }
--            const result = await call(token, 'profiles/' + verb, body);
-+            const result = await call(token, 'profiles/' + verb, body, followUp);
-             check(active(token));
-             if (result.card.company) scoped(result.card);
-             retries.delete(verb);
+@@ -53,10 +54,12 @@ export function profileControls(config, call, active, now) {
              return result;
          },
          async loadProfiles(token) {
--            let card;
-+            this.followUps = false;
-+            let card, followUps;
++            this.aliasMode = null;
++            this.clearAlias();
+             this.followUps = false;
+-            let card, followUps;
++            let card, followUps, aliases;
              try {
--                ({ card } = await this.profileCall(token, 'capabilities'));
-+                ({ card, followUps } = await this.profileCall(token, 'capabilities'));
+-                ({ card, followUps } = await this.profileCall(token, 'capabilities'));
++                ({ card, followUps, aliases } = await this.profileCall(token, 'capabilities'));
              } catch (error) {
                  if (!active(token) || error.message !== 'NOT_FOUND') throw error;
                  // With rollout off, the final withdrawal removes the recovery-only capability.
-@@ -64,6 +66,7 @@ export function profileControls(config, call, active, now) {
+@@ -65,6 +68,7 @@ export function profileControls(config, call, active, now) {
+                 return;
              }
              check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
++            this.aliasMode = ['1', 'erase'].includes(aliases) ? aliases : null;
              this.profile = card;
-+            this.followUps = followUps === true;
+             this.followUps = followUps === true;
              this.privacyAvailable = true;
-         },
-         loadUnfinished() {
 diff --git a/resources/js/assistant/protocol.js b/resources/js/assistant/protocol.js
-index a5080311..54a68d6b 100644
+index 54a68d6b..434c6c43 100644
 --- a/resources/js/assistant/protocol.js
 +++ b/resources/js/assistant/protocol.js
-@@ -224,7 +224,8 @@ async function postMenu(path, request, csrf, send) {
-     return result;
- }
+@@ -1,4 +1,5 @@
+ import { checkSharing, validSharingRequest } from './sharing-wire.js';
++import aliases from '../../../contracts/assistant/aliases/v1/aliases.json' with { type: 'json' };
+ import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
+ import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
+ import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
+@@ -23,7 +24,7 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with
+ import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
+ import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
  
--export async function post(action, request, csrf, send = fetch) {
-+export async function post(action, request, csrf, send = fetch, followUp = false) {
-+    check(!followUp || (followUp === true && action === 'profiles/ask' && !Object.hasOwn(request, 'context_ref')), 'INVALID_REQUEST');
-     const path = '/api/assistant/v1/' + action;
-     if (action === 'records/menu') return postMenu(path, request, csrf, send);
-     const operation = api.paths[path]?.post;
-@@ -249,6 +250,7 @@ export async function post(action, request, csrf, send = fetch) {
+-const extensions = { payroll_reversals: payrollReversals, staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
++const extensions = { aliases, payroll_reversals: payrollReversals, staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
+ const recordContracts = [records, payrollReversals, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
+ const isRecord = profile => profile === receiving || recordContracts.includes(profile);
+ 
+@@ -250,6 +251,7 @@ export async function post(action, request, csrf, send = fetch, followUp = false
          && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
  
      const headers = { 'Content-Type': 'application/json' };
-+    if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
++    if (action === 'profiles/capabilities') headers['X-Assistant-Aliases'] = '1';
+     if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
      if (action === 'profiles/capabilities' || action === 'profiles/ask') headers['X-Assistant-Catalogue-Price'] = '1';
      const result = await exchange(send, path, csrf, body, headers);
-     const expected = operation?.responses[result.status];
-@@ -258,6 +260,8 @@ export async function post(action, request, csrf, send = fetch) {
+@@ -260,7 +262,17 @@ export async function post(action, request, csrf, send = fetch, followUp = false
      check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
      if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
      const { card, started, time, shopDate, documentStatus } = result;
-+    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps };
-+    if (followUp) check(card.kind === 'insight' && card.metric === 'sales.summary');
+-    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps };
++    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps, aliases: result.aliases };
++    if (contract === aliases) {
++        check(card.request_key === request.request_key && card.actor.id !== card.company.id);
++        if (verb === 'lookup') {
++            check(card.nickname === request.nickname);
++            if (card.match) {
++                check(card.revision && ![card.actor.id, card.company.id].includes(card.match.party.id)
++                    && card.match.confirmed_at <= time && card.match.expires_at > time);
++            }
++        }
++    }
+     if (followUp) check(card.kind === 'insight' && card.metric === 'sales.summary');
      if (contract === statements || contract === staffReports) {
          check(valid(shopDate, 'BusinessDate'));
-         return { card, started, time, shopDate };
-@@ -291,6 +295,7 @@ async function exchange(send, path, csrf, body, headers) {
+@@ -294,7 +306,8 @@ async function exchange(send, path, csrf, body, headers) {
+     const documentStatus = response.headers.get('X-Assistant-Document-Status');
      check(!shopDate || /^\d{4}-\d{2}-\d{2}$/.test(shopDate));
      check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
-     return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
-+        followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
+-    return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
++    const aliasMode = response.headers.get('X-Assistant-Aliases');
++    return { aliases: ['1', 'erase'].includes(aliasMode) ? aliasMode : null, status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
+         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
          recordStatus: response.headers.get('X-Assistant-Record-Status') };
  }
- 
+diff --git a/resources/js/assistant/statements.js b/resources/js/assistant/statements.js
+index 5585211a..52bdcfaa 100644
+--- a/resources/js/assistant/statements.js
++++ b/resources/js/assistant/statements.js
+@@ -1,3 +1,4 @@
++import { aliasControls } from './aliases.js';
+ import { sharingControls } from './sharing.js';
+ import { payrollEnabled } from './record-payroll.js';
+ import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
+@@ -78,6 +79,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
+         && (metric !== payroll || config.staffReports === true);
+     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
+     return {
++        ...aliasControls(config, call, active, granted),
+         ...sharingControls(config, call, active, now, granted, sharingStore, root),
+         sharingStatement: false,
+         statementReviewUrl() {
+@@ -92,6 +94,8 @@ export function statementControls(config, call, active, now, sharingStore, root)
+         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
+         advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
+         clearStatementPage(codeChanged = false) {
++            this.clearAlias();
++            if (codeChanged) this.aliasChoice = null;
+             this.clearSharing();
+             revision++;
+             this.staffResults = null;
+@@ -110,6 +114,8 @@ export function statementControls(config, call, active, now, sharingStore, root)
+             });
+         },
+         resetStatementForm() {
++            this.clearAlias();
++            this.aliasChoice = null;
+             this.clearSharing(true);
+             revision++;
+             this.sharingStatement = false;
+@@ -244,7 +250,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
+             const form = this.statementForm;
+             if (!granted(this, form.metric)) return this.invalidate();
+             const staff = form.metric === payroll;
+-            const choice = staff ? this.staffChoice : null;
++            const choice = staff ? this.staffChoice : form.metric === 'customers.statement' ? this.aliasChoice : null;
+             if (choice && choice.code !== form.party_code) return this.invalidate();
+             const previous = this.statementPage;
+             if (direction && (!previous || Object.entries(form).some(([key, value]) => previous[key] !== value)
+@@ -265,6 +271,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
+                     if (!active(token) || current !== revision) return;
+                     if (this.phase !== 'statement' || !this.statementForm) return;
+                     check(granted(this, request.metric), 'DENIED_WITHOUT_DATA');
++                    if (this.aliasChoice) check(result.card.party.label === choice.label, 'statement_unavailable');
+                     checkPage(result, request, config, direction ? previous.party.label : choice?.label);
+                     if (this.phase !== 'statement' || Object.keys(form).some(key => this.statementForm[key] !== request[key])) return;
+                     // A typed code becomes a bound selection as soon as its first page is verified.
+@@ -274,9 +281,10 @@ export function statementControls(config, call, active, now, sharingStore, root)
+                     this.$nextTick?.(() => this.$refs.statementResult?.focus());
+                 } catch (error) {
+                     if (!active(token) || current !== revision || this.phase !== 'statement') return;
+-                    if (staff && choice && !['RATE_LIMITED', 'UNAVAILABLE'].includes(error.message)) {
++                    if (choice && !['RATE_LIMITED', 'UNAVAILABLE'].includes(error.message)) {
+                         // Never retry a rejected selection as an unbound exact-code lookup.
+-                        this.staffChoice = null;
++                        if (staff) this.staffChoice = null;
++                        else this.aliasChoice = null;
+                         this.statementForm.party_code = '';
+                     }
+                     if (['NOT_FOUND', 'UNSUPPORTED_VERSION'].includes(error.message)) this.resetStatements();
 diff --git a/resources/js/assistant/workspace.js b/resources/js/assistant/workspace.js
-index 9624e27f..23af1c37 100644
+index 23af1c37..7fa74aa0 100644
 --- a/resources/js/assistant/workspace.js
 +++ b/resources/js/assistant/workspace.js
-@@ -42,10 +42,18 @@ export function workspace(config, services = {}) {
-         check(/^[0-9a-f]{64}$/.test(config.proof), 'DENIED_WITHOUT_DATA');
-         return fetch(url, { ...options, headers: { ...options.headers, 'X-Assistant-Workspace': config.proof } });
-     };
--    const send = services.send ?? ((action, data) => post(action, data, csrf(), scopedFetch));
-+    const send = services.send ?? ((action, data, followUp) => post(action, data, csrf(), scopedFetch, followUp));
-     const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
-     const elapsed = services.elapsed ?? (() => performance.now());
-     let epoch = 0;
-+    let salesTurn;
-+    let visibilityEpoch = 0;
-+    const loseVisibility = () => {
-+        if (document.hidden) {
-+            visibilityEpoch++;
-+            salesTurn = null;
-+        }
-+    };
-     let store, saved, command, activeLookup, parent, timer, viewport, root;
-     let cashCount = 0;
-     let anchor, lastStatement = '', replacement;
-@@ -53,9 +61,9 @@ export function workspace(config, services = {}) {
-     // Age a server observation monotonically. Never trust the device calendar.
-     const now = () => new Date(anchor.time + elapsed() - anchor.tick).toISOString().slice(0, 19) + 'Z';
-     const active = token => token === epoch;
--    const call = async (token, action, body) => {
-+    const call = async (token, action, body, followUp = false) => {
-         check(active(token));
--        const result = await send(action, body);
-+        const result = await send(action, body, followUp);
-         check(active(token));
-         anchor = { time: Date.parse(result.time), tick: elapsed() };
-         return result;
-@@ -137,6 +145,7 @@ export function workspace(config, services = {}) {
-             // Event handlers run on transient Alpine templates. Keep the
-             // owning element, then resolve the current target after rendering.
-             root = this.$el;
-+            globalThis.document?.addEventListener?.('visibilitychange', loseVisibility);
-             viewport = () => {
-                 const visual = window.visualViewport;
-                 const height = visual?.height ?? window.innerHeight;
-@@ -184,11 +193,13 @@ export function workspace(config, services = {}) {
-             window.removeEventListener('resize', viewport);
+@@ -1,3 +1,4 @@
++import { forgetCommand } from './aliases.js';
+ import { payrollInstruction } from './record-payroll.js';
+ import { taskMenu as groupTasks } from './task-menu.js';
+ import { recordControls } from './records.js';
+@@ -168,7 +169,7 @@ export function workspace(config, services = {}) {
+             await this.start();
          },
-         destroy() {
-+            globalThis.document?.removeEventListener?.('visibilitychange', loseVisibility);
-             this.invalidate();
-             this.detach();
-         },
-         invalidate() {
-             epoch++;
-+            salesTurn = null;
-             this.clearCash();
-             this.resetRecords();
-             this.resetProfiles();
-@@ -225,6 +236,7 @@ export function workspace(config, services = {}) {
-         },
-         async run(name, work) {
+         close() {
+-            if (['statementRead', 'staffSearch'].includes(this.busy)) this.invalidate();
++            if (['statementRead', 'staffSearch', 'alias'].includes(this.busy)) this.invalidate();
              if (this.busy) return;
-+            salesTurn = null;
-             const token = ++epoch;
-             this.busy = name;
-             this.notice = '';
-@@ -494,6 +506,7 @@ export function workspace(config, services = {}) {
-             return this.labels.records[action];
-         },
-         openTask({ action, kind }) {
-+            salesTurn = null;
-             if (kind === 'statement') this.chooseStatement(action);
-             else if (kind === 'work') this.chooseWork(action);
-             else if (kind === 'record') this.chooseRecord(action);
-@@ -501,6 +514,7 @@ export function workspace(config, services = {}) {
-         chooseWork(action) {
-             if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file
-                 || this.media.loading || this.media.recording || (action && !this.workActions.includes(action))) return;
-+            salesTurn = null;
-             this.workAction = action;
-             this.error = '';
-             if (action) return this.resetCash();
-@@ -550,6 +564,36 @@ export function workspace(config, services = {}) {
+             this.open = false;
+             this.clearCash();
+@@ -564,6 +565,12 @@ export function workspace(config, services = {}) {
              const text = this.message.trim();
              const file = this.media.file;
              if ((!text && !file) || (file && (!this.canAttach || text))) return;
-+            // Only the immediately preceding visible typed read can supply context.
-+            const previous = salesTurn;
-+            salesTurn = null;
-+            const visibleAtStart = visibilityEpoch;
-+            const eligible = !file && !globalThis.document?.hidden && this.followUps === true && config.profiles && company && actor
-+                && company === config.company && actor === config.actor && proof === config.proof
-+                && this.phase === 'idle' && !this.context && !this.workAction && !this.card && !parent && !saved
-+                && !this.recordForm && !this.recordCard && this.supports('ask') && this.profile.metrics.includes('sales.summary');
-+            const english = /^same as last month but after returns[?؟]?$/iu.test(text);
-+            if (!file && (english || /^نفس الشي الشهر الماضي بعد المرتجعات[?؟]?$/u.test(text))) {
-+                const latest = this.lines.at(-1);
-+                const age = previous ? elapsed() - previous.tick : NaN;
-+                // Some monotonic clocks pause while the device sleeps. Either clock can expire a turn.
-+                const wallAge = previous ? Date.now() - previous.wall : NaN;
-+                if (eligible && previous && Math.min(age, wallAge) >= 0 && Math.max(age, wallAge) < 1_200_000
-+                    && latest === previous.line) {
-+                    const currency = previous.currency;
-+                    const resolved = english
-+                        ? `Sales last month${currency ? ' in ' + currency : ''} after returns`
-+                        : `كم بعنا الشهر الماضي${currency ? ' ' + currency : ''} بعد المرتجعات؟`;
-+                    return this.run('turn', async token => {
-+                        const reply = await this.profileCall(token, 'ask', { text: resolved }, true);
-+                        check(reply.card.metric === 'sales.summary');
-+                        return this.showReply(token, reply, resolved);
-+                    });
-+                }
-+                this.error = 'follow_up_guidance';
-+                this.focusResult('start');
-+                return;
++            const forget = !file && forgetCommand(text);
++            if (forget) {
++                salesTurn = null;
++                return this.handleForget(forget);
 +            }
-             // Keep recipient details out of questions, drafts and workflow revisions.
-             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
-             const statement = /\bstatements?\b|كشف|كشوف|بيانا?\s+ل?(?:ال|ل)?حساب/iu.test(localText);
-@@ -623,7 +667,16 @@ export function workspace(config, services = {}) {
-             return this.run('turn', async token => {
-                 if (!file && this.supports('ask')) {
-                     const fields = this.context ? { text, context_ref: this.context.ref } : { text };
--                    return this.showReply(token, await this.profileCall(token, 'ask', fields), text);
-+                    const reply = await this.profileCall(token, 'ask', fields);
-+                    await this.showReply(token, reply, text);
-+                    if (eligible && visibleAtStart === visibilityEpoch && active(token) && reply.card.kind === 'insight' && reply.card.metric === 'sales.summary') {
-+                        const match = /^(?:sales this month(?: in ([a-z]{3}))?|كم بعنا هالشهر(?: ([a-z]{3}))?)[?؟]?$/i.exec(text);
-+                        const currency = (match?.[1] ?? match?.[2])?.toUpperCase();
-+                        if (match && (!currency || ['ILS', 'USD', 'JOD', 'EUR'].includes(currency))) {
-+                            salesTurn = { tick: elapsed(), wall: Date.now(), line: this.lines.at(-1), currency };
-+                        }
-+                    }
-+                    return;
-                 }
-                 const body = { ...mutation(), input: { kind: 'text', text } };
-                 if (file) {
++            this.clearAlias();
+             // Only the immediately preceding visible typed read can supply context.
+             const previous = salesTurn;
+             salesTurn = null;
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
-index f0adb259..89328a3d 100644
+index 89328a3d..71920be4 100644
 --- a/resources/lang/ar/assistant_workspace.php
 +++ b/resources/lang/ar/assistant_workspace.php
-@@ -815,6 +815,7 @@
-             'payroll_reversal_number' => 'أدخل الرقم كما هو، حتى 120 حرفًا، دون مسافات في الطرفين أو رموز مخفية.',
-             'payroll_reversal_reason' => 'أدخل السبب حتى 200 حرف، دون مسافات في الطرفين أو رموز مخفية.',
-             'payroll_reversal_unavailable' => 'تحقّق من الرقم ونوع العملية. يمكنك عكس العمليات التي أكّدتها أنت عبر المساعد إذا لم تبقَ عمليات مرتبطة بها.',
-+            'follow_up_guidance' => 'اكتب السؤال كاملًا، مثل «كم بعنا الشهر الماضي بعد المرتجعات؟».',
-             'cheque_guidance' => 'هل الشيك وارد أم صادر؟ تأكّد من اسم الساحب والمبلغ والعملة وتاريخ الاستحقاق. لم يُسجّل شيء.',
-             'expiry_guidance' => 'هل تريد المدة من اليوم حتى ٣٠ يومًا؟ اكتب «تقرير الصلاحية» لكل المخزون أو «تقرير الصلاحية للمستودع الشرق» مع اسم مستودعك.',
-             'advance_guidance' => 'لم يُرسل شيء. للرواتب والسلف، ابدأ مهمة جديدة من خيارات الرواتب المتاحة.',
+@@ -3,6 +3,21 @@
+ declare(strict_types=1);
+ 
+ return [
++    'shortcut' => [
++        'specify' => 'اكتب الاختصار اللي بدك تحذفه.',
++        'search' => 'ابحث عن زبون بالاختصار',
++        'remember' => 'احفظ اختصار لهذا الزبون',
++        'privacy' => 'ابحث عن اختصار لحذفه',
++        'save' => 'احفظ الاختصار',
++        'find' => 'ابحث عن الاختصار',
++        'invalid' => 'ابدأ بحرف واكتب حتى ٤٨ حرف أو رقم. افصل الكلمات بمسافة واحدة أو شرطة.',
++        'changed' => 'الاختصار تغيّر. ابحث عنه من جديد.',
++        'missing' => 'ما في اختصار متاح بهذا الاسم.',
++        'saved' => 'تم حفظ الاختصار.',
++        'forgotten' => 'تم حذف الاختصار.',
++        'forget' => 'احذف الاختصار',
++        'choose' => 'اختر',
++    ],
+     'whatsapp' => 'إدارة رسائل واتساب',
+     'linked_review' => 'مراجعة البيع من واتساب',
+     'more_tasks' => 'مهام أخرى',
+@@ -65,7 +80,7 @@
+     'continue_here' => 'راجع هون',
+     'privacy' => 'الخصوصية في هذا المحل',
+     'forget' => 'امسح سجلّي مع المساعد',
+-    'forget_warning' => 'رح ينمسح سياق محادثاتك وتنلغي طلباتك المفتوحة في هذا المحل. البيعات والسندات المعتمدة بتضلّ محفوظة.',
++    'forget_warning' => 'رح ينمسح سياق محادثاتك واختصارات الزبائن وتنلغي طلباتك المفتوحة في هذا المحل. البيعات والسندات المعتمدة بتضلّ محفوظة.',
+     'keep' => 'خلّي السجلّ',
+     'forget_confirm' => 'امسح السجلّ وألغِ الطلبات',
+     'transcript' => 'راجع الكلام اللي سمعته وعدّله',
+@@ -763,6 +778,7 @@
+             'terms' => 'تفاصيل البيع',
+         ],
+         'progress' => [
++            'alias' => 'جارٍ التحقق من الاختصار…',
+             'staffSearch' => 'جارٍ البحث عن موظف…',
+             'sharing' => 'جارٍ التحقق من المحاكاة…',
+             'statementRead' => 'جارٍ تحميل الكشف…',
+@@ -806,6 +822,7 @@
+         ],
+         'error' => [
+             'share_guidance' => 'لا يمكنني إرسال الكشوف. لم يُرسل شيء.',
++            'alias_guidance' => 'ابحث عن الاختصار باسمه من الخصوصية.',
+             'statement_unavailable' => 'تعذّر عرض الكشف. تأكّد من الرمز والعملة والتواريخ.',
+             'credit_unavailable' => 'تحقّق من اسم الزبون ووجود مبلغ مستحق وتوفّر المخزون في مسودة اليوم. افتح المبيعات للخيارات الأخرى.',
+             'receiving_unavailable' => 'تحقّق من مسودة اليوم وأصناف المخزون. لتواريخ الصلاحية أو الاستلام الجزئي أو الدفع، افتح المشتريات.',
 diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
-index 23c4efd6..71d4b242 100644
+index 71d4b242..3e6df499 100644
 --- a/resources/lang/en/assistant_workspace.php
 +++ b/resources/lang/en/assistant_workspace.php
-@@ -815,6 +815,7 @@
-             'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
-             'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
-             'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
-+            'follow_up_guidance' => 'Ask in full, e.g. “Sales last month after returns”.',
-             'cheque_guidance' => 'Is the cheque incoming or outgoing? Check the drawer, amount, currency and due date. Nothing has been recorded.',
-             'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in warehouse East” with your warehouse name.',
-             'advance_guidance' => 'Nothing was sent. For payroll, start a new task from the available payroll options.',
+@@ -3,6 +3,21 @@
+ declare(strict_types=1);
+ 
+ return [
++    'shortcut' => [
++        'specify' => 'Enter the shortcut you want to forget.',
++        'search' => 'Find a customer by shortcut',
++        'remember' => 'Save a shortcut for this customer',
++        'privacy' => 'Find a shortcut to forget',
++        'save' => 'Remember shortcut',
++        'find' => 'Find shortcut',
++        'invalid' => 'Start with a letter. Use up to 48 letters or digits, separated by single spaces or hyphens.',
++        'changed' => 'The shortcut changed. Look it up again.',
++        'missing' => 'No matching shortcut available.',
++        'saved' => 'Shortcut saved.',
++        'forgotten' => 'Shortcut forgotten.',
++        'forget' => 'Forget shortcut',
++        'choose' => 'Choose',
++    ],
+     'whatsapp' => 'Manage WhatsApp messages',
+     'linked_review' => 'Review the sale from WhatsApp',
+     'more_tasks' => 'More tasks',
+@@ -65,7 +80,7 @@
+     'continue_here' => 'Review here',
+     'privacy' => 'Privacy in this shop',
+     'forget' => 'Clear my assistant history',
+-    'forget_warning' => 'This clears your private context and cancels your open proposals in this shop. Recorded sales and receipts stay on file.',
++    'forget_warning' => 'This clears your private context and customer shortcuts and cancels your open proposals in this shop. Recorded sales and receipts stay on file.',
+     'keep' => 'Keep history',
+     'forget_confirm' => 'Clear history and cancel proposals',
+     'transcript' => 'Check and edit what I heard',
+@@ -763,6 +778,7 @@
+             'terms' => 'Sale details',
+         ],
+         'progress' => [
++            'alias' => 'Checking shortcut…',
+             'staffSearch' => 'Searching for employees…',
+             'sharing' => 'Checking the simulation…',
+             'statementRead' => 'Loading the statement…',
+@@ -806,6 +822,7 @@
+         ],
+         'error' => [
+             'share_guidance' => 'I can’t send statements. Nothing was sent.',
++            'alias_guidance' => 'Use Privacy to find a saved shortcut by name.',
+             'statement_unavailable' => 'Could not show this statement. Check the exact code, currency and dates.',
+             'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
+             'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
+diff --git a/resources/views/assistant/aliases.blade.php b/resources/views/assistant/aliases.blade.php
+new file mode 100644
+index 00000000..c0b36c6c
+--- /dev/null
++++ b/resources/views/assistant/aliases.blade.php
+@@ -0,0 +1,40 @@
++@php($shortcut = __('assistant_workspace.shortcut'))
++<form class="aw-record-form my-3" autocomplete="off" novalidate @submit.prevent="aliasAction('{{ $mode === 'remember' ? 'remember' : 'lookup' }}')">
++    <fieldset :disabled="!!busy">
++        <label class="block">
++            <span>{{ $shortcut[$mode] }}</span>
++            <x-text-input class="block w-full mt-1" dir="auto" autocorrect="off" spellcheck="false"
++                autocapitalize="off" x-model="aliasInput" x-ref="aliasInput" @input="clearAlias(false)"
++                x-bind:aria-invalid="aliasStatus === 'invalid' ? 'true' : null" />
++        </label>
++        <x-secondary-button type="submit" class="mt-2">{{ $shortcut[$mode === 'remember' ? 'save' : 'find'] }}</x-secondary-button>
++        <div role="status">
++            @foreach (['specify', 'invalid', 'changed', 'missing', 'saved', 'forgotten'] as $status)
++                <p x-show="aliasStatus === '{{ $status }}'">{{ $shortcut[$status] }}</p>
++            @endforeach
++        </div>
++        @if ($mode === 'privacy')
++            <template x-if="aliasResult?.revision">
++                <button class="aw-cancel min-h-11" type="button" @click="aliasAction('forget')" :disabled="!canManage">
++                    {{ $shortcut['forget'] }} <bdi x-text="aliasResult.nickname"></bdi>
++                </button>
++            </template>
++        @elseif ($mode === 'search')
++            <template x-if="aliasResult?.match">
++                <div class="aw-answer [overflow-wrap:anywhere]" aria-live="polite">
++                    <x-secondary-button @click="aliasAction('select')">
++                        {{ $shortcut['choose'] }}
++                        <bdi x-text="aliasResult.match.party.label"></bdi>
++                        <bdi x-text="aliasResult.match.party_code"></bdi>
++                    </x-secondary-button>
++                    <small>
++                        <span x-text="labels.channel[aliasResult.match.source]"></span>
++                        <bdi x-text="shopTime(aliasResult.match.confirmed_at)"></bdi>
++                        {{ __('assistant_workspace.expires') }}
++                        <bdi x-text="shopTime(aliasResult.match.expires_at)"></bdi>
++                    </small>
++                </div>
++            </template>
++        @endif
++    </fieldset>
++</form>
+diff --git a/resources/views/assistant/profiles.blade.php b/resources/views/assistant/profiles.blade.php
+index aff1ed56..71f4153b 100644
+--- a/resources/views/assistant/profiles.blade.php
++++ b/resources/views/assistant/profiles.blade.php
+@@ -32,7 +32,7 @@
+         @if ($workspace['messaging'] ?? false)
+             <a class="aw-link" href="{{ route('assistant.messaging.index') }}">{{ __('assistant_workspace.whatsapp') }}</a>
+         @endif
+-        <details x-show="supports('consent') || supports('forget')" @toggle="if (!$el.open) confirmForget = false">
++        <details x-ref="aliasPrivacy" x-show="aliasMode || supports('consent') || supports('forget')" @toggle="if (!$el.open) { confirmForget = false; clearAlias() }">
+             <summary>{{ __('assistant_workspace.privacy') }}</summary>
+             <template x-if="supports('consent')">
+                 <div>
+@@ -46,6 +46,9 @@
+                     </template>
+                 </div>
+             </template>
++            <template x-if="aliasMode">
++                @include('assistant.aliases', ['mode' => 'privacy'])
++            </template>
+             <template x-if="supports('forget')">
+                 <div>
+                     <button type="button" class="aw-cancel" x-show="!confirmForget" :disabled="!canManage"
+diff --git a/resources/views/assistant/statements.blade.php b/resources/views/assistant/statements.blade.php
+index 60cbc89e..89d4fd0a 100644
+--- a/resources/views/assistant/statements.blade.php
++++ b/resources/views/assistant/statements.blade.php
+@@ -33,6 +33,9 @@
+                 </div>
+             </template>
+         @endif
++        <template x-if="canUseAlias() && !statementPage">
++            @include('assistant.aliases', ['mode' => 'search'])
++        </template>
+         <form x-show="!staffSearching" class="aw-record-form" autocomplete="off" novalidate x-id="['statement-error']"
+               @input="clearStatementPage($event.target === $refs.party_code)" @submit.prevent="readStatement()">
+             <fieldset :disabled="!!busy">
+@@ -41,6 +44,9 @@
+                         <label>
+                             @if ($field === 'party_code')
+                                 <span x-text="labels.statementCode[statementForm.metric]"></span>
++                                <template x-if="aliasChoice">
++                                    <bdi class="[overflow-wrap:anywhere]" x-text="aliasChoice.label"></bdi>
++                                </template>
+                                 <template x-if="staffChoice && !busy && !error && !statementProblem">
+                                     <bdi class="[overflow-wrap:anywhere]" x-text="staffChoice.label"></bdi>
+                                 </template>
+@@ -69,6 +75,9 @@
+                     <bdi x-text="report.party_code"></bdi>
+                     <bdi dir="ltr" x-text="report.currency"></bdi>
+                 </h3>
++                <template x-if="canUseAlias()">
++                    @include('assistant.aliases', ['mode' => 'remember'])
++                </template>
+                 <div class="aw-between">
+                     <span>{{ $st['from'] }} <bdi dir="ltr" x-text="report.from"></bdi> {{ $st['to'] }} <bdi dir="ltr" x-text="report.to"></bdi></span>
+                     <span>{{ __('assistant_workspace.as_of') }} <time :datetime="report.as_of"><bdi x-text="shopTime(report.as_of)"></bdi></time></span>
+diff --git a/routes/assistant.php b/routes/assistant.php
+index 65cb6d99..fb1266d9 100644
+--- a/routes/assistant.php
++++ b/routes/assistant.php
+@@ -24,7 +24,8 @@
+     }
+ }
+ $statements = ['sharing/capabilities', 'sharing/review', 'sharing/approve', 'sharing/status', 'statements/capabilities', 'statements/read', 'staff_reports/capabilities', 'staff_reports/search', 'staff_reports/read'];
+-foreach ([...$workflows, ...$records, 'records/menu', ...$statements, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
++$aliases = ['aliases/lookup', 'aliases/remember', 'aliases/forget'];
++foreach ([...$aliases, ...$workflows, ...$records, 'records/menu', ...$statements, ...$profiles, 'capabilities', 'turn', 'media/prepare', 'media/transfer', 'revise', 'confirm', 'cancel', 'status'] as $action) {
+     Route::post('/api/assistant/v1/'.$action, AssistantController::class)
+         ->middleware(['web', 'auth', 'auth.session', AssistantSession::class, Phase11ApiGuard::class])
+         ->withoutMiddleware(SetCompanyContext::class)

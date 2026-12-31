@@ -57,7 +57,7 @@
  return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
 --- a/tests/Support/ReleaseUi/serve.php
 +++ b/tests/Support/ReleaseUi/serve.php
-@@ -129,6 +129,13 @@
+@@ -129,6 +129,14 @@
          'APP_NAME' => 'SmallTraderAccounting',
          'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
          'APP_ENV' => 'local',
@@ -66,12 +66,13 @@
 +        'ASSISTANT_PLATFORM_ENABLED' => 'true',
 +        'ASSISTANT_PROFILES_ENABLED' => 'true',
 +        'ASSISTANT_STATEMENTS_ENABLED' => 'true',
++        'ASSISTANT_ALIASES_ENABLED' => 'true',
 +        'ASSISTANT_PLATFORM_SOURCE' => 'synthetic',
 +        'AI_DISABLED_COMPANY_IDS' => getenv('PROBE_MODE') === 'disabled' ? (string) $fixtures['company_id'] : '',
          'APP_KEY' => $env['APP_KEY'],
          'APP_DEBUG' => 'false',
          'APP_URL' => "http://127.0.0.1:{$port}",
-@@ -245,6 +252,21 @@
+@@ -245,6 +253,21 @@
                  break;
              }
          }

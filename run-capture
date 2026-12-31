@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-[[ $GROUP == guidedflow && $CANDIDATE == 4e71de0cdc4daed65004aac11472989835f63b03 ]]
+[[ $GROUP == guidedflow && $CANDIDATE == fdd710fe2fe30c56177f591d586bf419d641ffdb ]]
 repo=$PWD
 work=$(mktemp -d /tmp/jade.XXXXXXXX)
 mkdir "$work/checks"
@@ -41,7 +41,7 @@ front=$!
 trap 'kill "$front" || true; wait "$front" || true; cleanup' EXIT
 until test -e tls-ready;do kill -0 "$front";sleep 0.2;done
 rc=0
-CANDIDATE=7fda2e586c82b9e52103a191215cfaf5663df5dd6a4dacfccd8cc4a7b51eb3ab node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
+CANDIDATE=af87572cf74975cf3664712b3a076b4f20a6f1ed980bdb94e41e8a8660fda313 node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
 python3 "$repo/collect.py" "$work" "$repo/out"
 trap - EXIT
 kill "$front" || true

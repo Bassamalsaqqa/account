@@ -48,5 +48,6 @@ echo json_encode([
     'outbox' => DB::table('assistant_message_outbox')->count(),
     'events' => DB::table('assistant_message_events')->count(),
     'jobs' => DB::table('jobs')->count(),
+    'aliases' => DB::table('assistant_customer_aliases')->count(),
     'operations' => DB::table('assistant_operations')->count(),
 ], JSON_THROW_ON_ERROR);
