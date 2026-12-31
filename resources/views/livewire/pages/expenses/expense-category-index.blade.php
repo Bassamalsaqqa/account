@@ -12,6 +12,11 @@
                 <div>
                     <label for="category-{{ $field }}" class="mb-1 block text-sm font-semibold">{{ __('expenses.'.$label) }} {{ $field === 'nameEn' ? '' : '*' }}</label>
                     <x-text-input id="category-{{ $field }}" type="text" wire:model="{{ $field }}" :dir="$field === 'nameAr' ? 'rtl' : 'ltr'"
+                        :placeholder="match ($field) {
+                            'nameAr' => __('expenses.category_name_hint'),
+                            'nameEn' => __('common.optional'),
+                            'code' => __('expenses.category_code_hint'),
+                        }"
                         :required="$field !== 'nameEn'" class="w-full text-base lg:text-sm"
                         :aria-invalid="$errors->has($field) ? 'true' : 'false'"
                         :aria-describedby="$errors->has($field) ? 'category-'.$field.'-error' : null" />

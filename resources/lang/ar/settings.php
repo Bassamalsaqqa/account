@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'identity_name_hint' => 'أدخل الاسم التجاري',
     'optional_2fa' => 'اختياري',
     'optional_2fa_help' => 'التحقق بخطوتين اختياري لكل حساب. يمكنك إدارته من ملفك الشخصي. تفضيلات الشركة لا تفرض التسجيل. حفظ هذه الإعدادات يغيّر مدة صلاحية الروابط فقط.',
 
@@ -249,7 +250,7 @@ return [
     'locale_en_label' => 'الإنجليزية',
     'locale_ar_option' => 'العربية (من اليمين لليسار)',
     'locale_en_option' => 'الإنجليزية (من اليسار لليمين)',
-    'timezone_hebron' => 'Asia/Hebron (القدس / فلسطين — GMT+2/+3)',
+    'timezone_hebron' => "فلسطين (الخليل) — \u{2066}GMT+2/+3\u{2069}",
     'timezone_jerusalem' => 'Asia/Jerusalem',
     'timezone_amman' => 'Asia/Amman (الأردن)',
     'timezone_riyadh' => 'Asia/Riyadh (السعودية)',
