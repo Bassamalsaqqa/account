@@ -10,6 +10,7 @@ use App\Actions\Inventory\PostOpeningStockAction;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesReturnDraftAction;
+use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\PostSalesReturnAction;
 use App\Application\AI\AssistantReportCatalog;
 use App\Application\AI\AssistantUnavailable;
@@ -89,6 +90,45 @@ final class AssistantInsightsTest extends TestCase
             $this->assertContains('2026-10-01 - 2026-10-31', array_column($answer['rows'], 'value'));
             $this->assertContains($this->company->fresh()->timezone, array_column($answer['rows'], 'value'));
             $this->assertStringNotContainsString('CAD', json_encode($answer, JSON_THROW_ON_ERROR));
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_december_sales_after_returns_are_distinct_from_cash_collected(): void
+    {
+        $this->travelTo(now()->parse('2026-12-28 23:15:00 UTC'));
+        app(CompanyContext::class)->clear();
+        $this->assistantSaleFixture();
+        $this->enableReports();
+        $this->company->update(['timezone' => 'Asia/Hebron']);
+        $invoice = $this->priorInvoice;
+        $return = app(CreateSalesReturnDraftAction::class)->execute($this->company, $this->owner, [
+            'sales_invoice_id' => $invoice->id, 'issue_date' => '2026-12-29',
+            'lines' => [['sales_invoice_line_id' => $invoice->lines()->sole()->id, 'quantity' => '1']],
+        ]);
+        app(PostSalesReturnAction::class)->execute($return, $this->owner);
+        app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'money_account_id' => $this->cash->id,
+            'payment_date' => '2026-12-29', 'payment_method' => 'cash', 'amount' => '37.50',
+            'exchange_rate' => '1', 'idempotency_key' => (string) Str::uuid(),
+            'allocations' => [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '37.50']],
+        ]);
+
+        $insights = app(AssistantInsights::class);
+        foreach (['en' => ['Sales in December to date?', 'cash balance', 'Sales after returns, including tax'],
+            'ar' => ['كم كانت مبيعاتنا بشهر كانون أول لليوم؟', 'رصيد الصندوق', 'المبيعات بعد المرتجعات، شاملة الضريبة']] as $locale => [$sales, $cash, $basis]) {
+            app()->setLocale($locale);
+            $report = $insights->answer($this->company, $this->owner, $sales);
+            self::assertSame('sales.summary', $report['metric']);
+            self::assertContains('2026-12-01 - 2026-12-29', array_column($report['rows'], 'value'));
+            self::assertContains(['label' => $basis, 'value' => '120.00', 'currency' => 'ILS'], $report['rows']);
+            self::assertContains(['label' => __('reports.totals.returns_base'), 'value' => '24.00', 'currency' => 'ILS'], $report['rows']);
+            self::assertNotContains('37.50', array_column($report['rows'], 'value'));
+            $balance = $insights->answer($this->company, $this->owner, $cash);
+            self::assertSame('money.balances', $balance['metric']);
+            self::assertContains('37.50', array_column(array_filter($balance['rows'], fn ($row) => $row['currency'] === 'ILS'), 'value'));
+            self::assertNotContains('144.00', array_column($balance['rows'], 'value'));
+            self::assertNotContains('120.00', array_column($balance['rows'], 'value'));
         }
         Http::assertNothingSent();
     }
@@ -467,9 +507,9 @@ final class AssistantInsightsTest extends TestCase
             $answer = app(AssistantInsights::class)->answer($this->company, $this->owner, $text);
             $this->assertSame('sales.summary', $answer['metric']);
             $this->assertContains(['label' => __('assistant_v22.comparison'), 'value' => '2026-09-01 - 2026-09-30', 'currency' => null], $answer['rows']);
-            $this->assertSame(['37.10', '15.99'], array_values(array_column(
+            $this->assertSame(['37.10', '15.99'], array_column(
                 array_filter($answer['rows'], fn ($row) => $row['label'] === __('reports.sales_answer')), 'value',
-            )));
+            ));
         }
     }
 }
