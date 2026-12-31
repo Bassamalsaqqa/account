@@ -30,7 +30,9 @@ async function run(browser,lang,width,height,large=false){
   const body=await p.locator('body').innerText()
   assert(!body.includes('5550000000'))
   assert(!/@example\.test|dev_ui_tester_/i.test(body.replace(creds.email,'')))
-  assert.equal(await p.locator('input[type=password]:visible').count(),0)
+  const passwords=p.locator('input[type=password]:visible')
+  assert.equal(await passwords.count(),scene==='handoff'?1:0)
+  if(scene==='handoff') {assert(await passwords.evaluate(e=>e.id.startsWith('share-')&&e.id.endsWith('-password')&&!e.value&&e.autocomplete==='new-password'))}
   if(large)assert.equal(await p.locator('html').evaluate(el=>getComputedStyle(el).fontSize),'32px')
   if(body.includes(creds.email))assert.equal(await badge.count(),1)
   assert(!body.includes(creds.password)&&!/APP_KEY|SQLSTATE|Exception|Stack trace|Bearer /i.test(body))
@@ -53,7 +55,7 @@ async function run(browser,lang,width,height,large=false){
     clipped:elements('.aw-history,.aw-record-form,.aw-actions,.aw-record-details,.aw-link,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
   })
   const file=scene+'__'+lang+'__'+width+'x'+height+'.png'
-  const png=await p.screenshot({mask:[badge],animations:'disabled',caret:'hide'})
+  const png=await p.screenshot({mask:[badge,passwords],animations:'disabled',caret:'hide'})
   fs.writeFileSync(out+'/'+file,png,{flag:'wx'})
   report.captures.push({file,...metrics})
   check(scene+' direction and page width',metrics.dir===(lang==='ar'?'rtl':'ltr')&&metrics.pageOverflow<=1&&metrics.rootOverflow<=1&&!metrics.clipped)
