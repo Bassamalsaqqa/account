@@ -225,7 +225,8 @@ test('a one-cent mismatch above safe integer range is rejected without rounding'
 
 test('sharing stays local until explicit read and offers only the verified customer and period', async () => {
     for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat'],
-        ['en', 'Please resend the statement to pat@example.com'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد']]) {
+        ['en', 'Please resend the statement to pat@example.com'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد'],
+        ['en', 'Please deliver my customer statement to pat@example.com'], ['ar', 'حول كشف حساب الزبون إلى أحمد']]) {
         const { ui, requests, cfg } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
         const form = { ...ui.statementForm };
         ui.leaveStatement();
@@ -279,7 +280,19 @@ test('an ordinary statement question does not start a sharing review', async () 
     const before = requests.length;
     await ui.sendMessage();
     assert.equal(ui.sharingStatement, false);
-    assert.equal(requests.length, before + 1);
+    assert.equal(ui.statementForm?.metric, 'customers.statement');
+    assert.equal(requests.length, before);
+});
+
+test('unknown statement wording cannot leak a recipient to chat', async () => {
+    const { ui, requests } = await setup();
+    ui.leaveStatement();
+    ui.actions = ['sale'];
+    const before = requests.length;
+    ui.message = 'Route my customer statement via Pat at pat@example.com';
+    await ui.sendMessage();
+    assert.equal(requests.length, before);
+    assert.equal(ui.sharingStatement, false);
 });
 
 test('noncustomer share requests never transmit a recipient or select a customer', async () => {

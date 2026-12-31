@@ -552,20 +552,22 @@ export function workspace(config, services = {}) {
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
-            if (!file && /\bstatements?\b|كشف|كشوف|بيان\s+(?:ال)?حساب/iu.test(localText)
-                && /\b(?:re-?send|send|share|email|mail|forward|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط/iu.test(localText)) {
-                if (this.phase === 'idle' && !this.workAction && !this.context && config.statementReview
-                    && this.statementMetrics.includes('customers.statement')
-                    && !/\b(?:vendors?|suppliers?|payroll|employees?|staff|banks?|banking|salary|wages?|credit card|cash|profit|income|tax)\b|موظف|مورد|رواتب|راتب|بنك|مصرف|صندوق|ضريب/iu.test(localText)) {
+            if (!file && /\bstatements?\b|كشف|كشوف|بيان\s+(?:ال)?حساب/iu.test(localText)) {
+                // Classify only the local destination. Unknown wording must never fall through to chat.
+                const sharing = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|حول/iu.test(localText);
+                const other = /\b(?:vendors?|suppliers?|payroll|employees?|staff|banks?|banking|salary|wages?|credit card|cash|profit|income|tax)\b|موظف|مورد|رواتب|راتب|بنك|مصرف|صندوق|ضريب/iu.test(localText);
+                if (!other && (sharing ? config.statementReview : /\bcustomers?\b|زبون|عميل/iu.test(localText))
+                    && this.phase === 'idle' && !this.workAction && !this.context
+                    && this.statementMetrics.includes('customers.statement')) {
                     this.message = '';
                     this.chooseStatement('customers.statement');
                     if (this.statementForm) {
-                        this.sharingStatement = true;
+                        this.sharingStatement = sharing;
                         return;
                     }
                     this.message = text;
                 }
-                this.error = 'share_guidance';
+                this.error = sharing ? 'share_guidance' : 'statement_unavailable';
                 this.focusResult('start');
                 return;
             }
