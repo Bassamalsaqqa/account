@@ -186,14 +186,14 @@ async function run(browser,lang,width,height,large=false){
   await p.waitForURL(target,{waitUntil:'networkidle'})
   box=p.locator('body')
   assert.equal(await p.locator('h1 + p bdi').last().innerText(),f.code)
-  for(const name of ['from','to'])assert.equal(await p.locator('input[type=date][id$="-'+name+'"]').inputValue(),f[name])
+  for(const name of ['from','to'])assert.equal(await p.locator('input[type=date][id^="customer-statement-"][id$="-'+name+'"]').inputValue(),f[name])
   await snap('handoff')
   await zero()
   check('no recipient forwarded',report.forwarded===0)
   check('only statement read before navigation and capabilities after',writes[0]==='statements/read'&&writes.slice(1).every(x=>x.endsWith('/capabilities')))
   phase('done')
  } catch(e) {
-  report.failure={type:e.name,line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
+  report.failure={type:e.name,strict:e.message.includes("strict mode"),timeout:e.name==="TimeoutError",line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
   if(await box.isVisible())await snap('stopped').catch(()=>{})
  } finally {await p.close();flush()}
 }

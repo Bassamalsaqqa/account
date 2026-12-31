@@ -100,7 +100,7 @@ index ef36f4d1..df83d78d 100644
                  && this.profile.metrics.includes('inventory.expiry')
                  && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
 diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
-index 7984da44..e21a7554 100644
+index 7984da44..8f708d5e 100644
 --- a/resources/lang/ar/assistant_workspace.php
 +++ b/resources/lang/ar/assistant_workspace.php
 @@ -362,6 +362,9 @@
@@ -117,12 +117,12 @@ index 7984da44..e21a7554 100644
              'cash_received' => 'تعديل المقبوض نقدًا',
          ],
          'error' => [
-+            'share_guidance' => 'لا يمكنني إرسال الكشوف. راجع الكشف المطلوب والمستلم بشكل منفصل. لم يُرسل شيء.',
++            'share_guidance' => 'لا يمكنني إرسال الكشوف. لم يُرسل شيء.',
              'statement_unavailable' => 'تعذّر عرض الكشف. تأكّد من الرمز والعملة والتواريخ.',
              'credit_unavailable' => 'تحقّق من اسم الزبون ووجود مبلغ مستحق وتوفّر المخزون في مسودة اليوم. افتح المبيعات للخيارات الأخرى.',
              'receiving_unavailable' => 'تحقّق من مسودة اليوم وأصناف المخزون. لتواريخ الصلاحية أو الاستلام الجزئي أو الدفع، افتح المشتريات.',
 diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
-index 21b3ca6f..6f11ffa3 100644
+index 21b3ca6f..0f54e208 100644
 --- a/resources/lang/en/assistant_workspace.php
 +++ b/resources/lang/en/assistant_workspace.php
 @@ -362,6 +362,9 @@
@@ -139,7 +139,7 @@ index 21b3ca6f..6f11ffa3 100644
              'cash_received' => 'Change cash received',
          ],
          'error' => [
-+            'share_guidance' => 'I can’t send statements. Review the relevant statement and recipient separately. Nothing was sent.',
++            'share_guidance' => 'I can’t send statements. Nothing was sent.',
              'statement_unavailable' => 'Could not show this statement. Check the exact code, currency and dates.',
              'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
              'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
