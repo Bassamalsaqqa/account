@@ -1,0 +1,50 @@
+set -eu
+base=${MARIADB_ROOT:?set MARIADB_ROOT to the directory containing bin/mariadb}
+umask 077
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$here/app"
+[[ ! -e .env && ! -e .env.testing && ! -e bootstrap/cache/config.php && ! -e .git && ! -e "$here/serve.log" ]]
+work=$(mktemp -d "$here/session.XXXXXXXX")
+[[ ! -e "$work/data" ]]
+export LD_LIBRARY_PATH=$base/lib/x86_64-linux-gnu TMPDIR=$work APP_ENV=testing
+export PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 PHASE8_TEST_DB_USERNAME=test_runner
+PHASE8_TEST_DB_PASSWORD=$(openssl rand -hex 32)
+# Non-transactional fixtures require this exact disposable endpoint.
+PHASE8_TEST_DB_PORT=3342
+python3 - "$PHASE8_TEST_DB_PORT" <<'PYTHON'
+import socket
+import sys
+
+with socket.socket() as sock:
+    try:
+        sock.bind(("127.0.0.1", int(sys.argv[1])))
+    except OSError as exc:
+        sys.exit(f"Disposable QA port {sys.argv[1]} unavailable: {exc}")
+PYTHON
+export PHASE8_TEST_DB_PASSWORD PHASE8_TEST_DB_PORT
+"$base/bin/mariadb-install-db" --no-defaults --basedir="$base" --datadir="$work/data" \
+  --auth-root-authentication-method=socket --skip-test-db >"$work/init.log"
+cat >"$work/init.sql" <<SQL
+CREATE USER 'test_runner'@'127.0.0.1' IDENTIFIED BY '$PHASE8_TEST_DB_PASSWORD';
+GRANT CREATE, DROP, ALTER, INDEX, INSERT, SELECT, UPDATE, DELETE, TRIGGER ON \`accounting\_p8\_tmp\_%\`.* TO 'test_runner'@'127.0.0.1';
+SQL
+"$base/sbin/mariadbd" --no-defaults --basedir="$base" --datadir="$work/data" \
+  --socket="$work/socket" --pid-file="$work/pid" --port="$PHASE8_TEST_DB_PORT" \
+  --bind-address=127.0.0.1 --skip-name-resolve --skip-log-bin --tmpdir="$TMPDIR" \
+  --init-file="$work/init.sql" --log-error="$work/server.log" &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true; rm -f "$work/init.sql"' EXIT
+for _ in {1..120}; do
+  if grep -qs 'ready for connections' "$work/server.log"; then break; fi
+  kill -0 "$pid"
+  sleep .5
+done
+[[ $(cat "$work/pid") == "$pid" ]]
+sql() {
+  MYSQL_PWD="$PHASE8_TEST_DB_PASSWORD" "$base/bin/mariadb" --no-defaults --protocol=TCP \
+    -h127.0.0.1 -P"$PHASE8_TEST_DB_PORT" -utest_runner -NB -e "$1"
+}
+identity=$(sql 'select @@datadir,@@port,current_user()')
+[[ $identity == "$(printf '%s/\t%s\ttest_runner@127.0.0.1' "$work/data" "$PHASE8_TEST_DB_PORT")" ]]
+rm "$work/init.sql"
+php tests/Support/ReleaseUi/serve.php >"$here/serve.log"
