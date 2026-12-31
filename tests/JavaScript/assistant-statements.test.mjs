@@ -225,7 +225,8 @@ test('a one-cent mismatch above safe integer range is rejected without rounding'
 
 test('sharing stays local until explicit read and offers only the verified customer and period', async () => {
     for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat'],
-        ['en', 'Please resend the statement to pat@example.com'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد'],
+        ['en', 'Please resend the customer statement to pat@example.com'],
+        ['ar', 'أرسل بياناً لحساب الزبون إلى أحمد'], ['ar', 'ارسل بيان حساب الزبون إلى أحمد'],
         ['en', 'Please deliver my customer statement to pat@example.com'], ['ar', 'حول كشف حساب الزبون إلى أحمد']]) {
         const { ui, requests, cfg } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
         const form = { ...ui.statementForm };
@@ -263,7 +264,7 @@ test('no sharing grant or missing statement access keeps the request local and o
             ui.leaveStatement();
         }
         ui.actions = ['sale'];
-        ui.message = 'Share a statement with Pat';
+        ui.message = 'Share a customer statement with Pat';
         const before = requests.length;
         await ui.sendMessage();
         assert.equal(ui.error, 'share_guidance');
@@ -273,7 +274,8 @@ test('no sharing grant or missing statement access keeps the request local and o
 });
 
 test('an ordinary statement question does not start a sharing review', async () => {
-    for (const [locale, question] of [['en', 'Whats my customer statement balance?'], ['ar', 'لدي سؤال حول كشف حساب الزبون']]) {
+    for (const [locale, question] of [['en', 'Whats my customer statement balance?'], ['ar', 'لدي سؤال حول كشف حساب الزبون'],
+        ['ar', 'حول كشف حساب الزبون، كم الرصيد؟'], ['en', 'How do I send a customer statement?']]) {
         const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
         ui.leaveStatement();
         ui.actions = ['sale'];
@@ -301,6 +303,7 @@ test('noncustomer share requests never transmit a recipient or select a customer
     for (const [locale, message] of [
         ['en', 'Email my bank statement to pat@example.com'], ['ar', 'أرسل كشف البنك إلى أحمد'],
         ['en', 'Share my supplier statement with Pat'], ['ar', 'ابعث كشف المورد للزبون'],
+        ['en', 'Send my credit union statement to Pat'], ['en', 'Please resend the statement to pat@example.com'],
         ['en', 'Forward my employee statement'], ['ar', 'أعد إرسال بيان حساب الموظف'],
     ]) {
         const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
