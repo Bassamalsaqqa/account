@@ -252,16 +252,7 @@ final class PayrollReversals implements PostedRecord
         }
         $salary = $source instanceof SalaryEntry ? $source : ($target ?? null);
         if ($salary instanceof SalaryEntry) {
-            $overlaps = SalaryEntry::where(['company_id' => $salary->company_id, 'employee_id' => $salary->employee_id])
-                ->whereKeyNot($salary->id)->where('period_start', '<=', $salary->getRawOriginal('period_end'))
-                ->where('period_end', '>=', $salary->getRawOriginal('period_start'))->orderBy('id')->lockForUpdate()->get();
-            foreach ($overlaps as $other) {
-                if ($other->status !== 'reversed' || $other->reversal_posting_batch_id >= $salary->posting_batch_id) {
-                    throw new InvalidArgumentException;
-                }
-                PayrollHistory::validate($other, $salary->getRawOriginal('recognition_date'));
-                $versions[] = self::version($other);
-            }
+            array_push($versions, ...PayrollHistory::overlapVersions($salary));
         }
 
         return hash('sha256', json_encode($versions, JSON_THROW_ON_ERROR));
@@ -375,6 +366,8 @@ final class PayrollReversals implements PostedRecord
                 || $inverse->getRawOriginal('posting_date') !== $expected['date']) {
                 throw AssistantFault::unavailable();
             }
+
+            PayrollHistory::validateInverse($source, $expected['allocation']['id'] ?? null, $inverse);
 
             return 'posted';
         } catch (InvalidArgumentException|\TypeError) {

@@ -56,8 +56,44 @@ final class PayrollHistory
         }
     }
 
+    /** The original receipt proves the source and its releases. Also prove siblings present at reversal. */
+    public static function validateInverse(EmployeeAdvance|SalaryEntry|SalaryPayment $source, ?string $targetId, PostingBatch $inverse): void
+    {
+        if ($targetId !== null) {
+            $target = $source instanceof SalaryPayment
+                ? self::exact(SalaryEntry::where('company_id', $source->company_id), 'public_id', $targetId)
+                : self::exact(EmployeeAdvance::where('company_id', $source->company_id), 'public_id', $targetId);
+            self::allocations($target, $inverse->getRawOriginal('posting_date'), null, $inverse->id);
+        }
+        $salary = $source instanceof SalaryEntry ? $source : ($target ?? null);
+        if ($salary instanceof SalaryEntry) {
+            self::overlapVersions($salary, $inverse->id);
+        }
+    }
+
+    /** @return list<string|null> */
+    public static function overlapVersions(SalaryEntry $salary, ?int $before = null): array
+    {
+        $versions = [];
+        $overlaps = SalaryEntry::where(['company_id' => $salary->company_id, 'employee_id' => $salary->employee_id])
+            ->whereKeyNot($salary->id)->where('period_start', '<=', $salary->getRawOriginal('period_end'))
+            ->where('period_end', '>=', $salary->getRawOriginal('period_start'))->orderBy('id')->lockForUpdate()->get();
+        foreach ($overlaps as $other) {
+            if ($before !== null && $other->posting_batch_id > $before) {
+                continue;
+            }
+            if ($other->status !== 'reversed' || $other->reversal_posting_batch_id >= $salary->posting_batch_id) {
+                throw new InvalidArgumentException;
+            }
+            self::validate($other, $salary->getRawOriginal('recognition_date'));
+            $versions[] = self::version($other);
+        }
+
+        return $versions;
+    }
+
     /** Phase7 reconstructs the original request, journals, exact book relief and inverse lines. */
-    private static function document(EmployeeAdvance|SalaryEntry|SalaryPayment $item, ?string $cutoff): ?PostingBatch
+    private static function document(EmployeeAdvance|SalaryEntry|SalaryPayment $item, ?string $cutoff, ?int $before = null): ?PostingBatch
     {
         try {
             app(Phase7History::class)->validate($item);
@@ -74,7 +110,8 @@ final class PayrollHistory
             $inverse = $inverses->first();
             if ($item->status === 'posted' ? $inverses->isNotEmpty()
                 : (! $inverse || $inverses->count() !== 1 || $inverse->id !== $item->reversal_posting_batch_id
-                    || $inverse->id <= $original->id || $inverse->idempotency_key !== $key || ($cutoff !== null && $inverse->getRawOriginal('posting_date') > $cutoff))) {
+                    || $inverse->id <= $original->id || $inverse->idempotency_key !== $key
+                    || ($cutoff !== null && ($before === null || $inverse->id <= $before) && $inverse->getRawOriginal('posting_date') > $cutoff))) {
                 throw AssistantFault::unavailable();
             }
 
@@ -108,13 +145,13 @@ final class PayrollHistory
             if (! $prior && ! $inverse) {
                 continue;
             }
-            $release = self::document($parent, $cutoff);
+            $release = self::document($parent, $cutoff, $before);
             if ($inverse && (! $release || $row->status !== 'reversed' || $row->reversed_at === null
                 || $release->id >= $inverse->id || $release->getRawOriginal('posting_date') > $inverse->getRawOriginal('posting_date'))) {
                 throw AssistantFault::unavailable();
             }
             if ($release && $parent instanceof SalaryEntry) {
-                self::allocations($parent, $cutoff, $release);
+                self::allocations($parent, $before !== null && $release->id > $before ? null : $cutoff, $release);
             }
             if ($prior) {
                 $history[] = [$row, $parent];
