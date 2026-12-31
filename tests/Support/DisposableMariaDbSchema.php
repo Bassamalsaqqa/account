@@ -303,24 +303,44 @@ final class DisposableMariaDbSchema
     public function drop(): void
     {
         if (! $this->owned || $this->schemaName === null) {
+            $this->cleanupFiles();
+
             return;
         }
-        $this->restoreLaravelConnection();
-        $name = $this->schemaName;
-        if (! preg_match(self::REGEX, $name)) {
-            throw new RuntimeException('Refusing unowned schema cleanup.');
-        }
         try {
-            $this->getAdminPdo()->exec("DROP DATABASE `{$name}`");
+            $this->restoreLaravelConnection();
+            $name = $this->schemaName;
+            if (! preg_match(self::REGEX, $name)) {
+                throw new RuntimeException('Refusing unowned schema cleanup.');
+            }
+            if ($this->getAdminPdo()->exec("DROP DATABASE `{$name}`") === false) {
+                throw new RuntimeException('Disposable schema cleanup failed.');
+            }
             $this->owned = false;
             $this->schemaName = null;
         } finally {
-            foreach ($this->tempFiles as $path) {
-                if (is_file($path)) {
-                    unlink($path);
-                }
+            $this->cleanupFiles();
+        }
+    }
+
+    private function cleanupFiles(): void
+    {
+        $failed = false;
+        foreach ($this->tempFiles as $index => $path) {
+            // A failed drop still needs the original proof, never the child scripts.
+            if ($this->owned && $path === $this->proofPath) {
+                continue;
             }
-            $this->tempFiles = [];
+            if ((file_exists($path) || is_link($path)) && ! @unlink($path)) {
+                $failed = true;
+
+                continue;
+            }
+            unset($this->tempFiles[$index]);
+        }
+        // Preserve the original exception when the database drop itself failed.
+        if ($failed && ! $this->owned) {
+            throw new RuntimeException('Disposable file cleanup failed.');
         }
     }
 }
