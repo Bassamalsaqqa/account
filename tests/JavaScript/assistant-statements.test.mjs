@@ -222,3 +222,50 @@ test('a one-cent mismatch above safe integer range is rejected without rounding'
         assert.equal(!!ui.statementPage, closing.endsWith('.99'));
     }
 });
+
+test('sharing stays local until explicit read and offers only the verified customer and period', async () => {
+    for (const [locale, message] of [['ar', 'ابعت كشف الحساب لزبوني'], ['en', 'Send my customer a statement to Pat']]) {
+        const { ui, requests, cfg } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
+        const form = { ...ui.statementForm };
+        ui.leaveStatement();
+        ui.actions = ['sale'];
+        ui.message = message;
+        const before = requests.length;
+        await ui.sendMessage();
+        assert.equal(requests.length, before);
+        assert.equal(ui.message, '');
+        assert.equal(ui.statementForm.party_code, '');
+        assert.equal(ui.statementReviewUrl(), '');
+        Object.assign(ui.statementForm, form);
+        await ui.readStatement();
+        assert.equal(requests.length, before + 1);
+        assert.equal(requests.at(-1).action, 'statements/read');
+        assert.equal(ui.statementReviewUrl(), '/customers/' + read[0].response.party.id
+            + '/statement?from=' + form.from + '&to=' + form.to);
+        ui.statementForm.to = '';
+        assert.equal(ui.statementReviewUrl(), '');
+        ui.statementForm.to = form.to;
+        cfg.actor = 'different';
+        assert.equal(ui.statementReviewUrl(), '');
+        ui.leaveStatement();
+        assert.equal(ui.sharingStatement, false);
+    }
+});
+
+test('no sharing grant or missing statement access keeps the request local and ordinary reads unchanged', async () => {
+    for (const config of [{}, { statements: false, statementReview: '/customers/RECORD_ID/statement' }]) {
+        const { ui, requests } = await setup(0, { config });
+        if (ui.statementForm) {
+            await ui.readStatement();
+            assert.equal(ui.statementReviewUrl(), '');
+            ui.leaveStatement();
+        }
+        ui.actions = ['sale'];
+        ui.message = 'Share a statement with Pat';
+        const before = requests.length;
+        await ui.sendMessage();
+        assert.equal(ui.error, 'share_guidance');
+        assert.equal(ui.statementForm, null);
+        assert.equal(requests.length, before);
+    }
+});

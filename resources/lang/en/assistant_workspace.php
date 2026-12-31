@@ -362,6 +362,9 @@ return [
         'recordSaved' => 'Saved successfully.',
     ],
     'statements' => [
+        'share_select' => 'Enter the customer code and check the dates. No recipient has been selected.',
+        'share_review' => 'The full statement covers all currencies. Check the customer and dates before creating a temporary link. Verify the recipient before sending it yourself. Nothing has been created or sent.',
+        'share_open' => 'Review full statement for sharing',
         'find_employee' => 'Find employee',
         'use_code' => 'Enter exact code',
         'query' => 'Start of employee name or code',
@@ -785,6 +788,7 @@ return [
             'cash_received' => 'Change cash received',
         ],
         'error' => [
+            'share_guidance' => 'I can’t send statements. Open customer statements with sharing permission to review one. Nothing was sent.',
             'statement_unavailable' => 'Could not show this statement. Check the exact code, currency and dates.',
             'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
             'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',

@@ -63,6 +63,18 @@ final class AssistantStatementsTest extends TestCase
             'from' => $this->today, 'to' => $this->today];
     }
 
+    public function test_statement_sharing_handoff_requires_current_share_permission(): void
+    {
+        $this->withoutVite()->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->assertSee('statementReviewUrl()', false);
+        $this->tenant();
+        $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.document.share');
+        $this->startAssistantSession();
+        $this->withCookie(config('session.cookie'), $this->sessionId)
+            ->get('/assistant')->assertOk()->assertDontSee('statementReviewUrl()', false);
+        $this->api('statements/read', $this->requestPage())->assertOk();
+    }
+
     public function test_customer_pages_carry_opening_value_and_match_the_current_party_without_disclosing_private_fields(): void
     {
         $numbers = [];

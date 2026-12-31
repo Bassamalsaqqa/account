@@ -3,6 +3,11 @@
     $company = app(\App\Support\Tenancy\CompanyContext::class)->company();
     $workspace['timezone'] = $company->timezone;
     $workspace['recordLocales'] = $workspace['records'] && $workspace['enabled'] && $company->isLanguageEnabled('en') ? ['ar', 'en'] : ['ar'];
+    if (($workspace['statements'] ?? false) && auth()->user()->can(
+        app(\App\Services\Sales\FinancialSharePolicy::class)->permissions(\App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT)
+    )) {
+        $workspace['statementReview'] = route('customers.statement', 'RECORD_ID', false);
+    }
     $workspace['recordRoutes'] = [
         'customer.edit' => route('customers.show', 'RECORD_ID', false),
         'vendor.edit' => route('vendors.show', 'RECORD_ID', false),

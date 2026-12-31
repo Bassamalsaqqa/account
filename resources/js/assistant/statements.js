@@ -77,6 +77,16 @@ export function statementControls(config, call, active) {
         && (metric !== payroll || config.staffReports === true);
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
+        sharingStatement: false,
+        statementReviewUrl() {
+            const page = this.statementPage;
+            if (!this.sharingStatement || this.busy || this.phase !== 'statement' || !config.statementReview
+                || page?.metric !== 'customers.statement' || !granted(this, page.metric)
+                || page.company.id !== config.company || page.actor.id !== config.actor
+                || !this.statementForm || Object.entries(this.statementForm).some(([key, value]) => page[key] !== value)) return '';
+            return config.statementReview.replace('RECORD_ID', encodeURIComponent(page.party.id))
+                + '?' + new URLSearchParams({ from: page.from, to: page.to });
+        },
         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
         advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
         clearStatementPage(codeChanged = false) {
@@ -98,6 +108,7 @@ export function statementControls(config, call, active) {
         },
         resetStatementForm() {
             revision++;
+            this.sharingStatement = false;
             this.advanceName = '';
             this.staffSearching = false;
             this.staffQuery = '';

@@ -6,6 +6,7 @@
             <h2 :id="$id('statement-title')" x-text="labels.statementTitle[statementForm.metric]"></h2>
             <button type="button" class="aw-link" @click="leaveStatement()" :disabled="!!busy">{{ __('assistant_workspace.back') }}</button>
         </div>
+        <p x-show="sharingStatement">{{ $st['share_select'] }}</p>
         @if (($workspace['staffReports'] ?? false) === true)
             <template x-if="statementForm.metric === 'payroll.statement'">
                 <div>
@@ -72,6 +73,14 @@
                     <span>{{ $st['from'] }} <bdi dir="ltr" x-text="report.from"></bdi> {{ $st['to'] }} <bdi dir="ltr" x-text="report.to"></bdi></span>
                     <span>{{ __('assistant_workspace.as_of') }} <time :datetime="report.as_of"><bdi x-text="shopTime(report.as_of)"></bdi></time></span>
                 </div>
+                @isset($workspace['statementReview'])
+                    <template x-if="statementReviewUrl()">
+                        <div>
+                            <p>{{ $st['share_review'] }}</p>
+                            <a class="aw-link inline-flex min-h-11 items-center" :href="statementReviewUrl()">{{ $st['share_open'] }}</a>
+                        </div>
+                    </template>
+                @endisset
                 <p x-show="!report.summary">{{ $st['empty'] }}</p>
                 <template x-if="report.kind === 'staff_statement'">
                     <div>

@@ -550,6 +550,24 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            // Keep recipient details out of questions, drafts and workflow revisions.
+            const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
+            if (!file && /\bstatements?\b|كشف|كشوف/iu.test(localText)
+                && /\b(?:send|share|email|mail|forward|whats(?:\s*app)?|text|link|sharing|sending)\b|بعت|بعث|رسل|شارك|مشاركة|واتس|رابط/iu.test(localText)) {
+                if (this.phase === 'idle' && !this.workAction && !this.context && config.statementReview
+                    && this.statementMetrics.includes('customers.statement') && !/vendor|supplier|payroll|موظف|مورد/iu.test(localText)) {
+                    this.message = '';
+                    this.chooseStatement('customers.statement');
+                    if (this.statementForm) {
+                        this.sharingStatement = true;
+                        return;
+                    }
+                    this.message = text;
+                }
+                this.error = 'share_guidance';
+                this.focusResult('start');
+                return;
+            }
             if (!file && this.phase === 'idle' && !this.workAction && !this.context && this.supports('ask')
                 && this.profile.metrics.includes('inventory.expiry')
                 && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
