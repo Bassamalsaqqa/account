@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\Assistant\AssistantSchema;
 use Illuminate\Console\Command;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -14,33 +16,11 @@ final class CheckAssistantSchema extends Command
 
     protected $description = 'Verify required assistant schema and cutover state without changing data';
 
-    private const TABLES = [
-        'assistant_platform', 'assistant_entitlements', 'assistant_provider_routes', 'assistant_charge_attempts',
-        'assistant_operator_events', 'assistant_operations', 'assistant_operation_requests', 'assistant_delivery_intents',
-        'assistant_media', 'assistant_message_enrollments', 'assistant_message_links', 'assistant_message_suppressions',
-        'assistant_message_events', 'assistant_message_inbox', 'assistant_message_outbox', 'assistant_preferences', 'assistant_handoffs',
-    ];
-
     public function handle(): int
     {
-        $files = array_merge(
-            glob(database_path('migrations/2026_12_29_*assistant*.php')) ?: [],
-            glob(database_path('migrations/2026_12_30_*assistant*.php')) ?: [],
-        );
-        $required = array_map(static fn (string $file): string => basename($file, '.php'), $files);
-        if (count($required) !== 10 || ! Schema::hasTable('migrations')
-            || DB::table('migrations')->whereIn('migration', $required)->distinct()->count('migration') !== count($required)
-            || array_diff(self::TABLES, Schema::getTableListing(null, false))
-            || ! Schema::hasColumns('assistant_platform', ['authority_revision', 'legacy_cutover_at'])
-            || ! Schema::hasColumn('assistant_entitlements', 'authority_revision')
-            || ! Schema::hasColumns('assistant_media', ['sealed_review', 'owner_scope', 'channel', 'sealed_read'])
-            || ! Schema::hasColumns('assistant_operations', ['action_family', 'sealed_receipt', 'draft_source_ref', 'draft_source_digest'])
-            || ! Schema::hasIndex('assistant_operations', ['draft_source_ref'], 'unique')
-            || ! array_any(Schema::getForeignKeys('assistant_operations'), static fn (array $key): bool => $key['columns'] === ['draft_source_ref']
-                && $key['foreign_table'] === 'assistant_operations' && $key['foreign_columns'] === ['operation_ref'] && $key['on_delete'] === 'restrict')
-            || Schema::getColumnType('assistant_operations', 'sealed_receipt') !== 'longtext'
-            || ! Schema::hasIndex('assistant_operations', ['company_id', 'client_event_id'], 'unique')) {
-            $this->error('Incomplete assistant schema. Keep maintenance in place and verify the approved forward migrations.');
+        $gap = $this->schemaGap();
+        if ($gap !== null) {
+            $this->error("Incomplete assistant schema ({$gap}). Keep maintenance in place and verify the approved forward migrations.");
 
             return self::FAILURE;
         }
@@ -53,9 +33,112 @@ final class CheckAssistantSchema extends Command
 
             return self::FAILURE;
         }
-        $this->info('Required assistant migrations, tables, event index and platform state verified.');
+        $this->info('Required assistant migrations, tables, columns, indexes, constraints and platform state verified.');
 
         return self::SUCCESS;
+    }
+
+    private function schemaGap(): ?string
+    {
+        if (! Schema::hasColumn('migrations', 'migration')) {
+            return 'migrations.migration';
+        }
+        $recorded = DB::table('migrations')->whereIn('migration', AssistantSchema::MIGRATIONS)->pluck('migration')->countBy();
+        foreach (AssistantSchema::MIGRATIONS as $migration) {
+            if (! is_file(database_path("migrations/{$migration}.php")) || $recorded->get($migration) !== 1) {
+                return $migration;
+            }
+        }
+
+        $tables = Schema::getTableListing(null, false);
+        // Laravel's index listing omits prefix lengths. A prefix cannot prove full-key identity.
+        $indexes = DB::table('information_schema.statistics')
+            ->where('table_schema', DB::getDatabaseName())
+            ->whereIn('table_name', array_keys(AssistantSchema::TABLES))
+            ->where('index_type', 'BTREE')
+            ->selectRaw('table_name AS tbl, index_name AS idx, non_unique AS ordinary, GROUP_CONCAT(column_name ORDER BY seq_in_index) AS cols')
+            ->groupBy('table_name', 'index_name', 'non_unique')
+            ->havingRaw('COUNT(sub_part) = 0 AND COUNT(column_name) = COUNT(*)')
+            ->get()->groupBy('tbl');
+
+        foreach (AssistantSchema::TABLES as $table => $required) {
+            if (! in_array($table, $tables, true)) {
+                return $table;
+            }
+            $columns = array_column(Schema::getColumns($table), null, 'name');
+            foreach ($required['columns'] as $type => $names) {
+                foreach ($names as $name) {
+                    $column = $columns[$name] ?? null;
+                    if (! $column || $column['nullable'] !== str_starts_with($type, '?')
+                        || $column['auto_increment'] !== ($name === 'id' && $table !== 'assistant_platform')
+                        || $column['generation'] !== null
+                        || ! $this->matchesType($table, $name, ltrim($type, '?'), $column['type'])) {
+                        return "column {$table}.{$name}";
+                    }
+                }
+            }
+            foreach ($required['defaults'] ?? [] as $name => $default) {
+                if (! in_array((string) $columns[$name]['default'], [$default, "'{$default}'"], true)) {
+                    return "default {$table}.{$name}";
+                }
+            }
+            foreach ($required['ascii_bin'] ?? [] as $name) {
+                if ($columns[$name]['collation'] !== 'ascii_bin') {
+                    return "collation {$table}.{$name}";
+                }
+            }
+
+            $actual = [];
+            foreach ($indexes->get($table, []) as $index) {
+                $kind = $index->idx === 'PRIMARY' ? 'primary' : ($index->ordinary ? 'index' : 'unique');
+                $actual[$kind][] = $index->cols;
+            }
+            foreach (['primary', 'unique', 'index'] as $kind) {
+                foreach ($required[$kind] ?? [] as $key) {
+                    $fields = implode(',', $key);
+                    if (! in_array($fields, $actual[$kind] ?? [], true)) {
+                        return "{$kind} {$table}({$fields})";
+                    }
+                }
+            }
+            if (isset($required['foreign'])) {
+                $keys = Schema::getForeignKeys($table);
+                foreach ($required['foreign'] as $column => $target) {
+                    [$parent, $reference] = explode('.', $target);
+                    $onDelete = $column === 'sales_invoice_id' ? ['set null'] : ['restrict', 'no action'];
+                    if (! array_any($keys, static fn (array $key): bool => $key['columns'] === [$column]
+                        && $key['foreign_schema'] === DB::getDatabaseName()
+                        && $key['foreign_table'] === $parent && $key['foreign_columns'] === [$reference]
+                        && in_array($key['on_delete'], $onDelete, true)
+                        && in_array($key['on_update'], ['restrict', 'no action'], true))) {
+                        return "foreign key {$table}.{$column} to {$target}";
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function matchesType(string $table, string $name, string $expected, string $actual): bool
+    {
+        // The mysql driver reports MariaDB JSON as LONGTEXT with a validation constraint.
+        if ($expected === 'json' && $actual === 'longtext') {
+            $connection = DB::connection();
+            if (! $connection instanceof MySqlConnection || ! $connection->isMaria()) {
+                return false;
+            }
+
+            return DB::table('information_schema.check_constraints')
+                ->where('constraint_schema', DB::getDatabaseName())->where('table_name', $table)
+                ->where('check_clause', "json_valid(`{$name}`)")->exists();
+        }
+        if ($expected === 'uuid') {
+            return in_array($actual, ['uuid', 'char(36)'], true);
+        }
+
+        // Integer display widths vary by server version and do not affect capacity.
+        return preg_replace('/int\(\d+\)/', 'int', $actual) === $expected;
     }
 
     private function previouslyActivated(): bool

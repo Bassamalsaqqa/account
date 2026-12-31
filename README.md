@@ -7,7 +7,7 @@ Arabic-first, bilingual invoicing, inventory and double-entry accounting for sho
 
 ## Current status
 
-**b1.8 is the disabled Assistant review candidate** on top of the standalone b1.7 Ink & Jade redesign. It requires nine additional migrations even with every rollout switch off. Read the [capability and evidence index](docs/integration/assistant-v2.md), [controlled release checklist](docs/CONTROLLED_RELEASE_CHECKLIST.md) and [human confirmation proposal](docs/adr/0014-assistant-human-confirmation.md). Production access, activation, provider use and delivery are separate decisions.
+**b1.8 is the disabled Assistant review candidate** on top of the standalone b1.7 Ink & Jade redesign. It requires twelve additional migrations even with every rollout switch off. Read the [capability and evidence index](docs/integration/assistant-v2.md), [controlled release checklist](docs/CONTROLLED_RELEASE_CHECKLIST.md) and [human confirmation proposal](docs/adr/0014-assistant-human-confirmation.md). Production access, activation, provider use and delivery are separate decisions.
 
 Android 1.4.15 (21) requires b1.6 or a verified compatible successor. In a disposable company, retry product creation after a lost reply with the original request and key. Expect one product with the selected unit and no stock change.
 
