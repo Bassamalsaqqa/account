@@ -17,7 +17,7 @@
 +            || (fileperms($credentialFile) & 0777) !== 0600) {
 +            throw new RuntimeException('Private disposable operator fixtures required.');
 +        }
-+        $releaseSha = '31fd5e586dc015d72748a03f1e3057b0934b38e9';
++        $releaseSha = '521f43c069cb157e7d5a8aae00843eb814bcb091';
 +        $context->clear();
 +        auth()->forgetUser();
 +        $allHealthyDomains = json_encode([

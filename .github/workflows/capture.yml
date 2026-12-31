@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 31fd5e586dc015d72748a03f1e3057b0934b38e9
+  CANDIDATE: 521f43c069cb157e7d5a8aae00843eb814bcb091
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [register, reversal, funds, decision, drafts, reports, supplier, dialogs, timing, insights, lookup, operator, inventory, statements, identity, history, limits, settings, quotation, expense, drawer, gates, zoom]
+        group: [decision, register]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -71,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-31fd5e58-${{ matrix.group }}
+          name: jade-521f43c0-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5

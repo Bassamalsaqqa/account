@@ -107,8 +107,8 @@ for(const quotation of fixture.drafts.slice(0,2)){
  await p.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)})
  if(buy){await shots('purchase-expanded');await p.click('button[aria-controls=extendedDetailsDrawer]');await delay()}
  await shots(name)
- await p.setViewportSize({width:320,height:720})
- for(const scale of [100,200]){
+ for(const width of [320,360,390])for(const scale of [100,200]){
+   await p.setViewportSize({width,height:720})
    const bounds=await p.evaluate(async scale=>{
      document.documentElement.style.fontSize=scale+'%'
      await document.fonts.ready
@@ -116,10 +116,16 @@ for(const quotation of fixture.drafts.slice(0,2)){
      const box=button.getBoundingClientRect(), icon=button.querySelector('svg').getBoundingClientRect()
      const dates=[...button.querySelectorAll('bdi')].filter(el=>el.getClientRects().length)
      const safe=dates.every(el=>[...el.getClientRects()].every(r=>r.left>=box.left-1 && r.right<=box.right+1 && (r.right<=icon.left || r.left>=icon.right)))
-     return {height:box.height,centered:Math.abs(icon.top+icon.height/2-box.top-box.height/2)<1,safe,count:dates.length,overflow:button.scrollWidth-button.clientWidth}
+     const intact=dates.every(el=>{
+       const range=document.createRange()
+       range.selectNodeContents(el)
+       const lines=[...range.getClientRects()].map(rect=>rect.top)
+       return lines.length>0 && Math.max(...lines)-Math.min(...lines)<1
+     })
+     return {intact,height:box.height,centered:Math.abs(icon.top+icon.height/2-box.top-box.height/2)<1,safe,count:dates.length,overflow:button.scrollWidth-button.clientWidth}
    },scale)
-   console.log('DATE_SUMMARY',lang,name,scale,JSON.stringify(bounds))
-   if(!bounds.safe || !bounds.centered || bounds.count!==(buy?1:2) || bounds.height<44 || bounds.overflow>1)throw Error('mobile date layout')
+   console.log('DATE_SUMMARY',lang,name,width,scale,JSON.stringify(bounds))
+   if(!bounds.intact || !bounds.safe || !bounds.centered || bounds.count!==(buy?1:2) || bounds.height<44 || bounds.overflow>1)throw Error('mobile date layout')
  }
  await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
  await p.setViewportSize({width:1363,height:936})
