@@ -15,6 +15,8 @@ use App\Application\AI\Operations\AssistantOperations;
 use App\Application\AI\Platform\AssistantAccess;
 use App\Application\AI\Platform\AssistantStopped;
 use App\Application\AI\Reads\AssistantReads;
+use App\Application\AI\Reads\BalanceChoices;
+use App\Application\AI\Reads\BalanceQuestion;
 use App\Models\AiCompanyPolicy;
 use App\Support\Assistant\WorkspaceContext;
 use Illuminate\Http\Request;
@@ -37,11 +39,17 @@ final readonly class ProfileCommands
 
     /** @param array<string,mixed> $input
      * @return array<string,mixed> */
-    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false, ?string &$aliases = null): array
+    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false, ?string &$aliases = null, bool &$advertiseChoices = false): array
     {
+        $advertiseChoices = false;
+        $choices = $request->headers->has('X-Assistant-Balance-Choices');
         $aliases = null;
         $advertiseFollowUp = false;
         $followUp = $request->headers->has('X-Assistant-Follow-Up');
+        if ($choices && (! in_array($who->channel, ['web', 'native'], true)
+            || ($verb === 'ask' && ($followUp || array_key_exists('context_ref', $input) || array_key_exists('operation_ref', $input))))) {
+            throw new AssistantFault;
+        }
         if ($followUp && (! in_array($who->channel, ['web', 'native'], true) || $request->headers->all('X-Assistant-Follow-Up') !== ['1'] || ! in_array($verb, ['ask', 'capabilities'], true)
             || array_key_exists('context_ref', $input) || array_key_exists('operation_ref', $input))) {
             throw new AssistantFault;
@@ -60,10 +68,12 @@ final readonly class ProfileCommands
             return app(ReviewedMedia::class)->review($who, $input);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases) {
+        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases, $choices, &$advertiseChoices) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
                 $card = $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
+                $advertiseChoices = $choices && in_array('ask', $card['actions'], true)
+                    && app(AssistantReads::class)->available($who->company, $who->actor);
                 $advertiseFollowUp = $followUp && in_array('sales.summary', $card['metrics'], true) && $this->allowsFollowUp($who);
 
                 if ($request->headers->all('X-Assistant-Aliases') === ['1']) {
@@ -74,6 +84,21 @@ final readonly class ProfileCommands
             }
             if ($followUp) {
                 return $this->followUp($who, $input);
+            }
+
+            if ($choices && $verb === 'ask') {
+                $selection = $request->header('X-Assistant-Balance-Choice');
+                $question = BalanceQuestion::parse($input['text']);
+                if ($question?->type !== null && $question->name !== null) {
+                    $this->operations->claim($who, 'profiles/ask/balance', $input + ['selection' => $selection]);
+                    $mode = new BalanceChoices($who->authority($permissions), $selection);
+
+                    return app(AssistantReads::class)->answer($who->company, $who->actor, $input['text'], choices: $mode)
+                        ?? throw AssistantFault::denied();
+                }
+                if ($selection !== null) {
+                    throw AssistantFault::denied();
+                }
             }
 
             // A disabled profile can erase remaining private context or replay

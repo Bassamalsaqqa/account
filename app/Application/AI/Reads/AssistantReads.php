@@ -50,7 +50,7 @@ final class AssistantReads
      * @param  array<string,mixed>|null  $context
      * @return array<string,mixed>|null
      */
-    public function answer(Company $company, User $actor, string $text, ?array $context = null): ?array
+    public function answer(Company $company, User $actor, string $text, ?array $context = null, ?BalanceChoices $choices = null): ?array
     {
         $question = BalanceQuestion::parse($text);
         if ($question === null) {
@@ -66,7 +66,12 @@ final class AssistantReads
             ->where('user_id', $actor->id)->where('status', 'active')->sharedLock()->first()) {
             throw new AuthorizationException;
         }
-        $party = $this->resolve($company, $question, $context, $this->permitted($company, $actor));
+        $party = $this->resolve($company, $question, $context, $this->permitted($company, $actor), $choices, $text);
+        if (is_array($party)) {
+            return ['protocol_version' => 1, 'card_version' => 1,
+                'company' => self::identity($company->public_id, $company->displayName()),
+                'actor' => self::identity($actor->public_id, $actor->name)] + $party;
+        }
         $vendor = $party instanceof Vendor;
         $type = $vendor ? 'vendor' : 'customer';
         $query = $vendor ? app(VendorBalancesReportQuery::class) : app(CustomerBalancesReportQuery::class);
@@ -86,10 +91,10 @@ final class AssistantReads
 
         return [
             'protocol_version' => 1, 'kind' => 'answer', 'card_version' => 1,
-            'company' => $this->identity($company->public_id, $company->displayName()),
-            'actor' => $this->identity($actor->public_id, $actor->name),
+            'company' => self::identity($company->public_id, $company->displayName()),
+            'actor' => self::identity($actor->public_id, $actor->name),
             'metric' => 'record.balance',
-            'record' => $this->identity($party->public_id, $party->displayName()),
+            'record' => self::identity($party->public_id, $party->displayName()),
             'balance' => (string) $amount->abs()->toScale(2),
             'direction' => $amount->isZero() ? 'settled' : ($amount->isPositive() === $vendor ? 'owed_by_shop' : 'owed_to_shop'),
             'currency' => $row['currency_code'],
@@ -101,8 +106,9 @@ final class AssistantReads
     /**
      * @param  array<string,mixed>|null  $context
      * @param  list<string>  $allowed
+     * @return Customer|Vendor|array<string,mixed>
      */
-    private function resolve(Company $company, BalanceQuestion $question, ?array $context, array $allowed): Customer|Vendor
+    private function resolve(Company $company, BalanceQuestion $question, ?array $context, array $allowed, ?BalanceChoices $choices, string $text): Customer|Vendor|array
     {
         $type = $question->type ?? $context['type'] ?? null;
         if (! $allowed || ($type !== null && ! in_array($type, $allowed, true))) {
@@ -125,7 +131,10 @@ final class AssistantReads
                 $query->where(fn ($q) => $q->where('name_ar', $question->name)
                     ->orWhere('name_en', $question->name)->orWhere('code', $question->name));
             }
-            array_push($matches, ...$query->limit(2)->sharedLock()->get());
+            array_push($matches, ...$query->orderBy('id')->limit($choices ? 6 : 2)->sharedLock()->get());
+        }
+        if ($choices !== null && $type !== null) {
+            return $choices->resolve($matches, $type, $text);
         }
         if (count($matches) !== 1) {
             throw new InvalidArgumentException('Select a customer or vendor.');
@@ -135,7 +144,7 @@ final class AssistantReads
     }
 
     /** @return array{id:string,label:string} */
-    private function identity(string $id, string $label): array
+    public static function identity(string $id, string $label): array
     {
         if (! preg_match('/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D', $id)
             || ! preg_match('/^(?=.*\S)[^\x00-\x1f\x7f\x{202a}-\x{202e}\x{2066}-\x{2069}]{1,200}$/uD', $label)) {

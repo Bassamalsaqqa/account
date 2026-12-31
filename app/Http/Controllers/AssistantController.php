@@ -27,6 +27,14 @@ final class AssistantController
     {
         $identity = AssistantIdentity::http($request);
         $action = (string) $request->route('assistantAction');
+        $choices = $request->headers->has('X-Assistant-Balance-Choices');
+        $selection = $request->headers->all('X-Assistant-Balance-Choice');
+        if (($choices && (! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)
+            || $request->headers->all('X-Assistant-Balance-Choices') !== ['1']))
+            || ($selection && (! $choices || $action !== 'profiles/ask' || count($selection) !== 1
+                || ! preg_match('/^[0-9]{10}[a-f0-9]{64}$/D', $selection[0])))) {
+            throw new AssistantFault;
+        }
         if ($request->headers->has('X-Assistant-Follow-Up') && ! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)) {
             throw new AssistantFault;
         }
@@ -71,8 +79,12 @@ final class AssistantController
         if (str_starts_with($action, 'profiles/')) {
             $aliases = null;
             $advertiseFollowUp = false;
-            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases);
+            $advertiseChoices = false;
+            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases, $advertiseChoices);
             $response = response()->json($card);
+            if ($advertiseChoices) {
+                $response->headers->set('X-Assistant-Balance-Choices', '1');
+            }
             if ($aliases !== null) {
                 $response->headers->set('X-Assistant-Aliases', $aliases);
             }
