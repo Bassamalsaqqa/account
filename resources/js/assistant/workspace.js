@@ -63,7 +63,7 @@ export function workspace(config, services = {}) {
 
     return {
         ...recordControls(config, services, call, active, now, () => root),
-        ...statementControls(config, call, active),
+        ...statementControls(config, call, active, now, services.sharingStore),
         ...profileControls(config, call, active, now),
         open: false, busy: '', phase: 'idle', error: '', message: '', lines: [], card: null, edit: null, documentStatus: null,
         actions: [], context: config.context, storageReady: true, composing: false, quantityLabel,
@@ -292,7 +292,7 @@ export function workspace(config, services = {}) {
                     this.edit = null;
                 }
                 this.error = code;
-                if (saved) this.focusResult();
+                if (saved || name === 'sharing') this.focusResult();
             } finally {
                 if (active(token)) this.busy = '';
             }
@@ -572,6 +572,7 @@ export function workspace(config, services = {}) {
                     this.chooseStatement('customers.statement');
                     if (this.statementForm) {
                         this.sharingStatement = sharing;
+                        if (sharing && config.sharing === true) return this.discoverSharing();
                         return;
                     }
                     this.message = text;

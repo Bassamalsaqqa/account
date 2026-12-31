@@ -6,6 +6,9 @@
     if (($workspace['statements'] ?? false) && auth()->user()->can(
         app(\App\Services\Sales\FinancialSharePolicy::class)->permissions(\App\Models\PublicShare::SUBJECT_CUSTOMER_STATEMENT)
     )) {
+        if (\App\Application\AI\Insights\StatementSharing::enabled()) {
+            $workspace['sharing'] = true;
+        }
         $workspace['statementReview'] = route('customers.statement', 'RECORD_ID', false);
     }
     $workspace['recordRoutes'] = [

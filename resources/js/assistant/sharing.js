@@ -1,0 +1,131 @@
+import { check } from './protocol.js';
+import { recoveryStore } from './recovery.js';
+import { checkSharing, sharingScope, sharingVersion, validSharingRequest } from './sharing-wire.js';
+
+export function sharingControls(config, call, active, now, granted, supplied) {
+    let store, pending, timer, snapshot, generation = 0;
+    const permitted = ui => config.sharing === true && config.statementReview && ui.sharingStatement
+        && ui.phase === 'statement' && ui.statementForm?.metric === 'customers.statement'
+        && granted(ui, 'customers.statement');
+    const selected = ui => permitted(ui) && ui.statementPage?.party?.id
+        && ui.statementPage.company.id === config.company && ui.statementPage.actor.id === config.actor
+        && Object.entries(ui.statementForm).every(([key, value]) => ui.statementPage[key] === value);
+    const focus = ui => ui.$nextTick?.(() => ui.$refs.sharingResult?.focus());
+    async function send(ui, token, verb, body) {
+        check(permitted(ui), 'DENIED_WITHOUT_DATA');
+        const result = await call(token, 'sharing/' + verb, body);
+        check(permitted(ui) && result.card?.company?.id === config.company && result.card.actor?.id === config.actor,
+            'DENIED_WITHOUT_DATA');
+        checkSharing(verb, body, result);
+        return result.card;
+    }
+    async function restore(ui, token) {
+        const saved = await store.read();
+        if (!active(token)) return;
+        check(permitted(ui), 'DENIED_WITHOUT_DATA');
+        if (saved) check(saved.company === config.company && saved.actor === config.actor
+            && saved.client_event_id === saved.status?.request_key && validSharingRequest('status', saved.status), 'storage');
+        pending = saved;
+        ui.sharingPending = !!saved;
+    }
+    async function settle(ui, token, approve) {
+        const proof = pending;
+        const receipt = await send(ui, token, approve ? 'approve' : 'status',
+            approve ? { ...proof.status, approved: true } : { ...proof.status });
+        if (!active(token)) return;
+        await store.forget(proof);
+        if (!active(token)) return;
+        check(permitted(ui), 'DENIED_WITHOUT_DATA');
+        pending = null;
+        ui.sharingPending = false;
+        ui.sharingOutcome = receipt.state;
+        await restore(ui, token);
+        focus(ui);
+    }
+    return {
+        sharingAvailable: false, sharingPending: false, sharingReview: null, sharingOutcome: '',
+        clearSharing(reset = false) {
+            generation++;
+            clearTimeout(timer);
+            snapshot = this.sharingReview = null;
+            this.sharingOutcome = '';
+            if (reset) {
+                pending = null;
+                this.sharingPending = this.sharingAvailable = false;
+            }
+        },
+        discoverSharing() {
+            if (!permitted(this) || this.busy) return;
+            return this.run('sharing', async token => {
+                try {
+                    const card = await send(this, token, 'capabilities', { ...sharingVersion });
+                    if (!active(token) || !card.available) return;
+                    store = supplied ?? (config.key && recoveryStore(config.key, localStorage, 'assistant.web.sharing.v1'));
+                    check(store, 'storage');
+                    await restore(this, token);
+                    if (active(token)) this.sharingAvailable = true;
+                } catch (error) {
+                    if (error.message === 'DENIED_WITHOUT_DATA' && error.status !== 403) throw error;
+                    if (error.message === 'storage') throw error;
+                }
+            });
+        },
+        canReviewSharing() {
+            return !!(this.sharingAvailable && !this.sharingPending && !this.sharingOutcome && selected(this));
+        },
+        reviewSharing() {
+            if (this.busy || !this.canReviewSharing() || this.sharingReview) return;
+            const { party, party_code, from, to, request_key } = this.statementPage;
+            const current = generation;
+            return this.run('sharing', async token => {
+                const body = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
+                    party_id: party.id, party_code, from, to };
+                const card = await send(this, token, 'review', body);
+                if (!active(token) || current !== generation || !this.canReviewSharing()
+                    || this.statementPage.request_key !== request_key || this.statementPage.party.id !== body.party_id) return;
+                snapshot = JSON.stringify([this.statementPage, card]);
+                this.sharingReview = card;
+                timer = setTimeout(() => {
+                    if (current !== generation) return;
+                    this.clearSharing();
+                    this.error = 'STALE_REVIEW';
+                    this.focusResult();
+                }, Date.parse(card.review_expires_at) - Date.parse(now()));
+                focus(this);
+            });
+        },
+        approveSharing() {
+            if (this.busy || !this.sharingReview) return;
+            if (!permitted(this)) return this.invalidate();
+            const card = this.sharingReview;
+            const original = snapshot;
+            this.clearSharing();
+            const current = generation;
+            const fresh = () => current === generation && this.canReviewSharing()
+                && original === JSON.stringify([this.statementPage, card]) && now() < card.review_expires_at;
+            return this.run('sharing', async token => {
+                check(fresh(), 'STALE_REVIEW');
+                await restore(this, token);
+                if (!active(token)) return;
+                check(fresh(), 'STALE_REVIEW');
+                const status = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
+                    review_ref: card.request_key, review_digest: card.review_digest, share_id: card.share_id };
+                check(validSharingRequest('status', status));
+                const proof = { client_event_id: status.request_key, company: config.company, actor: config.actor, status };
+                await store.save(proof);
+                if (!active(token)) return;
+                check(permitted(this), 'DENIED_WITHOUT_DATA');
+                const ready = fresh();
+                pending = proof;
+                this.sharingPending = true;
+                check(ready, 'STALE_REVIEW');
+                await settle(this, token, true);
+            });
+        },
+        lookupSharing() {
+            if (this.busy || !pending || !this.sharingPending) return;
+            if (!permitted(this)) return this.invalidate();
+            return this.run('sharing', token => settle(this, token, false));
+        },
+    };
+}

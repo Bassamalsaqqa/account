@@ -1,3 +1,4 @@
+import { sharingControls } from './sharing.js';
 import { payrollEnabled } from './record-payroll.js';
 import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
 import { check, validStaffReport, validStatement } from './protocol.js';
@@ -70,13 +71,14 @@ function problem(form, today) {
     return '';
 }
 
-export function statementControls(config, call, active) {
+export function statementControls(config, call, active, now, sharingStore) {
     let scope, revision = 0;
     const inScope = () => scope?.company === config.company && scope?.actor === config.actor;
     const enabled = metric => config.enabled && config.profiles && config.statements === true && online()
         && (metric !== payroll || config.staffReports === true);
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
+        ...sharingControls(config, call, active, now, granted, sharingStore),
         sharingStatement: false,
         statementReviewUrl() {
             const page = this.statementPage;
@@ -90,6 +92,7 @@ export function statementControls(config, call, active) {
         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
         advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
         clearStatementPage(codeChanged = false) {
+            this.clearSharing();
             revision++;
             this.staffResults = null;
             if (codeChanged) this.staffChoice = null;
@@ -107,6 +110,7 @@ export function statementControls(config, call, active) {
             });
         },
         resetStatementForm() {
+            this.clearSharing(true);
             revision++;
             this.sharingStatement = false;
             this.advanceName = '';

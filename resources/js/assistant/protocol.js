@@ -1,3 +1,4 @@
+import { checkSharing, validSharingRequest } from './sharing-wire.js';
 import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
 import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
 import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
@@ -230,6 +231,17 @@ export async function post(action, request, csrf, send = fetch) {
     const [family, ...parts] = action.split('/');
     const contract = Object.hasOwn(extensions, family) ? extensions[family] : null;
     const verb = parts.join('/');
+    if (family === 'sharing') {
+        check(csrf && validSharingRequest(verb, request), 'INVALID_REQUEST');
+        const result = await exchange(send, path, csrf, JSON.stringify(request), { 'Content-Type': 'application/json' });
+        if (result.status !== 200) {
+            const rule = schemas['Error' + result.status];
+            check(rule && valid(result.card, rule));
+            throw Object.assign(Error(result.card.code), { status: result.status });
+        }
+        checkSharing(verb, request, result);
+        return result;
+    }
     const operations = contract?.['x-operations'];
     const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
     const body = JSON.stringify(request);

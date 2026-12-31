@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import examples from '../../contracts/assistant/statements/v1/examples.json' with { type: 'json' };
+import { recoveryStore } from '../../resources/js/assistant/recovery.js';
 import { post, validStatement } from '../../resources/js/assistant/protocol.js';
 import { workspace } from '../../resources/js/assistant/workspace.js';
 
@@ -17,6 +18,7 @@ async function setup(index = 0, options = {}) {
         locale: ar ? 'ar' : 'en', company: company.id, actor: actor.id, ...options.config };
     const requests = [];
     const ui = workspace(cfg, {
+        sharingStore: options.sharingStore, elapsed: options.elapsed,
         store: { read: async () => null },
         async send(action, body) {
             requests.push({ action, body });
@@ -26,6 +28,7 @@ async function setup(index = 0, options = {}) {
                 if (options.discovery) return options.discovery();
                 return reply(structuredClone(capabilities[ar ? 1 : 0].response));
             }
+            if (action.startsWith('sharing/')) return options.sharing(action.slice(8), body);
             if (action !== 'statements/read') throw Error('unexpected operation');
             const result = reply(structuredClone(read[index === 0 ? body.page - 1 : index].response));
             result.card.request_key = body.request_key;
@@ -335,4 +338,195 @@ test('Arabic account details stay distinct from statements and sharing stays loc
             assert.equal(requests.length, before + 1);
         }
     }
+});
+
+const { company, actor, party, party_code, from, to, currency } = read[0].response;
+const versions = { protocol_version: 1, sharing_version: 1 };
+const scope = { channel: 'synthetic_whatsapp', scope: 'all_currencies' };
+const reviewBody = { ...versions, ...scope, request_key: crypto.randomUUID(), party_id: party.id, party_code, from, to };
+const frozen = body => ({ ...body, company, actor, party, kind: 'sharing_review',
+    share_id: '01J00000000000000000000009', recipient: '•••• 1234', locale: 'ar',
+    issued_at: time, expires_at: '2025-01-03T12:00:00Z', review_expires_at: '2025-01-02T12:05:00Z',
+    review_digest: 'sha256:' + 'a'.repeat(64), currencies: [
+        { currency, opening: '-1.00', debits: '0.00', credits: '0.00', closing: '-1.00', rows: [] },
+        { currency: 'USD', opening: '9007199254740992.00', debits: '0.01', credits: '0.00', closing: '9007199254740992.01',
+            rows: [{ number: 'A1', date: from, debit: '0.01', credit: '0.00', balance: '9007199254740992.01' }] },
+    ] });
+const receipt = ({ approved, ...body }, simulated = true) => ({ ...body, company, actor, kind: 'sharing_receipt',
+    state: simulated ? 'simulated' : 'not_simulated', simulated_at: simulated ? time : null });
+
+test('sharing transport closes request and response shapes and verifies all frozen rows exactly', async () => {
+    const send = (verb, body, card) => post('sharing/' + verb, body, 'csrf', async (path, options) => {
+        assert.equal(path, '/api/assistant/v1/sharing/' + verb);
+        assert.equal(options.headers['X-CSRF-TOKEN'], 'csrf');
+        assert.deepEqual(JSON.parse(options.body), body);
+        return Response.json(card, { headers: { 'Cache-Control': 'no-store', 'X-Assistant-Time': time, 'X-Assistant-Started-At': time } });
+    });
+    const card = frozen(reviewBody);
+    await send('capabilities', versions, { ...versions, company, actor, available: true, kind: 'sharing_capabilities' });
+    await send('review', reviewBody, card);
+    for (const patch of [{ party_id: null }, { password: 'x' }, { scope: 'USD' }, { channel: 'whatsapp' }]) {
+        await assert.rejects(send('review', { ...reviewBody, ...patch }, card), /INVALID_REQUEST/);
+    }
+    for (const change of [
+        value => delete value.party_id, value => value.party_code = 'OTHER', value => value.url = 'unexpected',
+        value => value.recipient = '123456789', value => value.review_expires_at = '2025-01-02T12:05:01Z',
+        value => value.currencies.reverse(), value => value.currencies[0].credits = '-0.00',
+        value => value.currencies[1].rows[0].balance = '9007199254740992.00',
+        value => value.currencies[1].rows[0].date = shopDate,
+        value => value.currencies[1].rows = Array(101).fill(value.currencies[1].rows[0]),
+    ]) {
+        const bad = structuredClone(card);
+        change(bad);
+        await assert.rejects(send('review', reviewBody, bad), /UNVERIFIED/);
+    }
+    const status = { ...versions, ...scope, request_key: crypto.randomUUID(), review_ref: card.request_key,
+        share_id: card.share_id, review_digest: card.review_digest };
+    const approval = { ...status, approved: true };
+    await send('approve', approval, receipt(status));
+    await send('status', status, receipt(status, false));
+    await assert.rejects(send('status', approval, receipt(status)), /INVALID_REQUEST/);
+    await assert.rejects(send('approve', approval, receipt(status, false)), /UNVERIFIED/);
+    await assert.rejects(send('status', status, { ...receipt(status), request_key: crypto.randomUUID() }), /UNVERIFIED/);
+});
+
+function proofStore() {
+    return {
+        read() { return this.saved; },
+        save(value) { this.saved = structuredClone(value); },
+        forget(value) { assert.deepEqual(value, this.saved); this.saved = null; },
+    };
+}
+
+async function sharingSetup(sharingStore = proofStore(), respond, elapsed) {
+    const result = await setup(0, { config: { sharing: true, statementReview: '/customers/RECORD_ID/statement' },
+        sharingStore, elapsed, async sharing(verb, body) {
+            if (verb === 'capabilities') return reply({ ...versions, company, actor, kind: 'sharing_capabilities', available: true });
+            if (verb === 'review') return reply(frozen(body));
+            assert.equal((await sharingStore.read()).status.request_key, body.request_key);
+            return respond ? respond(verb, body) : reply(receipt(body));
+        } });
+    const { ui } = result;
+    ui.leaveStatement();
+    ui.actions = ['sale'];
+    ui.message = 'أرسل كشف حساب الزبون';
+    await ui.sendMessage();
+    Object.assign(ui.statementForm, { party_code, currency, from, to });
+    await ui.readStatement();
+    return result;
+}
+
+test('share intent and reading a page do not opt in or approve the all-currency simulation', async () => {
+    const { ui, requests } = await sharingSetup();
+    assert.ok(ui.statementReviewUrl());
+    assert.equal(requests.at(-1).action, 'statements/read');
+    await ui.reviewSharing();
+    assert.equal(ui.sharingReview.currencies.length, 2);
+    const review = requests.at(-1);
+    assert.equal(review.action, 'sharing/review');
+    await Promise.all([ui.approveSharing(), ui.approveSharing()]);
+    assert.equal(ui.sharingOutcome, 'simulated');
+    assert.equal(requests.filter(request => request.action === 'sharing/approve').length, 1);
+    assert.equal(requests.at(-1).body.review_ref, review.body.request_key);
+    assert.notEqual(requests.at(-1).body.request_key, review.body.request_key);
+});
+
+test('uncertain approval survives restart, 404 and mismatched receipts until matching locked absence', async () => {
+    const store = proofStore();
+    const first = await sharingSetup(store, () => { throw Error('UNAVAILABLE'); });
+    await first.ui.reviewSharing();
+    await first.ui.approveSharing();
+    assert.ok(first.ui.sharingPending);
+    assert.deepEqual(Object.keys(store.saved.status).sort(), ['channel', 'protocol_version', 'request_key', 'review_digest',
+        'review_ref', 'scope', 'share_id', 'sharing_version']);
+    first.ui.invalidate();
+    let lookups = 0;
+    const { ui, requests } = await sharingSetup(store, (verb, body) => {
+        if (++lookups === 1) throw Object.assign(Error('NOT_FOUND'), { status: 404 });
+        if (lookups === 2) return reply({ ...receipt(body), review_ref: crypto.randomUUID() });
+        return reply(receipt(body, false));
+    });
+    await ui.reviewSharing();
+    await ui.approveSharing();
+    const proof = structuredClone(store.saved);
+    for (let i = 0; i < 3; i++) {
+        assert.deepEqual(store.saved, proof);
+        assert.ok(ui.sharingPending);
+        await ui.lookupSharing();
+        assert.deepEqual(requests.at(-1), { action: 'sharing/status', body: proof.status });
+    }
+    assert.equal(store.saved, null);
+    assert.equal(ui.sharingOutcome, 'not_simulated');
+    assert.equal(requests.some(request => request.action === 'sharing/approve'), false);
+});
+
+test('changed inputs, scope, expiry, edited review and failed storage block approval', async () => {
+    for (const mode of ['input', 'actor', 'expiry', 'edited', 'storage', 'clear']) {
+        let tick = 0;
+        const store = proofStore();
+        const { ui, cfg, requests } = await sharingSetup(store, undefined, () => tick);
+        await ui.reviewSharing();
+        assert.ok(ui.sharingReview);
+        if (mode === 'input') ui.statementForm.currency = 'USD';
+        if (mode === 'actor') cfg.actor = party.id;
+        if (mode === 'expiry') tick = 300000;
+        if (mode === 'edited') ui.sharingReview.recipient = '•••• 5678';
+        if (mode === 'storage') store.save = () => { throw Error('storage'); };
+        if (mode === 'clear') ui.clearStatementPage();
+        await ui.approveSharing();
+        assert.equal(ui.sharingReview, null);
+        assert.equal(requests.at(-1).action, 'sharing/review');
+    }
+});
+
+test('a scope change while saving prevents dispatch and leaves only recoverable proof', async () => {
+    const store = proofStore();
+    const { ui, cfg, requests } = await sharingSetup(store);
+    await ui.reviewSharing();
+    store.save = value => {
+        store.saved = structuredClone(value);
+        cfg.company = party.id;
+    };
+    await ui.approveSharing();
+    assert.ok(store.saved);
+    assert.equal(ui.phase, 'blocked');
+    assert.equal(ui.statementPage, null);
+    assert.equal(ui.sharingReview, null);
+    assert.equal(ui.sharingPending, false);
+    assert.equal(requests.at(-1).action, 'sharing/review');
+});
+
+test('ordinary customer statement stays local to the statements profile even with the simulation flag', async () => {
+    const { ui, requests } = await setup(0, { config: { sharing: true, statementReview: '/customers/RECORD_ID/statement' } });
+    await ui.readStatement();
+    await ui.discoverSharing();
+    await ui.reviewSharing();
+    assert.ok(ui.statementPage);
+    assert.equal(requests.some(request => request.action.startsWith('sharing/')), false);
+});
+
+test('encrypted recovery reopens only the saved status request and clears a verified simulation', async () => {
+    const entries = new Map();
+    const storage = {
+        get length() { return entries.size; },
+        key: index => [...entries.keys()][index],
+        getItem: key => entries.get(key) ?? null,
+        setItem: (key, value) => entries.set(key, value),
+        removeItem: key => entries.delete(key),
+    };
+    const secret = btoa('x'.repeat(32));
+    const reopen = () => recoveryStore(secret, storage, 'assistant.web.sharing.v1');
+    const first = await sharingSetup(reopen(), () => { throw Error('UNAVAILABLE'); });
+    await first.ui.reviewSharing();
+    await first.ui.approveSharing();
+    assert.equal(entries.size, 1);
+    const proof = await reopen().read();
+    assert.ok(proof.status.request_key);
+    assert.equal(JSON.stringify([...entries]).includes(proof.status.request_key), false);
+    const { ui, requests } = await sharingSetup(reopen());
+    assert.ok(ui.sharingPending);
+    await ui.lookupSharing();
+    assert.deepEqual(requests.at(-1), { action: 'sharing/status', body: proof.status });
+    assert.equal(ui.sharingOutcome, 'simulated');
+    assert.equal(entries.size, 0);
 });

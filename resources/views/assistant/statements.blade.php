@@ -145,5 +145,8 @@
                 </div>
             </div>
         </template>
+        @if (($workspace['sharing'] ?? false) === true)
+            @include('assistant.sharing')
+        @endif
     </section>
 </template>
