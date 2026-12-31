@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 0dc8c0b3a7bf69961d276e9547255b5a404444d0
+  CANDIDATE: 1ee67c971d106c35349a026727f25e4f9730411e
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [quotation, reversal]
+        group: [settings, expense, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -48,8 +48,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
           sudo systemctl stop mariadb
           cd candidate
-          git apply --check ../followup.patch
-          git apply ../followup.patch
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
@@ -73,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-0dc8c0b3-${{ matrix.group }}
+          name: jade-1ee67c97-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
@@ -87,8 +85,6 @@ jobs:
           set -euo pipefail
           cd candidate
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          git add -u
-          git -c user.name=QA -c user.email=qa@example.invalid commit -m "Apply the review patch for this disposable test run"
           node --test --test-concurrency=1 tests/Frontend/*test.* tests/JavaScript/*test.*
           python -m pip install --no-cache-dir -r tools/requirements-qa.txt
           sed -n '1,/^rm "\$work\/init.sql"$/p' tools/verify-web.sh > ../confirm

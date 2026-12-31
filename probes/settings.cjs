@@ -206,6 +206,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   }
   let createdTaxId = null
   let createdAccountId = null
+  let bankStep = null
+  const synthBankAr = 'حساب بنكي تجريبي ' + tag
+  const synthBankEn = 'Synthetic Bank ' + tag
+  const invalidBankLabel = 'ب'.repeat(256)
 
   function checkWireCall(memo, calls, updates) {
     const comp = memo.name || ''
@@ -305,6 +309,18 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       must(pathName === '/settings/money-accounts', 'money-account path')
       for (const c of calls) {
         if (['$commit', '$refresh'].includes(c.method)) continue
+        // Single-use permissions for the extra synthetic bank form and its two submissions.
+        if (bankStep && c.method === bankStep.method) {
+          must(c.params.length === 0 && calls.length === 1, 'single bank form action')
+          if (c.method === 'save') {
+            must(updates.name_ar === bankStep.label, 'expected synthetic bank label')
+            if (bankStep.label === invalidBankLabel) {
+              must(updates.account_type === 'bank' && updates.name_en === synthBankEn, 'synthetic bank draft only')
+            }
+          }
+          bankStep = null
+          continue
+        }
         if (c.method === 'newAccount') { must(++quotas.moneyNew <= 1, 'moneyNew quota'); continue }
         if (c.method === 'editAccount') {
           must(++quotas.moneyEdit <= 1 && c.params.length === 1 && Number(c.params[0]) === Number(createdAccountId), 'edit synthetic account only')
@@ -566,6 +582,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     })
   }
 
+  const conflictingDocs = '/settings/documents?section=identity&from=qa'
+  const checkDocsConflict = async p => {
+    const res = await go(p, conflictingDocs, 200, '/settings', 'documents')
+    await checkRedirect301(res, 'section=documents')
+    const query = here(p).searchParams
+    check(query.getAll('section').length === 1 && query.get('from') === 'qa', 'Documents shortcut overrides conflicting section and preserves unrelated query')
+    await ready(p)
+    await localized(p)
+    check(await p.locator('main#app-main iframe[srcdoc]').isVisible(), 'Conflicting shortcut opens document preview')
+  }
+
   // 1. Owner: Redirects, settings sections, saves, corrections, persistence, preview, disabled AI
   await withContext('Owner settings workflows', 'J32 J33 W023 W028 W065 W066 W067 W068 W069', async (p, finishSetup) => {
     await login(p, session.user)
@@ -579,6 +606,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const rDoc = await go(p, '/settings/documents?from=qa', 200, '/settings', 'documents')
     await checkRedirect301(rDoc, 'section=documents')
     check(here(p).searchParams.get('from') === 'qa', 'Documents redirect preserves query param')
+    await checkDocsConflict(p)
     await go(p, '/settings?section=taxes', 200, '/settings/taxes')
     await go(p, '/settings?section=catalogs', 200, '/catalogs')
     await go(p, '/settings?section=profile', 200, '/profile')
@@ -744,7 +772,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await go(p, '/settings/taxes')
     await ready(p)
     const taxDb = sql(`SELECT CAST(rate AS CHAR),calculation,active FROM tax_rates WHERE id=${createdTaxId} AND company_id=${co}`).split('\t')
-    check(taxDb[0].startsWith('15.5') && taxDb[1] === 'inclusive' && taxDb[2] === '0', 'Edited tax rate and inactive status persisted')
+    check(/^15\.50*$/.test(taxDb[0]) && taxDb[1] === 'inclusive' && taxDb[2] === '0', 'Edited tax rate and inactive status persisted')
     check(auditCount('settings.tax.saved') === taxAuditBefore + 2, 'Tax create and edit logged audit events')
     await capture(p, 'W066-taxes')
 
@@ -779,20 +807,74 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await waitWire(p, 'save', () => p.locator('button[type="submit"][form="money-account-form"]').click())
     await go(p, '/settings/money-accounts')
     await ready(p)
-    const accCheck = sql(`SELECT m.is_active,l.name_en FROM money_accounts m JOIN ledger_accounts l ON l.id=m.ledger_account_id WHERE m.id=${createdAccountId} AND m.company_id=${co}`)
-    check(accCheck === `0\t${synthCashEn} Off`, 'Money account deactivation synced to linked ledger account')
+    const accCheck = sql(`SELECT m.is_active,l.name_en FROM money_accounts m JOIN ledger_accounts l ON l.id=m.ledger_account_id AND l.company_id=m.company_id WHERE m.id=${createdAccountId} AND m.company_id=${co}`)
+    check(accCheck === `0\t${synthCashEn} Off`, 'Cash account deactivated and linked ledger renamed')
     check(auditCount('settings.money_account.updated') === accAuditBefore + 1, 'Money account update logged audit event')
     await capture(p, 'W067-money-accounts')
+
+    step('J32 W067', 'Bank account validation and correction')
+    const counts = () => sql(`SELECT (SELECT COUNT(*) FROM money_accounts WHERE company_id=${co}), (SELECT COUNT(*) FROM ledger_accounts WHERE company_id=${co})`).split('\t').map(Number)
+    const [accountsBefore, ledgersBefore] = counts()
+    bankStep = { method: 'newAccount' }
+    await waitWire(p, 'newAccount', () => p.locator('#money-account-add-trigger').click())
+    await p.selectOption('#money-account-type', 'bank')
+    await p.locator('#money-account-bank-name').waitFor()
+    await p.selectOption('#money-account-currency', 'ILS')
+    await p.fill('#money-account-name-en', synthBankEn)
+    const saveBank = async label => {
+      await p.fill('#money-account-name-ar', label)
+      bankStep = { method: 'save', label }
+      await waitWire(p, 'save', () => p.locator('button[type="submit"][form="money-account-form"]').click())
+      check(bankStep === null, 'Expected bank submission observed')
+    }
+    await saveBank(invalidBankLabel)
+    const error = p.locator('#money-account-name-ar-error[role="alert"]')
+    await error.waitFor()
+    await localized(p)
+    check((await error.innerText()).trim().length > 0 && await p.getAttribute('#money-account-name-ar', 'aria-invalid') === 'true' &&
+      await p.getAttribute('#money-account-name-ar', 'aria-describedby') === 'money-account-name-ar-error', 'Overlong bank account label rejected with linked inline error')
+    check(await p.inputValue('#money-account-type') === 'bank' && await p.inputValue('#money-account-currency') === 'ILS' &&
+      await p.inputValue('#money-account-name-en') === synthBankEn && await p.locator('#money-account-bank-name').isEnabled(), 'Bank draft retained after rejection')
+    const [accountsRejected, ledgersRejected] = counts()
+    check(accountsRejected === accountsBefore && ledgersRejected === ledgersBefore, 'Rejected bank creates neither account nor ledger')
+    await saveBank(synthBankAr)
+    await p.locator('#money-account-form').waitFor({ state: 'detached' })
+    await go(p, '/settings/money-accounts')
+    await ready(p)
+    const [accountsAfter, ledgersAfter] = counts()
+    check(accountsAfter === accountsBefore + 1 && ledgersAfter === ledgersBefore + 1, 'Correction creates exactly one account and ledger')
+    const bankId = sql(`SELECT m.id FROM money_accounts m
+      JOIN ledger_accounts l ON l.id=m.ledger_account_id AND l.company_id=m.company_id
+      JOIN ledger_accounts parent ON parent.id=l.parent_id AND parent.company_id=m.company_id
+      WHERE m.company_id=${co} AND m.name_en=${sqlStr(synthBankEn)} AND m.name_ar=${sqlStr(synthBankAr)}
+      AND m.account_type='bank' AND m.currency_code='ILS' AND m.is_active=1
+      AND l.name_en=m.name_en AND l.name_ar=m.name_ar AND l.active=1 AND l.account_type='asset'
+      AND l.normal_balance='debit' AND l.is_control=0 AND parent.system_key='bank_control'`)
+    check(/^\d+$/.test(bankId), 'Corrected bank linked to matching active bank-control child')
+    const bankRow = p.locator(`tr:has(#money-account-edit-trigger-${bankId})`)
+    check(await bankRow.isVisible() && (await bankRow.innerText()).includes(lang === 'ar' ? synthBankAr : synthBankEn), 'Localized bank account visible after reload')
 
     // Purchase settings (W068)
     step('J32 W068', 'Purchase settings save and persistence')
     await go(p, '/settings/purchases')
     await ready(p)
     const purAuditBefore = auditCount('settings.purchases.saved')
-    await p.fill('#paymentTerms', targetTerms)
+    const purchaseState = () => sql(`SELECT default_payment_terms_days,default_receiving_warehouse_id,warn_duplicate_vendor_invoice FROM company_purchase_settings WHERE company_id=${co}`)
+    const priorPurchase = purchaseState()
+    await p.fill('#paymentTerms', '3651')
     const whId = sql(`SELECT id FROM warehouses WHERE company_id=${co} AND active=1 ORDER BY id LIMIT 1`)
     check(/^\d+$/.test(whId), 'Active warehouse exists')
     await p.selectOption('#receivingWarehouse', whId)
+    // The native max constraint prevents a Livewire request. Observe the actual invalid event.
+    const terms = p.locator('#paymentTerms')
+    await terms.evaluate(el => el.addEventListener('invalid', () => { el.dataset.qaInvalid = 'true' }, { once: true }))
+    await p.locator('form:has(#paymentTerms) button[type="submit"]').click()
+    check(await terms.evaluate(el => el.dataset.qaInvalid === 'true' && el.validity.rangeOverflow && el.validationMessage.length > 0 &&
+      document.activeElement === el), 'Browser rejects 3651 days and focuses payment terms')
+    check(quotas.purchases === 0 && purchaseState() === priorPurchase && auditCount('settings.purchases.saved') === purAuditBefore, 'Invalid terms cause no save, settings change or audit')
+    check(await p.inputValue('#receivingWarehouse') === whId && !(await p.locator('main#app-main').innerText()).includes(copy.purchaseSaved), 'Warehouse retained without false success')
+    await p.fill('#paymentTerms', targetTerms)
+    check(await terms.evaluate(el => el.validity.valid && !el.validationMessage), 'Corrected payment terms clear native error')
     await waitWire(p, 'save', () => p.locator('form[wire\\:submit="save"] button[type="submit"]').click())
     check((await p.locator('main#app-main').innerText()).includes(copy.purchaseSaved), 'Purchase settings saved status shown')
     await go(p, '/settings/purchases')
@@ -844,6 +926,17 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     const auditText = await p.locator('main#app-main').innerText()
     check(auditText.includes('settings.sequence.updated') || auditText.includes('settings.tax.saved') || auditText.includes('settings.documents_updated'), 'Audit log shows settings events')
     await capture(p, 'J32-audit', { allowActorName: true })
+    const auditRows = p.locator('main tr[wire\\:key^="audit-row-"]')
+    const rowIds = await auditRows.evaluateAll(rows => rows.map(row => row.getAttribute('wire:key').slice('audit-row-'.length)))
+    check(rowIds.length > 0 && rowIds.every(id => /^\d+$/.test(id)), 'Filtered audit rows have numeric references')
+    check(Number(sql(`SELECT COUNT(*) FROM audit_events WHERE company_id=${co} AND id IN (${rowIds.join(',')}) AND event_key LIKE 'settings.%'`)) === rowIds.length, 'Every displayed audit row belongs to the settings group')
+    await p.locator('details:has(#audit-event) summary').click()
+    await p.fill('#audit-event', 'settings.qa-no-matches-' + tag)
+    await waitWire(p, 'applyAuditFilters', () => p.locator('form[wire\\:submit="applyAuditFilters"] button[type="submit"]').click())
+    const emptyAudit = lang === 'ar' ? 'لا توجد أحداث تدقيق مسجلة حتى الآن.' : 'No audit events recorded yet.'
+    check(await auditRows.count() === 0 && await p.getByText(emptyAudit, { exact: true }).isVisible(), 'Unmatched audit prefix shows localized empty state')
+    await waitWire(p, 'clearAuditFilters', () => p.locator('button[wire\\:click="clearAuditFilters"]').click())
+    check(await p.inputValue('#audit-group') === '' && await p.inputValue('#audit-event') === '' && await auditRows.first().isVisible(), 'Clearing audit filters restores events')
 
     // Disabled AI settings boundary (J33 / W023)
     step('J33 W023', 'Owner disabled AI boundary')
@@ -874,7 +967,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       check(!hrefs.some(h => h.includes(forbidden)), 'Viewer nav omits ' + forbidden)
     }
     await capture(p, 'J32-viewer-identity')
-    for (const denied of ['/settings/sequences', '/settings/taxes', '/settings/money-accounts', '/settings/purchases', '/settings/documents', '/settings?section=documents', '/settings?section=ai', '/settings?section=users', '/settings?section=roles', '/settings?section=audit', '/settings?section=data']) {
+    for (const denied of ['/settings/sequences', '/settings/taxes', '/settings/money-accounts', '/settings/purchases', '/settings/documents', conflictingDocs, '/settings?section=documents', '/settings?section=ai', '/settings?section=users', '/settings?section=roles', '/settings?section=audit', '/settings?section=data']) {
       await go(p, denied, 403)
     }
     await go(p, '/settings/ai', 403, '/settings', 'ai')
@@ -897,7 +990,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await go(p, '/settings/taxes', 200)
     await ready(p)
     await capture(p, 'J32-mixed-taxes')
-    for (const denied of ['/settings/documents', '/settings?section=documents', '/settings?section=ai', '/settings?section=users', '/settings?section=roles', '/settings?section=audit', '/settings?section=data']) {
+    for (const denied of ['/settings/documents', conflictingDocs, '/settings?section=documents', '/settings?section=ai', '/settings?section=users', '/settings?section=roles', '/settings?section=audit', '/settings?section=data']) {
       await go(p, denied, 403)
     }
     await go(p, '/settings/ai', 403, '/settings', 'ai')
@@ -908,6 +1001,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     finishSetup(false)
     const rDoc = await go(p, '/settings/documents', 200, '/settings', 'documents')
     await checkRedirect301(rDoc, 'section=documents')
+    await checkDocsConflict(p)
     const rAi = await go(p, '/settings/ai', 200, '/settings', 'ai')
     await checkRedirect301(rAi, 'section=ai')
     await ready(p)
@@ -1152,9 +1246,9 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
   end('W028', 'PARTIAL', 'Identity, localization, locked currency hold, security/data holds, users count, protected owner role, audit filter, and mixed grants. No member/role/currency mutations.')
   end('W065', 'PARTIAL', 'Quotation sequence blank-prefix error, save, reload persistence, audit, and restore.')
   end('W066', 'PARTIAL', 'Synthetic tax rate create, duplicate error, edit/deactivate, reload persistence, and audit.')
-  end('W067', 'PARTIAL', 'Synthetic cash account bank-fieldset toggle, ledger linkage, immutable type/currency on edit, deactivate sync, and audit. No bank identifiers entered.')
-  end('W068', 'PARTIAL', 'Purchase settings save, reload persistence, and audit.')
-  end('W069', 'PARTIAL', '301 redirect, sandboxed srcdoc live preview across 3 document types, save, reload persistence, and audit. No logo upload or PDF stream.')
+  end('W067', 'PARTIAL', 'Cash toggle, edit locks, deactivation, ledger rename and audit. Bank validation, correction, ledger linkage and reload. No bank identifiers entered.')
+  end('W068', 'PARTIAL', 'Native terms rejection, corrected save, reload persistence, and audit.')
+  end('W069', 'PARTIAL', '301 redirect including conflicting section and denied roles, sandboxed srcdoc live preview across 3 document types, save, reload persistence, and audit. No logo upload or PDF stream.')
 }
 
 async function main() {
