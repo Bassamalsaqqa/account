@@ -72,7 +72,7 @@ identity=$(sql 'select @@datadir,@@port,current_user()')
 [[ $identity == "$(printf '%s/\t%s\ttest_runner@127.0.0.1' "$work/data" "$PHASE8_TEST_DB_PORT")" ]]
 rm "$work/init.sql"
 rc=0
-php tests/Support/run-phase8-disposable.php -- --filter 'catalogue_price|price_keywords|native_price_discovery|AssistantCataloguePriceTest|AssistantStockLookupTest' tests/Feature/AI/AssistantOperationTest.php tests/Feature/AI/AssistantNativeSaleTest.php tests/Feature/AI/AssistantCataloguePriceTest.php tests/Feature/AI/AssistantStockLookupTest.php > "$work/php.log" 2>&1 || rc=1
+php tests/Support/run-phase8-disposable.php -- --colors=never --filter 'catalogue_price|price_keywords|native_price_discovery|AssistantCataloguePriceTest|AssistantStockLookupTest' tests/Feature/AI/AssistantOperationTest.php tests/Feature/AI/AssistantNativeSaleTest.php tests/Feature/AI/AssistantCataloguePriceTest.php tests/Feature/AI/AssistantStockLookupTest.php > "$work/php.log" 2>&1 || rc=1
 grep -E '^(OK |Tests:|[0-9]+\)|Failed asserting|Expected response status|[A-Za-z0-9]+(Error|Exception):|.*Assistant[A-Za-z]+Test.php:[0-9]+$)' "$work/php.log" |cut -c1-180 || true
 node --test --test-reporter=tap --test-concurrency=1 tests/JavaScript/assistant-*.test.mjs > "$work/js.log" 2>&1 || rc=1
 grep -E '^# (tests|pass|fail|skipped)|^not ok|^✖|^ℹ (tests|pass|fail|skipped)' "$work/js.log" |cut -c1-160 || true

@@ -1216,3 +1216,33 @@ index 00000000..33d601e3
 +        $this->api('profiles/ask', $ask)->assertForbidden()->assertJsonMissingPath('rows')->assertDontSee('test-ream');
 +    }
 +}
+--- a/tests/Feature/AI/AssistantCataloguePriceTest.php
++++ b/tests/Feature/AI/AssistantCataloguePriceTest.php
+@@ -125,6 +125,7 @@
+ 
+     public function test_another_company_cannot_read_the_active_catalogue(): void
+     {
++        app(CompanyContext::class)->clear();
+         $other = app(CreateCompanyAction::class)->execute(User::factory()->create(), ['name_ar' => 'متجر آخر']);
+         app(CompanyContext::class)->setCompany($this->company, $this->owner);
+         self::assertFalse($this->reader->available($other, $this->owner));
+--- a/tests/Feature/AI/AssistantNativeSaleTest.php
++++ b/tests/Feature/AI/AssistantNativeSaleTest.php
+@@ -111,6 +111,7 @@
+         $this->enterIsolatedDisposableSchema();
+         try {
+             $this->nativeFixture();
++            $this->signIn();
+             config(['assistant_platform.profiles_enabled' => true, 'assistant_platform.catalogue_prices_enabled' => true]);
+             $version = ['profile_version' => 1];
+             $metric = 'catalogue.sale-price';
+--- a/tests/Feature/AI/AssistantOperationTest.php
++++ b/tests/Feature/AI/AssistantOperationTest.php
+@@ -338,6 +338,7 @@
+         config(['assistant_platform.catalogue_prices_enabled' => false]);
+         $this->api('profiles/ask', $ask, $header)->assertForbidden();
+         config(['assistant_platform.catalogue_prices_enabled' => true]);
++        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+         $this->owner->roles()->firstOrFail()->revokePermissionTo(['inventory.stock.view', 'inventory.product.manage']);
+         self::assertNotContains($metric, $caps($header));
+         $this->api('profiles/ask', $ask, $header)->assertForbidden();
