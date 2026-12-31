@@ -121,10 +121,13 @@ final readonly class RecordWorkflows
     private static function requireIndependentPayrollIds(AssistantIdentity $who, array $input): void
     {
         $ids = array_values(Arr::only($input, ['operation_ref', 'review_ref', 'request_key', 'client_event_id', 'lookup_id']));
+        $priorRequests = DB::table('assistant_operation_requests')->where($who->ids())
+            ->whereIn('request_key', $ids)->select('operation_ref');
         $collision = DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
             ->where('channel', $who->channel)->whereIn('action_family', PayrollRecords::ACTIONS)
-            ->where(function ($query) use ($ids) {
-                $query->whereIn('operation_ref', $ids)->orWhereIn('review_ref', $ids)
+            ->where(function ($query) use ($ids, $priorRequests) {
+                $query->whereIn('operation_ref', $priorRequests)
+                    ->orWhereIn('operation_ref', $ids)->orWhereIn('review_ref', $ids)
                     ->orWhereIn('request_key', $ids)->orWhereIn('client_event_id', $ids);
             })->lockForUpdate()->first();
         if ($collision) {
