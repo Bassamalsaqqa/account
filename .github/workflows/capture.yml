@@ -1,11 +1,11 @@
-name: Assistant price and guided payroll verification
+name: Assistant statement handoff verification
 on:
   push:
     branches: [qa/assistant-payroll-44e8d1f3]
 permissions:
   contents: read
 env:
-  CANDIDATE: 44e8d1f31dfec84c13c7ae271487b25b3c5db740
+  CANDIDATE: ca753d58457e11266d68edbd58048ec7311405da
 jobs:
   capture:
     runs-on: ubuntu-24.04
@@ -45,19 +45,31 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
+          measure_workspace() {
+            local files=(public/build/assets/workspace-*.js)
+            test "${#files[@]}" = 1
+            echo "$1 raw $(wc -c < "${files[0]}") gzip $(gzip -9nc "${files[0]}" | wc -c)" >> ../workspace-sizes.txt
+          }
+          npm run build
+          measure_workspace baseline
           git apply --check ../changes.patch
           git apply ../changes.patch
           npm run build
+          measure_workspace candidate
+          sha256sum ../changes.patch >> ../workspace-sizes.txt
       - name: Run real workflows with synthetic records on loopback
         env:
           GROUP: ${{ matrix.group }}
           MARIADB_ROOT: /usr
-        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
+        run: |
+          for mode in enabled disabled; do
+            PROBE_MODE=$mode xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
+          done
       - name: Save only the public observations
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-44e8d1f3-${{ matrix.group }}
+          name: jade-ca753d58-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5

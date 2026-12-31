@@ -1,14 +1,6 @@
 --- a/tests/Support/ReleaseUi/ReleaseUiFixtures.php
 +++ b/tests/Support/ReleaseUi/ReleaseUiFixtures.php
-@@ -126,6 +126,7 @@
-             'sku' => 'PRD-OIL-01',
-+            'default_sale_price_base' => '12.50',
-             'product_type' => Product::TYPE_STOCK,
-             'track_stock' => true,
-             'track_expiry' => false,
-             'base_unit_id' => $pieceUnit->id,
-         ], $user->id);
-@@ -341,7 +342,28 @@
+@@ -341,7 +341,25 @@
              'idempotency_key' => 'spay_'.bin2hex(random_bytes(6)),
          ]);
  
@@ -18,19 +10,16 @@
 +            throw new \RuntimeException('Disposable fixture required.');
 +        }
 +        \Tests\Support\AssistantPlatformFixture::enable($company);
++        $customer->update(['code' => '001']);
 +        \App\Models\AiCompanyPolicy::where('company_id', $company->id)->sole()->update([
-+            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['inventory.expiry']]]]);
-+        $cases = [];
-+        foreach (['en390', 'en320', 'ar390', 'ar320'] as $index => $key) {
-+            $lang = substr($key, 0, 2);
-+            $clerk = app(CreateEmployeeAction::class)->execute($company, $user, [
-+                'code' => 'PAY-00'.($index + 1),
-+                'name' => ($lang === 'ar' ? 'سامر ' : 'Samer ').($index + 1),
-+                'default_salary' => '100.00', 'salary_currency_code' => 'ILS', 'active' => true,
-+            ]);
-+            $cases[$key] = ['employee' => $clerk->code, 'employeeName' => $clerk->name,
-+                'cash' => $cashAccount->getAttribute('name_'.$lang)];
-+        }
++            'settings' => ['questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'],
++                'statement_reports' => ['customers.statement']]]]);
++        $today = now($company->timezone);
++        $cases = array_fill_keys(['en390','ar390','en320','ar320'], [
++            'id' => $customer->public_id, 'code' => '001',
++            'from' => $today->copy()->subDays(9)->toDateString(),
++            'to' => $today->copy()->subDay()->toDateString(),
++        ]);
 +
          return [
 +            'cases' => $cases,
@@ -52,24 +41,21 @@
  return require dirname(__DIR__, 3).'/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
 --- a/tests/Support/ReleaseUi/serve.php
 +++ b/tests/Support/ReleaseUi/serve.php
-@@ -129,6 +129,16 @@
+@@ -129,6 +129,13 @@
          'APP_NAME' => 'SmallTraderAccounting',
          'RELEASE_UI_READINESS_TOKEN' => $readinessToken,
          'APP_ENV' => 'local',
-+        'ASSISTANT_CATALOGUE_PRICES_ENABLED' => 'true',
-+        'ASSISTANT_PAYROLL_ENABLED' => 'true',
-+        'ASSISTANT_PAYROLL_REVERSALS_ENABLED' => 'true',
 +        'AI_ASSISTANT_ENABLED' => 'true',
 +        'AI_QUESTIONS_ENABLED' => 'true',
 +        'ASSISTANT_PLATFORM_ENABLED' => 'true',
 +        'ASSISTANT_PROFILES_ENABLED' => 'true',
-+        'ASSISTANT_WORKFLOWS_ENABLED' => 'true',
-+        'ASSISTANT_RECORDS_ENABLED' => 'true',
++        'ASSISTANT_STATEMENTS_ENABLED' => 'true',
 +        'ASSISTANT_PLATFORM_SOURCE' => 'synthetic',
++        'AI_DISABLED_COMPANY_IDS' => getenv('PROBE_MODE') === 'disabled' ? (string) $fixtures['company_id'] : '',
          'APP_KEY' => $env['APP_KEY'],
          'APP_DEBUG' => 'false',
          'APP_URL' => "http://127.0.0.1:{$port}",
-@@ -245,6 +254,21 @@
+@@ -245,6 +252,21 @@
                  break;
              }
          }

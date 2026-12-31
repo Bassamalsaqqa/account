@@ -1,4 +1,7 @@
 set -eu
+export PROBE_MODE=${PROBE_MODE:?enabled or disabled}
+[[ $PROBE_MODE == enabled || $PROBE_MODE == disabled ]]
+printf "%s" "$PROBE_MODE" > "$(dirname "$0")/mode"
 base=${MARIADB_ROOT:?set MARIADB_ROOT to the directory containing bin/mariadb}
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)

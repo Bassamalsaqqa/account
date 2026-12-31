@@ -16,9 +16,9 @@ raw = report.read_text()
 if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
     sys.exit('Private data in observations')
 data = json.loads(raw)
-if data['candidate'] != '44e8d1f31dfec84c13c7ae271487b25b3c5db740':
+if data['candidate'] != 'ca753d58457e11266d68edbd58048ec7311405da':
     sys.exit('Wrong candidate')
-scenes = set('cheque register clarify expiry shortcut price advance-input advance-review advance-saved input cancelled filled initial edit review review-effect approval saved receipt stopped'.split())
+scenes = set('refusal selection period result review handoff stopped'.split())
 files = []
 for run in data['runs']:
     size = (run['width'], run['height'])
@@ -37,7 +37,8 @@ for run in data['runs']:
         if header[:8] != b'\x89PNG\r\n\x1a\n' or tuple(int.from_bytes(header[i:i+4], 'big') for i in (16, 20)) != size:
             sys.exit('Invalid image')
         files.append(p)
-dest = out / source.name
+if data["mode"] not in ("enabled", "disabled"): sys.exit("Invalid mode")
+dest = out / (source.name + "-" + data["mode"])
 dest.mkdir()
 for p in [report, *files]:
     shutil.copyfile(p, dest / p.name)

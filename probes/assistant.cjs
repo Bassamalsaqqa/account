@@ -7,7 +7,8 @@ assert(!fs.existsSync('app/.env')&&!fs.existsSync('app/.git'))
 const creds=require(log.match(/STATE_DIR: (.*)/)[1]+'/credentials.json')
 assert(creds.email.endsWith('@example.test'))
 fs.mkdirSync(out)
-const results={candidate:process.env.CANDIDATE,runs:[]}
+const mode=fs.readFileSync('mode','utf8'); assert(['enabled','disabled'].includes(mode))
+const results={mode,candidate:process.env.CANDIDATE,runs:[]}
 const flush=()=>fs.writeFileSync(out+'/results.json',JSON.stringify(results,null,2))
 async function run(browser,lang,width,height,large=false){
  const report={lang,width,height,large,checks:[],geometry:[],captures:[],errors:0,blocked:0,http:[],stage:'login'}
@@ -19,7 +20,7 @@ async function run(browser,lang,width,height,large=false){
  await p.route('**/*',route=>{if(new URL(route.request().url()).origin===url)return route.continue();report.blocked++;return route.abort()})
  const check=(name,value)=>{report.checks.push({name,pass:!!value});flush()}
  const phase=stage=>{report.stage=stage;flush()}
- const box=p.locator('[data-aw-dialog]:visible,.aw-page:visible').first()
+ let box=p.locator('[data-aw-dialog]:visible,.aw-page:visible').first()
  async function snap(scene){
   assert.equal(new URL(p.url()).origin,url)
   assert(await box.isVisible())
@@ -49,18 +50,13 @@ async function run(browser,lang,width,height,large=false){
     expiry:elements('.aw-records time').map(e=>({visible:e.innerText.trim(),instant:e.getAttribute('datetime')})),
     controls:buttons.length,small:buttons.map((el,i)=>[i,el.tagName,...['width','height'].map(k=>Math.round(el.getBoundingClientRect()[k]))]).filter(([,t,w,h])=>w<44||h<44),
     forms:elements('input,select,textarea').map(el=>({label:!!(el.labels?.length||el.getAttribute('aria-label')||el.getAttribute('aria-labelledby')),border:getComputedStyle(el).borderTopWidth})),
-    clipped:elements('.aw-history,.aw-record-form,.aw-actions,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
+    clipped:elements('.aw-history,.aw-record-form,.aw-actions,.aw-record-details,.aw-link,button').filter(el=>el.scrollWidth>el.clientWidth+2).length}
   })
   const file=scene+'__'+lang+'__'+width+'x'+height+'.png'
   const png=await p.screenshot({mask:[badge],animations:'disabled',caret:'hide'})
   fs.writeFileSync(out+'/'+file,png,{flag:'wx'})
   report.captures.push({file,...metrics})
-  if(["advance-review","advance-saved","initial","review","saved"].includes(scene)){
-    check(scene+' visible record title focus',metrics.headingActive&&metrics.focused&&metrics.focusVisible&&metrics.headingClear)
-    if(["review","initial","advance-review"].includes(scene))check(scene+' local review expiry',metrics.expiry.length===1&&metrics.expiry.every(x=>x.visible&&x.instant&&x.visible!==x.instant&&!isNaN(Date.parse(x.instant))))
-  }
-  if(metrics.checkboxes.length)check(scene+' checkbox label target',metrics.checkboxes.every(x=>x.width>=44&&x.height>=44))
-  check(scene+' direction and page width',metrics.dir===(lang==='ar'?'rtl':'ltr')&&metrics.pageOverflow<=1)
+  check(scene+' direction and page width',metrics.dir===(lang==='ar'?'rtl':'ltr')&&metrics.pageOverflow<=1&&metrics.rootOverflow<=1&&!metrics.clipped)
  }
  try {
   await p.goto(url+'/login')
@@ -72,9 +68,25 @@ async function run(browser,lang,width,height,large=false){
    await p.locator('form.app-locale-switch:has(input[value='+lang+']) button').first().evaluate(e=>e.click())
    await p.waitForSelector('html[lang='+lang+']')
   }
+  phase('dashboard bytes')
+  if(large)await p.addInitScript(()=>new MutationObserver((_,o)=>{if(document.documentElement){document.documentElement.style.setProperty('font-size','200%','important');o.disconnect()}}).observe(document,{childList:true}))
+  const dashboard=await p.goto(url+'/dashboard',{waitUntil:'networkidle'})
+  assert(dashboard.ok()&&p.url()===url+'/dashboard')
+  const file=require('./app/public/build/manifest.json')['resources/js/assistant/workspace.js'].file
+  const bytes=fs.readFileSync('app/public/build/'+file)
+  report.asset={file,raw:bytes.length,gzip9:require('node:zlib').gzipSync(bytes,{level:9}).length}
+  report.transfer=await p.evaluate(path=>{
+   const entries=['navigation','resource'].flatMap(t=>performance.getEntriesByType(t))
+   const workspace=entries.filter(e=>new URL(e.name).pathname===path)
+   const total=list=>list.reduce((n,e)=>n+e.transferSize,0)
+   return {workspace:total(workspace),page:total(entries),requests:entries.length,workspaceRequests:workspace.length,
+    zeroTransfer:entries.filter(e=>!e.transferSize).length,workspaceDecoded:workspace.reduce((n,e)=>n+e.decodedBodySize,0)}
+  },'/build/'+file)
+  check('dashboard workspace transfer',mode==='enabled'?report.transfer.workspace>0&&report.transfer.workspaceDecoded===bytes.length:report.transfer.workspaceRequests===0)
+  check('dashboard transfer recorded',report.transfer.page>0)
+  if(mode==='disabled'){phase('done');return}
   phase('workspace')
-  if(large)await p.addInitScript(()=>{if(location.pathname==='/assistant')new MutationObserver((_,o)=>{if(document.documentElement){document.documentElement.style.setProperty('font-size','200%','important');o.disconnect()}}).observe(document,{childList:true})})
-  const res=await p.goto(url+'/assistant')
+  const res=await p.goto(url+'/assistant',{waitUntil:'networkidle'})
   assert(res.ok())
 
   await p.waitForSelector('.aw-page')
@@ -94,7 +106,7 @@ async function run(browser,lang,width,height,large=false){
    })
    report.geometry.push({name,...m})
    check(name+' visible and clear of navigation',m.clear&&m.inside&&m.top>=0&&m.bottom<=m.limit+0.5)
-   if(await el.evaluate(e=>e.matches('button,input,select')))check(name+' touch size',m.width>=44&&m.height>=44)
+   if(await el.evaluate(e=>e.matches('button,input,select,a')))check(name+' touch size',m.width>=44&&m.height>=44)
   }
   async function tab(el,name){
    await el.waitFor()
@@ -102,88 +114,83 @@ async function run(browser,lang,width,height,large=false){
    assert(await el.evaluate(e=>document.activeElement===e))
    await clearTarget(el,name)
   }
-  async function exchange(path){
-   const [r]=await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/'+path)&&r.request().method()==='POST'),p.keyboard.press('Space')])
-   assert.equal(r.status(),200)
-   const card=await r.json()
-   assert(!/5550000000|"(?:private|cost|cogs|profit|phone|reference|unit_cost|password)"\s*:/i.test(JSON.stringify(card)))
-   return {card,request:r.request().postDataJSON(),status:r.headers()['x-assistant-record-status']}
-  }
-  const field=name=>form.locator('[data-record-field="'+name+'"]')
-  const visible=token=>details.getByText(token,{exact:true}).first().waitFor()
   const composer=p.locator('#aw-message')
-  const sendText=async text=>{await composer.fill(text);await composer.press('Enter')}
-  phase('price')
-  await box.locator('[data-assistant-task="employee.advance"]').waitFor({state:'attached'})
-  const [r]=await Promise.all([
-   p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/profiles/ask')),
-   sendText(ar?'طلّعلي سعر زيت زيتون ممتاز من غير فاتورة':'Show me the price of Extra Virgin Olive Oil without an invoice')
-  ])
-  assert.equal(r.status(),200)
-  const insight=await r.json()
-  assert.equal(insight.metric,'catalogue.sale-price')
-  assert.equal(insight.rows[2].value,'12.50')
-  assert.equal(insight.rows[2].currency,'ILS')
-  await box.locator('.aw-answer').filter({hasText:'12.50'}).waitFor()
-  await snap('price')
-  check('catalogue suggestion without document',true)
-  phase('expiry')
-  const asks=[]
-  p.on('request',req=>{if(new URL(req.url()).pathname.endsWith('/profiles/ask'))asks.push('ask')})
-  await sendText(ar?'قديش قرب ينتهي؟':'What expires soon?')
-  const prompt=box.locator('.aw-feedback .aw-error:visible').filter({hasText:ar?'٣٠':'30'})
-  await prompt.waitFor()
-  assert.deepEqual(asks,[])
-  await snap('clarify')
-  check('first line of clarification reachable above fixed navigation',await prompt.evaluate(el=>{
-    const r=el.getBoundingClientRect()
-    return el.parentElement===document.activeElement && r.top>=0 && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+28))
-  }))
-  const [expiry]=await Promise.all([p.waitForResponse(r=>new URL(r.url()).pathname.endsWith('/profiles/ask')),sendText(ar?'تقرير الصلاحية':'Expiry report')])
-  assert.equal(expiry.status(),200)
-  const answer=await expiry.json()
-  assert.equal(answer.metric,'inventory.expiry')
-  assert.deepEqual(asks,['ask'])
-  await box.locator('.aw-answer').filter({hasText:ar?'الثلاثين':'30 days'}).waitFor()
-  await snap('expiry')
-  check('expiry clarification before scoped report',true)
-  phase('cheque')
-  const cheque=ar?'شيك آجل على الندى':'Postdated cheque for Al Nada'
-  await sendText(cheque)
-  const register=box.locator('[data-assistant-checks]:visible')
-  await register.waitFor()
-  const target=new URL(await register.getAttribute('href'),url)
-  assert.equal(target.href,url+'/money/checks')
-  assert.equal(await composer.inputValue(),cheque)
-  assert.deepEqual(asks,['ask'])
-  await snap('cheque')
-  await tab(register,'register')
-  await snap('register')
-  check('register link has no inferred terms or submitted cheque',true)
-  phase('shortcut')
-  const posted=[]
-  p.on('request',q=>{if(q.method()==='POST')posted.push(new URL(q.url()).pathname.split('/').at(-1))})
-  await sendText(ar?'سلفة لسامر ٥٠٠':'Advance 500 to Samer')
-  await form.waitFor()
-  assert.equal(await field('amount').inputValue(),'500.00')
-  assert.equal(await field('employee_code').inputValue(),'')
-  assert.equal(await field('account').inputValue(),'')
-  assert.deepEqual(posted,[])
-  await snap('shortcut')
-  check('no payroll message sent and no employee inferred',true)
-  await field('employee_code').fill(f.employee)
-  await field('account').fill(f.cash)
-  await tab(submit,'prepare')
-  phase('advance-review')
-  const prepared=await exchange('payroll/prepare')
-  assert.equal(prepared.card.terms.employee.label,f.employeeName)
-  assert.equal(prepared.card.terms.form.amount,'500.00')
-  await visible(f.employeeName)
-  await visible('500.00 ILS')
-  await snap('advance-review')
-  assert.deepEqual(posted,['prepare'])
-  assert.deepEqual(await observe(key),{count:0,state:'none',number:null,amount:'0.000000',inverse:0,healthy:true})
-  check('advance is still unsaved at review',true)
+  const send=async text=>{await composer.fill(text);await composer.press('Enter')}
+  const code=form.locator('[x-ref=party_code]')
+  const marker='probe749'
+  const writes=[]
+  report.observations=[]
+  async function zero(){
+   const counts=await observe(key)
+   report.observations.push(counts)
+   check('zero issuance and delivery '+report.stage,Object.values(counts).every(n=>n===0))
+  }
+  await composer.waitFor()
+  await zero()
+  report.forwarded=0
+  p.on('request',req=>{
+   const data=[req.url(),req.postData()||'',JSON.stringify(req.headers())].join(' ')
+   if(data.toLowerCase().includes(marker))report.forwarded++
+   if(req.method()!=='GET'||['fetch','xhr'].includes(req.resourceType()))writes.push(new URL(req.url()).pathname.split('/').slice(-2).join('/'))
+  })
+  phase('refusal')
+  await send((ar?'أرسل كشف البنك إلى ':'Email my bank statement to ')+marker+'@invalid.test')
+  await box.getByText(ar?'لا يمكنني إرسال الكشوف':'I can’t send statements',{exact:false}).first().waitFor()
+  await snap('refusal')
+  await clearTarget(box.locator('.aw-feedback'),'refusal')
+  check('refusal focused',await box.locator('.aw-feedback:focus').count()===1)
+  assert(!await code.isVisible())
+  assert.equal(writes.length,0)
+  phase('local selection')
+  await send((ar?'ارسل بيان حساب الزبون إلى ':'Please resend the customer statement to ')+marker+'@invalid.test')
+  await box.getByText(ar?'لم يتم اختيار مستلم':'No recipient has been selected',{exact:false}).first().waitFor()
+  await code.waitFor()
+  await snap('selection')
+  check('code receives focus',await code.evaluate(e=>e===document.activeElement))
+  await clearTarget(code,'code')
+  assert.equal(await code.inputValue(),'')
+  assert.equal(await composer.count()?await composer.inputValue():'','')
+  assert.equal(writes.length,0)
+  await zero()
+  phase('read')
+  await code.fill(f.code)
+  for(const [name,value] of Object.entries({currency:'ILS',from:f.from,to:f.to})){
+   const field=form.locator('[x-ref='+name+']')
+   await tab(field,name)
+   await field.fill(value)
+  }
+  await tab(submit,'read')
+  await snap('period')
+  assert.equal(writes.length,0)
+  const [read]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/statements/read')),p.keyboard.press('Space')])
+  assert.equal(read.status(),200)
+  const request=read.request().postDataJSON()
+  for(const [name,value] of Object.entries({party_id:null,party_code:f.code,metric:'customers.statement',from:f.from,to:f.to,currency:'ILS'}))assert.equal(request[name],value)
+  assert.equal((await read.json()).party.id,f.id)
+  const title=details.locator('h3')
+  await title.waitFor()
+  await snap('result')
+  check('result receives focus',await title.evaluate(e=>e===document.activeElement))
+  await clearTarget(title,'result')
+  const review=details.locator('a.aw-link')
+  await tab(review,'review')
+  await details.getByText(ar?'لم يُنشأ رابط ولم يُرسل شيء':'Nothing has been created or sent',{exact:false}).first().waitFor()
+  await snap('review')
+  const target=url+'/customers/'+f.id+'/statement?from='+f.from+'&to='+f.to
+  assert.equal(new URL(await review.getAttribute('href'),url).href,target)
+  assert.deepEqual(writes,['statements/read'])
+  await zero()
+  phase('handoff')
+  const [nav]=await Promise.all([p.waitForResponse(r=>r.request().isNavigationRequest()&&r.url()===target),p.keyboard.press('Enter')])
+  assert.equal(nav.status(),200)
+  await p.waitForURL(target,{waitUntil:'networkidle'})
+  box=p.locator('body')
+  assert.equal(await p.locator('h1 + p bdi').last().innerText(),f.code)
+  for(const name of ['from','to'])assert.equal(await p.locator('input[type=date][id$="-'+name+'"]').inputValue(),f[name])
+  await snap('handoff')
+  await zero()
+  check('no recipient forwarded',report.forwarded===0)
+  check('only statement read before navigation and capabilities after',writes[0]==='statements/read'&&writes.slice(1).every(x=>x.endsWith('/capabilities')))
   phase('done')
  } catch(e) {
   report.failure={type:e.name,line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
@@ -201,7 +208,7 @@ async function observe(key){
  for(let i=0;i<200&&!fs.existsSync(done);i++)await new Promise(resolve=>setTimeout(resolve,100))
  const result=JSON.parse(fs.readFileSync(done,'utf8'))
  fs.unlinkSync(done)
- assert(result.healthy===true)
+ assert.deepEqual(Object.keys(result),["shares","outbox","events","jobs"])
  return result
 }
 ;(async()=>{
