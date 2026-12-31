@@ -18,7 +18,7 @@ if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|1555010203
 data = json.loads(raw)
 if data['candidate'] != '7fda2e586c82b9e52103a191215cfaf5663df5dd6a4dacfccd8cc4a7b51eb3ab':
     sys.exit('Wrong candidate')
-scenes = set('sales follow guidance stopped'.split())
+scenes = set('sales follow guidance edit stopped'.split())
 files = []
 if len(data['runs']) != 4 or {(r['lang'], r['width']) for r in data['runs']} != {(lang, w) for lang in ('en','ar') for w in (320,390)}:
     sys.exit('Incomplete sessions')

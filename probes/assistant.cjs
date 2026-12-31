@@ -103,7 +103,7 @@ async function run(browser,lang,width,height,large=false){
   await p.route('**/*',route=>{
    const req=route.request(),u=new URL(req.url())
    if(u.origin===url&&req.method()==='GET'&&u.pathname.startsWith('/build/')&&['font','stylesheet','script','image'].includes(req.resourceType()))return route.continue()
-   if(u.origin===url&&req.method()==='POST'&&u.pathname==='/api/assistant/v1/profiles/ask'&&!u.search&&writes.length<2){
+   if(u.origin===url&&req.method()==='POST'&&u.pathname==='/api/assistant/v1/profiles/ask'&&!u.search&&writes.length<3){
     writes.push(req.postDataJSON().text)
     return route.continue()
    }
@@ -137,6 +137,20 @@ async function run(browser,lang,width,height,large=false){
   }))
   await snap('guidance')
   assert.deepEqual(writes,[first,resolved])
+  phase('edit')
+  await composer.tap()
+  await composer.press('Control+a')
+  await p.keyboard.insertText(first)
+  await p.waitForTimeout(150)
+  check('edited input and caret visible',await composer.evaluate((e,text)=>{
+   const r=e.getBoundingClientRect(),style=getComputedStyle(e)
+   const y=r.bottom-parseFloat(style.paddingBottom)-parseFloat(style.lineHeight)/2
+   return e===document.activeElement&&e.value===text&&e.selectionStart===text.length&&e.selectionEnd===text.length&&document.elementFromPoint(r.left+r.width/2,y)===e
+  },first))
+  await snap('edit')
+  const [again]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/profiles/ask')),composer.press('Enter')])
+  check('fresh standalone submission after guidance',again.status()===200&&!again.request().headers()['x-assistant-follow-up']&&(await again.json()).metric==='sales.summary')
+  assert.deepEqual(writes,[first,resolved,first])
   assert.deepEqual(await observe(key),before)
   check('no operation or delivery',before.allReviews===0&&before.outbox===0&&before.jobs===0&&before.operations===0)
   phase('done')
