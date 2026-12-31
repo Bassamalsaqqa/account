@@ -48,6 +48,8 @@ final class AssistantSchemaDriftTest extends TestCase
                     'DROP FOREIGN KEY wrong_action, ADD CONSTRAINT assistant_customer_aliases_actor_id_foreign FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE RESTRICT'],
                 ['assistant_statement_consents', 'DROP INDEX assistant_statement_consents_sender_index, ADD INDEX truncated_sender (sender(8))',
                     'DROP INDEX truncated_sender, ADD INDEX assistant_statement_consents_sender_index (sender)'],
+                ['assistant_platform', 'ENGINE=MyISAM', 'ENGINE=InnoDB'],
+                ['assistant_statement_reviews', "ALTER approval_key SET DEFAULT '10000000-0000-4000-8000-000000000000'", 'ALTER approval_key DROP DEFAULT'],
                 ['assistant_platform', 'ALTER enabled SET DEFAULT 1', 'ALTER enabled SET DEFAULT 0'],
                 ['assistant_statement_consents', 'MODIFY withdrawn_at DATETIME NOT NULL', 'MODIFY withdrawn_at DATETIME NULL'],
                 ['assistant_operations', 'MODIFY sealed_receipt TEXT NULL', 'MODIFY sealed_receipt LONGTEXT NULL'],

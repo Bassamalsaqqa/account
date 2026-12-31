@@ -50,7 +50,7 @@ final class CheckAssistantSchema extends Command
             }
         }
 
-        $tables = Schema::getTableListing(null, false);
+        $tables = array_column(Schema::getTables(), 'engine', 'name');
         // Laravel's index listing omits prefix lengths. A prefix cannot prove full-key identity.
         $indexes = DB::table('information_schema.statistics')
             ->where('table_schema', DB::getDatabaseName())
@@ -62,7 +62,7 @@ final class CheckAssistantSchema extends Command
             ->get()->groupBy('tbl');
 
         foreach (AssistantSchema::TABLES as $table => $required) {
-            if (! in_array($table, $tables, true)) {
+            if (strcasecmp($tables[$table] ?? '', 'InnoDB') !== 0) {
                 return $table;
             }
             $columns = array_column(Schema::getColumns($table), null, 'name');
@@ -72,6 +72,7 @@ final class CheckAssistantSchema extends Command
                     if (! $column || $column['nullable'] !== str_starts_with($type, '?')
                         || $column['auto_increment'] !== ($name === 'id' && $table !== 'assistant_platform')
                         || $column['generation'] !== null
+                        || (! isset($required['defaults'][$name]) && ! in_array($column['default'], [null, 'NULL'], true))
                         || ! $this->matchesType($table, $name, ltrim($type, '?'), $column['type'])) {
                         return "column {$table}.{$name}";
                     }
