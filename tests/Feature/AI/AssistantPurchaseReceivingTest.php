@@ -6,6 +6,7 @@ namespace Tests\Feature\AI;
 
 use App\Actions\Purchasing\PostVendorPaymentAction;
 use App\Actions\Purchasing\VoidPurchaseAction;
+use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Models\DocumentSequence;
 use App\Models\PostingBatch;
 use App\Models\Purchase;
@@ -64,6 +65,7 @@ final class AssistantPurchaseReceivingTest extends TestCase
             'purchase.draft' => self::CREATE,
             'purchase.edit' => self::EDIT,
             'purchase.receive_unpaid' => self::RECEIVE,
+            'purchase.return' => ['protocol_version' => 1, 'return_version' => 1],
         };
         $event = $version + ['request_key' => (string) Str::uuid(), 'client_event_id' => (string) Str::uuid()]
             + Arr::only($review, ['operation_ref', 'review_ref', 'revision', 'review_digest', 'action_ref']);
@@ -159,6 +161,30 @@ final class AssistantPurchaseReceivingTest extends TestCase
         $this->tenant();
         $role->revokePermissionTo('purchasing.cost.view');
         $this->lookup($event)->assertForbidden()->assertJsonMissingPath('record');
+    }
+
+    public function test_receiving_recovery_distinguishes_partial_return_and_checks_void_unit_cost(): void
+    {
+        config(['assistant_platform.inventory_enabled' => true, 'assistant_platform.returns_enabled' => true,
+            'assistant_platform.purchase_returns_enabled' => true]);
+        $event = $this->confirmation($this->review($this->original()['operation_ref'])->assertOk()->json());
+        $saved = $this->api('receiving/confirm', $event)->assertOk()->json();
+        $review = $this->api('returns/prepare', ['return_version' => 1, 'request_key' => (string) Str::uuid(),
+            'action' => 'purchase.return', 'form' => ['purchase_number' => $saved['record']['number'],
+                'sku' => 'ST-301', 'quantity' => '1', 'reason' => 'Unopened ream']])->assertOk()->json();
+        $this->api('returns/confirm', $this->confirmation($review))->assertOk();
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->tenant();
+        $purchase = Purchase::sole();
+        app(VoidPurchaseReturnAction::class)->execute($purchase->returns()->sole(), $this->owner, 'Wrong bill');
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->tenant();
+        app(VoidPurchaseAction::class)->execute($purchase, $this->owner, 'Duplicate delivery');
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        self::assertSame(1, DB::table('stock_movements')->where('source_type', 'purchase_void')
+            ->update(['unit_cost_base' => '1.020001']));
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->api('receiving/confirm', $event)->assertStatus(503)->assertJsonMissingPath('record');
     }
 
     public function test_void_after_lost_confirmation_preserves_receiving_and_requires_inverse_journal(): void

@@ -6,6 +6,7 @@ namespace Tests\Feature\AI;
 
 use App\Actions\Sales\PostCustomerPaymentAction;
 use App\Actions\Sales\VoidSalesInvoiceAction;
+use App\Actions\Sales\VoidSalesReturnAction;
 use App\Application\AI\Records\RecordWorkflows;
 use App\Models\CompanyMobileSetting;
 use App\Models\SalesInvoice;
@@ -98,6 +99,28 @@ final class AssistantInvoicePostingTest extends TestCase
         $this->customer->update(['name_en' => 'Renamed customer']);
         config(['assistant_platform.posting_enabled' => false]);
         $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+    }
+
+    public function test_sale_recovery_distinguishes_partial_return_from_later_invoice_void(): void
+    {
+        config(['assistant_platform.inventory_enabled' => true, 'assistant_platform.returns_enabled' => true]);
+        $event = $this->event($this->posting($this->draft())->assertOk()->json());
+        $saved = $this->api('posting/confirm', $event)->assertOk()->json();
+        $review = $this->review('returns', 'sale.return', ['invoice_number' => $saved['record']['number'],
+            'sku' => 'ST-301', 'quantity' => '1', 'reason' => 'Unopened ream'])->assertOk()->json();
+        $this->api('returns/confirm', $this->event($review, 'returns'))->assertOk();
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->context();
+        $invoice = SalesInvoice::where('public_id', $saved['record']['id'])->sole();
+        app(VoidSalesReturnAction::class)->execute($invoice->returns()->sole(), $this->owner, 'Wrong invoice');
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'posted');
+        $this->context();
+        app(VoidSalesInvoiceAction::class)->execute($invoice, $this->owner, 'Duplicate order');
+        $before = $this->effects();
+        $this->lookup($event)->assertOk()->assertExactJson($saved)->assertHeader('X-Assistant-Record-Status', 'void');
+        self::assertSame($before, $this->effects());
+        self::assertSame(1, DB::table('stock_movements')->where('source_type', 'sales_return')->update(['quantity_delta_base' => '1.000001']));
+        $this->lookup($event)->assertStatus(503)->assertJsonMissingPath('record');
     }
 
     public function test_void_after_lost_confirmation_preserves_the_sale_and_requires_inverse_stock(): void

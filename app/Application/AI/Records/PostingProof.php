@@ -16,7 +16,10 @@ use App\Models\SalesInvoice;
 use App\Models\StockMovement;
 use App\Services\Inventory\InventoryMovementService;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 /** Authenticate the original posting independently of the later, compensating event. */
 final readonly class PostingProof
@@ -138,6 +141,49 @@ final readonly class PostingProof
         return $reverse->getRawOriginal('posting_date');
     }
 
+    // Returns also reference the original movement. Exclude only allocations
+    // traceable to this document and line, never an unverified source label.
+    private static function linkedReturn(SalesInvoice|Purchase $document): Builder
+    {
+        $sale = $document instanceof SalesInvoice;
+        $source = $sale ? 'sales_return' : 'purchase_return';
+        $allocations = $sale ? 'sales_return_lot_allocations' : 'purchase_return_allocations';
+        $company = $document->company_id;
+        $query = DB::table($source.'s as r')->select('r.id')
+            ->join($source.'_lines as l', 'l.'.$source.'_id', '=', 'r.id')
+            ->join($allocations.' as a', 'a.'.$source.'_line_id', '=', 'l.id')
+            ->where('r.company_id', $company)->where('l.company_id', $company)->where('a.company_id', $company)
+            ->whereColumn('a.'.$source.'_id', 'r.id')->whereColumn('a.stock_movement_id', 'stock_movements.id')
+            ->whereColumn('r.id', 'stock_movements.source_id')->where('stock_movements.source_type', $source)
+            ->where('stock_movements.movement_type', $sale ? StockMovement::TYPE_SALE_RETURN : StockMovement::TYPE_PURCHASE_RETURN)
+            ->whereColumn('r.posted_by', 'stock_movements.created_by')->whereNotNull('r.posted_at')
+            ->whereColumn($sale ? 'r.issue_date' : 'r.return_date', 'stock_movements.movement_date')
+            ->whereColumn('r.warehouse_id', 'stock_movements.warehouse_id')->whereColumn('l.product_id', 'stock_movements.product_id')
+            ->where($sale ? 'r.sales_invoice_id' : 'r.purchase_id', $document->id)
+            ->where(function (Builder $status) use ($document) {
+                $status->where(fn (Builder $void) => $void->where('r.status', 'void')->whereNotNull('r.voided_at')->whereNotNull('r.voided_by'));
+                if ($document->isPosted()) {
+                    $status->orWhere('r.status', 'posted');
+                }
+            })->lockForUpdate();
+
+        if ($sale) {
+            return $query->join('sales_invoice_lot_allocations as sold', 'sold.sales_invoice_line_id', '=', 'l.sales_invoice_line_id')
+                ->where('sold.company_id', $company)->where('sold.sales_invoice_id', $document->id)
+                ->whereColumn('sold.stock_movement_id', 'stock_movements.reversal_of_id')
+                ->whereColumn('a.quantity_allocated_base', 'stock_movements.quantity_delta_base')
+                ->whereColumn('a.total_cost_base', 'stock_movements.value_delta_base');
+        }
+
+        return $query->join('purchase_lines as received', 'received.id', '=', 'l.purchase_line_id')
+            ->where('received.company_id', $company)->where('received.purchase_id', $document->id)
+            ->whereColumn('received.stock_movement_id', 'stock_movements.reversal_of_id')
+            ->whereColumn('a.original_stock_movement_id', 'stock_movements.reversal_of_id')
+            ->whereColumn('l.id', 'stock_movements.source_line_id')
+            ->whereRaw('a.quantity_base = -stock_movements.quantity_delta_base')
+            ->whereRaw('a.inventory_value_removed_base = -stock_movements.value_delta_base');
+    }
+
     /** @param  array<int,StockMovement>  $originals */
     private static function stock(SalesInvoice|Purchase $document, array $originals, ?string $date): void
     {
@@ -146,6 +192,7 @@ final readonly class PostingProof
         $company = $document->company_id;
         $rows = StockMovement::where('company_id', $company)->where(fn ($q) => $q->whereIn('reversal_of_id', array_keys($originals))
             ->orWhere(fn ($source) => $source->where('source_type', $type)->where('source_id', $document->id)))
+            ->whereNotExists(self::linkedReturn($document))
             ->orderBy('id')->limit(count($originals) + 1)->lockForUpdate()->get();
         if (! $originals || $rows->count() !== ($document->isVoid() ? count($originals) : 0)) {
             throw AssistantFault::unavailable();
@@ -174,6 +221,13 @@ final readonly class PostingProof
             if (! $quantity->isEqualTo($row->source_quantity) || ($sale
                 ? ($row->unit_cost_base !== $original->unit_cost_base || ! BigDecimal::of($row->conversion_to_base)->isEqualTo(1))
                 : ($row->unit_id !== $original->unit_id || $row->conversion_to_base !== $original->conversion_to_base))) {
+                throw AssistantFault::unavailable();
+            }
+            // Purchase voids remove the exact historical value. The persisted
+            // cost is derived per base unit, independently of the command cost.
+            if (! $sale && (! BigDecimal::of($original->quantity_delta_base)->isPositive()
+                || ! BigDecimal::of($original->value_delta_base)->dividedBy($original->quantity_delta_base, 6, RoundingMode::HALF_UP)
+                    ->isEqualTo($row->unit_cost_base))) {
                 throw AssistantFault::unavailable();
             }
             $groups[$key][] = $row->id;
