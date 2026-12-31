@@ -298,3 +298,30 @@ test('encrypted attempts remain reachable across damaged entries, profiles and d
     }
     assert.equal(data.size, 4);
 });
+
+test('a quantity revision keeps both same-name sale products in their original positions', async () => {
+    const index = records.prepare.findIndex(example => example.request.action === 'sale.draft');
+    const previous = structuredClone(records.prepare[index].response);
+    const { request, response } = structuredClone(records.revise[index]);
+    const second = structuredClone(previous.terms.lines[0]);
+    second.product.id = '01JSZX6QRP3T8X14AA00000035';
+    for (const [card, total] of [[previous, '16.00'], [response, '20.00']]) {
+        card.terms.lines.push(structuredClone(second));
+        card.terms.form.lines.push(structuredClone(previous.terms.form.lines[0]));
+        card.terms.subtotal = card.terms.total = total;
+        card.review_digest = await digest({ action: card.action, terms: card.terms });
+    }
+    const check = async card => {
+        card.review_digest = await digest({ action: card.action, terms: card.terms });
+        return checkRecordReview(result(card), scope, { ...request, form: card.terms.form }, previous);
+    };
+    await check(response);
+    const swapped = structuredClone(response);
+    swapped.terms.lines[0].product.id = second.product.id;
+    swapped.terms.lines[1].product.id = previous.terms.lines[0].product.id;
+    await assert.rejects(check(swapped));
+    response.terms.form.lines.pop();
+    response.terms.lines.pop();
+    response.terms.subtotal = response.terms.total = '12.00';
+    await assert.rejects(check(response));
+});

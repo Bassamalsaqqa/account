@@ -266,7 +266,11 @@ export function checkScope(card, config) {
 
 // A revised amount or date must not silently select another account or item.
 // Compare by the entered selector so removing or reordering lines is safe.
-async function checkSelections(before, after, amendment = false) {
+async function checkSelections(before, after, amendment = false, sale = false) {
+    // A cash handoff can carry distinct choices with identical display names.
+    // Both identities must still occupy their original positions.
+    const retained = i => before.form.lines[i]?.product === after.form.lines[i]?.product
+        && before.lines[i]?.product.id === after.lines[i]?.product.id;
     if (amendment && after.form.warehouse === null) check(before.warehouse.id === after.warehouse.id);
     if (before.product) {
         for (const key of ['product', 'before', 'currency', 'sku', 'unit_code']) check(await digest(before[key]) === await digest(after[key]));
@@ -295,14 +299,16 @@ async function checkSelections(before, after, amendment = false) {
             if (prior.tax_code && prior.tax_code === line.tax_code) {
                 check(matches(before.lines[j].tax, after.lines[i].tax));
             }
-            if (prior.product === line.product) check(before.lines[j].product.id === after.lines[i].product.id);
+            const sameProduct = prior.product === line.product && !(sale && retained(i) && retained(j)
+                && before.lines[j].product.id !== after.lines[i].product.id);
+            if (sameProduct) check(before.lines[j].product.id === after.lines[i].product.id);
             if (amendment) {
                 for (const key of ['product', 'unit']) {
                     const old = before.lines[j][key], next = after.lines[i][key];
                     if (old.id === next.id) check(old.label === next.label);
                 }
             }
-            if (prior.unit_code === line.unit_code && (line.unit_code || prior.product === line.product
+            if (prior.unit_code === line.unit_code && (line.unit_code || sameProduct
                 || (amendment && before.lines[j].product.id === after.lines[i].product.id))) {
                 check(before.lines[j].unit.id === after.lines[i].unit.id);
             }
@@ -415,8 +421,8 @@ export async function checkRecordReview(result, config, request, previous, repla
         if (card.quote_version) {
             check(matches(request, references(previous)) && previous.review_digest === card.review_digest
                 && matches(card.company, previous.company) && matches(card.actor, previous.actor));
-        } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after, !!card.amendment_version);
-        else if (!payrollProfile(card) && !card.return_version && !card.opening_version && !card.inventory_version && !card.correction_version && !card.stock_opening_version) await checkSelections(previous.terms, terms);
+        } else if (draftEdit(action)) await checkSelections(previous.terms.after, terms.after, !!card.amendment_version, action === 'sale.edit');
+        else if (!payrollProfile(card) && !card.return_version && !card.opening_version && !card.inventory_version && !card.correction_version && !card.stock_opening_version) await checkSelections(previous.terms, terms, false, action === 'sale.draft');
     } else check(card.revision === 1);
     if (draftEdit(action)) {
         const { before, after, source } = terms;
@@ -437,7 +443,7 @@ export async function checkRecordReview(result, config, request, previous, repla
         const date = previous && replay && originalDate < shopDate ? originalDate : shopDate;
         checkAmounts(before, date);
         checkAmounts(after, date);
-        await checkSelections(before, after, !!card.amendment_version);
+        await checkSelections(before, after, !!card.amendment_version, action === 'sale.edit');
     }
     const echoed = draftEdit(action) ? { source: terms.source.operation_ref, proposed: terms.after.form } : terms.form ?? terms;
     const submitted = payrollProfile(card) || card.staff_version || card.directory_version || card.quote_version ? echoed : Object.fromEntries(Object.keys(request.form).map(key => [key, echoed[key]]));

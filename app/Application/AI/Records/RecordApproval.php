@@ -90,9 +90,11 @@ final class RecordApproval
                 throw AssistantFault::conflict();
             }
             try {
-                $quote = $service instanceof MasterRecords
-                    ? $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['unit_locale'] ?? null)
-                    : $service->prepare($who, $row->action_family, $saved['form']);
+                $quote = match (true) {
+                    $service instanceof MasterRecords => $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['unit_locale'] ?? null),
+                    $service instanceof SalesDrafts => $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['handoff'] ?? []),
+                    default => $service->prepare($who, $row->action_family, $saved['form']),
+                };
             } catch (InvalidArgumentException) {
                 throw AssistantFault::stale();
             }
