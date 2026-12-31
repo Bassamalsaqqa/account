@@ -273,15 +273,17 @@ test('no sharing grant or missing statement access keeps the request local and o
 });
 
 test('an ordinary statement question does not start a sharing review', async () => {
-    const { ui, requests } = await setup(0, { config: { statementReview: '/customers/RECORD_ID/statement' } });
-    ui.leaveStatement();
-    ui.actions = ['sale'];
-    ui.message = 'Whats my customer statement balance?';
-    const before = requests.length;
-    await ui.sendMessage();
-    assert.equal(ui.sharingStatement, false);
-    assert.equal(ui.statementForm?.metric, 'customers.statement');
-    assert.equal(requests.length, before);
+    for (const [locale, question] of [['en', 'Whats my customer statement balance?'], ['ar', 'لدي سؤال حول كشف حساب الزبون']]) {
+        const { ui, requests } = await setup(0, { config: { locale, statementReview: '/customers/RECORD_ID/statement' } });
+        ui.leaveStatement();
+        ui.actions = ['sale'];
+        ui.message = question;
+        const before = requests.length;
+        await ui.sendMessage();
+        assert.equal(ui.sharingStatement, false);
+        assert.equal(ui.statementForm?.metric, 'customers.statement');
+        assert.equal(requests.length, before);
+    }
 });
 
 test('unknown statement wording cannot leak a recipient to chat', async () => {

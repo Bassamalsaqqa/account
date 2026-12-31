@@ -554,7 +554,7 @@ export function workspace(config, services = {}) {
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
             if (!file && /\bstatements?\b|كشف|كشوف|بيان\s+(?:ال)?حساب/iu.test(localText)) {
                 // Classify only the local destination. Unknown wording must never fall through to chat.
-                const sharing = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|حول/iu.test(localText);
+                const sharing = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|^حول\s+/iu.test(localText);
                 const other = /\b(?:vendors?|suppliers?|payroll|employees?|staff|banks?|banking|salary|wages?|credit card|cash|profit|income|tax)\b|موظف|مورد|رواتب|راتب|بنك|مصرف|صندوق|ضريب/iu.test(localText);
                 if (!other && (sharing ? config.statementReview : /\bcustomers?\b|زبون|عميل/iu.test(localText))
                     && this.phase === 'idle' && !this.workAction && !this.context
