@@ -38,5 +38,22 @@ recovery.dismissed=await p.locator('[role=dialog]:visible').count()===0
 recovery.focus=await p.evaluate(id=>document.activeElement.id===id,sourceId)
 console.log('payment-recovery',lang,JSON.stringify(recovery))
 await snap('payment-dismissed')
+for(const route of ['payments','vendor-payments']){
+ await p.setViewportSize({width:390,height:844})
+ await p.goto(url+'/'+route+'/create')
+ const submit=p.locator('form [data-mobile-actions] > button[type=submit]')
+ await submit.waitFor()
+ await delay()
+ for(const fraction of [0,0.5,1]){
+  await p.evaluate(f=>window.scrollTo({top:document.documentElement.scrollHeight*f,behavior:'instant'}),fraction)
+  await p.waitForTimeout(180)
+  if(!await submit.evaluate(el=>{
+    const r=el.getBoundingClientRect()
+    return getComputedStyle(el.parentElement).position==='sticky' && r.top>=0 && r.bottom<=innerHeight &&
+      [r.left+4,r.right-4].every(x=>[r.top+4,r.bottom-4].every(y=>el.contains(document.elementFromPoint(x,y))))
+  })) throw Error('unexpected payment geometry '+lang+' '+route+' '+fraction)
+  await snap(route+'-position-'+fraction*100)
+ }
+}
 await p.close()}
 }finally{await b.close()}})()

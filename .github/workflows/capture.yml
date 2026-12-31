@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 7adac9fa1a26497cc84036e3bdaf6b8e9aec3fcb
+  CANDIDATE: 20b7d5c9e9ed90b8a22cdbe7a43e68dd0dbc67a5
   BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [expense]
+        group: [register, reversal]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -71,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-7adac9fa-${{ matrix.group }}
+          name: jade-20b7d5c9-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
@@ -79,7 +79,7 @@ jobs:
         if: matrix.group == 'reversal'
         with:
           python-version: '3.13'
-      - name: Retest cancellation, validation, permissions and unchanged posting
+      - name: Verify manual payment allocation and action controls
         if: matrix.group == 'reversal'
         run: |
           set -euo pipefail
@@ -91,8 +91,7 @@ jobs:
           grep -q '^rm "\$work/init.sql"$' ../confirm
 
 
-          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/Phase10/SettingsNavigationTruthTest.php tests/Feature/ReleaseB1/MasterAiSwitchTest.php tests/Feature/BusinessWorkflow/QuotationWorkflowTest.php tests/Feature/Phase7/Phase7FinalBoundaryTest.php' >> ../confirm
+          echo 'php tests/Support/run-phase8-disposable.php -- tests/Feature/ProductExperience/ManualPaymentAllocationTest.php tests/Feature/Ux0/ReturnsAndPaymentsDisclosureTest.php' >> ../confirm
           sed -n '/^remaining=$(sql /,+1p' tools/verify-web.sh >> ../confirm
-          vendor/bin/pint --test routes/web.php tests/Feature/Phase10/SettingsNavigationTruthTest.php
-          vendor/bin/phpstan analyse --memory-limit=1G --no-progress routes/web.php
+          vendor/bin/pint --test tests/Feature/ProductExperience/ManualPaymentAllocationTest.php
           bash ../confirm
