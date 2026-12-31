@@ -81,6 +81,11 @@ final class AssistantSaleHandoffTest extends TestCase
         $this->api('confirm', $this->approval($card))->assertStatus(409);
         $this->assertDatabaseCount('sales_invoices', 1);
         $form = $draft['terms']['form'];
+        $removed = $form;
+        array_pop($removed['lines']);
+        $this->api('records/revise', Arr::except($this->handoff($draft), 'review_digest') + [
+            'record_version' => 1, 'action' => 'sale.draft', 'form' => $removed,
+        ])->assertConflict();
         $form['lines'][0]['quantity'] = '3';
         $revised = $this->api('records/revise', Arr::except($this->handoff($draft), 'review_digest') + [
             'record_version' => 1, 'action' => 'sale.draft', 'form' => $form,
@@ -92,6 +97,7 @@ final class AssistantSaleHandoffTest extends TestCase
         self::assertSame([$this->products[0]->id, $this->products[1]->id], DB::table('sales_invoice_lines')
             ->where('sales_invoice_id', $invoice->id)->orderBy('line_number')->pluck('product_id')->all());
         $this->posting($saved)->assertOk();
+        $form['lines'][1]['product'] = 'ST-302';
         $form['lines'][1]['quantity'] = '2';
         $edit = $this->review('drafts', 'sale.edit', ['source' => $saved['operation_ref'], 'proposed' => $form])
             ->assertOk()->assertJsonPath('terms.after.total', '99.00')->json();

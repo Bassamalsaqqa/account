@@ -316,6 +316,11 @@ test('a quantity revision keeps both same-name sale products in their original p
         return checkRecordReview(result(card), scope, { ...request, form: card.terms.form }, previous);
     };
     await check(response);
+    const bySku = structuredClone(response);
+    bySku.terms.form.lines[1].product = 'ST-302';
+    await check(bySku);
+    bySku.terms.lines[1].product.id = scope.actor;
+    await assert.rejects(check(bySku));
     const swapped = structuredClone(response);
     swapped.terms.lines[0].product.id = second.product.id;
     swapped.terms.lines[1].product.id = previous.terms.lines[0].product.id;

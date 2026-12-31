@@ -29,7 +29,7 @@ final class SalesDraftMatch
         // A removed or moved duplicate must not inherit another line's pin.
         return $pin === null || $pin[1] !== ($before['lines'][$next]['product']['id'] ?? null)
             || $pin[1] === $before['lines'][$old]['product']['id']
-            || ($proposal['private']['handoff']['product'.$old][1] ?? null) !== $before['lines'][$old]['product']['id'];
+            || ($proposal['terms']['lines'][$old]['product']['id'] ?? null) !== $before['lines'][$old]['product']['id'];
     }
 
     /**

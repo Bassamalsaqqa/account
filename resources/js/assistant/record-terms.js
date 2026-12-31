@@ -269,8 +269,7 @@ export function checkScope(card, config) {
 async function checkSelections(before, after, amendment = false, sale = false) {
     // A cash handoff can carry distinct choices with identical display names.
     // Both identities must still occupy their original positions.
-    const retained = i => before.form.lines[i]?.product === after.form.lines[i]?.product
-        && before.lines[i]?.product.id === after.lines[i]?.product.id;
+    const retained = i => before.lines[i]?.product.id === after.lines[i]?.product.id;
     if (amendment && after.form.warehouse === null) check(before.warehouse.id === after.warehouse.id);
     if (before.product) {
         for (const key of ['product', 'before', 'currency', 'sku', 'unit_code']) check(await digest(before[key]) === await digest(after[key]));
