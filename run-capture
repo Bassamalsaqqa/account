@@ -41,7 +41,7 @@ front=$!
 trap 'kill "$front" || true; wait "$front" || true; cleanup' EXIT
 until test -e tls-ready;do kill -0 "$front";sleep 0.2;done
 rc=0
-CANDIDATE=d3ec41285a0aa22d57eac6c824d85165f20e1b3e node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
+CANDIDATE=4e71de0cdc4daed65004aac11472989835f63b03 node assistant.cjs assistant-final >assistant-final.log 2>&1 || rc=$?
 python3 "$repo/collect.py" "$work" "$repo/out"
 trap - EXIT
 kill "$front" || true

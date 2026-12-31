@@ -16,7 +16,7 @@ raw = report.read_text()
 if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|15550102030|SYNTHETIC_2030|5550000000|@example\.test|dev_ui_tester_|eyJ[A-Za-z0-9_-]{40}|bearer |session_token|request_key|review_digest|review_ref|operation_ref|client_event_id)', raw):
     sys.exit('Private data in observations')
 data = json.loads(raw)
-if data['candidate'] != 'd3ec41285a0aa22d57eac6c824d85165f20e1b3e':
+if data['candidate'] != '4e71de0cdc4daed65004aac11472989835f63b03':
     sys.exit('Wrong candidate')
 scenes = set('refusal selection period result scope review ILS USD approval simulated stopped'.split())
 files = []
