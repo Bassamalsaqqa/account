@@ -22,6 +22,7 @@ use App\Models\VendorPayment;
 use App\Models\VendorPaymentAllocation;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,7 +37,7 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
     }
 
     #[DataProvider('sides')]
-    public function test_linked_summary_is_before_dates_and_payment_actions_do_not_float_over_the_form(bool $customer): void
+    public function test_linked_summary_is_before_dates_and_payment_actions_are_scoped_to_the_page_or_dialog(bool $customer): void
     {
         $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
         $sequence = DocumentSequence::query()->where('company_id', $this->company->id)
@@ -56,9 +57,17 @@ final class ManualPaymentAllocationTest extends Phase6TestCase
             foreach ([$params, [], $params + ['isModal' => true]] as $state) {
                 $page = Livewire::test($form, $state)->assertOk();
                 $html = $page->html(false);
-                $this->assertStringNotContainsString('data-mobile-actions', $html);
-                $this->assertDoesNotMatchRegularExpression('/class="[^"]*\b(?:fixed|sticky)\b[^"]*"[^>]*>\s*<(?:a|button)[^>]+(?:dialog-close|payments)/', $html);
-                $this->assertSame(1, substr_count($html, 'type="submit"'));
+                $dom = HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+                $modal = $state['isModal'] ?? false;
+                $this->assertCount($modal ? 0 : 1, $dom->querySelectorAll('[data-mobile-actions]'));
+                $this->assertCount($modal ? 1 : 0, $dom->querySelectorAll('.payment-dialog-actions'));
+                $this->assertCount(1, $dom->querySelectorAll('[type="submit"]'));
+                $actions = $modal
+                    ? 'form > .payment-dialog-actions'
+                    : 'form > [data-mobile-actions].mobile-form-actions.sticky[class~="lg:static"]';
+                $this->assertNotNull($dom->querySelector($actions.' > button[type="submit"]'));
+                $this->assertNotNull($dom->querySelector($actions.($modal ? ' > button[type="button"]' : ' > a[href]')));
+                $this->assertNull($dom->querySelector('.fixed [type="submit"], .sticky:not([data-mobile-actions]) [type="submit"]'));
                 if ($state !== []) {
                     $page->assertSee('<bdi dir="ltr" class="tabular-nums">'.$number.'</bdi>', false);
                     $this->assertSame(1, substr_count(strip_tags($html), $number));
