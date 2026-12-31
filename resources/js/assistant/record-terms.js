@@ -495,7 +495,7 @@ export const actionDigest = ({ action, review_digest }) => digest({ action, revi
 export async function targetProof({ action, terms, payroll_version, payroll_reversal_version, posting_version, receiving_version, return_version, opening_version, directory_version, staff_version, quote_version, inventory_version, correction_version, stock_opening_version, amendment_version,
     company, actor, review_digest }, includePurchaseInvoice = false) {
     if (payroll_version || payroll_reversal_version) return {
-        target_digest: payroll_reversal_version ? await digest({ review_digest, number: terms.source.number }) : await payrollTarget(),
+        target_digest: payroll_reversal_version ? await digest({ id: null, number: terms.source.number }) : await payrollTarget(),
         entity_digests: await Promise.all((payroll_reversal_version ? reversalEntities : payrollEntities)({ company, actor, terms })
             .map(entity => digest({ review_digest, id: entity?.id ?? null }))),
     };
@@ -554,7 +554,7 @@ export async function verifyResult(result, parent) {
         const reversal = card.payroll_reversal_version === 1;
         check(reversal ? recordStatus === 'posted' : ['posted', 'reversed'].includes(recordStatus));
         check(payrollText(card.record.number, 120)
-            && proof.target_digest === (reversal ? await digest({ review_digest: card.review_digest, number: card.record.number }) : await payrollTarget())
+            && proof.target_digest === (reversal ? await digest({ id: null, number: card.record.number }) : await payrollTarget())
             && proof.entity_digests.length === (reversal ? 6 : 5)
             && !proof.entity_digests.includes(await digest({ review_digest: card.review_digest, id: card.record.id })));
         return recordStatus;

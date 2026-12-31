@@ -89,6 +89,23 @@ final class AssistantPayrollCorrectionsTest extends TestCase
                 'operation_ref', 'request_key', 'client_event_id', 'payload_digest']));
     }
 
+    public function test_reversal_cannot_reuse_identifiers_from_original_receipt(): void
+    {
+        $source = $this->original('employee.advance');
+        $event = $this->event($this->review($source)->assertOk()->json());
+        foreach (['request_key', 'client_event_id', 'operation_ref', 'review_ref'] as $field) {
+            $changed = ['client_event_id' => $source[$field]] + Arr::except($event, 'payload_digest');
+            $this->api('payroll_reversals/confirm', $changed + ['payload_digest' => Json::computeDigest($changed)])
+                ->assertConflict()->assertJsonMissingPath('record');
+        }
+        $this->assertDatabaseMissing('posting_batches', ['source_type' => 'reversal']);
+        $this->api('payroll_reversals/confirm', $event)->assertOk();
+        $this->api('payroll_reversals/status', ['lookup_id' => $source['review_ref']] + Arr::only($event, [
+            'payroll_reversal_version', 'operation_ref', 'request_key', 'client_event_id', 'payload_digest',
+        ]))->assertConflict()->assertJsonMissingPath('record');
+        $this->lookup($event)->assertOk();
+    }
+
     public function test_each_release_requires_its_own_approval_and_preserves_both_histories(): void
     {
         $advance = $this->original('employee.advance');

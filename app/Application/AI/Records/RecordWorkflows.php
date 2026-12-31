@@ -96,6 +96,9 @@ final readonly class RecordWorkflows
             ->where('channel', $who->channel)->where('operation_ref', $ref)
             ->whereIn('action_family', $profile->actions())
             ->lockForUpdate()->first() ?? throw AssistantFault::denied();
+        if ($profile === RecordProfile::PayrollReversals) {
+            self::requireIndependentPayrollIds($who, $input);
+        }
         if ($profile->usesDraftSource()) {
             // The source ID is absent from confirmation, cancellation and recovery.
             // Keep collision checks after cancellation has erased the private form.
@@ -111,6 +114,22 @@ final readonly class RecordWorkflows
         }
 
         return $row;
+    }
+
+    /** Reject aliases even after cancellation has erased the private review.
+     * @param array<string,mixed> $input */
+    private static function requireIndependentPayrollIds(AssistantIdentity $who, array $input): void
+    {
+        $ids = array_values(Arr::only($input, ['operation_ref', 'review_ref', 'request_key', 'client_event_id', 'lookup_id']));
+        $collision = DB::table('assistant_operations')->where($who->ids())->where('workspace', $who->workspace())
+            ->where('channel', $who->channel)->whereIn('action_family', PayrollRecords::ACTIONS)
+            ->where(function ($query) use ($ids) {
+                $query->whereIn('operation_ref', $ids)->orWhereIn('review_ref', $ids)
+                    ->orWhereIn('request_key', $ids)->orWhereIn('client_event_id', $ids);
+            })->lockForUpdate()->first();
+        if ($collision) {
+            throw AssistantFault::conflict();
+        }
     }
 
     /** @param list<string> $permissions
@@ -191,6 +210,9 @@ final readonly class RecordWorkflows
             $row = isset($input['operation_ref']) ? $this->load($who, $input['operation_ref'], $profile, $input) : null;
             if ($verb === 'status' && $row) {
                 return $this->status($who, $row, $input, $permissions, $recordStatus);
+            }
+            if ($profile === RecordProfile::PayrollReversals && $verb === 'prepare') {
+                self::requireIndependentPayrollIds($who, $input);
             }
             $prior = $this->operations->claim($who, $profile->value.'/'.$verb, $input);
             if ($verb === 'cancel' && $row) {

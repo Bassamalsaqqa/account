@@ -157,6 +157,7 @@ for (const action of actions) {
         assert.equal(ui.recordForm, null);
         const proof = await payrollReversalStore.read();
         assert.equal(proof.entity_digests.length, 6);
+        assert.equal(proof.target_digest, await digest({ id: null, number: source.number }));
         for (const key of ['number', 'reason', 'terms', 'action_ref', 'source', 'employee']) assert.ok(!(key in proof));
         await assert.rejects(recordRecovery({ ...config, actor: employee.id }, services).browse(), /DENIED_WITHOUT_DATA/);
         const restored = workspace({ ...config, enabled: false, payroll: false, payrollReversals: false, records: false }, services);
@@ -234,4 +235,15 @@ test('only a matching absence enables withdrawal and cancellation focuses the mo
     assert.deepEqual(cancellation, { ...version, operation_ref: card.operation_ref, review_ref: card.review_ref, revision: 1 });
     assert.equal(focused, 'recordCancelled');
     assert.equal(saved, null);
+});
+
+test('cancelling before review returns keyboard focus to the initiating reversal action', () => {
+    const ui = recordControls(config, {}, assert.fail, () => true);
+    let focused;
+    Object.assign(ui, { phase: 'recordEdit', recordAction: actions[1], recordActions: actions,
+        $nextTick: callback => callback(), $root: { querySelectorAll: () => actions.map(recordAction => ({
+            dataset: { recordAction }, focus() { focused = [recordAction, ui.phase]; },
+        })) } });
+    ui.cancelRecord();
+    assert.deepEqual(focused, [actions[1], 'idle']);
 });

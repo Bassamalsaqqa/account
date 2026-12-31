@@ -50,6 +50,13 @@ export function recordControls(config, services, call, active, now, workspace) {
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'nearest' });
     });
+    const focusAction = (ui, action) => ui.$nextTick?.(() => {
+        const choices = (workspace() ?? ui.$root)?.querySelectorAll?.('[data-record-action]') ?? [];
+        const usable = button => !button.disabled && ui.recordActions.includes(button.dataset.recordAction);
+        const opener = [...choices].find(button => button.dataset.recordAction === action && usable(button));
+        const target = opener ?? [...choices].find(usable) ?? (ui.canSend ? ui.$refs?.composer : ui.$refs?.result);
+        target?.focus();
+    });
     const trustedClick = event => event?.isTrusted === true && event.type === 'click';
     function staleOn(date) {
         if (review?.receiving_version) return review.terms.invoice.purchase_date !== date;
@@ -418,13 +425,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.phase = 'idle';
             await this.start();
             if (this.phase !== 'idle') return;
-            this.$nextTick?.(() => {
-                const choices = (workspace() ?? this.$root)?.querySelectorAll('[data-record-action]') ?? [];
-                const usable = button => !button.disabled && this.recordActions.includes(button.dataset.recordAction);
-                const opener = [...choices].find(button => button.dataset.recordAction === action && usable(button));
-                const target = opener ?? [...choices].find(usable) ?? (this.canSend ? this.$refs.composer : this.$refs.result);
-                target?.focus();
-            });
+            focusAction(this, action);
         },
         async recordCount() {
             return storage().count();
@@ -821,8 +822,10 @@ export function recordControls(config, services, call, active, now, workspace) {
                     focus(this);
                     return;
                 }
+                const action = this.recordAction;
                 this.error = this.recordAction = '';
                 this.phase = 'idle';
+                focusAction(this, action);
                 return;
             }
             const withdrawingCurrent = this.phase === 'recordReview' && invoicePosting(review) && this.recordCard === review;
