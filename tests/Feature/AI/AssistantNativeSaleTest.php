@@ -581,4 +581,38 @@ final class AssistantNativeSaleTest extends TestCase
             });
         }
     }
+
+    public function test_native_alias_requires_live_memory_and_device(): void
+    {
+        $this->enterIsolatedDisposableSchema();
+        try {
+            $this->nativeFixture();
+            config(['ai_assistant.enabled' => true, 'ai_assistant.questions.enabled' => true,
+                'assistant_platform.profiles_enabled' => true, 'assistant_platform.statements_enabled' => true, 'assistant_platform.aliases_enabled' => true]);
+            AiCompanyPolicy::where('company_id', $this->company->id)->sole()->update(['settings' => [
+                'questions' => ['enabled' => true, 'allowed_reports' => ['sales.summary'], 'statement_reports' => ['customers.statement']],
+            ]]);
+            $this->customer->update(['code' => '001']);
+            $this->signIn();
+            $version = ['profile_version' => 1];
+            $options = $this->api('profiles/capabilities', $version)->assertOk()->json('consent');
+            $this->assertIsArray($options);
+            $memory = collect($options)->firstWhere('purpose', 'memory');
+            $grant = $this->api('profiles/consent', $version + ['allowed' => true, 'request_key' => (string) Str::uuid()] + $memory)->assertOk()->json('revision');
+            $day = now($this->company->timezone)->toDateString();
+            $label = $this->api('statements/read', ['statement_version' => 1, 'metric' => 'customers.statement',
+                'request_key' => (string) Str::uuid(), 'party_code' => '001', 'party_id' => null,
+                'currency' => 'ILS', 'page' => 1, 'from' => $day, 'to' => $day])
+                ->assertOk()->assertJsonPath('party.id', $this->customer->public_id)->json('party.label');
+            $this->assertContains($label, ['الندى', 'Al Nada Books']);
+            $input = ['alias_version' => 1, 'nickname' => 'Store'];
+            $this->api('aliases/remember', $input + ['request_key' => (string) Str::uuid(), 'party_code' => '001', 'party_id' => $this->customer->public_id, 'party_label' => $label, 'memory_revision' => $grant])->assertOk();
+            $lookup = $input + ['request_key' => (string) Str::uuid()];
+            $this->api('aliases/lookup', $lookup)->assertOk()->assertJsonPath('match.party.id', $this->customer->public_id)->assertJsonPath('match.source', 'native');
+            MobileAccessToken::where('device_id', $this->device)->update(['revoked_at' => now()]);
+            $this->api('aliases/lookup', $lookup)->assertUnauthorized()->assertJsonMissingPath('match')->assertJsonMissingPath('revision');
+        } finally {
+            $this->exitAndVerifyIsolatedDisposableSchema();
+        }
+    }
 }

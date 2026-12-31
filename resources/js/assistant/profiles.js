@@ -27,6 +27,7 @@ export function profileControls(config, call, active, now) {
                 && this.profile.consent.some(entry => entry.purpose === purpose && entry.allowed);
         },
         resetProfiles() {
+            this.aliasMode = null;
             this.followUps = false;
             this.resetStatements();
             clearTimeout(expiry);
@@ -53,10 +54,12 @@ export function profileControls(config, call, active, now) {
             return result;
         },
         async loadProfiles(token) {
+            this.aliasMode = null;
+            this.clearAlias();
             this.followUps = false;
-            let card, followUps;
+            let card, followUps, aliases;
             try {
-                ({ card, followUps } = await this.profileCall(token, 'capabilities'));
+                ({ card, followUps, aliases } = await this.profileCall(token, 'capabilities'));
             } catch (error) {
                 if (!active(token) || error.message !== 'NOT_FOUND') throw error;
                 // With rollout off, the final withdrawal removes the recovery-only capability.
@@ -65,6 +68,7 @@ export function profileControls(config, call, active, now) {
                 return;
             }
             check(active(token) && new Set(card.consent.map(item => item.purpose)).size === card.consent.length);
+            this.aliasMode = ['1', 'erase'].includes(aliases) ? aliases : null;
             this.profile = card;
             this.followUps = followUps === true;
             this.privacyAvailable = true;

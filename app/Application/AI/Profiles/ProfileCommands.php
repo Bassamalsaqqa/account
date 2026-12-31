@@ -37,8 +37,9 @@ final readonly class ProfileCommands
 
     /** @param array<string,mixed> $input
      * @return array<string,mixed> */
-    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false): array
+    public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false, ?string &$aliases = null): array
     {
+        $aliases = null;
         $advertiseFollowUp = false;
         $followUp = $request->headers->has('X-Assistant-Follow-Up');
         if ($followUp && (! in_array($who->channel, ['web', 'native'], true) || $request->headers->all('X-Assistant-Follow-Up') !== ['1'] || ! in_array($verb, ['ask', 'capabilities'], true)
@@ -59,11 +60,15 @@ final readonly class ProfileCommands
             return app(ReviewedMedia::class)->review($who, $input);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp) {
+        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
                 $card = $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
                 $advertiseFollowUp = $followUp && in_array('sales.summary', $card['metrics'], true) && $this->allowsFollowUp($who);
+
+                if ($request->headers->all('X-Assistant-Aliases') === ['1']) {
+                    $aliases = app(CustomerAliases::class)->capability($who);
+                }
 
                 return $card;
             }
@@ -91,6 +96,7 @@ final readonly class ProfileCommands
                 if (! $prior) {
                     $this->handoff->discard($who);
                     app(AssistantMedia::class)->forgetOwned($who);
+                    CustomerAliases::discard($who);
                     WorkspaceContext::forget($request);
                 }
 

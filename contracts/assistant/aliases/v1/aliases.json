@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant customer shortcuts v1",
+  "$defs": {
+    "PublicId": {
+      "type": "string",
+      "pattern": "^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
+      "format": "uuid"
+    },
+    "Named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        }
+      }
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+      "maxLength": 200
+    },
+    "PartyCode": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Instant": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
+      "format": "date-time"
+    },
+    "Nickname": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^(?!.*[\\u034F\\u115F\\u1160\\u3164\\uFFA0\\u180B-\\u180D\\u180F\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}])\\p{L}[\\p{L}\\p{M}\\p{Nd}]*(?:[ -][\\p{L}\\p{Nd}][\\p{L}\\p{M}\\p{Nd}]*)*(?![\\s\\S])"
+    },
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party",
+        "party_code",
+        "source",
+        "confirmed_at",
+        "expires_at"
+      ],
+      "properties": {
+        "party": {
+          "$ref": "#/$defs/Named"
+        },
+        "party_code": {
+          "$ref": "#/$defs/PartyCode"
+        },
+        "source": {
+          "enum": [
+            "web",
+            "native"
+          ]
+        },
+        "confirmed_at": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Instant"
+        }
+      }
+    }
+  },
+  "x-operations": {
+    "lookup": {
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "nickname"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "nickname": {
+            "$ref": "#/$defs/Nickname"
+          }
+        }
+      },
+      "response": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "kind",
+          "company",
+          "actor",
+          "nickname",
+          "revision",
+          "match"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "kind": {
+            "const": "alias_lookup"
+          },
+          "company": {
+            "$ref": "#/$defs/Named"
+          },
+          "actor": {
+            "$ref": "#/$defs/Named"
+          },
+          "nickname": {
+            "$ref": "#/$defs/Nickname"
+          },
+          "revision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/RequestId"
+              }
+            ]
+          },
+          "match": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/Match"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "remember": {
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "nickname",
+          "party_label",
+          "party_id",
+          "party_code",
+          "memory_revision"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "nickname": {
+            "$ref": "#/$defs/Nickname"
+          },
+          "party_label": {
+            "$ref": "#/$defs/Label"
+          },
+          "party_id": {
+            "$ref": "#/$defs/PublicId"
+          },
+          "party_code": {
+            "$ref": "#/$defs/PartyCode"
+          },
+          "memory_revision": {
+            "$ref": "#/$defs/RequestId"
+          }
+        }
+      },
+      "response": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "kind",
+          "company",
+          "actor"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "kind": {
+            "const": "alias_saved"
+          },
+          "company": {
+            "$ref": "#/$defs/Named"
+          },
+          "actor": {
+            "$ref": "#/$defs/Named"
+          }
+        }
+      }
+    },
+    "forget": {
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "nickname",
+          "revision"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "nickname": {
+            "$ref": "#/$defs/Nickname"
+          },
+          "revision": {
+            "$ref": "#/$defs/RequestId"
+          }
+        }
+      },
+      "response": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "protocol_version",
+          "alias_version",
+          "request_key",
+          "kind",
+          "company",
+          "actor"
+        ],
+        "properties": {
+          "protocol_version": {
+            "const": 1
+          },
+          "alias_version": {
+            "const": 1
+          },
+          "request_key": {
+            "$ref": "#/$defs/RequestId"
+          },
+          "kind": {
+            "const": "alias_forgotten"
+          },
+          "company": {
+            "$ref": "#/$defs/Named"
+          },
+          "actor": {
+            "$ref": "#/$defs/Named"
+          }
+        }
+      }
+    }
+  }
+}

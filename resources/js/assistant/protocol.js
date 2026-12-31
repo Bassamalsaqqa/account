@@ -1,4 +1,5 @@
 import { checkSharing, validSharingRequest } from './sharing-wire.js';
+import aliases from '../../../contracts/assistant/aliases/v1/aliases.json' with { type: 'json' };
 import staffReports from '../../../contracts/assistant/staff_reports/v1/staff_reports.json' with { type: 'json' };
 import statements from '../../../contracts/assistant/statements/v1/statements.json' with { type: 'json' };
 import receiving from '../../../contracts/assistant/receiving/v1/receiving.json' with { type: 'json' };
@@ -23,7 +24,7 @@ import updates from '../../../contracts/assistant/updates/v1/updates.json' with 
 import workflows from '../../../contracts/assistant/workflows/v1/workflows.json' with { type: 'json' };
 import api from '../../../contracts/assistant/v1/openapi.json' with { type: 'json' };
 
-const extensions = { payroll_reversals: payrollReversals, staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
+const extensions = { aliases, payroll_reversals: payrollReversals, staff_reports: staffReports, statements, profiles: extension, workflows, records, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, receiving, stock_openings: stockOpenings, returns };
 const recordContracts = [records, payrollReversals, updates, drafts, catalog, directories, staff, payroll, quotes, purchases, inventory, amendments, corrections, openings, posting, stockOpenings, returns];
 const isRecord = profile => profile === receiving || recordContracts.includes(profile);
 
@@ -250,6 +251,7 @@ export async function post(action, request, csrf, send = fetch, followUp = false
         && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
+    if (action === 'profiles/capabilities') headers['X-Assistant-Aliases'] = '1';
     if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
     if (action === 'profiles/capabilities' || action === 'profiles/ask') headers['X-Assistant-Catalogue-Price'] = '1';
     const result = await exchange(send, path, csrf, body, headers);
@@ -260,7 +262,17 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     check(rule && valid(result.card, rule, contract?.$defs) && ((contract !== workflows && !isRecord(contract)) || distinctIds(result.card)));
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
-    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps };
+    if (action === 'profiles/capabilities') return { card, started, time, followUps: result.followUps, aliases: result.aliases };
+    if (contract === aliases) {
+        check(card.request_key === request.request_key && card.actor.id !== card.company.id);
+        if (verb === 'lookup') {
+            check(card.nickname === request.nickname);
+            if (card.match) {
+                check(card.revision && ![card.actor.id, card.company.id].includes(card.match.party.id)
+                    && card.match.confirmed_at <= time && card.match.expires_at > time);
+            }
+        }
+    }
     if (followUp) check(card.kind === 'insight' && card.metric === 'sales.summary');
     if (contract === statements || contract === staffReports) {
         check(valid(shopDate, 'BusinessDate'));
@@ -294,7 +306,8 @@ async function exchange(send, path, csrf, body, headers) {
     const documentStatus = response.headers.get('X-Assistant-Document-Status');
     check(!shopDate || /^\d{4}-\d{2}-\d{2}$/.test(shopDate));
     check(!documentStatus || ['posted', 'reversed'].includes(documentStatus));
-    return { status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
+    const aliasMode = response.headers.get('X-Assistant-Aliases');
+    return { aliases: ['1', 'erase'].includes(aliasMode) ? aliasMode : null, status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }

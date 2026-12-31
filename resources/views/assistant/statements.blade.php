@@ -33,6 +33,9 @@
                 </div>
             </template>
         @endif
+        <template x-if="canUseAlias() && !statementPage">
+            @include('assistant.aliases', ['mode' => 'search'])
+        </template>
         <form x-show="!staffSearching" class="aw-record-form" autocomplete="off" novalidate x-id="['statement-error']"
               @input="clearStatementPage($event.target === $refs.party_code)" @submit.prevent="readStatement()">
             <fieldset :disabled="!!busy">
@@ -41,6 +44,9 @@
                         <label>
                             @if ($field === 'party_code')
                                 <span x-text="labels.statementCode[statementForm.metric]"></span>
+                                <template x-if="aliasChoice">
+                                    <bdi class="[overflow-wrap:anywhere]" x-text="aliasChoice.label"></bdi>
+                                </template>
                                 <template x-if="staffChoice && !busy && !error && !statementProblem">
                                     <bdi class="[overflow-wrap:anywhere]" x-text="staffChoice.label"></bdi>
                                 </template>
@@ -69,6 +75,9 @@
                     <bdi x-text="report.party_code"></bdi>
                     <bdi dir="ltr" x-text="report.currency"></bdi>
                 </h3>
+                <template x-if="canUseAlias()">
+                    @include('assistant.aliases', ['mode' => 'remember'])
+                </template>
                 <div class="aw-between">
                     <span>{{ $st['from'] }} <bdi dir="ltr" x-text="report.from"></bdi> {{ $st['to'] }} <bdi dir="ltr" x-text="report.to"></bdi></span>
                     <span>{{ __('assistant_workspace.as_of') }} <time :datetime="report.as_of"><bdi x-text="shopTime(report.as_of)"></bdi></time></span>

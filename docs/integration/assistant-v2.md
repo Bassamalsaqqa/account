@@ -116,3 +116,11 @@ The following areas are open. Ordinary product support for an operation does not
 - Full old and new client compatibility, device interruption and offline evidence, concurrent approvals and budget contention, rendered bilingual phone and desktop checks, accessibility, load measurements and independently observed merchant usability.
 
 Keep external processors, customer data, real sends, paid usage, pilots, signing, distribution and activation outside this qualification. No existing hold is removed.
+
+### Customer statement shortcuts
+
+The [shortcut contract](../../contracts/assistant/aliases/v1/README.md) is optional. Keep `ASSISTANT_ALIASES_ENABLED` off by default. Apply the additive customer alias migration before serving the new code. Roll back an empty table only. Disable the feature and retain the table if it contains shortcuts so people can still remove them.
+
+In a synthetic shop with profiles and customer statements enabled, opt into shared memory, display a customer statement and save a nickname. Look it up on a new statement, select the suggestion and explicitly request the statement. Changing the nickname target requires deleting the old revision first. A shortcut never supplies a payment or transaction recipient. Withdrawing memory blocks matches immediately. A new grant cannot revive a shortcut tied to the previous grant. Forgetting private context removes the user’s shortcuts in that shop.
+
+The server stores a hash of the normalized nickname, the customer reference and identity fingerprint, the source channel, the memory revision and timestamps. It retains at most 50 shortcuts per user and shop, including expired entries until removal. To check for collisions it compares customer identity fields in batches of 250 during eligible saves and matches. Large shop latency remains unqualified.

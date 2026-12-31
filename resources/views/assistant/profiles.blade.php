@@ -32,7 +32,7 @@
         @if ($workspace['messaging'] ?? false)
             <a class="aw-link" href="{{ route('assistant.messaging.index') }}">{{ __('assistant_workspace.whatsapp') }}</a>
         @endif
-        <details x-show="supports('consent') || supports('forget')" @toggle="if (!$el.open) confirmForget = false">
+        <details x-ref="aliasPrivacy" x-show="aliasMode || supports('consent') || supports('forget')" @toggle="if (!$el.open) { confirmForget = false; clearAlias() }">
             <summary>{{ __('assistant_workspace.privacy') }}</summary>
             <template x-if="supports('consent')">
                 <div>
@@ -45,6 +45,9 @@
                         </label>
                     </template>
                 </div>
+            </template>
+            <template x-if="aliasMode">
+                @include('assistant.aliases', ['mode' => 'privacy'])
             </template>
             <template x-if="supports('forget')">
                 <div>

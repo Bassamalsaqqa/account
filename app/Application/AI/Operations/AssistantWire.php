@@ -50,6 +50,22 @@ final class AssistantWire
             throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
         }
 
+        if (str_starts_with($action, 'aliases/')) {
+            self::check(is_int($message['alias_version'] ?? null));
+            if ($message['alias_version'] !== 1) {
+                throw new AssistantFault(422, 'UNSUPPORTED_VERSION');
+            }
+            $extra = match ($action) {
+                'aliases/lookup' => [],
+                'aliases/remember' => ['party_code', 'party_id', 'party_label', 'memory_revision'],
+                'aliases/forget' => ['revision'],
+                default => throw new AssistantFault(404, 'NOT_FOUND'),
+            };
+            self::fields($message, ['protocol_version', 'alias_version', 'request_key', 'nickname', ...$extra]);
+            self::check($action !== 'aliases/remember' || isset($message['party_id']));
+
+            return $message;
+        }
         if (str_starts_with($action, 'sharing/')) {
             self::check(is_int($message['sharing_version'] ?? null));
             if ($message['sharing_version'] !== 1) {
@@ -283,7 +299,10 @@ final class AssistantWire
             $valid = match ($key) {
                 'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
                 'approved' => $value === true,
-                'sharing_version' => $value === 1,
+                'sharing_version', 'alias_version' => $value === 1,
+                'memory_revision' => self::uuid($value),
+                'party_label' => StatementPolicy::reference($value, 200),
+                'nickname' => StatementPolicy::staffReference($value, 48),
                 'channel' => $value === 'synthetic_whatsapp',
                 'scope' => $value === 'all_currencies',
                 'share_id' => is_string($value) && preg_match('/\A[0-7][0-9A-HJKMNP-TV-Z]{25}\z/', $value),
@@ -300,7 +319,7 @@ final class AssistantWire
                 'purpose' => in_array($value, ['memory', 'audio', 'vision', 'alerts'], true),
                 'destination' => in_array($value, ['web', 'native', 'messaging'], true),
                 'input', 'change' => self::variant($key, $value),
-                'byte_count', 'revision' => $key === 'revision' && isset($data['purpose']) ? self::uuid($value)
+                'byte_count', 'revision' => $key === 'revision' && (isset($data['purpose']) || isset($data['alias_version'])) ? self::uuid($value)
                     : is_int($value) && $value > 0 && $value <= 2147483647,
                 'content_type' => in_array($value, ['image/jpeg', 'image/png', 'audio/mp4', 'audio/ogg'], true),
                 'text' => is_string($value) && mb_strlen($value) <= 4096 && preg_match('/\S/u', $value)

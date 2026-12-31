@@ -1,3 +1,4 @@
+import { aliasControls } from './aliases.js';
 import { sharingControls } from './sharing.js';
 import { payrollEnabled } from './record-payroll.js';
 import { checkMatches, checkPayroll, payroll, staffText, staffVersions } from './staff-reports.js';
@@ -78,6 +79,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
         && (metric !== payroll || config.staffReports === true);
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
+        ...aliasControls(config, call, active, granted),
         ...sharingControls(config, call, active, now, granted, sharingStore, root),
         sharingStatement: false,
         statementReviewUrl() {
@@ -92,6 +94,8 @@ export function statementControls(config, call, active, now, sharingStore, root)
         statementMetrics: [], statementDate: '', statementForm: null, statementPage: null, statementProblem: '',
         advanceName: '', staffSearching: false, staffQuery: '', staffResults: null, staffChoice: null,
         clearStatementPage(codeChanged = false) {
+            this.clearAlias();
+            if (codeChanged) this.aliasChoice = null;
             this.clearSharing();
             revision++;
             this.staffResults = null;
@@ -110,6 +114,8 @@ export function statementControls(config, call, active, now, sharingStore, root)
             });
         },
         resetStatementForm() {
+            this.clearAlias();
+            this.aliasChoice = null;
             this.clearSharing(true);
             revision++;
             this.sharingStatement = false;
@@ -244,7 +250,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
             const form = this.statementForm;
             if (!granted(this, form.metric)) return this.invalidate();
             const staff = form.metric === payroll;
-            const choice = staff ? this.staffChoice : null;
+            const choice = staff ? this.staffChoice : form.metric === 'customers.statement' ? this.aliasChoice : null;
             if (choice && choice.code !== form.party_code) return this.invalidate();
             const previous = this.statementPage;
             if (direction && (!previous || Object.entries(form).some(([key, value]) => previous[key] !== value)
@@ -265,6 +271,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
                     if (!active(token) || current !== revision) return;
                     if (this.phase !== 'statement' || !this.statementForm) return;
                     check(granted(this, request.metric), 'DENIED_WITHOUT_DATA');
+                    if (this.aliasChoice) check(result.card.party.label === choice.label, 'statement_unavailable');
                     checkPage(result, request, config, direction ? previous.party.label : choice?.label);
                     if (this.phase !== 'statement' || Object.keys(form).some(key => this.statementForm[key] !== request[key])) return;
                     // A typed code becomes a bound selection as soon as its first page is verified.
@@ -274,9 +281,10 @@ export function statementControls(config, call, active, now, sharingStore, root)
                     this.$nextTick?.(() => this.$refs.statementResult?.focus());
                 } catch (error) {
                     if (!active(token) || current !== revision || this.phase !== 'statement') return;
-                    if (staff && choice && !['RATE_LIMITED', 'UNAVAILABLE'].includes(error.message)) {
+                    if (choice && !['RATE_LIMITED', 'UNAVAILABLE'].includes(error.message)) {
                         // Never retry a rejected selection as an unbound exact-code lookup.
-                        this.staffChoice = null;
+                        if (staff) this.staffChoice = null;
+                        else this.aliasChoice = null;
                         this.statementForm.party_code = '';
                     }
                     if (['NOT_FOUND', 'UNSUPPORTED_VERSION'].includes(error.message)) this.resetStatements();

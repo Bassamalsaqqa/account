@@ -3,6 +3,21 @@
 declare(strict_types=1);
 
 return [
+    'shortcut' => [
+        'specify' => 'Enter the shortcut you want to forget.',
+        'search' => 'Find a customer by shortcut',
+        'remember' => 'Save a shortcut for this customer',
+        'privacy' => 'Find a shortcut to forget',
+        'save' => 'Remember shortcut',
+        'find' => 'Find shortcut',
+        'invalid' => 'Start with a letter. Use up to 48 letters or digits, separated by single spaces or hyphens.',
+        'changed' => 'The shortcut changed. Look it up again.',
+        'missing' => 'No matching shortcut available.',
+        'saved' => 'Shortcut saved.',
+        'forgotten' => 'Shortcut forgotten.',
+        'forget' => 'Forget shortcut',
+        'choose' => 'Choose',
+    ],
     'whatsapp' => 'Manage WhatsApp messages',
     'linked_review' => 'Review the sale from WhatsApp',
     'more_tasks' => 'More tasks',
@@ -65,7 +80,7 @@ return [
     'continue_here' => 'Review here',
     'privacy' => 'Privacy in this shop',
     'forget' => 'Clear my assistant history',
-    'forget_warning' => 'This clears your private context and cancels your open proposals in this shop. Recorded sales and receipts stay on file.',
+    'forget_warning' => 'This clears your private context and customer shortcuts and cancels your open proposals in this shop. Recorded sales and receipts stay on file.',
     'keep' => 'Keep history',
     'forget_confirm' => 'Clear history and cancel proposals',
     'transcript' => 'Check and edit what I heard',
@@ -763,6 +778,7 @@ return [
             'terms' => 'Sale details',
         ],
         'progress' => [
+            'alias' => 'Checking shortcut…',
             'staffSearch' => 'Searching for employees…',
             'sharing' => 'Checking the simulation…',
             'statementRead' => 'Loading the statement…',
@@ -806,6 +822,7 @@ return [
         ],
         'error' => [
             'share_guidance' => 'I can’t send statements. Nothing was sent.',
+            'alias_guidance' => 'Use Privacy to find a saved shortcut by name.',
             'statement_unavailable' => 'Could not show this statement. Check the exact code, currency and dates.',
             'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
             'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',

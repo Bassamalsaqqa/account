@@ -1,3 +1,4 @@
+import { forgetCommand } from './aliases.js';
 import { payrollInstruction } from './record-payroll.js';
 import { taskMenu as groupTasks } from './task-menu.js';
 import { recordControls } from './records.js';
@@ -168,7 +169,7 @@ export function workspace(config, services = {}) {
             await this.start();
         },
         close() {
-            if (['statementRead', 'staffSearch'].includes(this.busy)) this.invalidate();
+            if (['statementRead', 'staffSearch', 'alias'].includes(this.busy)) this.invalidate();
             if (this.busy) return;
             this.open = false;
             this.clearCash();
@@ -564,6 +565,12 @@ export function workspace(config, services = {}) {
             const text = this.message.trim();
             const file = this.media.file;
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
+            const forget = !file && forgetCommand(text);
+            if (forget) {
+                salesTurn = null;
+                return this.handleForget(forget);
+            }
+            this.clearAlias();
             // Only the immediately preceding visible typed read can supply context.
             const previous = salesTurn;
             salesTurn = null;

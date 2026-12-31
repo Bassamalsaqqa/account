@@ -12,6 +12,7 @@ use App\Application\AI\Operations\AssistantFault;
 use App\Application\AI\Operations\AssistantIdentity;
 use App\Application\AI\Operations\AssistantWire;
 use App\Application\AI\Operations\SaleReceipt;
+use App\Application\AI\Profiles\CustomerAliases;
 use App\Application\AI\Profiles\ProfileCommands;
 use App\Application\AI\Records\RecordProfile;
 use App\Application\AI\Records\RecordWorkflows;
@@ -29,8 +30,14 @@ final class AssistantController
         if ($request->headers->has('X-Assistant-Follow-Up') && ! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)) {
             throw new AssistantFault;
         }
+        if ($request->headers->has('X-Assistant-Aliases') && ($action !== 'profiles/capabilities' || $request->headers->all('X-Assistant-Aliases') !== ['1'])) {
+            throw new AssistantFault;
+        }
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
+        if (str_starts_with($action, 'aliases/')) {
+            return response()->json(app(CustomerAliases::class)->handle($identity, substr($action, 8), $data));
+        }
         if (RecordProfile::tryFrom(explode('/', $action, 2)[0]) !== null) {
             $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
@@ -62,9 +69,13 @@ final class AssistantController
             return response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
         }
         if (str_starts_with($action, 'profiles/')) {
+            $aliases = null;
             $advertiseFollowUp = false;
-            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp);
+            $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases);
             $response = response()->json($card);
+            if ($aliases !== null) {
+                $response->headers->set('X-Assistant-Aliases', $aliases);
+            }
             if ($advertiseFollowUp) {
                 $response->headers->set('X-Assistant-Follow-Up', '1');
             }

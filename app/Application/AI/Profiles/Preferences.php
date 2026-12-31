@@ -62,6 +62,7 @@ final readonly class Preferences
         return AssistantMedia::hasOwned($company, $actor)
             || DB::table('assistant_operations')->where(['company_id' => $company->id, 'actor_id' => $actor->id])
                 ->whereNull('request_key')->whereIn('state', ['needs_choice', 'awaiting_confirmation'])->exists()
+            || CustomerAliases::hasOwned($company, $actor)
             || MessagingChannel::hasInstructions($company->id, $actor->id);
     }
 
@@ -140,6 +141,14 @@ final readonly class Preferences
     public function list(AssistantIdentity $who, bool $active): array
     {
         return $this->capabilities($who, $active)['consent'];
+    }
+
+    /** @return array{revision:string,expires_at:string}|null */
+    public function memoryGrant(AssistantIdentity $who): ?array
+    {
+        $state = $this->current($who, 'memory');
+
+        return $state['effective'] ? ['revision' => $state['entry']['revision'], 'expires_at' => $state['row']->expires_at] : null;
     }
 
     public function remembers(AssistantIdentity $who): bool
