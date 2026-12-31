@@ -178,7 +178,33 @@ for(const quotation of fixture.drafts.slice(0,2)){
  {
    await p.setViewportSize({width:320,height:720})
    const price=p.locator('.line-price input').first()
-   await price.fill('12345.67');await price.press('Tab');await delay()
+   if(buy){
+     let release,seen
+     const gate=new Promise(resolve=>release=resolve),waiting=new Promise(resolve=>seen=resolve)
+     const hold=async route=>{
+       if(!route.request().postData()?.includes('12345.67'))return route.fallback()
+       const response=await route.fetch()
+       seen()
+       await gate
+       await route.fulfill({response})
+     }
+     const check=async phase=>{
+       const hidden=await p.locator('.line-total bdi,.line-total [data-line-discount],[data-document-total],[data-mobile-total] bdi').evaluateAll(es=>es.length>=8&&es.every(el=>getComputedStyle(el).visibility==='hidden'))
+       console.log('PREVIEW',lang,phase,hidden)
+       if(!hidden)throw Error('stale amounts visible '+phase)
+     }
+     await p.route('**/*',hold)
+     try{
+       await price.fill('12345.67')
+       await check('debounce')
+       await price.press('Tab')
+       await Promise.race([waiting,p.waitForTimeout(12000).then(()=>{throw Error('no price response')})])
+       await check('in-flight')
+     }finally{release()}
+     await p.waitForFunction(()=>{const el=document.querySelector('[data-mobile-total] bdi');return el?.textContent.includes('49,431.18')&&getComputedStyle(el).visibility==='visible'})
+     await p.unroute('**/*',hold)
+     console.log('PREVIEW',lang,'refreshed',await first.locator('.line-total').innerText())
+   }else{await price.fill('12345.67');await price.press('Tab');await delay()}
    for(const percent of [100,150,200]){
      await p.evaluate(percent=>document.documentElement.style.fontSize=percent+'%',percent)
      await p.locator('.line-total').first().evaluate(el=>el.scrollIntoView({block:'center'}))
@@ -191,6 +217,19 @@ for(const quotation of fixture.drafts.slice(0,2)){
      console.log('quantity',lang,percent,await p.locator('.line-quantity input').evaluateAll(els=>els.map(el=>[el.getBoundingClientRect().width,el.getBoundingClientRect().height])))
      await snap(name+'-quantity-'+percent)
      if(percent===200){
+       const reach=await first.locator('.line-net').evaluate(async el=>{
+         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+         const header=document.querySelector('.app-topbar').getBoundingClientRect().bottom
+         const bar=document.querySelector('[data-mobile-actions]')
+         const bottom=getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight
+         window.scrollBy({top:el.getBoundingClientRect().top-header-8,behavior:'instant'})
+         await new Promise(r=>requestAnimationFrame(r))
+         const box=el.getBoundingClientRect()
+         return {top:box.top,bottom:box.bottom,header,limit:bottom,visible:box.top>=header&&box.bottom<=bottom&&[box.top+2,box.bottom-2].every(y=>el.contains(document.elementFromPoint(box.x+box.width/2,y)))}
+       })
+       console.log('NET-REACH',lang,name,JSON.stringify(reach))
+       if(!reach.visible)throw Error('net cannot be reached at 200%')
+       await snap(name+'-net-200')
        await p.locator('[data-mobile-total] bdi').first().evaluate(el=>el.scrollIntoView({block:'center'}))
        await p.waitForTimeout(150)
        console.log('summary-visible',name,lang,JSON.stringify(await p.locator('[data-mobile-total] bdi').first().evaluate(el=>{
