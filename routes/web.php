@@ -174,7 +174,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('assistant', AssistantWorkspaceController::class)->name('assistant.workspace');
         // Canonical Settings Redirect Shims (Phase 10/Round 6 retirement)
         Route::get('settings/ai', function () {
-            return redirect()->route('settings.index', array_merge(['section' => 'ai'], request()->query()), 301);
+            return redirect()->route('settings.index', ['section' => 'ai'] + request()->query(), 301);
         })->name('settings.ai');
         Route::get('dashboard', Dashboard::class)->name('dashboard');
         Route::get('reports', ReportHub::class)->name('reports.index');
@@ -250,7 +250,7 @@ Route::middleware(['auth'])->group(function () {
                 abort(403);
             }
 
-            return redirect()->route('settings.index', array_merge(['section' => 'documents'], request()->query()), 301);
+            return redirect()->route('settings.index', ['section' => 'documents'] + request()->query(), 301);
         })->name('settings.documents');
 
         // Phase 5A Vendors

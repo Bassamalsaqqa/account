@@ -155,7 +155,7 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::zero(),
                 'credit' => BigDecimal::of((string) $item->amount_currency), // In AP, payable is credit
-                'created_at' => $item->postingBatch?->posted_at ?? $item->created_at,
+                'created_at' => $item->postingBatch->posted_at ?? $item->created_at,
                 'batch' => $item->posting_batch_id,
             ];
 
@@ -235,7 +235,7 @@ class VendorStatementQuery
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $pay->amount),
                 'credit' => BigDecimal::zero(),
-                'created_at' => $pay->postingBatch?->posted_at ?? $pay->created_at,
+                'created_at' => $pay->postingBatch->posted_at ?? $pay->created_at,
                 'batch' => $pay->posting_batch_id,
             ];
 
