@@ -788,7 +788,7 @@ return [
             'cash_received' => 'Change cash received',
         ],
         'error' => [
-            'share_guidance' => 'I can’t send statements. Review the relevant statement and recipient separately. Nothing was sent.',
+            'share_guidance' => 'I can’t send statements. Nothing was sent.',
             'statement_unavailable' => 'Could not show this statement. Check the exact code, currency and dates.',
             'credit_unavailable' => 'Check today’s draft for a named customer, a positive balance and enough stock. Open Sales to check other options.',
             'receiving_unavailable' => 'Check today’s draft and the stock items. For expiry dates, partial deliveries or payments, open Purchases.',
