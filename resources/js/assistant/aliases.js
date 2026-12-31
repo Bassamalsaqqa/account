@@ -60,7 +60,8 @@ export function aliasControls(config, call, active, granted) {
             const verb = selecting ? 'lookup' : action;
             if (!privacy && !this.canUseAlias()) return;
             if (privacy && !['lookup', 'forget'].includes(action)) return;
-            if (!privacy && (action === 'forget' || !!page !== (action === 'remember'))) return;
+            if (!privacy && !!page !== (action === 'remember')) return;
+            if (!privacy && action === 'forget' && this.aliasStatus !== 'inactive') return;
             if (selecting && !result?.match) return;
             if ((selecting || action === 'forget') && (!result?.revision || result.nickname !== nickname)) return;
             const fields = {};
@@ -88,7 +89,21 @@ export function aliasControls(config, call, active, granted) {
                     if (pendingSave?.payload === payload) body.request_key = pendingSave.key;
                     pendingSave = { payload, key: body.request_key };
                 }
-                const { card, time } = await call(token, 'aliases/' + verb, body);
+                let response;
+                try {
+                    response = await call(token, 'aliases/' + verb, body);
+                } catch (error) {
+                    if (verb === 'remember' && active(token) && generation === current
+                        && error.status >= 400 && error.status < 500) {
+                        pendingSave = null;
+                        if (error.status !== 409 || error.message !== 'CONFLICT') throw error;
+                        this.aliasStatus = 'collision';
+                        this.$nextTick?.(() => this.$refs.aliasInput?.focus());
+                        return;
+                    }
+                    throw error;
+                }
+                const { card, time } = response;
                 if (!active(token) || generation !== current || nickname !== clean(this.aliasInput)) return;
                 check(scoped(card), 'DENIED_WITHOUT_DATA');
                 check(card.kind === kinds[verb] && card.request_key === body.request_key);
@@ -105,8 +120,13 @@ export function aliasControls(config, call, active, granted) {
                     this.aliasStatus = 'changed';
                 } else if (privacy) {
                     // Recovery never retains customer details, even if eligibility changed mid-request.
-                    if (revision) this.aliasResult = { nickname, revision };
-                    else this.aliasStatus = 'missing';
+                    if (revision) {
+                        this.aliasResult = { nickname, revision };
+                        if (!match) this.aliasStatus = 'inactive';
+                    } else this.aliasStatus = 'missing';
+                } else if (!selecting && revision && !match) {
+                    this.aliasResult = { nickname, revision };
+                    this.aliasStatus = 'inactive';
                 } else if (!revision || !match || match.expires_at <= time || match.confirmed_at > time) {
                     this.aliasStatus = 'missing';
                 } else if (!selecting) {

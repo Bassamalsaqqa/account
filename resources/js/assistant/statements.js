@@ -80,7 +80,7 @@ export function statementControls(config, call, active, now, sharingStore, root)
     const granted = (ui, metric) => enabled(metric) && inScope() && ui.statementMetrics.includes(metric);
     return {
         ...aliasControls(config, call, active, granted),
-        ...sharingControls(config, call, active, now, granted, sharingStore, root),
+        ...sharingControls(config, call, active, now, granted, sharingStore, root, checkPage),
         sharingStatement: false,
         statementReviewUrl() {
             const page = this.statementPage;

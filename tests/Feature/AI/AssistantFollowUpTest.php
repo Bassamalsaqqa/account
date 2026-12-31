@@ -77,6 +77,7 @@ final class AssistantFollowUpTest extends TestCase
         foreach (['Sales last month in USD after returns', 'كم بعنا الشهر الماضي USD بعد المرتجعات؟'] as $text) {
             $rows = $read($this->ask($text));
             self::assertContains('30.25', array_column(array_filter($rows, fn ($row) => $row['currency'] === 'USD'), 'value'));
+            self::assertContains('60.50', array_column(array_filter($rows, fn ($row) => $row['currency'] === 'ILS'), 'value'));
             self::assertNotContains('120.00', array_column($rows, 'value'));
         }
         $this->assertDatabaseCount('assistant_operations', 0);

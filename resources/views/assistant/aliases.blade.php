@@ -9,17 +9,18 @@
         </label>
         <x-secondary-button type="submit" class="mt-2">{{ $shortcut[$mode === 'remember' ? 'save' : 'find'] }}</x-secondary-button>
         <div role="status">
-            @foreach (['specify', 'invalid', 'changed', 'missing', 'saved', 'forgotten'] as $status)
+            @foreach (['specify', 'invalid', 'changed', 'missing', 'inactive', 'collision', 'saved', 'forgotten'] as $status)
                 <p x-show="aliasStatus === '{{ $status }}'">{{ $shortcut[$status] }}</p>
             @endforeach
         </div>
-        @if ($mode === 'privacy')
-            <template x-if="aliasResult?.revision">
-                <button class="aw-cancel min-h-11" type="button" @click="aliasAction('forget')" :disabled="!canManage">
+        @if ($mode !== 'remember')
+            <template x-if="aliasResult?.revision && !aliasResult.match">
+                <button class="aw-cancel min-h-11" type="button" @click="aliasAction('forget')" :disabled="!canManage && !canUseAlias()">
                     {{ $shortcut['forget'] }} <bdi x-text="aliasResult.nickname"></bdi>
                 </button>
             </template>
-        @elseif ($mode === 'search')
+        @endif
+        @if ($mode === 'search')
             <template x-if="aliasResult?.match">
                 <div class="aw-answer [overflow-wrap:anywhere]" aria-live="polite">
                     <x-secondary-button @click="aliasAction('select')">

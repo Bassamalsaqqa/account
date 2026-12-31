@@ -12,6 +12,7 @@ use App\Actions\Purchasing\PostPurchaseReturnAction;
 use App\Actions\Purchasing\VoidPurchaseAction;
 use App\Actions\Purchasing\VoidPurchaseReturnAction;
 use App\Application\AI\AssistantReportCatalog;
+use App\Application\AI\Insights\StatementPage;
 use App\Application\AI\Insights\StatementPolicy;
 use App\Domain\Purchasing\Queries\VendorBalanceQuery;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
@@ -77,6 +78,21 @@ final class AssistantStatementsTest extends TestCase
         $role = $this->owner->roles()->firstOrFail();
         $this->assertInstanceOf(Role::class, $role);
         $role->revokePermissionTo($permission);
+    }
+
+    public function test_jod_statement_preserves_exact_hundredths_without_rounding(): void
+    {
+        $this->invoice('12.75', '5', 'JOD', ['issue_date' => $this->today]);
+        foreach (['ar', 'en'] as $locale) {
+            $this->owner->update(['locale' => $locale]);
+            $this->api('statements/read', ['currency' => 'JOD'] + $this->requestPage())->assertOk()
+                ->assertJsonPath('currency', 'JOD')->assertJsonPath('summary.debits', '12.75')
+                ->assertJsonPath('summary.credits', '0.00')->assertJsonPath('summary.closing', '12.75');
+        }
+        self::assertSame('12.75', StatementPage::amount('12.750'));
+        self::assertSame('0.00', StatementPage::amount('0.000'));
+        $this->expectException(\InvalidArgumentException::class);
+        StatementPage::amount('12.751');
     }
 
     public function test_statement_sharing_handoff_requires_current_share_permission(): void

@@ -10,7 +10,7 @@ const revision = crypto.randomUUID();
 const memory = crypto.randomUUID();
 const match = { party, party_code, source: 'web', confirmed_at: time, expires_at: '2025-01-03T12:00:00Z' };
 
-async function setup(aliases = '1', config = {}) {
+async function setup(aliases = '1', config = {}, refusals = []) {
     const requests = [];
     const lookup = { match, revision };
     const ui = workspace({ enabled: true, profiles: true, privacy: true, statements: true, timezone,
@@ -18,6 +18,10 @@ async function setup(aliases = '1', config = {}) {
         store: { read: async () => null },
         async send(action, body) {
             requests.push({ action, body });
+            if (action === 'aliases/remember' && refusals.length) {
+                const code = refusals.shift();
+                throw Object.assign(Error(code), { status: code === 'CONFLICT' ? 409 : 503 });
+            }
             const response = card => ({ card, time: card.as_of ?? time, started: time, shopDate: '2025-01-02' });
             if (action === 'profiles/capabilities') return { aliases, ...response({ company, actor,
                 actions: ['consent'], metrics: [], consent: [{ purpose: 'memory', allowed: true, revision: memory }] }) };
@@ -170,4 +174,42 @@ test('privacy instructions stay local in an active transaction composer', async 
         assert.equal(ui.error, 'alias_guidance');
         assert.deepEqual(requests, []);
     }
+});
+
+test('an unavailable shortcut offers revision-bound removal without exposing a customer', async () => {
+    const { ui, requests, lookup } = await setup();
+    ui.chooseStatement(metric);
+    ui.aliasInput = 'الندى';
+    lookup.match = null;
+    await ui.aliasAction('lookup');
+    assert.equal(ui.aliasStatus, 'inactive');
+    assert.deepEqual(ui.aliasResult, { revision, nickname: 'الندى' });
+    await ui.aliasAction('select');
+    assert.equal(requests.length, 1);
+    await ui.aliasAction('forget');
+    assert.equal(requests[1].body.revision, revision);
+    assert.equal(ui.aliasStatus, 'forgotten');
+    lookup.revision = null;
+    ui.aliasInput = 'الندى';
+    await ui.aliasAction('lookup');
+    assert.equal(ui.aliasStatus, 'missing');
+    await ui.aliasAction('forget');
+    assert.equal(requests.length, 3);
+});
+
+test('definitive refusal keeps the statement and nickname but only lost saves reuse keys', async () => {
+    const { ui, requests } = await setup('1', {}, ['CONFLICT', 'UNAVAILABLE']);
+    ui.chooseStatement(metric);
+    Object.assign(ui.statementForm, { party_code, currency, from, to });
+    await ui.readStatement();
+    ui.aliasInput = 'Shop One';
+    await ui.aliasAction('remember');
+    assert.equal(ui.aliasStatus, 'collision');
+    assert.equal(ui.aliasInput, 'Shop One');
+    assert.equal(ui.statementPage.party.id, party.id);
+    await ui.aliasAction('remember');
+    assert.notEqual(requests[1].body.request_key, requests[2].body.request_key);
+    await ui.aliasAction('remember');
+    assert.deepEqual(requests[2].body, requests[3].body);
+    assert.equal(ui.aliasStatus, 'saved');
 });

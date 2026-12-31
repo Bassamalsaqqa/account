@@ -1,6 +1,7 @@
 @php($sim = $st['simulation'])
 <div x-show="sharingStatement && sharingAvailable" class="space-y-3 [overflow-wrap:anywhere] tabular-nums">
     <div role="status" tabindex="-1" x-ref="sharingResult">
+        <p x-show="sharingOutcome === 'unavailable'">{{ $sim['unavailable'] }}</p>
         <p x-show="sharingOutcome === 'simulated'">{{ $sim['simulated'] }}</p>
         <p x-show="sharingOutcome === 'not_simulated'">{{ $sim['not_simulated'] }}</p>
         <p x-show="!sharingOutcome && sharingPending && !sharingDamaged && !busy">{{ $sim['pending'] }}</p>

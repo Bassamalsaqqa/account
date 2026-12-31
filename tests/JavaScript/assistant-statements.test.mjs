@@ -399,10 +399,11 @@ function proofStore() {
     };
 }
 
-async function sharingSetup(sharingStore = proofStore(), respond, elapsed) {
+async function sharingSetup(sharingStore = proofStore(), respond, elapsed, refuseReview, reread) {
     const result = await setup(0, { config: { sharing: true, statementReview: '/customers/RECORD_ID/statement' },
-        sharingStore, elapsed, async sharing(verb, body) {
+        sharingStore, elapsed, respond: reread, async sharing(verb, body) {
             if (verb === 'capabilities') return reply({ ...versions, company, actor, kind: 'sharing_capabilities', available: true });
+            if (verb === 'review' && refuseReview) throw denied();
             if (verb === 'review') return reply(frozen(body));
             assert.equal((await sharingStore.read()).status.request_key, body.request_key);
             return respond ? respond(verb, body) : reply(receipt(body));
@@ -571,4 +572,31 @@ test('the next unresolved sharing attempt never inherits a completed receipt', a
     await ui.lookupSharing();
     assert.ok(ui.sharingPending && !ui.sharingOutcome);
     assert.deepEqual(store.saved, next);
+});
+
+test('optional simulation refusal retains only a freshly authorized identical statement', async () => {
+    for (const mode of ['unchanged', 'revoked', 'renamed']) {
+        let reads = 0;
+        const { ui, requests } = await sharingSetup(undefined, undefined, undefined, true, result => {
+            if (++reads > 1) {
+                if (mode === 'revoked') throw denied();
+                if (mode === 'renamed') result.card.party.label += ' changed';
+            }
+            return result;
+        });
+        const original = ui.statementPage;
+        await ui.reviewSharing();
+        assert.equal(requests.at(-1).action, 'statements/read');
+        assert.equal(requests.at(-1).body.party_id, original.party.id);
+        assert.notEqual(requests.at(-1).body.request_key, original.request_key);
+        assert.equal(ui.sharingReview, null);
+        if (mode === 'unchanged') {
+            assert.equal(ui.statementPage.party.id, original.party.id);
+            assert.equal(ui.sharingOutcome, 'unavailable');
+            assert.equal(ui.canReviewSharing(), false);
+        } else {
+            assert.equal(ui.statementPage, null);
+            assert.equal(ui.phase, 'blocked');
+        }
+    }
 });

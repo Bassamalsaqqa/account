@@ -108,6 +108,26 @@ final class AssistantAliasesTest extends TestCase
         $this->assertDatabaseCount(self::TABLE, 0);
     }
 
+    public function test_expired_shortcut_requires_removal_and_fresh_confirmation_after_reconsent(): void
+    {
+        $grant = $this->consent();
+        $this->api('aliases/remember', $this->save($grant))->assertOk();
+        $revision = $this->api('aliases/lookup', $this->aliasQuery())->assertOk()->json('revision');
+        DB::table('assistant_preferences')->where('purpose', 'memory')->update(['expires_at' => now('UTC')]);
+        DB::table(self::TABLE)->update(['expires_at' => now('UTC')]);
+        $this->api('profiles/capabilities', self::PROFILE, self::HEADERS)->assertOk()->assertHeader('X-Assistant-Aliases', 'erase');
+        $this->api('aliases/lookup', $this->aliasQuery())->assertOk()->assertJsonPath('revision', $revision)->assertJsonPath('match', null);
+        $renewed = $this->consent();
+        $this->assertNotSame($grant, $renewed);
+        $this->api('aliases/lookup', $this->aliasQuery())->assertOk()->assertJsonPath('match', null)->assertDontSee($this->customer->public_id);
+        $this->api('aliases/remember', $this->save($renewed))->assertConflict();
+        $this->api('aliases/forget', $this->aliasQuery() + ['revision' => $revision])->assertOk();
+        $this->api('aliases/remember', $this->save($grant))->assertConflict();
+        $this->api('aliases/remember', $this->save($renewed))->assertOk();
+        $this->api('aliases/lookup', $this->aliasQuery())->assertOk()->assertJsonPath('match.party.id', $this->customer->public_id);
+        $this->assertDatabaseCount(self::TABLE, 1);
+    }
+
     public function test_changes_to_identity_access_or_expiry_hide_match_even_on_replay(): void
     {
         $grant = $this->consent();

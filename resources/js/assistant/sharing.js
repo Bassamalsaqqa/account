@@ -2,7 +2,7 @@ import { check } from './protocol.js';
 import { recoveryStore } from './recovery.js';
 import { checkSharing, sharingScope, sharingVersion, validSharingRequest } from './sharing-wire.js';
 
-export function sharingControls(config, call, active, now, granted, supplied, root) {
+export function sharingControls(config, call, active, now, granted, supplied, root, checkPage) {
     let store, pending, timer, snapshot, generation = 0;
     const permitted = ui => config.sharing === true && config.statementReview && ui.sharingStatement
         && ui.phase === 'statement' && ui.statementForm?.metric === 'customers.statement'
@@ -103,7 +103,32 @@ export function sharingControls(config, call, active, now, granted, supplied, ro
             return this.run('sharing', async token => {
                 const body = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
                     party_id: party.id, party_code, from, to };
-                const card = await send(this, token, 'review', body);
+                let card;
+                try {
+                    card = await send(this, token, 'review', body);
+                } catch (error) {
+                    if (!active(token) || current !== generation) return;
+                    if (error.status !== 403 || error.message !== 'DENIED_WITHOUT_DATA' || !selected(this)) throw error;
+                    // A denied simulation may also mean access was revoked. Hide the page until reauthorized.
+                    const previous = this.statementPage;
+                    this.statementPage = null;
+                    const request = { protocol_version: 1, statement_version: 1, ...this.statementForm,
+                        party_id: party.id, page: previous.page, request_key: crypto.randomUUID() };
+                    try {
+                        const result = await call(token, 'statements/read', request);
+                        if (!active(token) || current !== generation) return;
+                        checkPage(result, request, config, party.label);
+                        const comparable = { ...previous, request_key: request.request_key, as_of: result.card.as_of };
+                        check(permitted(this) && JSON.stringify(comparable) === JSON.stringify(result.card));
+                        this.statementPage = result.card;
+                        this.statementDate = result.shopDate;
+                        this.sharingOutcome = 'unavailable';
+                        focus(this);
+                    } catch {
+                        if (active(token) && current === generation) throw error;
+                    }
+                    return;
+                }
                 if (!active(token) || current !== generation || !this.canReviewSharing()
                     || this.statementPage.request_key !== request_key || this.statementPage.party.id !== body.party_id) return;
                 snapshot = JSON.stringify([this.statementPage, card]);
