@@ -1246,3 +1246,228 @@ index 00000000..33d601e3
          $this->owner->roles()->firstOrFail()->revokePermissionTo(['inventory.stock.view', 'inventory.product.manage']);
          self::assertNotContains($metric, $caps($header));
          $this->api('profiles/ask', $ask, $header)->assertForbidden();
+diff --git a/app/Application/AI/Insights/InsightPresenter.php b/app/Application/AI/Insights/InsightPresenter.php
+--- a/app/Application/AI/Insights/InsightPresenter.php
++++ b/app/Application/AI/Insights/InsightPresenter.php
+@@ -56,7 +56,19 @@
+         if ($key === 'sales.last-invoice') {
+             $rows = [...$rows, ...$this->invoice($report)];
+         } else {
+-            array_push($rows, ...$this->totals($report, $report->totals));
++            $totals = $report->totals;
++            if ($key === 'inventory.expiry') {
++                $rows[] = $this->row(__('assistant_expiry.basis'), __('assistant_expiry.per_warehouse'));
++                $status = $restrictions['status'] ?? null;
++                if ($status === null || $status === 'soon') {
++                    $rows[] = $this->row(__('assistant_expiry.window'), __('assistant_expiry.inclusive'));
++                }
++                if ($status !== null) {
++                    // The query filters before aggregation. Other statuses were never counted.
++                    $totals = array_intersect_key($totals, [$status.'_count' => true]);
++                }
++            }
++            array_push($rows, ...$this->totals($report, $totals));
+             foreach ($report->rows as $detail) {
+                 $rows[] = $this->detail($report, $detail);
+             }
+diff --git a/resources/lang/en/assistant_expiry.php b/resources/lang/en/assistant_expiry.php
+new file mode 100644
+--- /dev/null
++++ b/resources/lang/en/assistant_expiry.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++return [
++    'basis' => 'How lots are counted',
++    'per_warehouse' => 'Each lot counts once in each warehouse where it has stock remaining.',
++    'window' => 'Expiring soon covers',
++    'inclusive' => 'From the report date through 30 days after it, including both dates.',
++];
+diff --git a/resources/lang/ar/assistant_expiry.php b/resources/lang/ar/assistant_expiry.php
+new file mode 100644
+--- /dev/null
++++ b/resources/lang/ar/assistant_expiry.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++return [
++    'basis' => 'طريقة العد',
++    'per_warehouse' => 'تُحسب كل دفعة مرة واحدة في كل مستودع فيه كمية متبقية منها.',
++    'window' => 'فترة انتهاء الصلاحية قريبًا',
++    'inclusive' => 'من تاريخ التقرير حتى اليوم الثلاثين بعده، بما في ذلك اليومان.',
++];
+diff --git a/tests/Feature/AssistantInsightsTest.php b/tests/Feature/AssistantInsightsTest.php
+--- a/tests/Feature/AssistantInsightsTest.php
++++ b/tests/Feature/AssistantInsightsTest.php
+@@ -6,6 +6,7 @@
+ 
+ use App\Actions\Accounting\PostOpeningTradeItemAction;
+ use App\Actions\Expenses\PostExpenseAction;
++use App\Actions\Inventory\PostOpeningStockAction;
+ use App\Actions\Purchasing\CreatePurchaseDraftAction;
+ use App\Actions\Purchasing\PostPurchaseAction;
+ use App\Actions\Sales\CreateSalesReturnDraftAction;
+@@ -13,6 +14,7 @@
+ use App\Application\AI\AssistantReportCatalog;
+ use App\Application\AI\AssistantUnavailable;
+ use App\Application\AI\Insights\AssistantInsights;
++use App\Domain\Inventory\ValueObjects\Quantity;
+ use App\Models\AiCompanyPolicy;
+ use App\Models\Company;
+ use App\Models\CompanyUser;
+@@ -22,11 +24,13 @@
+ use App\Models\ProductUnit;
+ use App\Models\User;
+ use App\Models\Vendor;
++use App\Models\Warehouse;
+ use App\Support\Tenancy\CompanyContext;
+ use Illuminate\Auth\Access\AuthorizationException;
+ use Illuminate\Foundation\Testing\RefreshDatabase;
+ use Illuminate\Support\Facades\DB;
+ use Illuminate\Support\Facades\Http;
++use Illuminate\Support\Str;
+ use Tests\Support\AssistantSaleFixture;
+ use Tests\TestCase;
+ 
+@@ -205,6 +209,65 @@
+         $this->assertSame([], $insights->available($this->company, $reader));
+         $this->expectException(AuthorizationException::class);
+         $insights->answer($this->company, $reader, 'cash balance');
++    }
++
++    public function test_expiry_counts_each_stocked_lot_per_warehouse_and_only_reports_measured_statuses(): void
++    {
++        $this->travelTo(now()->parse('2026-10-31 10:00:00 UTC'));
++        app(CompanyContext::class)->clear();
++        $this->assistantSaleFixture();
++        $this->enableReports();
++        $other = Warehouse::create([
++            'public_id' => (string) Str::ulid(), 'company_id' => $this->company->id,
++            'code' => 'WH-B', 'name_en' => 'East Warehouse', 'name_ar' => 'المستودع الشرقي',
++            'is_default' => false, 'is_active' => true, 'created_by' => $this->owner->id,
++        ]);
++        foreach ([
++            [$this->warehouse, 'PAST', '2026-10-30'],
++            [$this->warehouse, 'CUTOFF', '2026-10-31'],
++            [$this->warehouse, 'DAY30', '2026-11-30'],
++            [$this->warehouse, 'DAY31', '2026-12-01'],
++            [$this->warehouse, 'UNDATED', null],
++            [$other, 'UNDATED', null],
++        ] as [$warehouse, $lot, $expiry]) {
++            app(PostOpeningStockAction::class)->execute(
++                company: $this->company, product: $this->products[0], warehouse: $warehouse,
++                quantity: Quantity::of(7), unitCostBase: '4', user: $this->owner,
++                idempotencyKey: (string) Str::ulid(), movementDate: '2026-10-29',
++                lotNumber: $lot, expiryDate: $expiry,
++            );
++        }
++
++        $insights = app(AssistantInsights::class);
++        foreach ([
++            ['en', 'Expiry report', '2', '6'],
++            ['ar', 'تقرير الصلاحية', '2', '6'],
++            ['en', 'Expiry report in Main Warehouse', '1', '5'],
++            ['ar', 'تقرير الصلاحية في المستودع الرئيسي', '1', '5'],
++        ] as [$locale, $text, $unknown, $total]) {
++            app()->setLocale($locale);
++            $answer = $insights->answer($this->company, $this->owner, $text);
++            $this->assertSame('inventory.expiry', $answer['metric']);
++            $values = array_column($answer['rows'], 'value', 'label');
++            $this->assertSame(__('assistant_expiry.per_warehouse'), $values[__('assistant_expiry.basis')]);
++            $this->assertSame(__('assistant_expiry.inclusive'), $values[__('assistant_expiry.window')]);
++            $this->assertSame('1', $values[__('reports.totals.expired_count')]);
++            $this->assertSame('2', $values[__('reports.totals.soon_count')]);
++            $this->assertSame('1', $values[__('reports.totals.valid_count')]);
++            $this->assertSame($unknown, $values[__('reports.totals.unknown_count')]);
++            $this->assertSame($total, $values[__('reports.totals.total_active_lots')]);
++        }
++
++        app()->setLocale('en');
++        foreach (['Expiring items' => 'soon', 'Expired stock' => 'expired'] as $text => $status) {
++            $answer = $insights->answer($this->company, $this->owner, $text);
++            $values = array_column($answer['rows'], 'value', 'label');
++            $this->assertSame($status === 'soon' ? '2' : '1', $values[__('reports.totals.'.$status.'_count')]);
++            foreach (array_diff(['expired', 'soon', 'valid', 'unknown'], [$status]) as $excluded) {
++                $this->assertArrayNotHasKey(__('reports.totals.'.$excluded.'_count'), $values);
++            }
++            $this->assertSame($status === 'soon', isset($values[__('assistant_expiry.window')]));
++        }
+     }
+ 
+     public function test_scoped_stock_barcode_product_and_warehouse_keep_units_without_revealing_costs(): void
+diff --git a/resources/js/assistant/workspace.js b/resources/js/assistant/workspace.js
+index 27bc129..1c863e5 100644
+--- a/resources/js/assistant/workspace.js
++++ b/resources/js/assistant/workspace.js
+@@ -550,6 +550,12 @@ export function workspace(config, services = {}) {
+             const text = this.message.trim();
+             const file = this.media.file;
+             if ((!text && !file) || (file && (!this.canAttach || text))) return;
++            if (!file && this.phase === 'idle' && !this.workAction && !this.context && this.supports('ask')
++                && this.profile.metrics.includes('inventory.expiry')
++                && /^(?:قديش قرب ينتهي|what expires soon|how much is expiring soon)[?؟]?$/iu.test(text)) {
++                this.error = 'expiry_guidance';
++                return;
++            }
+             const payroll = !file && payrollInstruction(this.message);
+             if (payroll) {
+                 if (payroll.amount && company && actor && company === config.company && actor === config.actor
+diff --git a/resources/lang/ar/assistant_workspace.php b/resources/lang/ar/assistant_workspace.php
+index 1ddb66a..82eece0 100644
+--- a/resources/lang/ar/assistant_workspace.php
++++ b/resources/lang/ar/assistant_workspace.php
+@@ -794,6 +794,7 @@ return [
+             'payroll_reversal_number' => 'أدخل الرقم كما هو، حتى 120 حرفًا، دون مسافات في الطرفين أو رموز مخفية.',
+             'payroll_reversal_reason' => 'أدخل السبب حتى 200 حرف، دون مسافات في الطرفين أو رموز مخفية.',
+             'payroll_reversal_unavailable' => 'تحقّق من الرقم ونوع العملية. يمكنك عكس العمليات التي أكّدتها أنت عبر المساعد إذا لم تبقَ عمليات مرتبطة بها.',
++            'expiry_guidance' => 'هل تريد المدة من اليوم حتى ٣٠ يومًا؟ اكتب «تقرير الصلاحية» لكل المخزون أو «تقرير الصلاحية في المستودع الرئيسي» مع اسم مستودعك.',
+             'advance_guidance' => 'لم يُرسل شيء. للرواتب والسلف، ابدأ مهمة جديدة من خيارات الرواتب المتاحة.',
+             'payroll_unavailable' => 'تحقّق من الموظف والصندوق والرصيد المتبقي. راجع سلف اليوم وفترات الرواتب المسجّلة قبل المحاولة مجددًا.',
+             'payroll_amount' => 'أدخل مبلغًا أكبر من صفر، حتى 12 خانة وخانتين عشريتين.',
+diff --git a/resources/lang/en/assistant_workspace.php b/resources/lang/en/assistant_workspace.php
+index c7e537d..2d037b9 100644
+--- a/resources/lang/en/assistant_workspace.php
++++ b/resources/lang/en/assistant_workspace.php
+@@ -794,6 +794,7 @@ return [
+             'payroll_reversal_number' => 'Enter the exact number, up to 120 characters, without outer spaces or hidden characters.',
+             'payroll_reversal_reason' => 'Enter a reason of up to 200 characters without outer spaces or hidden characters.',
+             'payroll_reversal_unavailable' => 'Check the number and transaction type. Only your own assistant transactions without outstanding linked activity can be reversed.',
++            'expiry_guidance' => 'Check today through the next 30 days? Type “Expiry report” for all stock or “Expiry report in Main Warehouse” with your warehouse name.',
+             'advance_guidance' => 'Nothing was sent. For payroll, start a new task from the available payroll options.',
+             'payroll_unavailable' => 'Check the employee, account and open balance. Check today’s advances and existing salary periods before trying again.',
+             'payroll_amount' => 'Enter a positive amount with up to 12 digits and two decimal places.',
+diff --git a/tests/JavaScript/assistant-workspace-profiles.test.mjs b/tests/JavaScript/assistant-workspace-profiles.test.mjs
+index ba0ca64..c887dd9 100644
+--- a/tests/JavaScript/assistant-workspace-profiles.test.mjs
++++ b/tests/JavaScript/assistant-workspace-profiles.test.mjs
+@@ -82,6 +82,26 @@ function fixture(overrides = {}, options = {}) {
+     return { ui, calls, replies, focus, advance: ms => { elapsed += ms; } };
+ }
+ 
++test('an unclear expiry horizon or stock scope asks for clarification without a report request', async () => {
++    const { ui, calls } = fixture();
++    await ui.start();
++    ui.profile.metrics.push('inventory.expiry');
++    const before = calls.length;
++    for (const text of ['قديش قرب ينتهي؟', 'What expires soon?', 'How much is expiring soon?']) {
++        ui.message = text;
++        await ui.sendMessage();
++        assert.equal(ui.error, 'expiry_guidance');
++        assert.equal(ui.message, text);
++        assert.equal(calls.length, before);
++        assert.equal(ui.lines.length, 0);
++    }
++    ui.message = 'Expiry report';
++    await ui.sendMessage();
++    assert.equal(ui.error, '');
++    assert.equal(calls.at(-1).action, 'profiles/ask');
++    assert.equal(calls.at(-1).body.text, 'Expiry report');
++});
++
+ test('opt-in report preserves exact values and context, retries a lost reply with the same key and rejects other scopes', async () => {
+     const context = { ref: crypto.randomUUID(), type: 'customer' };
+     const { ui, calls, replies } = fixture({}, { context });
