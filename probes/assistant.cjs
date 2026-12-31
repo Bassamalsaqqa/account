@@ -55,9 +55,9 @@ async function run(browser,lang,width,height,large=false){
   const png=await p.screenshot({mask:[badge],animations:'disabled',caret:'hide'})
   fs.writeFileSync(out+'/'+file,png,{flag:'wx'})
   report.captures.push({file,...metrics})
-  if(["advance-review","advance-saved","initial","review","saved"].includes(scene)){
+  if(/-(review|saved)$/.test(scene)){
     check(scene+' visible record title focus',metrics.headingActive&&metrics.focused&&metrics.focusVisible&&metrics.headingClear)
-    if(["review","initial","advance-review"].includes(scene))check(scene+' local review expiry',metrics.expiry.length===1&&metrics.expiry.every(x=>x.visible&&x.instant&&x.visible!==x.instant&&!isNaN(Date.parse(x.instant))))
+    if(scene.endsWith("-review"))check(scene+' local review expiry',metrics.expiry.length===1&&metrics.expiry.every(x=>x.visible&&x.instant&&x.visible!==x.instant&&!isNaN(Date.parse(x.instant))))
   }
   if(metrics.checkboxes.length)check(scene+' checkbox label target',metrics.checkboxes.every(x=>x.width>=44&&x.height>=44))
   check(scene+' direction and page width',metrics.dir===(lang==='ar'?'rtl':'ltr')&&metrics.pageOverflow<=1)
@@ -83,9 +83,7 @@ async function run(browser,lang,width,height,large=false){
   const details=box.locator('.aw-record-details:visible')
   const form=box.locator('form.aw-record-form:visible')
   const submit=form.locator('button[type=submit]')
-  const advance='employee.advance',reverse=advance+'.reverse'
   const reason=ar?'خطأ في الإدخال':'Entry error'
-  const corrected=ar?'لم تُصرف السلفة':'Advance was never paid'
   const requests=[]
   p.on('request',r=>{
    const path=new URL(r.url()).pathname
@@ -135,131 +133,119 @@ async function run(browser,lang,width,height,large=false){
    assert.deepEqual(requests,expected)
    return result
   }
-  async function fill(values){
-   await form.waitFor()
-   for(const [name,value] of Object.entries(values)){
-    await tab(field(name),name)
-    assert.equal(await field(name).inputValue(),'')
-    await p.keyboard.insertText(value)
-    assert.equal(await field(name).inputValue(),value)
-   }
-   await tab(submit,'prepare')
+  assert(/^\d{4}-\d{2}-\d{2}$/.test(f.today))
+  const copy=ar?{
+   'salary.entry':['سجّل الراتب دون دفع','سيُسجّل الراتب المستحق دون صرف أي مبلغ من الصندوق.','سُجّل الراتب دون دفع نقدي.'],
+   'salary.payment':['ادفع المبلغ من الراتب','ستُصرف الدفعة من الصندوق للراتب المحدد فقط.','سُجّلت الدفعة وانخفض رصيد الصندوق والراتب المستحق.'],
+   'salary.payment.reverse':['أكّد عكس دفعة الراتب','سيزيد رصيد الصندوق في السجلات بقيمة الدفعة الأصلية وسيعود المبلغ مستحقًا للموظف.','سُجّل عكس دفعة الراتب دون تحويل أموال.'],
+   'salary.entry.reverse':['أكّد عكس استحقاق الراتب','سيُلغى استحقاق راتب هذه الفترة وصافي المبلغ المستحق للموظف دون تغيير رصيد الصندوق.','سُجّل عكس استحقاق الراتب دون تحويل أموال.']
+  }:{
+   'salary.entry':['Record salary without payment','Record what the employee earned. No cash leaves the account.','Salary recorded. No cash was paid.'],
+   'salary.payment':['Pay this salary amount','Cash leaves this account to pay only the salary entry shown.','Payment recorded. Cash and the salary owed decreased.'],
+   'salary.payment.reverse':['Confirm salary payment reversal','The recorded cash balance increases by the original payment. That amount is owed to the employee again.','Salary payment reversal recorded. No money was transferred.'],
+   'salary.entry.reverse':['Confirm salary entry reversal','This removes the salary earned for this period and the net amount owed. Cash stays the same.','Salary entry reversal recorded. No money was transferred.']
   }
   const visible=token=>details.getByText(token,{exact:true}).first().waitFor()
-  async function review(path,values,scene){
-   const {card}=await send(path)
-   const t=card.terms, reversing=!!values.number
-   assert.equal(card.action,reversing?reverse:advance)
+  const receipts={}
+  let state={entries:0,payments:0,entry:'none',payment:'none',allocations:0,reversed:0,inverse:0,healthy:true}
+  async function step(action,values,changes){
+   const prefix=action.slice(7).replace('.','-'), reversing=action.endsWith('.reverse')
+   const payment=action.startsWith('salary.payment'), amount=payment?'20.01':'100.00'
+   const api=reversing?'payroll_reversals/':'payroll/'
+   const [name,effect,message]=copy[action]
+   phase(prefix+'-input')
+   await task(action)
+   await form.waitFor()
+   for(const [key,value] of Object.entries(values)){
+    if(value===null)continue
+    const el=field(key)
+    await tab(el,key)
+    if(['bonus','deduction'].includes(key))assert.equal(await el.inputValue(),'0.00')
+    else {
+     assert.equal(await el.inputValue(),'')
+     if(key.startsWith('period_'))await el.fill(value)
+     else await p.keyboard.insertText(value)
+    }
+    assert.equal(await el.inputValue(),value)
+   }
+   if(action==='salary.entry')assert(!await form.locator('input[type=checkbox]').isChecked())
+   await tab(submit,'prepare')
+   await snap(prefix+'-input')
+   phase(prefix+'-review')
+   const {card}=await send(api+'prepare')
+   const t=card.terms
+   assert.equal(card.action,action)
    assert.equal(card[reversing?'payroll_reversal_version':'payroll_version'],1)
    assert.deepEqual(t.form,values)
-   assert.deepEqual([t.currency,t.employee.code,t.employee.label,t.account.label],['ILS',f.employee,f.employeeName,f.cash])
-   if(reversing){
-    assert.deepEqual(t.source,{...record,date:original.terms.date})
-    assert.deepEqual(t.employee,original.terms.employee)
-    assert.deepEqual(t.account,original.terms.account)
-    assert.deepEqual([t.amount,t.period,t.allocation],['20.01',null,null])
-    await visible(values.number)
-    await visible(values.reason)
+   assert.deepEqual([t.date,t.currency,t.employee.code,t.employee.label],[f.today,'ILS',f.employee,f.employeeName])
+   if(payment){
+    assert.equal(t.account.label,f.cash)
+    await visible(f.cash)
+    await visible(receipts.entry.number)
+   }else{
+    assert.equal(t.account,null)
+    await visible(ar?'لم تُخصم أي سلفة.':'No advance deducted.')
    }
-   for(const token of [f.employee,f.employeeName,f.cash])await visible(token)
-   await details.locator('.aw-total bdi[dir=ltr]:visible').filter({hasText:/^20\.01 ILS$/}).waitFor()
-   await snap(scene)
-   return card
-  }
-  async function confirm(card,state,reversing){
-   const name=reversing?(ar?'أكّد عكس السلفة':'Confirm advance reversal'):(ar?'اصرف السلفة':'Pay the advance')
+   if(reversing){
+    const original=payment?receipts.payment:receipts.entry
+    assert.deepEqual(t.source,{...original,date:f.today})
+    assert.equal(t.amount,amount)
+    assert.deepEqual(t.period,payment?null:{start:f.today,end:f.today,earned:'100.00'})
+    assert.deepEqual(t.allocation,payment?{...receipts.entry,amount}:null)
+    await visible(original.number)
+    await visible(reason)
+    await visible(ar?'هذا تصحيح في السجلات فقط، ولن يتم تحويل أي أموال. لا يمكنك التراجع عن العكس.':'This permanently corrects the books. No money is transferred. You cannot undo this reversal.')
+   }else{
+    assert.equal(t.advance,null)
+    if(payment){
+     assert.deepEqual(t.salary,{...receipts.entry,outstanding:'100.00',remaining:'79.99'})
+     await visible('100.00 ILS')
+     await visible('79.99 ILS')
+    }else assert.deepEqual([t.earned,t.net,t.salary],['100.00','100.00',null])
+   }
+   for(const token of [f.employee,f.employeeName,f.today,effect])await visible(token)
+   assert.deepEqual(await details.locator('.aw-total bdi[dir=ltr]:visible').allTextContents(),[amount+' ILS'])
+   await snap(prefix+'-review')
+   await details.getByText(effect,{exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}))
+   await snap(prefix+'-effect')
+   phase(prefix+'-approval')
    const button=details.getByRole('button',{name,exact:true})
    await tab(button,name)
    await p.keyboard.press('Enter')
    await unchanged(state)
    assert(await button.evaluate(e=>document.activeElement===e))
-   if(reversing)await snap('approval')
-   const result=await send((reversing?'payroll_reversals':'payroll')+'/confirm')
+   await snap(prefix+'-approval')
+   const result=await send(api+'confirm')
    assert.equal(result.status,'posted')
    for(const k of ['operation_ref','review_ref','revision','action_ref','review_digest'])assert.equal(result.request[k],card[k])
    const saved=result.card.record
    assert(saved.id&&saved.number)
-   const message=reversing?(ar?'سُجّل عكس السلفة دون تحويل أموال.':'Advance reversal recorded. No money was transferred.')
-    :(ar?'سُجّلت السلفة وانخفض رصيد الصندوق. على الموظف تسديد السلفة.':'Advance recorded. Cash decreased and the employee owes the advance.')
+   assert(!Object.values(receipts).some(r=>r.id===saved.id))
+   if(reversing)assert.equal(saved.number,values.number)
+   receipts[prefix]=saved
+   phase(prefix+'-saved')
    await box.locator('.aw-records > p[role=status]').filter({hasText:message}).waitFor()
    await visible(saved.number)
    await visible(ar?'مُرحّل':'Posted')
-   await snap(reversing?'saved':'advance-saved')
-   return saved
+   if(reversing)await visible(ar?'حالة عملية العكس':'Reversal status')
+   await snap(prefix+'-saved')
+   await details.getByText(saved.number,{exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}))
+   await snap(prefix+'-receipt')
+   state={...state,...changes}
+   await unchanged(state)
+   phase(prefix+'-reload')
+   await p.reload()
+   await box.locator('[data-assistant-task="'+action+'"]').waitFor({state:'attached'})
+   await unchanged(state)
+   check(action+' explicit approval, receipt and persisted state without extra sends',true)
   }
-  phase('advance-input')
-  await task(advance)
-  await form.waitFor()
-  await snap('advance-input')
-  const values={employee_code:f.employee,account:f.cash,amount:'20.01'}
-  await fill(values)
-  phase('advance-review')
-  const original=await review('payroll/prepare',values,'advance-review')
-  const before={count:0,state:'none',number:null,amount:'0.000000',inverse:0,healthy:true}
-  const record=await confirm(original,before,false)
-  const posted={count:1,state:'posted',number:record.number,amount:'20.010000',inverse:0,healthy:true}
-  await unchanged(posted)
-  check('explicit approval posts one healthy advance',true)
-  phase('cancel')
-  await p.reload()
-  await task(reverse)
-  await form.waitFor()
-  await snap('input')
-  await tab(form.locator('button.aw-cancel:visible'),'cancel input')
-  await p.keyboard.press('Space')
-  const opener=box.locator('[data-record-action="'+reverse+'"]')
-  await opener.waitFor()
-  assert(await opener.evaluate(e=>document.activeElement===e))
-  await clearTarget(opener,'returned reversal focus')
-  await snap('cancelled')
-  await unchanged(posted)
-  check('cancel restores task focus without sending',true)
-  phase('prepare')
-  await p.keyboard.press('Space')
-  const source={number:record.number,reason}
-  await fill(source)
-  await snap('filled')
-  const first=await review('payroll_reversals/prepare',source,'initial')
-  await unchanged(posted)
-  phase('edit')
-  await tab(details.getByRole('button',{name:ar?'تعديل التفاصيل':'Edit details',exact:true}),'edit reason')
-  await p.keyboard.press('Space')
-  await form.waitFor()
-  assert.equal(await field('number').inputValue(),source.number)
-  assert(await field('number').evaluate(e=>e.readOnly))
-  assert.equal(await field('reason').inputValue(),reason)
-  await tab(field('reason'),'correct reason')
-  await p.keyboard.press('Control+a')
-  await p.keyboard.insertText(corrected)
-  await tab(submit,'revise')
-  await snap('edit')
-  phase('review')
-  const revised=await review('payroll_reversals/revise',{...source,reason:corrected},'review')
-  assert.deepEqual([first.revision,revised.revision,revised.operation_ref],[1,2,first.operation_ref])
-  assert.notEqual(first.review_ref,revised.review_ref)
-  assert.deepEqual(revised.terms,{...first.terms,form:{...source,reason:corrected}})
-  await visible(ar?'سيزيد رصيد الصندوق في السجلات بقيمة الدفعة الأصلية ولن تبقى هذه السلفة على الموظف.':'The recorded cash balance increases by the original payment and the employee no longer owes this advance.')
-  const warning=details.getByText(ar?'هذا تصحيح في السجلات فقط، ولن يتم تحويل أي أموال. لا يمكنك التراجع عن العكس.':'This permanently corrects the books. No money is transferred. You cannot undo this reversal.',{exact:true})
-  await warning.evaluate(e=>e.scrollIntoView({block:'center'}))
-  await snap('review-effect')
-  check('only reason changes and permanent correction warning is shown',true)
-  phase('approve')
-  const inverse=await confirm(revised,posted,true)
-  assert.equal(inverse.number,record.number)
-  assert.notEqual(inverse.id,record.id)
-  await visible(ar?'حالة عملية العكس':'Reversal status')
-  await details.getByText(record.number,{exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}))
-  await snap('receipt')
-  const reversed={...posted,state:'reversed',inverse:1}
-  await unchanged(reversed)
-  phase('reload')
-  await p.reload()
-  await box.locator('[data-assistant-task="'+reverse+'"]').waitFor({state:'attached'})
-  await unchanged(reversed)
-  check('no automatic send or duplicate approval, single healthy inverse persists',true)
+  await step('salary.entry',{employee_code:f.employee,period_start:f.today,period_end:f.today,base_salary:'100.00',bonus:'0.00',deduction:'0.00',advance_number:null,advance_amount:null},{entries:1,entry:'posted'})
+  await step('salary.payment',{employee_code:f.employee,account:f.cash,salary_number:receipts.entry.number,amount:'20.01'},{payments:1,payment:'posted',allocations:1})
+  await step('salary.payment.reverse',{number:receipts.payment.number,reason},{payment:'reversed',allocations:0,reversed:1,inverse:1})
+  await step('salary.entry.reverse',{number:receipts.entry.number,reason},{entry:'reversed',inverse:2})
   phase('done')
  } catch(e) {
-  report.failure={type:e.name,line:Number(e.stack.match(/assistant\.cjs:(\d+)/)?.[1]||0)}
+  report.failure={type:e.name,line:Number(e.stack.match(/(?:salary|assistant)\.cjs:(\d+)/)?.[1]||0)}
   if(await box.isVisible())await snap('stopped').catch(()=>{})
  } finally {await p.close();flush()}
 }

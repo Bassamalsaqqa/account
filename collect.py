@@ -18,7 +18,7 @@ if re.search(r'(?i)(password|cookie|authorization:|CSRF_TOKEN|APP_KEY|5550000000
 data = json.loads(raw)
 if data['candidate'] != '44e8d1f31dfec84c13c7ae271487b25b3c5db740':
     sys.exit('Wrong candidate')
-scenes = set('advance-input advance-review advance-saved input cancelled filled initial edit review review-effect approval saved receipt stopped'.split())
+scenes = {a+"-"+b for a in ("entry","payment","entry-reverse","payment-reverse") for b in ("input","review","effect","approval","saved","receipt")} | {"stopped"}
 files = []
 for run in data['runs']:
     size = (run['width'], run['height'])

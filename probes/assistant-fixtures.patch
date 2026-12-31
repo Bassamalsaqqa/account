@@ -18,7 +18,7 @@
 +                'name' => ($lang === 'ar' ? 'موظف اختبار ' : 'Test Clerk ').($index + 1),
 +                'default_salary' => '100.00', 'salary_currency_code' => 'ILS', 'active' => true,
 +            ]);
-+            $cases[$key] = ['employee' => $clerk->code, 'employeeName' => $clerk->name,
++            $cases[$key] = ['today' => now($company->timezone)->toDateString(), 'employee' => $clerk->code, 'employeeName' => $clerk->name,
 +                'cash' => $cashAccount->getAttribute('name_'.$lang)];
 +        }
 +

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-[[ $GROUP == payrollflow && $CANDIDATE == 44e8d1f31dfec84c13c7ae271487b25b3c5db740 ]]
+[[ $GROUP == salaryflow && $CANDIDATE == 44e8d1f31dfec84c13c7ae271487b25b3c5db740 ]]
 repo=$PWD
 work=$(mktemp -d /tmp/jade.XXXXXXXX)
 mkdir "$work/checks"
