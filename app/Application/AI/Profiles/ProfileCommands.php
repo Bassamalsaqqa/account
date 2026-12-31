@@ -93,7 +93,7 @@ final readonly class ProfileCommands
                     $this->operations->claim($who, 'profiles/ask/balance', $input + ['selection' => $selection]);
                     $mode = new BalanceChoices($who->authority($permissions), $selection);
 
-                    return app(AssistantReads::class)->answer($who->company, $who->actor, $input['text'], choices: $mode)
+                    return app(AssistantReads::class)->answer($who->company, $who->actor, $input['text'], choices: $mode, request: $request)
                         ?? throw AssistantFault::denied();
                 }
                 if ($selection !== null) {

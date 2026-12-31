@@ -62,7 +62,7 @@ final class AssistantBalanceChoicesTest extends TestCase
             'قديش إلنا عند أحمد؟' => 'customer', 'قديش علينا لأحمد؟' => 'vendor'] as $text => $role) {
             $ask = $this->ask($text);
             $card = $this->api('profiles/ask', $ask, self::HEADER)->assertOk()->assertJsonPath('kind', 'balance_choices')
-                ->assertJsonPath('role', $role)->assertJsonCount(2, 'choices')->assertJsonMissingPath('balance')->json();
+                ->assertHeaderMissing('X-Assistant-Balance-Role')->assertJsonPath('role', $role)->assertJsonCount(2, 'choices')->assertJsonMissingPath('balance')->json();
             self::assertMatchesRegularExpression('/Z$/', $card['expires_at']);
             foreach ($card['choices'] as $index => $choice) {
                 self::assertEqualsCanonicalizing(['id', 'label', 'code', 'token'], array_keys($choice));
@@ -72,9 +72,34 @@ final class AssistantBalanceChoicesTest extends TestCase
             $headers = self::HEADER + ['X-Assistant-Balance-Choice' => $choice['token']];
             $this->api('profiles/ask', $ask, $headers)->assertConflict();
             $this->api('profiles/ask', $this->ask($text), $headers)->assertOk()->assertJsonPath('metric', 'record.balance')
+                ->assertHeader('X-Assistant-Balance-Role', $role)->assertJsonMissingPath('role')
                 ->assertJsonPath('record.id', $choice['id'])->assertJsonPath('balance', '0.00');
         }
         $this->assertDatabaseCount('assistant_operations', 0);
+    }
+
+    public function test_unique_balance_role_comes_from_the_authorized_party_only(): void
+    {
+        Customer::where('code', 'Customer2')->update(['name_en' => 'Other']);
+        Vendor::where('code', 'VENDOR2')->update(['name_en' => 'Other']);
+        $role = $this->assistantOwnerRole();
+        foreach (['customer' => self::CUSTOMER, 'vendor' => self::VENDOR] as $expected => $text) {
+            $opposite = $expected === 'customer' ? 'vendors.view' : 'customers.view';
+            $role->revokePermissionTo($opposite);
+            foreach (['turn', 'profiles/ask'] as $route) {
+                $input = $route === 'turn'
+                    ? ['request_key' => (string) Str::uuid(), 'input' => ['kind' => 'text', 'text' => $text]]
+                    : $this->ask($text);
+                $this->api($route, $input)->assertOk()->assertJsonPath('metric', 'record.balance')
+                    ->assertJsonMissingPath('role')->assertHeader('X-Assistant-Balance-Role', $expected);
+            }
+            $this->api('profiles/ask', $this->ask($expected === 'customer' ? self::VENDOR : self::CUSTOMER))
+                ->assertForbidden()->assertHeaderMissing('X-Assistant-Balance-Role');
+            $this->tenant();
+            $role->givePermissionTo($opposite);
+        }
+        $this->api('turn', ['request_key' => (string) Str::uuid(), 'input' => ['kind' => 'text', 'text' => self::SALE_EN]])
+            ->assertOk()->assertHeaderMissing('X-Assistant-Balance-Role');
     }
 
     public function test_selection_is_bound_to_exact_ask_expiry_and_current_match_set(): void
@@ -117,7 +142,7 @@ final class AssistantBalanceChoicesTest extends TestCase
             self::HEADER + ['X-Assistant-Balance-Choice' => $web])->assertForbidden()->assertJsonMissingPath('balance');
         $choice = $this->postJson($url, $this->ask() + ['protocol_version' => 1], self::HEADER)->assertOk()->json('choices.0');
         $this->postJson($url, $this->ask() + ['protocol_version' => 1], self::HEADER + ['X-Assistant-Balance-Choice' => $choice['token']])
-            ->assertOk()->assertJsonPath('record.id', $choice['id']);
+            ->assertOk()->assertHeader('X-Assistant-Balance-Role', 'customer')->assertJsonPath('record.id', $choice['id']);
     }
 
     public function test_ambiguous_or_inactive_matches_never_disclose_money_or_offer_identical_options(): void

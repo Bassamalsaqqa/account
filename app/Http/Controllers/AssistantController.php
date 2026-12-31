@@ -98,7 +98,7 @@ final class AssistantController
             $advertiseFollowUp = false;
             $advertiseChoices = false;
             $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases, $advertiseChoices);
-            $response = response()->json($card);
+            $response = $this->answerResponse($request, $card);
             if ($advertiseChoices) {
                 $response->headers->set('X-Assistant-Balance-Choices', '1');
             }
@@ -115,7 +115,7 @@ final class AssistantController
         $card = $action === 'sale-handoff'
             ? app(RecordWorkflows::class)->handoff($identity, $data)
             : $commands->handle($identity, $action, $data, $request);
-        $response = response()->json($card);
+        $response = $this->answerResponse($request, $card);
         if ($action === 'capabilities' && $request->attributes->get('sale_handoff_available') === true) {
             $response->headers->set($handoff, '1');
         }
@@ -124,6 +124,22 @@ final class AssistantController
         }
         if (($card['kind'] ?? null) === 'receipt') {
             $response->headers->set('X-Assistant-Document-Status', app(SaleReceipt::class)->paymentStatus($identity, $card));
+        }
+
+        return $response;
+    }
+
+    /** @param array<string,mixed> $card */
+    private function answerResponse(Request $request, array $card): JsonResponse
+    {
+        $response = response()->json($card);
+        if (($card['kind'] ?? null) === 'answer' && ($card['metric'] ?? null) === 'record.balance') {
+            $party = $request->attributes->get('assistant_balance_party');
+            if (! is_array($party) || ($party[0] ?? null) !== $card['record']['id']
+                || ! in_array($party[1] ?? null, ['customer', 'vendor'], true)) {
+                throw AssistantFault::unavailable();
+            }
+            $response->headers->set('X-Assistant-Balance-Role', $party[1]);
         }
 
         return $response;

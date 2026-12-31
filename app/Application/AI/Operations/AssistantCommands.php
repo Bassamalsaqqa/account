@@ -221,7 +221,7 @@ final readonly class AssistantCommands
             }
             AssistantRecordContext::resolve($who->company, $who->actor, $context['type'], $context['public_id']);
         }
-        $answer = $this->reads->answer($who->company, $who->actor, $text, $context);
+        $answer = $this->reads->answer($who->company, $who->actor, $text, $context, request: $request);
         if ($answer !== null) {
             return $answer;
         }

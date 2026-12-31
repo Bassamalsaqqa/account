@@ -16,6 +16,7 @@ use App\Models\Vendor;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -50,7 +51,7 @@ final class AssistantReads
      * @param  array<string,mixed>|null  $context
      * @return array<string,mixed>|null
      */
-    public function answer(Company $company, User $actor, string $text, ?array $context = null, ?BalanceChoices $choices = null): ?array
+    public function answer(Company $company, User $actor, string $text, ?array $context = null, ?BalanceChoices $choices = null, ?Request $request = null): ?array
     {
         $question = BalanceQuestion::parse($text);
         if ($question === null) {
@@ -88,6 +89,9 @@ final class AssistantReads
             || ! preg_match('/^[A-Z]{3}$/D', $row['currency_code'])) {
             throw new InvalidArgumentException('Unsupported balance.');
         }
+
+        // Bind response metadata to the authorized result, never the wording or sign.
+        $request?->attributes->set('assistant_balance_party', [$party->public_id, $type]);
 
         return [
             'protocol_version' => 1, 'kind' => 'answer', 'card_version' => 1,
