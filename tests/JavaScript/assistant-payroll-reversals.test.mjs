@@ -238,7 +238,7 @@ test('only a matching absence enables withdrawal and cancellation focuses the mo
 });
 
 test('cancelling before review returns keyboard focus to the initiating reversal action', () => {
-    const ui = recordControls(config, {}, assert.fail, () => true);
+    const ui = recordControls(config, {}, assert.fail, () => true, Date.now, () => null);
     let focused;
     Object.assign(ui, { phase: 'recordEdit', recordAction: actions[1], recordActions: actions,
         $nextTick: callback => callback(), $root: { querySelectorAll: () => actions.map(recordAction => ({
