@@ -263,7 +263,9 @@ async function run(browser,lang,width,height,large=false){
   if(await box.isVisible())await snap('stopped').catch(()=>{})
  } finally {await p.close();flush()}
 }
-const cases=creds.fixtures.cases
+const cases=require(log.match(/STATE_DIR: (.*)/)[1]+'/state.json').fixtures.cases
+assert.equal(Object.keys(cases).length,4)
+flush()
 async function observe(key){
  const signal='observe.request',done=signal+'.done'
  assert(!fs.existsSync(signal)&&!fs.existsSync(done))
