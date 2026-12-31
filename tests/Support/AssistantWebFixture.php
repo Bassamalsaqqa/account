@@ -56,6 +56,24 @@ trait AssistantWebFixture
         ]);
     }
 
+    /**
+     * @param  array<string,mixed>  $permit
+     * @return array<string,mixed>
+     */
+    private function transferAssistantMedia(array $permit, string $mime, string $bytes): array
+    {
+        auth()->forgetGuards();
+
+        return $this->call('POST', 'https://localhost/api/assistant/v1/media/transfer',
+            cookies: $this->prepareCookiesForRequest(), server: [
+                'HTTP_ACCEPT' => 'application/json', 'HTTP_ORIGIN' => 'https://localhost',
+                'HTTP_X_CSRF_TOKEN' => $this->token,
+                'HTTP_X_ASSISTANT_WORKSPACE' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, $this->selection),
+                'HTTP_X_ASSISTANT_OPERATION' => $permit['operation_ref'], 'HTTP_X_ASSISTANT_UPLOAD' => $permit['upload_ref'],
+                'CONTENT_TYPE' => $mime, 'CONTENT_LENGTH' => (string) strlen($bytes),
+            ], content: $bytes)->assertOk()->assertJsonPath('operation_ref', $permit['operation_ref'])->json();
+    }
+
     /** @param array<string,mixed> $input
      * @param  array<string,string>  $headers
      * @return TestResponse<Response>

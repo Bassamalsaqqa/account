@@ -177,6 +177,6 @@ final class AssistantBalanceChoicesTest extends TestCase
         self::assertInstanceOf(Role::class, $role);
         $role->revokePermissionTo('reports.sales.view');
         $this->api('profiles/ask', $this->ask(), self::HEADER + ['X-Assistant-Balance-Choice' => $token])
-            ->assertForbidden()->assertJsonMissingPath('balance')->assertJsonMissingPath('choices');
+            ->assertForbidden()->assertHeaderMissing('X-Assistant-Balance-Role')->assertJsonMissingPath('balance')->assertJsonMissingPath('choices');
     }
 }

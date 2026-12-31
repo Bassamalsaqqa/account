@@ -9,7 +9,6 @@ use App\Application\AI\Media\MediaPlatform;
 use App\Application\AI\Media\SyntheticAdapter;
 use App\Models\Company;
 use App\Models\User;
-use App\Support\Assistant\WorkspaceContext;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -102,15 +101,7 @@ final class AssistantInvoiceMediaHttpTest extends AssistantMediaTestCase
         $jpeg = $this->invoiceJpeg();
         $permit = $this->prepareInvoice($jpeg)->assertOk()->assertJsonPath('content_type', 'image/jpeg')
             ->assertJsonPath('byte_limit', strlen($jpeg))->json();
-        auth()->forgetGuards();
-        $transfer = $this->call('POST', 'https://localhost/api/assistant/v1/media/transfer',
-            cookies: $this->prepareCookiesForRequest(), server: [
-                'HTTP_ACCEPT' => 'application/json', 'HTTP_ORIGIN' => 'https://localhost',
-                'HTTP_X_CSRF_TOKEN' => $this->token,
-                'HTTP_X_ASSISTANT_WORKSPACE' => WorkspaceContext::proof($this->sessionId, $this->owner->public_id, $this->company->public_id, $this->selection),
-                'HTTP_X_ASSISTANT_OPERATION' => $permit['operation_ref'], 'HTTP_X_ASSISTANT_UPLOAD' => $permit['upload_ref'],
-                'CONTENT_TYPE' => 'image/jpeg', 'CONTENT_LENGTH' => (string) strlen($jpeg),
-            ], content: $jpeg)->assertOk()->assertJsonPath('operation_ref', $permit['operation_ref'])->json();
+        $transfer = $this->transferAssistantMedia($permit, 'image/jpeg', $jpeg);
 
         $review = ['profile_version' => 1, 'request_key' => (string) Str::uuid(),
             'operation_ref' => $transfer['operation_ref'], 'media_ref' => $transfer['media_ref']];
