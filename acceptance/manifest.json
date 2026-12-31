@@ -1,0 +1,86 @@
+{
+  "android_commit": "df5212895cbcd8fd281a008f7858b6ea97dafcc4",
+  "android_tree": "75a4c576769547435146234c30a53fd4036a508c",
+  "account_parent": "4b77dea5f177668e81e878221d30bd3a6a52c469",
+  "proposed_branch": "evidence/android-acceptance-df521289",
+  "original_subtrees": {
+    "main": {
+      "git_tree": "576e2f37b829172594016cb4c9dc26d6085291cb",
+      "manifest_sha256": "34a144c98f9819bfd03f8252cef4ed7bf06fe5b9e835f7865adc1bab180e09e3"
+    },
+    "supplement": {
+      "git_tree": "63d06b62ae62bc27cf349147b70ea650d9e749fc",
+      "manifest_sha256": "c311abd3f0e444e48adee6e10f2bfc8381ccb0d54fd29e3c99819242bf5e1feb"
+    }
+  },
+  "review": "PR 43, 23 review comments and zero inline threads at collection. Acceptance incomplete.",
+  "review_findings": 23,
+  "source_proof": {
+    "app/src/main/java/com/example/ui/screens/NewSaleScreen.kt": {
+      "blob": "4be54d0bb634bd7672d78dad2db70ab84d9c0dc5",
+      "sha256": "cc7dce1ea9e993e4683940c7f9a810d70532dea1e1ec447b14584ceb828b93cb",
+      "lines": "240–271",
+      "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/screens/NewSaleScreen.kt#L240-L271"
+    },
+    "app/src/main/java/com/example/ui/components/TraderDialog.kt": {
+      "blob": "e6c521fad482f7a21582c4811591eeda18f43fbe",
+      "sha256": "7d3e8b6448a1736391a31c66188e33d63f648835bd2d344daad2cefffab40613",
+      "lines": "61–79",
+      "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/components/TraderDialog.kt#L61-L79"
+    },
+    "app/src/main/java/com/example/ui/screens/InvoiceReviewScreen.kt": {
+      "blob": "92dbf995bdd838a52ef0dd03df5a34de83138de9",
+      "sha256": "20de6d9d1e66bf46b4cf71b8c26a69e437b9837f1adc300a5776a46dc1386f68",
+      "lines": "1428–1537",
+      "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/screens/InvoiceReviewScreen.kt#L1428-L1537"
+    },
+    "app/src/test/java/com/example/NativeVisualEvidenceTest.kt": {
+      "blob": "0519387da7280acb44dd8b91760742de63d1fec8",
+      "sha256": "00d2641908a0ac643a96f54fbf95a9a65a0d71eee1d866cac1231bc95ede6187",
+      "lines": "1399–1458",
+      "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/test/java/com/example/NativeVisualEvidenceTest.kt#L1399-L1458"
+    }
+  },
+  "pos_timing": {
+    "inset_active": 40,
+    "restored": 8,
+    "expanded_after_removal": 40
+  },
+  "independent": "Huda Gmail Codex confirmed A002, A006, A176 and A177 remain held. No fully accepted IDs.",
+  "checks": {
+    "local_links_checked": 5020,
+    "external_github_links_format_only": 499,
+    "broken_local_links": 0,
+    "render_files_verified": 964,
+    "render_groups": 511,
+    "register_consistency_rows": 280,
+    "state_counts": {
+      "BLOCKED": 11,
+      "OPEN": 264,
+      "FAIL": 5
+    },
+    "classifications": {
+      "Build required": 6,
+      "Pilot held": 5,
+      "Incomplete": 223,
+      "Reviewed scene only": 29,
+      "Finding": 5,
+      "Web only": 12
+    },
+    "script": "Syntax and local interaction-model checks passed. No browser or assistive-technology conformance claim."
+  },
+  "rendered": "Robolectric native graphics, synthetic fixtures. Main 551, workflow 179, filters 20, supplement 214.",
+  "emulator": "Availability and installed target inventory only. No matching isolated build established. No application run.",
+  "physical_device": "Unavailable",
+  "talkback": "Unavailable",
+  "software_keyboard": "Real IME unverified. Synthetic resize and editor action tests only.",
+  "coverage": {
+    "screens": 225,
+    "with_bilingual_render_refs": 214,
+    "journeys": 55,
+    "android_applicable": 43,
+    "web_only": 12,
+    "scope": "Associated renders can be a single state only."
+  },
+  "integrity": "Root SHA256SUMS covers every other tracked file including this manifest. Verify the two nested manifests independently."
+}

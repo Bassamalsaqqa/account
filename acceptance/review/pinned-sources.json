@@ -1,0 +1,26 @@
+{
+  "app/src/main/java/com/example/ui/screens/NewSaleScreen.kt": {
+    "blob": "4be54d0bb634bd7672d78dad2db70ab84d9c0dc5",
+    "sha256": "cc7dce1ea9e993e4683940c7f9a810d70532dea1e1ec447b14584ceb828b93cb",
+    "lines": "240\u2013271",
+    "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/screens/NewSaleScreen.kt#L240-L271"
+  },
+  "app/src/main/java/com/example/ui/components/TraderDialog.kt": {
+    "blob": "e6c521fad482f7a21582c4811591eeda18f43fbe",
+    "sha256": "7d3e8b6448a1736391a31c66188e33d63f648835bd2d344daad2cefffab40613",
+    "lines": "61\u201379",
+    "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/components/TraderDialog.kt#L61-L79"
+  },
+  "app/src/main/java/com/example/ui/screens/InvoiceReviewScreen.kt": {
+    "blob": "92dbf995bdd838a52ef0dd03df5a34de83138de9",
+    "sha256": "20de6d9d1e66bf46b4cf71b8c26a69e437b9837f1adc300a5776a46dc1386f68",
+    "lines": "1428\u20131537",
+    "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/main/java/com/example/ui/screens/InvoiceReviewScreen.kt#L1428-L1537"
+  },
+  "app/src/test/java/com/example/NativeVisualEvidenceTest.kt": {
+    "blob": "0519387da7280acb44dd8b91760742de63d1fec8",
+    "sha256": "00d2641908a0ac643a96f54fbf95a9a65a0d71eee1d866cac1231bc95ede6187",
+    "lines": "1399\u20131458",
+    "link": "https://github.com/Bassamalsaqqa/small-trader-android/blob/df5212895cbcd8fd281a008f7858b6ea97dafcc4/app/src/test/java/com/example/NativeVisualEvidenceTest.kt#L1399-L1458"
+  }
+}
