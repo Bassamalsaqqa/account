@@ -1,4 +1,85 @@
-set -eu
-test ! -e .env
-vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php tests/Unit/DisposableMariaDbSchemaTest.php
-vendor/bin/pint --test tests/Support/DisposableMariaDbSchema.php tests/Unit/DisposableMariaDbSchemaTest.php
+#!/usr/bin/env bash
+# Run only in a clean QA checkout with locked dependencies and no application environment.
+set -euo pipefail
+umask 077
+[[ $EUID != 0 && ! -e .env && ! -e .env.testing && ! -e bootstrap/cache/config.php ]]
+base=${MARIADB_BASE:-/usr}
+work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
+echo "QA directory $work"
+export TMPDIR="$work/tmp" APP_ENV=testing DB_SOCKET=''
+pid=
+# shellcheck disable=SC2317 # EXIT trap
+cleanup() {
+  rc=$?
+  trap - EXIT
+  trap '' INT HUP TERM
+  rm -f "$work/init.sql"
+  if [[ -z $pid ]]; then
+    rm -rf -- "$work/data" "$TMPDIR"
+    exit "$rc"
+  fi
+  if kill -0 "$pid" 2>/dev/null && [[ $(readlink "/proc/$pid/exe") == "$(realpath "$base/sbin/mariadbd")" ]]; then
+    kill -TERM "$pid" || rc=1
+  fi
+  wait "$pid" || rc=1
+  if [[ ! -e "$work/pid" && ! -e "$work/socket" ]] && grep -q 'Shutdown complete$' "$work/server.log"; then
+    rm -rf -- "$work/data" "$TMPDIR"
+  else
+    rc=1
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT HUP TERM
+mkdir "$TMPDIR" "$work/data"
+export PHASE8_ALLOW_DISPOSABLE_DB=1 PHASE8_TEST_DB_HOST=127.0.0.1 PHASE8_TEST_DB_USERNAME=test_runner
+PHASE8_TEST_DB_PASSWORD=$(openssl rand -hex 32)
+# Non-transactional fixtures require this exact disposable endpoint.
+PHASE8_TEST_DB_PORT=3342
+python3 - "$PHASE8_TEST_DB_PORT" <<'PYTHON'
+import socket
+import sys
+
+with socket.socket() as sock:
+    try:
+        sock.bind(("127.0.0.1", int(sys.argv[1])))
+    except OSError as exc:
+        sys.exit(f"Disposable QA port {sys.argv[1]} unavailable: {exc}")
+PYTHON
+export PHASE8_TEST_DB_PASSWORD PHASE8_TEST_DB_PORT
+"$base/bin/mariadb-install-db" --no-defaults --basedir="$base" --datadir="$work/data" \
+  --auth-root-authentication-method=socket --skip-test-db >"$work/init.log"
+cat >"$work/init.sql" <<SQL
+CREATE USER 'test_runner'@'127.0.0.1' IDENTIFIED BY '$PHASE8_TEST_DB_PASSWORD';
+GRANT CREATE, DROP, ALTER, INDEX, INSERT, SELECT, UPDATE, DELETE, TRIGGER ON \`accounting\_p8\_tmp\_%\`.* TO 'test_runner'@'127.0.0.1';
+SQL
+"$base/sbin/mariadbd" --no-defaults --basedir="$base" --datadir="$work/data" \
+  --socket="$work/socket" --pid-file="$work/pid" --port="$PHASE8_TEST_DB_PORT" \
+  --bind-address=127.0.0.1 --skip-name-resolve --skip-log-bin --tmpdir="$TMPDIR" \
+  --init-file="$work/init.sql" --log-error="$work/server.log" &
+pid=$!
+for _ in {1..120}; do
+  if grep -qs 'ready for connections' "$work/server.log"; then break; fi
+  kill -0 "$pid"
+  sleep .5
+done
+[[ $(cat "$work/pid") == "$pid" ]]
+sql() {
+  MYSQL_PWD="$PHASE8_TEST_DB_PASSWORD" "$base/bin/mariadb" --no-defaults --protocol=TCP \
+    -h127.0.0.1 -P"$PHASE8_TEST_DB_PORT" -utest_runner -NB -e "$1"
+}
+identity=$(sql 'select @@datadir,@@port,current_user()')
+[[ $identity == "$(printf '%s/\t%s\ttest_runner@127.0.0.1' "$work/data" "$PHASE8_TEST_DB_PORT")" ]]
+rm "$work/init.sql"
+rc=0
+php tests/Support/run-phase8-disposable.php -- --colors=never --filter 'cheque_guidance|AssistantInsightsTest|catalogue_price|price_keywords|native_price_discovery|AssistantCataloguePriceTest|AssistantStockLookupTest' tests/Feature/AI/AssistantOperationTest.php tests/Feature/AI/AssistantNativeSaleTest.php tests/Feature/AI/AssistantCataloguePriceTest.php tests/Feature/AI/AssistantStockLookupTest.php tests/Feature/AssistantInsightsTest.php > "$work/php.log" 2>&1 || rc=1
+grep -E '^(OK |Tests:|[0-9]+\)|Failed asserting|Expected response status|[A-Za-z0-9]+(Error|Exception):|.*Assistant[A-Za-z]+Test.php:[0-9]+$)' "$work/php.log" |cut -c1-180 || true
+node --test --test-reporter=tap --test-concurrency=1 tests/JavaScript/*.test.mjs > "$work/js.log" 2>&1 || rc=1
+grep -E '^# (tests|pass|fail|skipped)|^not ok|^✖|^ℹ (tests|pass|fail|skipped)' "$work/js.log" |cut -c1-160 || true
+vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php tests/Unit/DisposableMariaDbSchemaTest.php || rc=1
+vendor/bin/pint --test $(git diff --name-only -- '*.php' ':!resources/*') app/Application/AI/Insights/CataloguePrice.php tests/Feature/AI/Assistant{CataloguePrice,StockLookup}Test.php || rc=1
+vendor/bin/phpstan analyse --memory-limit=1G --no-progress app/Application/AI/{Insights/CataloguePrice,Insights/InsightPresenter,Operations/AssistantCommands,Profiles/ProfileCommands}.php || rc=1
+npm run build > "$work/build.log" || rc=1
+tail -1 "$work/build.log"
+[[ -z $(sql "show databases like 'accounting%'") ]]
+exit "$rc"
