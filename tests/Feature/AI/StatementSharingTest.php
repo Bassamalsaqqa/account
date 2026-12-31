@@ -156,7 +156,7 @@ final class StatementSharingTest extends TestCase
     /** @return iterable<string,array{string}> */
     public static function changes(): iterable
     {
-        foreach (['withdraw', 'stop', 'phone', 'revoke', 'expired', 'review_timeout', 'permissions', 'policy'] as $name) {
+        foreach (['withdraw', 'epoch', 'shorter_consent', 'stop', 'phone_stop', 'phone', 'revoke', 'expired', 'review_timeout', 'permissions', 'policy'] as $name) {
             yield $name => [$name];
         }
     }
@@ -168,6 +168,16 @@ final class StatementSharingTest extends TestCase
         $this->tenant();
         switch ($change) {
             case 'withdraw': DB::table('assistant_statement_consents')->update(['withdrawn_at' => now()]);
+                break;
+            case 'epoch':
+                DB::table('assistant_statement_consents')->update(['epoch' => (string) Str::uuid()]);
+                break;
+            case 'shorter_consent':
+                DB::table('assistant_statement_consents')->update(['expires_at' => now('UTC')->addHour()]);
+                break;
+            case 'phone_stop':
+                $sender = new Sender(null, '15550102030');
+                DB::transaction(fn () => app(Enrollment::class)->suppress($sender->key, null, 'stop'));
                 break;
             case 'stop':
                 $sender = new Sender('SYNTHETIC_2030', null);
@@ -191,6 +201,7 @@ final class StatementSharingTest extends TestCase
         }
         $this->api('sharing/approve', $proof + ['approved' => true])->assertJsonPath('kind', 'exception')->assertJsonMissingPath('currencies');
         self::assertSame(0, DB::table('assistant_statement_reviews')->where('state', 'simulated')->count());
+        self::assertSame(0, DB::table('assistant_statement_simulations')->count());
         Http::assertNothingSent();
     }
 }

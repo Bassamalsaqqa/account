@@ -33,6 +33,7 @@ export function sharingControls(config, call, active, now, granted, supplied) {
         ui.sharingPending = !!saved || ui.sharingDamaged;
     }
     async function settle(ui, token, approve) {
+        ui.sharingOutcome = '';
         const proof = pending;
         const receipt = await send(ui, token, approve ? 'approve' : 'status',
             approve ? { ...proof.status, approved: true } : { ...proof.status });
@@ -127,6 +128,11 @@ export function sharingControls(config, call, active, now, granted, supplied) {
                 check(ready, 'STALE_REVIEW');
                 await settle(this, token, true);
             });
+        },
+        showSharingPending() {
+            if (this.busy || !this.sharingPending || !permitted(this)) return;
+            this.sharingOutcome = '';
+            focus(this);
         },
         moveSharing(direction) {
             if (this.busy || !this.sharingPending || ![-1, 1].includes(direction) || !permitted(this)) return;

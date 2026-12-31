@@ -551,3 +551,24 @@ test('an unreadable sharing proof remains protected while another tab’s attemp
     assert.ok(ui.sharingDamaged && ui.sharingPending && !ui.canReviewSharing());
     assert.equal(ui.sharingCount, 1);
 });
+
+test('the next unresolved sharing attempt never inherits a completed receipt', async () => {
+    const store = proofStore();
+    const first = await sharingSetup(store, () => { throw Error('UNAVAILABLE'); });
+    await first.ui.reviewSharing();
+    await first.ui.approveSharing();
+    const key = crypto.randomUUID();
+    const next = { ...store.saved, client_event_id: key, status: { ...store.saved.status, request_key: key } };
+    store.forget = () => { store.saved = next; };
+    const { ui } = await sharingSetup(store, (_, body) => {
+        if (body.request_key === key) throw Error('UNAVAILABLE');
+        return reply(receipt(body));
+    });
+    await ui.lookupSharing();
+    assert.equal(ui.sharingOutcome, 'simulated');
+    ui.showSharingPending();
+    assert.equal(ui.sharingOutcome, '');
+    await ui.lookupSharing();
+    assert.ok(ui.sharingPending && !ui.sharingOutcome);
+    assert.deepEqual(store.saved, next);
+});

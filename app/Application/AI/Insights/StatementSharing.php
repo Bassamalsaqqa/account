@@ -105,6 +105,9 @@ final readonly class StatementSharing
                 if ($verb === 'approve') {
                     [, $share,$grant] = $this->resolve($who, $row->consent_id, $key, $row);
                     $at = now('UTC')->toDateTimeString();
+                    if ($at >= $row->expires_at) {
+                        throw AssistantFault::stale();
+                    }
                     // The synthetic sink has no network adapter. The unique share key also covers parallel reviews.
                     DB::table('assistant_statement_simulations')->insert(['share_id' => $share->id, 'review_id' => $row->id,
                         'recipient_digest' => $grant->phone, 'content_hash' => $grant->content_hash, 'simulated_at' => $at]);
@@ -136,6 +139,7 @@ final readonly class StatementSharing
             || DB::table('assistant_message_suppressions')->whereIn('sender', [$grant->sender, $grant->phone])->lockForUpdate()->first()
             || ! $share || $share->created_by !== $who->actor->id || $share->subject_id !== $party->id || $share->subject_type !== self::SUBJECT
             || ! $share->isValid() || ! $share->password_hash || ! $share->expires_at || ! ($issued = $share->getAttribute('issued_at')) instanceof CarbonInterface
+            || $share->expires_at->timestamp > CarbonImmutable::parse($grant->expires_at, 'UTC')->timestamp
             || $share->access_profile !== IssuedFinancialShares::PROFILE || $share->content_hash !== $grant->content_hash
             || DB::table('assistant_statement_simulations')->where('share_id', $share->id)->lockForUpdate()->first()) {
             throw AssistantFault::denied();
