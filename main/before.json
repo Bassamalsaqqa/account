@@ -1,0 +1,1662 @@
+{
+  "frames": {
+    "01_home_screen_ar_light_393dp.png": {
+      "sha256": "c430847df8e50eae685b37cb616f473f3fe6068acd2b5456e6a22e292825833f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "02_populated_catalog_ar_light_393dp.png": {
+      "sha256": "264fa24faf715ecbfda7d7aae4262559ceea7a35da4447652dec06030114f0be",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "03_cash_payment_ar_light_393dp.png": {
+      "sha256": "477fe18f5cf72d6b585634e60b6b16635b7aaf7ad2746fcedb4d2e27073c1e18",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "03_cash_payment_en_light_393dp.png": {
+      "sha256": "5f34dede8f687d02124d17110ebc7ac517aa104d6888374fe9952173e52f9a75",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "04_people_customer_flow_ar_light_393dp.png": {
+      "sha256": "7ee48c58aa378009c847bd5c4c8f2aaaac9a6fbf024a1afa54ecc2706aa9874f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "05_compact_catalog_360dp_font1_5_stress.png": {
+      "sha256": "88d6263880a81a455a1cab6a863e98352b3b905365f1dbf535a94ac1becddaac",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "06_home_screen_en_dark_393dp.png": {
+      "sha256": "569492d7929b45f0c595ff4bd04e279b6115610159091d7520991faef9418464",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "sha256": "1963acaeb230a2bc53fa8db6abd0830eff567b4274cbb2d06eeaa47c6eba556f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "08_app_shell_ar_light_393dp.png": {
+      "sha256": "bbc4114f0c19292e140b08333442ce1b01b2d56d66876fa3e08342b8e7431fae",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "09_full_app_360dp_font2_stress.png": {
+      "sha256": "bafd0172d76992cba3916607a5f949a9c63bef557878e55115410cdc610c3563",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "10_invoices_history_ar_light_393dp.png": {
+      "sha256": "b60ba33818db272bb97390c4a806b2585616af524318f4922664a0c93a675b06",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "11_inventory_catalog_ar_light_393dp.png": {
+      "sha256": "44be13e913dd5e9d1d5d2c0c3fdf7110bb32ad1629625b9d92b3461dc25cdf57",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "12_product_detail_ar_light_393dp.png": {
+      "sha256": "5cd7748bb8c02d7b636d9b4135be11586bb18987e053f593187fb3fb42d03336",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "13_people_hub_pager_ar_light_393dp.png": {
+      "sha256": "29a4285ca141d8bc9ee4d6efc0852eb28bfe7c83162831478cb5962026d6ecea",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "14_settings_ar_light_393dp.png": {
+      "sha256": "f37ffc8d3a9f52e855ed12be544a9163ad1207f77dae44283177868a82b02ee6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "15_profile_ar_light_393dp.png": {
+      "sha256": "4f50ec24a549167b2bbc047819a68478b958f6ef6688b0e4693b07368b5cbb1a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "16_full_app_home_360dp_font2_stress.png": {
+      "sha256": "b25d04b5cd93951ddd3a61007b913a32f2b0c5ea159679ef532cf0df363b8a0f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "17_nav_360dp_font2_ar_stress.png": {
+      "sha256": "5c91ce9499807133c66874e242a639ca9fadfdb8f8fe9f2d79ac8b619b6ebc4b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "18_nav_393dp_font1_5_en.png": {
+      "sha256": "bf3aa6be343c497aecb7f9cdbd8d5c897693d6b040896396c9f4a47b5b1e363b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "19_nav_393dp_font1_ar.png": {
+      "sha256": "13f9a0ab2d9c112c7189a41f92728a30f66578b483b2118e0bbd4e9c0ccc7576",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "numbered"
+    },
+    "jade-ar-dark-360dp-100-total.png": {
+      "sha256": "2ceeb11ff7be09ead0f56bdd0d56854a41d24c8164afa06053dbab74469afe41",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-ar-dark-800dp-100-total.png": {
+      "sha256": "76803ee38014346c4c7a235c725bd86ee79fd1e66db9a1364010ec17e89fda5c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-ar-light-360dp-100-total.png": {
+      "sha256": "950df0c5442c89bb1b09b4aea4d0789a93d7ade807e1d61c8d34f01ea430ae42",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-ar-light-800dp-100-total.png": {
+      "sha256": "63c2250a784910b2f24f05dccdd4d5e75f5e208b94e95d115007664abd2e3f8c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-100-large.png": {
+      "sha256": "b3a6565c6e895fe1732961e52e71e84d6d627708923f1616e28675acca23e6b3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-100-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-100-total.png": {
+      "sha256": "364164ed02912523097a2ea136ae792cf6b8ce73cf5253ec51fae102c9809d69",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-150-large.png": {
+      "sha256": "0f8f65834dd1ab9608211bf5783934f248b1d2cadd1173294e1e8f33abc7548c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-150-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-150-total.png": {
+      "sha256": "5864bad3353a0bc840fee97f6698132d27cc654c63b37d770ae576de350aa14e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-200-large.png": {
+      "sha256": "9d8edf4c5bf11b3b3380680f16a133e5fd4b9f2a07cd24371dcf8c5f61f05f48",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-200-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-360dp-200-total.png": {
+      "sha256": "d86e19accb6610f5a4f69011f09a775f88df03baa01fb0db2419a89ce6c88cb6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-100-large.png": {
+      "sha256": "0f63c8e93bbf95f5acc07fefd73c9e26a66eab135327e4133e6985fb2db85092",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-100-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-100-total.png": {
+      "sha256": "b34304ac2386de67ee003fa7269a4acef376790410c7e771992ec30dea41cc06",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-150-large.png": {
+      "sha256": "41efbdfee06e73b4c2543159a45a3a893d07263c89cde5daf29223e69fba3785",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-150-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-150-total.png": {
+      "sha256": "a20e9dbe552a0a1cc6bc9251e5f9f5fceb3587ae997c41693e29775e4d321072",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-200-large.png": {
+      "sha256": "6dc038800d21f0e6808e00736f9d093782d8a2438d639c5e4fb43c7987450724",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-200-partial.png": {
+      "sha256": "44398daacdeb4c6092987832d7436db7d461c949645872c83de88adf52840750",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-dark-800dp-200-total.png": {
+      "sha256": "3c73f0d026e5401bdaffadafc40225e898e5e8a7827921ca68aa784a6634d5b9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-100-large.png": {
+      "sha256": "3572b3bd356aa1ec127f4400c9296835afc9d78a0bc576bea2575dc0049cc486",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-100-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-100-total.png": {
+      "sha256": "81d2a54bdd005ce6482586bf1b9d50a98991d72d81bd0e7734a1a05250462ebb",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-150-large.png": {
+      "sha256": "a1c551bc33ad7175799941630d7d96f261514c2231e8761df6a31138407b7e80",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-150-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-150-total.png": {
+      "sha256": "5b1453fa704e203fe76b3e075380daecb9c938aeeb1711f0c5078b8a95cab7c6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-200-large.png": {
+      "sha256": "e7c374a95ec334c648b592dcbf9aa1749b67e7be6c06a5c27a94c096734d30d4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-200-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-360dp-200-total.png": {
+      "sha256": "14d9c6fe8fb1e86d188184de76f58f3b69c939d053888e9493eb8b24c450a208",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-100-large.png": {
+      "sha256": "b14ee5dc13454eaab18cd26dacb2e198e62694efd0a7031543ec8987b1729a28",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-100-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-100-total.png": {
+      "sha256": "de10d625a6e55db75cc0e05cc87a07f2e85153e2e58295fc2a53dcb5f536cc51",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-150-large.png": {
+      "sha256": "f63dd29ba9af9d1cd02d4127e991fc72c496210ed6c61bfacf28492e437ad22b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-150-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-150-total.png": {
+      "sha256": "3b7eb8bb5e7b57e984ef0692f32b4d245ee016e598204083700c78169e4f1fc6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-200-large.png": {
+      "sha256": "a4a755a66d5962da6e44447aad6753d02214f9900712ec3d8fac4947e9819f4b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-200-partial.png": {
+      "sha256": "9d69e7bf727e30d3a16e8beaeb95bfa5702e6cf8dbac7262e302a78003449191",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "jade-en-light-800dp-200-total.png": {
+      "sha256": "63fb4c44fe83780b97d1970caa71e2ad8474fa7cd599c49509e507e0ed0d85c2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "checkout"
+    },
+    "shell-ar-dark-320dp-BUSINESS_SETTINGS.png": {
+      "sha256": "96e1bddbf4ed4e54af49498a2859edafc5dd68f509eb2a1e22bdc6516bbe3287",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-CASH_PAYMENT.png": {
+      "sha256": "8580d2ed55e293a0bff2284d1f0b53fd44e3516f00761eb227c09ead05a44d2e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-CUSTOMERS.png": {
+      "sha256": "316718fe85b3dfccd883db780585280b435cca54a31e7cd1f4ad1fda75ce3c80",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-CUSTOMER_DETAIL.png": {
+      "sha256": "8fd9950adf0a8bde34f97f9572832486b6ac16551ba8218b59268da3ba17ce9a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-EXPENSES.png": {
+      "sha256": "68ea4335d3c720a8b5cbfe4a643541dfd9f5da0376119fc0874511a759016489",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-FINANCIAL_REPORTS.png": {
+      "sha256": "b0ca2af86b2889b76faeceed424ed561e91e1eadae5761ca0f16f01cf6a0cb73",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-HOME.png": {
+      "sha256": "f73f40751a1fa1fb95b8dbdbbaa7d9ddd70e67b5de435b037a3ce66e50445949",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-INVOICES_HISTORY.png": {
+      "sha256": "9b3e14fe7c5feff0c24809e2ed17d465478296c2065152aa0c3e59d75c8dd322",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-INVOICE_REVIEW.png": {
+      "sha256": "a90890fd8e76bbe1ca090ec6edc9aff7c80b52af40285f604856485deda8ff92",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-NEW_SALE.png": {
+      "sha256": "700678db503c1ab62117e34def884b4ce7a54bc5d98752332c2cf15e8207e74e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-PEOPLE.png": {
+      "sha256": "2bda2d6978a553300557913b2b563eca8d5ee6f36c89f11a7e66438e83fa21c3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-PRODUCTS_CATALOG.png": {
+      "sha256": "f1437be5fe1409db5b3b6b00e11200873fc3afce8f81ca5321b67e67a73adb76",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-PRODUCT_DETAIL.png": {
+      "sha256": "23ff4f5a54808b6299e3d894fade89709efc0c8cf0d24d196d2f3a0dc6dbd8c5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-PURCHASES.png": {
+      "sha256": "504334e959b292e50d3db6cdafc8cd2a71bd2dfe557ef7f4cb89fe0be25cf5e0",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-RECEIPT.png": {
+      "sha256": "11fed1bb93ff6b6b9bb9b966fb145fca1cd075493eedffdff94fb1fbb868efb6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-SUPPLIERS.png": {
+      "sha256": "f828bf17d910d8a97fd5c24b580dbd0e1ca329580a2d76e2e47604714c7d2c56",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-SUPPLIER_DETAIL.png": {
+      "sha256": "b0e96672d8e8e8da6425942a5c899fb1b8944a351d06be23ab06d21f276e2013",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-320dp-USER_PROFILE.png": {
+      "sha256": "1a7f0ee9cfde6bafbe0aeccb57b150d6915d186e012ee9c85728110743b88a5c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-BUSINESS_SETTINGS.png": {
+      "sha256": "90f0357377713a28d41ccb56765d805bf795c21d1c3badf1a7d5fb577eb394e3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-CASH_PAYMENT.png": {
+      "sha256": "42ac844728924395262a2f2cb74fcaf6cf95140af541a78422af34e9972a2f6f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-CUSTOMERS.png": {
+      "sha256": "eeefe56f7b08346e9bc604cb1d22417e5f768e543f06611c0c7fc530fa908d43",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-CUSTOMER_DETAIL.png": {
+      "sha256": "06c4adc1674500dde9cbfc32f5fa9a4db37be26e66527ddd29c007b3cb82f28b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-EXPENSES.png": {
+      "sha256": "a6d7fe0919d7d2a084a7cff04ab0338bb3781578f7102805cb8f285405899c3a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-FINANCIAL_REPORTS.png": {
+      "sha256": "5a8fd4d9927be67912a7dc51be45fd72e63eb1b2661eed07803568a8b4edce2e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-HOME.png": {
+      "sha256": "323d6bb77557cc57ab23741feb39eb8efa16d7321f98897db078f72186c832d2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-INVOICES_HISTORY.png": {
+      "sha256": "3bb827ae02e8179b6f18ebf637fb3290bfccfb5ef5a14174dfc0a766222eb5f4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-INVOICE_REVIEW.png": {
+      "sha256": "b2152b1cf6443205e996650a4208a8b8aa459cc5c78c3a8b71f821f0b39caec9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-NEW_SALE.png": {
+      "sha256": "6309f01fe65500e624776ff2c3f98d62505804d568ddf0c1f869e9933fe559cd",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-PEOPLE.png": {
+      "sha256": "3a239588c5263f54e632a873673bf340413ed53bebb3c55b07649574688dea22",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-PRODUCTS_CATALOG.png": {
+      "sha256": "029d17c924219405190e254ddbde8821a92583d5d1d94ad94abffc029c4f2757",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-PRODUCT_DETAIL.png": {
+      "sha256": "8b7c7fc036b0ab10412bf934b7f69616b8c4e7804fc6624621f8c405bd8e4b87",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-PURCHASES.png": {
+      "sha256": "124f017bae6910c9bd59716883cf68d91e1a977d0550aa74efd3627dd052b38c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-RECEIPT.png": {
+      "sha256": "283d14a54d3a3bf3fd00dbfc1ff1c07e6b954d48170fa7674bc39df1b96bd707",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-SUPPLIERS.png": {
+      "sha256": "caf69b0042dcb523381e0db6d0038e211a4c47e4a35f436bbd75d048c32f9684",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-SUPPLIER_DETAIL.png": {
+      "sha256": "4357ff40d09e7c0360a77c33740fc69199265b525d331913434a52a26155212f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-390dp-USER_PROFILE.png": {
+      "sha256": "eedb975ed0539ca5e20d9172fa04e434a68477eeb48311acd4bcad63b3cc5579",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-BUSINESS_SETTINGS.png": {
+      "sha256": "b6df69f5021dad0bcbee642cc1e58970e31f8f28860ae10b830b6aae9032a7bf",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-CASH_PAYMENT.png": {
+      "sha256": "476779178fb7a89cb0795eedd2a6548b8e5aa4027bb09f5c7c11a98442184d82",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-CUSTOMERS.png": {
+      "sha256": "cac7ac6c9c9cf549f91c82816ea9096a26eb52ac8f847dd9f2759dc58244649b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-CUSTOMER_DETAIL.png": {
+      "sha256": "ab8ccaa7590b044819199ca849a087f4416acfef708977ebf1f34c6ccf926d35",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-EXPENSES.png": {
+      "sha256": "27919b703044ccb237fc5e8a6feca1680865c9478cf6b2e6c12bcfe78dfe30d6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-FINANCIAL_REPORTS.png": {
+      "sha256": "8bc0a5b9bd0646bce69b68e05e3a05605f63bbadb12f212a83a8e7e2f1debed9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-HOME.png": {
+      "sha256": "20739cdc91f0a951ce8e65fc4ded1dee2420ac380dc9cf14f450db004f0784d3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-INVOICES_HISTORY.png": {
+      "sha256": "0f6f782b10f2b16445a2c5359da4c980f74ed70a9f7ce092c155c13c4823b323",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-INVOICE_REVIEW.png": {
+      "sha256": "e71246408225847ea794383204be02723e654822839a461236defffa92a31c52",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-NEW_SALE.png": {
+      "sha256": "d22a65d746998989c86abbb9247e940ece987bb53384aa6b74e062658a2526d2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-PEOPLE.png": {
+      "sha256": "188fde01c32179ef32d86320caf576a096454ce5b7fdd88aa3107bd37731d5f7",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-PRODUCTS_CATALOG.png": {
+      "sha256": "9bd448808b26bdaa41dcba7e35f80e58c3efd0275f4f200ff1c3c97c5e45c64f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-PRODUCT_DETAIL.png": {
+      "sha256": "e59bdd1c9d9cdd1505ed34bcfe1961b8ec8cfb652505c241d40efbbaad7a50a1",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-PURCHASES.png": {
+      "sha256": "158bfde0b275d28e8458d17989318d881370ffccd306a609c90ae263d43ef253",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-RECEIPT.png": {
+      "sha256": "327f04aff51065ac3acbf0375f42793119c62a70b888c237034f61d645839063",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-SUPPLIERS.png": {
+      "sha256": "09577dfa0b1a0f01549295f7a2c53bc5bd9a2fd62372ab70eb28703f1dd4b236",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-SUPPLIER_DETAIL.png": {
+      "sha256": "abe4193cd7764f728045920e5ab9401dd32656ddb1869bb8efc81a3ed1a09096",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-dark-960dp-USER_PROFILE.png": {
+      "sha256": "334b145f016a8c697f33acb30937bbaa7a4d7a006878ff4aa91f07d513a2959e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-BUSINESS_SETTINGS.png": {
+      "sha256": "b8923b260a7bf07ea55eaf7b3095270f2ac46bd888a937a26b9f88214daac5e9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-CASH_PAYMENT.png": {
+      "sha256": "de7f9c21e6d7b6870bb5d32b38b42d753212f9f82b36e3a997b4e97dd236a34b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-CUSTOMERS.png": {
+      "sha256": "a8b96ba36150e51d254fb75fa9ec4d93f7b03866dd6b097c56de8b8b738cedc8",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-CUSTOMER_DETAIL.png": {
+      "sha256": "b6fd6ab842ccb26432970a1b5ed5d6f3a66697bf12032ac369e82ac53c3a1754",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-EXPENSES.png": {
+      "sha256": "7594fd947c233a4e22cee777c64db1f19a715066a80b5b6a8a64c8ac7442d3e2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-FINANCIAL_REPORTS.png": {
+      "sha256": "e34ba1e387cac628f72ca62904cb5e6b088a0f3732955f06166b719e8dba3bf9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-HOME.png": {
+      "sha256": "c5293af00b09dba8b3cdf1f5f6e31daaaec26c13e857de820646c08eca3c5ff6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-INVOICES_HISTORY.png": {
+      "sha256": "dd8a113eade62ab5da24d8e1903ff26992208a96e500e8e89989bfb87268e13c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-INVOICE_REVIEW.png": {
+      "sha256": "a598f1ebf4e5a717f229a743c8bdc009cda2e90c1da8c6bb130233b089d6256b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-NEW_SALE.png": {
+      "sha256": "3bd87e1c09957c0552d48899460ce30f281ee52990d58a0dd4efe149e639bc1b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-PEOPLE.png": {
+      "sha256": "e92c7ad7094538bf09855510e313787d2143dd2cba162707f52c31a7cde34206",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-PRODUCTS_CATALOG.png": {
+      "sha256": "563f22c0fb478617b07e3cf7c3e54d42a447ab87b081e56007f662c2ed1d830e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-PRODUCT_DETAIL.png": {
+      "sha256": "2f19ee81e06e3348547b695c24f4018cf027815abd85665be67aef67f06b606d",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-PURCHASES.png": {
+      "sha256": "32429180016d8d5e0f0910561b1fd1b0296abfe1d5d5f459999c0801be0c8aa9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-RECEIPT.png": {
+      "sha256": "39b388a3cf8cbad2e879737c76fc077eda49049899b356bf6c7c42d8329b0a50",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-SUPPLIERS.png": {
+      "sha256": "ee4c08534863c917756bc3be39c82df63e0709e04f45b4456632f3dd07f98aa8",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-SUPPLIER_DETAIL.png": {
+      "sha256": "fa3d82055c6ff63d3259e05e4cc9b65194fa6bd1a70afac97876b1a5883d1a2b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-320dp-USER_PROFILE.png": {
+      "sha256": "9701cac04c8b6b3725c496b220d736a0fbcf81c504c6a4b6f7502f0c00a2e6a5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-BUSINESS_SETTINGS.png": {
+      "sha256": "3e964b0df0173b6e9fd4c427f5bfcff8de6855f7b3de285bd369274153734b48",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-CASH_PAYMENT.png": {
+      "sha256": "42799b43b41945b2dca3b4f6b948da613bb8ee16a5f143b91ba51176987c348f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-CUSTOMERS.png": {
+      "sha256": "29233df06275a128462a052c7b903bb04ac009da4b2677d4e494eca786509d81",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-CUSTOMER_DETAIL.png": {
+      "sha256": "d1b358ba71615e6a2e0a7b2ca968d8845acd2da0ccc1cbe89e101a493bc23490",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-EXPENSES.png": {
+      "sha256": "82f79c67858eafccf8c2a934121c08d7b0429bbc8f9a6e5da305b77b49a8879e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-FINANCIAL_REPORTS.png": {
+      "sha256": "b70cf98efce449312268bde2723aade38724b89e8e7662047c2fd85dd9823c16",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-HOME.png": {
+      "sha256": "7957ab225b83934bc3313e7633d2937a85d7771ca74cbcc9b8453c9a318f8dff",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-INVOICES_HISTORY.png": {
+      "sha256": "6d5650ef7dd40850cce2a7d7fb24e40cc81edf25c7be9997c1970fe6021d3807",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-INVOICE_REVIEW.png": {
+      "sha256": "995a17355f6bf41a38a641ca0ff41a9543e47f8e3b2669b8e7508b5062ecb202",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-NEW_SALE.png": {
+      "sha256": "26c0d839941ded0b6430a843473c8442e6714b6750ddd2caed00bb515c2d713f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-PEOPLE.png": {
+      "sha256": "5e6f21129eb660c4ea780023f7ab32ed5033ee28a348bdfe869db3d92f3d9e97",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-PRODUCTS_CATALOG.png": {
+      "sha256": "a806e9ba4ad7026c3f9472978a3c8ef2c9abdf6497c60c7799901b8314dc5d33",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-PRODUCT_DETAIL.png": {
+      "sha256": "43dd112619283439c1af5a3070e8084e3384043be67c71cdd3400fd471d4d9db",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-PURCHASES.png": {
+      "sha256": "08996906b4acc358ffbeb133ebef8d2c34ea72bf7ddc3db6d8220fba4ceb2747",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-RECEIPT.png": {
+      "sha256": "08b46ad1ff8593910452a128e4b34d8cf7797972012514eb5a8568e06ea66d9a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-SUPPLIERS.png": {
+      "sha256": "e7225f32350815c140e702883c20935aa3f761d1412d72cc95f794f01392c794",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-SUPPLIER_DETAIL.png": {
+      "sha256": "bcce2963349a35290ff8ea96119ac1dbf275568067ea2b342da47ec71398d0ff",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-390dp-USER_PROFILE.png": {
+      "sha256": "aad0095c0de8d68eacf350e7541126b9d48cbfa2b8104b1b044f2da9447b1892",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-BUSINESS_SETTINGS.png": {
+      "sha256": "aa637e5bd5569d8106a150e9a211914dd98f7c38b8e6a84cdc234ee34faa8bda",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-CASH_PAYMENT.png": {
+      "sha256": "30e9edead30c9127ac45e45a6cc6ac33b19df39a6b77da231093033537f788d9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-CUSTOMERS.png": {
+      "sha256": "00ff771caa17b6455bdca59bfd37582424c95e8b92d4cd502e79c2c35e52636e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-CUSTOMER_DETAIL.png": {
+      "sha256": "79a28b50fb842d8ac850950f1aebadb3b59f210659a9c17d5fd6a683cf39444d",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-EXPENSES.png": {
+      "sha256": "de360ce89a157088a9adeaf6a404362231b4a31eeecabc1fdb2f7fa6403d7f90",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-FINANCIAL_REPORTS.png": {
+      "sha256": "24de0f35c39446a20d532a94913111d11b3d1cc39c2a778dd9cf0f9950fa5ea4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-HOME.png": {
+      "sha256": "d66c270ca1769405d14e3951b3a5bc399b85077d768ad82803fb109bf63e2e82",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-INVOICES_HISTORY.png": {
+      "sha256": "a6d379c4ff22b6f76d1642233972e95b83941e74e5f9135046131434a20b8e6e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-INVOICE_REVIEW.png": {
+      "sha256": "9494b137d2d90b9e54dff6b4cf4a0000065ef580d7c1dd4caadbe7b1053e14c2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-NEW_SALE.png": {
+      "sha256": "d7a5e48e330efea1884992204f463c65daf01e37595d482ba2a036ef834304ee",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-PEOPLE.png": {
+      "sha256": "42952d63d435685b530fa1d957d0102ab2017b25bc95b645c9dcc8ad735d8756",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-PRODUCTS_CATALOG.png": {
+      "sha256": "f441204e1246061763174ef6227cc6964395748aea7b4c73de9c9a4257623f74",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-PRODUCT_DETAIL.png": {
+      "sha256": "839026f53a05ca687cfbb29632dc5bdabf8483a88ce24364393a0f5544de2e3f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-PURCHASES.png": {
+      "sha256": "5b1424efde6928b6607ddda8c0598cba9031bd0c50632956f5264e645c2c29a8",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-RECEIPT.png": {
+      "sha256": "1b9871fffa364f660e5c00c57543bf9b3211fef8420e907390db5e3906916235",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-SUPPLIERS.png": {
+      "sha256": "76528a767eb3c1d6d681a7bd9c4eccb3bcf0256d7d9be838ab0922771e3bd04e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-SUPPLIER_DETAIL.png": {
+      "sha256": "10761b27ca97a611f65da047cb3bf3f8b00492cace4f284fdd685043acee7664",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-ar-light-960dp-USER_PROFILE.png": {
+      "sha256": "03aef56556a2374dd80cacc1d69d79b4ea1c6bb85ae1e6e1ffc9cb2a78c53694",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-BUSINESS_SETTINGS.png": {
+      "sha256": "3df3ef7983a9c1ffdb3cbeb6205ac508676733b3931c37d44e4f33a98dcdb68b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-CASH_PAYMENT.png": {
+      "sha256": "27a465b4a7e6f9f3e5013c2a9fcc373e12746441dd898ed0075746b52d38c20b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-CUSTOMERS.png": {
+      "sha256": "806c4a9c5b834dd76ec03e8e5ac4aea426dd31af4950f089c9c471ee76d73c33",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-CUSTOMER_DETAIL.png": {
+      "sha256": "7c9d0a9f0dc33d9a6777876906c0da608cd11e083f3a26336a145fce671de521",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-EXPENSES.png": {
+      "sha256": "50da6c0ea151d3b3e3b3c0cba09e0d0425082250dfcb4b00bd014b1163aa8052",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-FINANCIAL_REPORTS.png": {
+      "sha256": "01643da5a82370027617e6c3b776204fb4915d7d442aa7db3f6b0083db6347b8",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-HOME.png": {
+      "sha256": "31e5cb08da1badb9210eb3f3ffe68fb35ce7917766e26b80c76d439e9de0c9f9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-INVOICES_HISTORY.png": {
+      "sha256": "833b6f2a71e79856f93ed6e7dbd561704f3f24fa07584fb2e183fe2c008eaa2b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-INVOICE_REVIEW.png": {
+      "sha256": "7b94c0aa54b47f7e59939802cf291ad05e5e048f25b7fc6e2f5d3490d29a2236",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-NEW_SALE.png": {
+      "sha256": "b034fea5b7e4367527560f1ebdf10f55b256f3a748e41506caf66e2f5df8542d",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-PEOPLE.png": {
+      "sha256": "6e3c25df250803ae227b37a030a88fed7b1cb9b6e20b2ab6908d3e7e152c7688",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-PRODUCTS_CATALOG.png": {
+      "sha256": "867fed36fe4f851489d62184d4ad79d51e6c1a1ab8621ba1288ff5495309bf5a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-PRODUCT_DETAIL.png": {
+      "sha256": "90c0801c3c2ae649d3321566120774f74b7fa851c4d7d28df0e674031b3afe26",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-PURCHASES.png": {
+      "sha256": "5413e05274528eb42a129b87c4cca7c3e9609f668a3d630a5a1086a237f4c204",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-RECEIPT.png": {
+      "sha256": "366f013307bb09f5a6644faa27e0af06f44cb8be857b13e5a1cadbc0bb5e8de3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-SUPPLIERS.png": {
+      "sha256": "d512c5f5d8b4a2e6eb6d08f97dceea2b57a30a79ebc8cb926dcfd9b6defd7401",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-SUPPLIER_DETAIL.png": {
+      "sha256": "dc11299675b5d0c484b0d16307c521604988211b7a2d2aa48a3e4b22d27ac3e4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-320dp-USER_PROFILE.png": {
+      "sha256": "4f3e7cb95418ac99cf3a310746cb170372bcc5132da74d69a4c6c4f68e408963",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-BUSINESS_SETTINGS.png": {
+      "sha256": "4836e3c745e3d2d701d8261b87ebdf036cd2152f9a557037d79c12182bcb6aa5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-CASH_PAYMENT.png": {
+      "sha256": "929a5bc0793a1a332f9d2bd1223ac34a743d1846525a974dea9c0f619e47fff2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-CUSTOMERS.png": {
+      "sha256": "47aa18c0411f5a8d5e1877aa882b346e6085be78867c4f4606eed83d086806c9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-CUSTOMER_DETAIL.png": {
+      "sha256": "fd821ee37afb646cfcf9fb4a31678adf4902e1a1d41fb5bafe92c704d8e93031",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-EXPENSES.png": {
+      "sha256": "b96f02059582b9a070108d67e5e41470aa585311e3c8a3cc6c63bc24faaaaaaa",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-FINANCIAL_REPORTS.png": {
+      "sha256": "073b9b7955eafeb9d8c2ad279603721f0b946584d48acc47e85d6d13b97ee1ac",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-HOME.png": {
+      "sha256": "74bba831d95fcd0557a0c3bcc13d3504a15f9af32f77caaa9d12372926e9f53e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-INVOICES_HISTORY.png": {
+      "sha256": "a5f3706eb8f05548b169e56d23f42a56867ff5f930ca28acec0fe57e5545637d",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-INVOICE_REVIEW.png": {
+      "sha256": "ff2861016b031faae658a108c27e63d8a28f0f654df178bb543858b8929c962b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-NEW_SALE.png": {
+      "sha256": "bb35eac50f2fca5a758b0d19a4cfbc982552bf80afff5d1abd44282ed5284345",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-PEOPLE.png": {
+      "sha256": "dd05de1b858cdf6142719bd3983a7cd55d5bfbc626ce56a6cc0acffa8b6c5d68",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-PRODUCTS_CATALOG.png": {
+      "sha256": "47535550f9902bfa1d6b68f64dff7f10638db8a9ad3421c75775086b8127f012",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-PRODUCT_DETAIL.png": {
+      "sha256": "4bb27ed5380cbb5618df2886421a4cb569d04bf2f6cb50e9f80a6779fe5ac821",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-PURCHASES.png": {
+      "sha256": "c0e4b36cd5f3a36f558913d9c2a9beff01410d81fb78930c81d08d5e23b38612",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-RECEIPT.png": {
+      "sha256": "c3eee271c12ab50317e9a1983399bc495bd3a02d4abf6dd87169e942d005c18c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-SUPPLIERS.png": {
+      "sha256": "d6db9ffa962f1c6cefb408dcaf95ac4c01b3f7514ce469656e64daf559bfe859",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-SUPPLIER_DETAIL.png": {
+      "sha256": "61d6a052c04abe091f1c6a2daf7255ef13767a9783bf4f30525392051cdb39a5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-390dp-USER_PROFILE.png": {
+      "sha256": "41dc0fd9321d53ea8dca2014001a54c39edc9c37ecc863ad134bf7155bb66da4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-BUSINESS_SETTINGS.png": {
+      "sha256": "2ef67773bb207f77d85bebfcb20989a7724cc3204dd176df08dcd913378152a8",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-CASH_PAYMENT.png": {
+      "sha256": "0179cec42091b436c8deb6f270083c6ce3362f34b81e7d8c49921169d9d08bd6",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-CUSTOMERS.png": {
+      "sha256": "ccf874bfcbcadd7be9503c2338693bce03015682a8ab1054ad73271a4c454125",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-CUSTOMER_DETAIL.png": {
+      "sha256": "6ed86e6815c815c03df7b35cf81632fb27f8c8c6718cc258e0db3410a7825557",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-EXPENSES.png": {
+      "sha256": "490e0945f8b79570a842794d8acdfa8732673b50b2b272da24d907028bbadf11",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-FINANCIAL_REPORTS.png": {
+      "sha256": "4391cf1d9aebe3f25e149d070b818e6e056bae726ea933f8b133ff9ccbd20532",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-HOME.png": {
+      "sha256": "ed068b77a7f7b6fb3d9288c5f54e11b0f8237fccb3a49134cb06181daef1e175",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-INVOICES_HISTORY.png": {
+      "sha256": "dc5303503d29d6349e56774977d22d190f4e508c8a455ce99543e01f66232781",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-INVOICE_REVIEW.png": {
+      "sha256": "21a5a53b01332b89d63a59767479c6a4ec733b865f5f3732ff336089b1a5a793",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-NEW_SALE.png": {
+      "sha256": "d434cc993a997b5ff3d7d93e714d59a43dd58ee64ca58dcec939785c9ac2cf3a",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-PEOPLE.png": {
+      "sha256": "0309ef6a499af13a2a058f14e8f0b8ddf55a6b287131ea23eb28a42adc7dc026",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-PRODUCTS_CATALOG.png": {
+      "sha256": "cf21fada8bffaec27bbb1e69207dfd67f62e980417b8e749e8850e2670206f3b",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-PRODUCT_DETAIL.png": {
+      "sha256": "d74c22dc0f683f1316925b832810522f81af3c73bb4de1a894fbc6ae48d4379f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-PURCHASES.png": {
+      "sha256": "5fd833d740d104faf063d8b7bf951eb0232b2a269b9467a35a2ea92cdadc4525",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-RECEIPT.png": {
+      "sha256": "79fa6ab15854847e2171ddae3ed0120f775f3da4f55b26f1f6cf5ec82d88707f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-SUPPLIERS.png": {
+      "sha256": "5f5cee7eefff4aad15d08e01b7d8162de3084c132638fa73c6956cda8f88d5a4",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-SUPPLIER_DETAIL.png": {
+      "sha256": "548e586ea8bd36c03faa2403eabc6c774ca2fc0684222d7c10e6a4ed9838aada",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-dark-960dp-USER_PROFILE.png": {
+      "sha256": "eeb2e4041cbc32557ed38c80566ba28557805d7c0d19f25d3e20a4b2b1569800",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-BUSINESS_SETTINGS.png": {
+      "sha256": "3ff07eea84e55d5ee2a8e6e6f58587c4fe129050cdf93b624c2624ed3b957e68",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-CASH_PAYMENT.png": {
+      "sha256": "05ca3700d072b853e20751b589add9c5d1fbc26e44a29f658ab6cae3ea96cdc3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-CUSTOMERS.png": {
+      "sha256": "e7dce080314679d1ec68bb031cb1a416f1d30338735d689ae48d751bc7d7359e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-CUSTOMER_DETAIL.png": {
+      "sha256": "8c1f3038362a853c7c311338106110c9dde16895fca1f80d92b5bc5118043721",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-EXPENSES.png": {
+      "sha256": "d01d0d5cbe14996b86ba72f0ce6a8c2ab12537e6236f736d31450e4fe8462434",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-FINANCIAL_REPORTS.png": {
+      "sha256": "7f178327731965bc5744ca4e45c0742bc9864808654494cf9e74ba8a5bf8d2c7",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-HOME.png": {
+      "sha256": "f4c61ad5482f60cac74d166b1773eaf02a09f2257649bed72cdc434c7072dd3f",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-INVOICES_HISTORY.png": {
+      "sha256": "39a4040aed7069171845ad64a7756b5ca68262a750a2b2a76a77294205407550",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-INVOICE_REVIEW.png": {
+      "sha256": "4ebacf4de96237bef3bf3d416041abb7dd29cf41b9e8459670be98a620a92e87",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-NEW_SALE.png": {
+      "sha256": "ca83d64180fd8b3edb06aa716217af1a23717138d547590b0e92df4480e75ccf",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-PEOPLE.png": {
+      "sha256": "f70eccbc2c7c254b563a45dbda3af23ed67837e8d8169825233054a89a5dedc7",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-PRODUCTS_CATALOG.png": {
+      "sha256": "17ee048907d38cea2b367acd539e890e4b2fd04d2d4a2cfb1ca623c371852f52",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-PRODUCT_DETAIL.png": {
+      "sha256": "f98d9af979b8665ed69d66775d73fc3ceba6327dfdcb6f9e1601f6af5e2ec41c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-PURCHASES.png": {
+      "sha256": "bb5ea13a20d5dd55311c542badf724f9412f93ed98cad973a47c530bcc81d542",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-RECEIPT.png": {
+      "sha256": "5368334f5ad00c293fbdaf4e936b4e6ecff1462ffc0358ca577856d93f1edddb",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-SUPPLIERS.png": {
+      "sha256": "8f4fa5f178b10c81dfbbea85a8120a7bc7b92e0e4b6d326c0cc62ce82a4989c5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-SUPPLIER_DETAIL.png": {
+      "sha256": "d0a138651cd4940c38e642a183ab5009f62f8d5dcd7ef53f39b6ec5ca2fead44",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-320dp-USER_PROFILE.png": {
+      "sha256": "bb85956dd13c5ecf8729279217212d653044d970f966dcbd739c16f0901b4ea7",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-BUSINESS_SETTINGS.png": {
+      "sha256": "43ae8b415e8b291799180b62384a5b1e5772755a84f8e9342e763bf004395246",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-CASH_PAYMENT.png": {
+      "sha256": "d270684e3f1ad86030d6291b89ae50bf997db106e8180fb17e8bb1ae92982242",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-CUSTOMERS.png": {
+      "sha256": "cb09bce710ddb26fa3ba9289f3d43fc724d6c30dc373017d33801410e5005ac3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-CUSTOMER_DETAIL.png": {
+      "sha256": "a60e4240351e7de47b1dc859008c389d3fed2649d0b9e63f2515f58702330691",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-EXPENSES.png": {
+      "sha256": "bed969f0d7b64a3ed7c85b1b92304f5722dd0877b163d94a0cd49f0d5f50fd8e",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-FINANCIAL_REPORTS.png": {
+      "sha256": "9bf31b9313090125df2b6b2beddfb10272598598e267fca7af458df1955139d9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-HOME.png": {
+      "sha256": "d0dc12386e8391bf8ed451017e186ba5f1b1a377cdb94e6539b021651a687481",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-INVOICES_HISTORY.png": {
+      "sha256": "93c82cfd5fcd9ca53eda71aa0c4ef8091d6e256a168ffb8b7721da869b786a44",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-INVOICE_REVIEW.png": {
+      "sha256": "59a75cde796b374c257d468c409cad0b6818fcae876bf9686f04a11b139f52b0",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-NEW_SALE.png": {
+      "sha256": "c641b8ceb47f12d92039f3ba0711cdff0512c075f6244fd9f18ad6d51aba1585",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-PEOPLE.png": {
+      "sha256": "2fea4cfd798333d3852ff2170ff3e53bbf5f286b1b1048aa8deb821d485749e2",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-PRODUCTS_CATALOG.png": {
+      "sha256": "f4568c8db704a4395ac3b64d049eda84ae57697b4c2f3c39d1f0fad7c208d9c1",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-PRODUCT_DETAIL.png": {
+      "sha256": "41549045ebc5595ebd18e0f549b42e197f68708714ec1621c2444c8f20e5e782",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-PURCHASES.png": {
+      "sha256": "e7293089744d2dce9d8b1ae4075e42885f21371829f66353f4c883d7ca6a7ab9",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-RECEIPT.png": {
+      "sha256": "4eaeadbe62a2eb6da7a495fa9be53c3b69750d4cf32840f791b82712ff2238b7",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-SUPPLIERS.png": {
+      "sha256": "76f233ae207975bfd6574733ebff3ba08d269514bf6e6aad308480ceac0e1a59",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-SUPPLIER_DETAIL.png": {
+      "sha256": "a328958ac183f682e9ddf2671a665bde5e99f9932fbcd8562c06fdf91b18b5a0",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-390dp-USER_PROFILE.png": {
+      "sha256": "6ae68f38db8faf5151ca08e4d82910f4289e379e1484c5b432796b081203b812",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-BUSINESS_SETTINGS.png": {
+      "sha256": "a9ee30123e0d169205d4ebc4a3ed71b211feb188c22ce8ac5b13fb5813d89952",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-CASH_PAYMENT.png": {
+      "sha256": "a56abbd4792d0c544c71d74d71aee302d90830389b577e88e7d86c7e9cccb04c",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-CUSTOMERS.png": {
+      "sha256": "d79322eb0d26a843d58503cf3455858f8930e35360040c4085a9346d44d22057",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-CUSTOMER_DETAIL.png": {
+      "sha256": "6a4c4f221fc91a1595d83a504c079cd06cf8840874d8cfa5c5339dcdf0c67747",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-EXPENSES.png": {
+      "sha256": "6ba6c8e91ddfa801d801bba79af9130dd579f58122fb1e4854f4b0145be64326",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-FINANCIAL_REPORTS.png": {
+      "sha256": "f47d2b43c14421dbfa6db3a6a0ee59bfb567823721d7dc2b72e42cfaa2b411d5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-HOME.png": {
+      "sha256": "f9e824445045a723a14f4e7d2468325043ac42f28cd03d114f1b4ef4909b3f56",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-INVOICES_HISTORY.png": {
+      "sha256": "b4db162ca1aafbd46dae08b4823b6889bfcaa0f145c3b05e443abcc121cd5f80",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-INVOICE_REVIEW.png": {
+      "sha256": "ce6ccfd54c9143cbea0f48af44631f9de827279ff4ae3aea027b2b1868fedb28",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-NEW_SALE.png": {
+      "sha256": "684f8713430fc5fc32dd9b65f52a05f796ad7e255414c1b475864d0d5970cca1",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-PEOPLE.png": {
+      "sha256": "3dec14119787ce06bbfa04e0a56bdc4c901c583e770ef6393cd4e51cbeae7cbc",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-PRODUCTS_CATALOG.png": {
+      "sha256": "a346c7b2a2d1f53e58b8dab6548ec4a8cc1aed92545d63292f1b0b68ee96d3c3",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-PRODUCT_DETAIL.png": {
+      "sha256": "7f6597cf78b3dccb8cc4a54af5206127ea0d0ee746aea30d4e034517733b6cf0",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-PURCHASES.png": {
+      "sha256": "e30e875d3ea0cceb30c0a58adcc42201c0132bfcc4f7cf879b634d96309593f5",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-RECEIPT.png": {
+      "sha256": "a494b995faa448a5d41b7543286c30ec004fbddef38db642316eafbdd7dffae1",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-SUPPLIERS.png": {
+      "sha256": "43e2e47ee7e9e0d09f3b72470aa5df9891e25195ddef73b77ad54f1e4d0a3402",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-SUPPLIER_DETAIL.png": {
+      "sha256": "5e90dde4dd36222e802add6eebda86ff03f174f10b7fe97bfa52e851ed866fff",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    },
+    "shell-en-light-960dp-USER_PROFILE.png": {
+      "sha256": "4c3f72d5fad726e32cc54d94b2e6c6a8564b1e3647b646a348bd4b5d398d2b88",
+      "revision": "3b96157333094630d7f5952a7dee68aae56852f1",
+      "family": "shell"
+    }
+  },
+  "withoutBaseline": [
+    "balances-ar-dark-360dp.png",
+    "balances-ar-light-360dp.png",
+    "balances-en-dark-360dp.png",
+    "balances-en-light-360dp.png",
+    "basket-ar-dark-320dp-200-resized.png",
+    "basket-ar-dark-320dp-200-rest.png",
+    "basket-ar-dark-640dp-200-resized.png",
+    "basket-ar-dark-640dp-200-rest.png",
+    "basket-ar-light-320dp-200-resized.png",
+    "basket-ar-light-320dp-200-rest.png",
+    "basket-ar-light-640dp-200-resized.png",
+    "basket-ar-light-640dp-200-rest.png",
+    "basket-en-dark-320dp-200-resized.png",
+    "basket-en-dark-320dp-200-rest.png",
+    "basket-en-dark-640dp-200-resized.png",
+    "basket-en-dark-640dp-200-rest.png",
+    "basket-en-light-320dp-200-resized.png",
+    "basket-en-light-320dp-200-rest.png",
+    "basket-en-light-640dp-200-resized.png",
+    "basket-en-light-640dp-200-rest.png",
+    "directory-ar-catalog-320dp-200.png",
+    "directory-ar-catalog-product-320dp-200.png",
+    "directory-ar-expenses-320dp-200.png",
+    "directory-ar-purchases-320dp-200.png",
+    "directory-ar-purchases-active-320dp-200.png",
+    "directory-ar-purchases-summary-320dp-200.png",
+    "directory-en-catalog-320dp-200.png",
+    "directory-en-catalog-product-320dp-200.png",
+    "directory-en-expenses-320dp-200.png",
+    "directory-en-purchases-320dp-200.png",
+    "directory-en-purchases-active-320dp-200.png",
+    "directory-en-purchases-summary-320dp-200.png",
+    "fields-ar-dark-edit.png",
+    "fields-ar-dark-rest.png",
+    "fields-ar-light-edit.png",
+    "fields-ar-light-rest.png",
+    "fields-en-dark-edit.png",
+    "fields-en-dark-rest.png",
+    "fields-en-light-edit.png",
+    "fields-en-light-rest.png",
+    "jade-ar-dark-320dp-100-large.png",
+    "jade-ar-dark-320dp-100-partial.png",
+    "jade-ar-dark-320dp-100-resized.png",
+    "jade-ar-dark-320dp-100-total.png",
+    "jade-ar-dark-320dp-150-large.png",
+    "jade-ar-dark-320dp-150-partial.png",
+    "jade-ar-dark-320dp-150-resized.png",
+    "jade-ar-dark-320dp-150-total.png",
+    "jade-ar-dark-320dp-200-busy.png",
+    "jade-ar-dark-320dp-200-large.png",
+    "jade-ar-dark-320dp-200-partial.png",
+    "jade-ar-dark-320dp-200-resized.png",
+    "jade-ar-dark-320dp-200-submitting.png",
+    "jade-ar-dark-320dp-200-total.png",
+    "jade-ar-dark-360dp-100-large.png",
+    "jade-ar-dark-360dp-100-partial.png",
+    "jade-ar-dark-360dp-100-resized.png",
+    "jade-ar-dark-360dp-150-large.png",
+    "jade-ar-dark-360dp-150-partial.png",
+    "jade-ar-dark-360dp-150-resized.png",
+    "jade-ar-dark-360dp-150-total.png",
+    "jade-ar-dark-360dp-200-busy.png",
+    "jade-ar-dark-360dp-200-large.png",
+    "jade-ar-dark-360dp-200-partial.png",
+    "jade-ar-dark-360dp-200-resized.png",
+    "jade-ar-dark-360dp-200-submitting.png",
+    "jade-ar-dark-360dp-200-total.png",
+    "jade-ar-dark-800dp-100-large.png",
+    "jade-ar-dark-800dp-100-partial.png",
+    "jade-ar-dark-800dp-100-resized.png",
+    "jade-ar-dark-800dp-150-large.png",
+    "jade-ar-dark-800dp-150-partial.png",
+    "jade-ar-dark-800dp-150-resized.png",
+    "jade-ar-dark-800dp-150-total.png",
+    "jade-ar-dark-800dp-200-busy.png",
+    "jade-ar-dark-800dp-200-large.png",
+    "jade-ar-dark-800dp-200-partial.png",
+    "jade-ar-dark-800dp-200-resized.png",
+    "jade-ar-dark-800dp-200-submitting.png",
+    "jade-ar-dark-800dp-200-total.png",
+    "jade-ar-light-360dp-100-large.png",
+    "jade-ar-light-360dp-100-partial.png",
+    "jade-ar-light-360dp-100-resized.png",
+    "jade-ar-light-360dp-150-large.png",
+    "jade-ar-light-360dp-150-partial.png",
+    "jade-ar-light-360dp-150-resized.png",
+    "jade-ar-light-360dp-150-total.png",
+    "jade-ar-light-360dp-200-busy.png",
+    "jade-ar-light-360dp-200-large.png",
+    "jade-ar-light-360dp-200-partial.png",
+    "jade-ar-light-360dp-200-resized.png",
+    "jade-ar-light-360dp-200-submitting.png",
+    "jade-ar-light-360dp-200-total.png",
+    "jade-ar-light-800dp-100-large.png",
+    "jade-ar-light-800dp-100-partial.png",
+    "jade-ar-light-800dp-100-resized.png",
+    "jade-ar-light-800dp-150-large.png",
+    "jade-ar-light-800dp-150-partial.png",
+    "jade-ar-light-800dp-150-resized.png",
+    "jade-ar-light-800dp-150-total.png",
+    "jade-ar-light-800dp-200-busy.png",
+    "jade-ar-light-800dp-200-large.png",
+    "jade-ar-light-800dp-200-partial.png",
+    "jade-ar-light-800dp-200-resized.png",
+    "jade-ar-light-800dp-200-submitting.png",
+    "jade-ar-light-800dp-200-total.png",
+    "jade-dialog-compact-200-cancel.png",
+    "jade-dialog-compact-200-confirm.png",
+    "jade-en-dark-360dp-100-resized.png",
+    "jade-en-dark-360dp-150-resized.png",
+    "jade-en-dark-360dp-200-busy.png",
+    "jade-en-dark-360dp-200-resized.png",
+    "jade-en-dark-360dp-200-submitting.png",
+    "jade-en-dark-800dp-100-resized.png",
+    "jade-en-dark-800dp-150-resized.png",
+    "jade-en-dark-800dp-200-busy.png",
+    "jade-en-dark-800dp-200-resized.png",
+    "jade-en-dark-800dp-200-submitting.png",
+    "jade-en-light-320dp-100-large.png",
+    "jade-en-light-320dp-100-partial.png",
+    "jade-en-light-320dp-100-resized.png",
+    "jade-en-light-320dp-100-total.png",
+    "jade-en-light-320dp-150-large.png",
+    "jade-en-light-320dp-150-partial.png",
+    "jade-en-light-320dp-150-resized.png",
+    "jade-en-light-320dp-150-total.png",
+    "jade-en-light-320dp-200-busy.png",
+    "jade-en-light-320dp-200-large.png",
+    "jade-en-light-320dp-200-partial.png",
+    "jade-en-light-320dp-200-resized.png",
+    "jade-en-light-320dp-200-submitting.png",
+    "jade-en-light-320dp-200-total.png",
+    "jade-en-light-360dp-100-resized.png",
+    "jade-en-light-360dp-150-resized.png",
+    "jade-en-light-360dp-200-busy.png",
+    "jade-en-light-360dp-200-resized.png",
+    "jade-en-light-360dp-200-submitting.png",
+    "jade-en-light-800dp-100-resized.png",
+    "jade-en-light-800dp-150-resized.png",
+    "jade-en-light-800dp-200-busy.png",
+    "jade-en-light-800dp-200-resized.png",
+    "jade-en-light-800dp-200-submitting.png",
+    "nav-en-360dp-200.png",
+    "numeric-ar-dark-edit.png",
+    "numeric-ar-dark-rest.png",
+    "numeric-ar-light-edit.png",
+    "numeric-ar-light-rest.png",
+    "numeric-en-dark-edit.png",
+    "numeric-en-dark-rest.png",
+    "numeric-en-light-edit.png",
+    "numeric-en-light-rest.png",
+    "pos-ar-320dp-200-240-details.png",
+    "pos-ar-320dp-200-240-empty.png",
+    "pos-ar-320dp-200-240-header.png",
+    "pos-ar-320dp-200-240-line-total.png",
+    "pos-ar-320dp-200-240-name.png",
+    "pos-ar-320dp-200-240-pack.png",
+    "pos-ar-320dp-200-240-price.png",
+    "pos-ar-320dp-200-240-restored.png",
+    "pos-ar-320dp-200-240-review.png",
+    "pos-ar-320dp-200-240-selected.png",
+    "pos-ar-320dp-200-240-stepper.png",
+    "pos-ar-320dp-200-270-details.png",
+    "pos-ar-320dp-200-270-empty.png",
+    "pos-ar-320dp-200-270-header.png",
+    "pos-ar-320dp-200-270-line-total.png",
+    "pos-ar-320dp-200-270-name.png",
+    "pos-ar-320dp-200-270-pack.png",
+    "pos-ar-320dp-200-270-price.png",
+    "pos-ar-320dp-200-270-restored.png",
+    "pos-ar-320dp-200-270-review.png",
+    "pos-ar-320dp-200-270-selected.png",
+    "pos-ar-320dp-200-270-stepper.png",
+    "pos-ar-320dp-200-96-details.png",
+    "pos-ar-320dp-200-96-empty.png",
+    "pos-ar-320dp-200-96-header.png",
+    "pos-ar-320dp-200-96-line-total.png",
+    "pos-ar-320dp-200-96-name.png",
+    "pos-ar-320dp-200-96-pack.png",
+    "pos-ar-320dp-200-96-price.png",
+    "pos-ar-320dp-200-96-restored.png",
+    "pos-ar-320dp-200-96-review.png",
+    "pos-ar-320dp-200-96-selected.png",
+    "pos-ar-320dp-200-96-stepper.png",
+    "pos-ar-640dp-200-96-details.png",
+    "pos-ar-640dp-200-96-empty.png",
+    "pos-ar-640dp-200-96-header.png",
+    "pos-ar-640dp-200-96-line-total.png",
+    "pos-ar-640dp-200-96-name.png",
+    "pos-ar-640dp-200-96-pack.png",
+    "pos-ar-640dp-200-96-price.png",
+    "pos-ar-640dp-200-96-restored.png",
+    "pos-ar-640dp-200-96-review.png",
+    "pos-ar-640dp-200-96-selected.png",
+    "pos-ar-640dp-200-96-stepper.png",
+    "pos-en-320dp-200-240-details.png",
+    "pos-en-320dp-200-240-empty.png",
+    "pos-en-320dp-200-240-header.png",
+    "pos-en-320dp-200-240-line-total.png",
+    "pos-en-320dp-200-240-name.png",
+    "pos-en-320dp-200-240-pack.png",
+    "pos-en-320dp-200-240-price.png",
+    "pos-en-320dp-200-240-restored.png",
+    "pos-en-320dp-200-240-review.png",
+    "pos-en-320dp-200-240-selected.png",
+    "pos-en-320dp-200-240-stepper.png",
+    "pos-en-320dp-200-270-details.png",
+    "pos-en-320dp-200-270-empty.png",
+    "pos-en-320dp-200-270-header.png",
+    "pos-en-320dp-200-270-line-total.png",
+    "pos-en-320dp-200-270-name.png",
+    "pos-en-320dp-200-270-pack.png",
+    "pos-en-320dp-200-270-price.png",
+    "pos-en-320dp-200-270-restored.png",
+    "pos-en-320dp-200-270-review.png",
+    "pos-en-320dp-200-270-selected.png",
+    "pos-en-320dp-200-270-stepper.png",
+    "pos-en-320dp-200-96-details.png",
+    "pos-en-320dp-200-96-empty.png",
+    "pos-en-320dp-200-96-header.png",
+    "pos-en-320dp-200-96-line-total.png",
+    "pos-en-320dp-200-96-name.png",
+    "pos-en-320dp-200-96-pack.png",
+    "pos-en-320dp-200-96-price.png",
+    "pos-en-320dp-200-96-restored.png",
+    "pos-en-320dp-200-96-review.png",
+    "pos-en-320dp-200-96-selected.png",
+    "pos-en-320dp-200-96-stepper.png",
+    "pos-en-640dp-200-96-details.png",
+    "pos-en-640dp-200-96-empty.png",
+    "pos-en-640dp-200-96-header.png",
+    "pos-en-640dp-200-96-line-total.png",
+    "pos-en-640dp-200-96-name.png",
+    "pos-en-640dp-200-96-pack.png",
+    "pos-en-640dp-200-96-price.png",
+    "pos-en-640dp-200-96-restored.png",
+    "pos-en-640dp-200-96-review.png",
+    "pos-en-640dp-200-96-selected.png",
+    "pos-en-640dp-200-96-stepper.png",
+    "reports-ar-390dp-cash.png",
+    "reports-ar-390dp-restricted.png",
+    "reports-ar-390dp-retry.png",
+    "reports-ar-390dp-sales.png",
+    "reports-en-390dp-cash.png",
+    "reports-en-390dp-restricted.png",
+    "reports-en-390dp-retry.png",
+    "reports-en-390dp-sales.png",
+    "sale-shell-empty-inset-240.png",
+    "sale-shell-empty-inset-270.png",
+    "sale-shell-empty-inset-96.png",
+    "sale-shell-inset-240.png",
+    "sale-shell-inset-270.png",
+    "sale-shell-inset-96.png",
+    "shell-ar-dark-390dp-RECEIPT-expanded.png",
+    "shell-ar-light-390dp-RECEIPT-expanded.png",
+    "shell-en-dark-390dp-RECEIPT-expanded.png",
+    "shell-en-light-390dp-RECEIPT-expanded.png",
+    "statement-ar-dark-320dp-100.png",
+    "statement-ar-dark-320dp-150.png",
+    "statement-ar-dark-320dp-200.png",
+    "statement-ar-light-320dp-100.png",
+    "statement-ar-light-320dp-150.png",
+    "statement-ar-light-320dp-200.png",
+    "statement-en-dark-320dp-100.png",
+    "statement-en-dark-320dp-150.png",
+    "statement-en-dark-320dp-200.png",
+    "statement-en-light-320dp-100.png",
+    "statement-en-light-320dp-150.png",
+    "statement-en-light-320dp-200.png",
+    "supplier-ar-320dp-200.png",
+    "supplier-en-320dp-200.png",
+    "tools-ar-320dp-open.png",
+    "tools-ar-320dp-results.png",
+    "tools-en-320dp-open.png",
+    "tools-en-320dp-results.png"
+  ],
+  "withoutCandidate": []
+}

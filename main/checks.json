@@ -1,0 +1,75 @@
+{
+  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "base": "3b96157333094630d7f5952a7dee68aae56852f1",
+  "source": "d65a8d2a4c1031939a09198cfc8813935ecb8785",
+  "unit": {
+    "tests": 67,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "passed": 67
+  },
+  "skipped": [],
+  "failed": [],
+  "coverage": {
+    "ANDROID": {
+      "rows": 225,
+      "bilingual": 107,
+      "open": 225
+    },
+    "JOURNEYS": {
+      "rows": 55,
+      "bilingual": 11,
+      "open": 55
+    }
+  },
+  "frames": 551,
+  "before": 276,
+  "fonts": {
+    "ibm_plex_sans_arabic_medium.ttf": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+    "jetbrains_mono.ttf": "a187c78346862e42584d87a3b9d681b4f76860e8ccf0227ac970b1ccdc9df25c",
+    "ibm_plex_sans_arabic_regular.ttf": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+    "ibm_plex_sans_arabic_bold.ttf": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+    "ibm_plex_sans_arabic_semibold.ttf": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+  },
+  "comparison": {
+    "changed": 264,
+    "extra": 275,
+    "size": 12
+  },
+  "vs-2309c567": {
+    "changed": 286,
+    "exact": 6,
+    "extra": 235,
+    "size": 24
+  },
+  "classCount": 4,
+  "vs-2309c567-revision": "2309c567f9b4dfaef6277d042e3c78d04893c31a",
+  "filters": {
+    "frames": 20,
+    "manifest": "filters.json",
+    "lightContrast": 8.0132,
+    "darkContrast": 8.0342
+  },
+  "tree": "d33b5681e97162ec53117c297a5729488300dd87",
+  "focused": {
+    "passed": 311,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "classes": 30,
+    "correctionClass": 15,
+    "new": 8,
+    "additionalCoverage": 20,
+    "journeyClass": 29,
+    "partialSaleClass": 17,
+    "launchRouting": 17,
+    "peoplePager": 8,
+    "previousHostedFailuresCovered": 6,
+    "results": "focused.csv"
+  },
+  "workflowCaptures": {
+    "frames": 169,
+    "manifest": "journeys.json"
+  }
+}

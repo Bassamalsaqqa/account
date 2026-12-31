@@ -1,0 +1,3086 @@
+{
+  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "tree": "d33b5681e97162ec53117c297a5729488300dd87",
+  "testSource": "app/src/test/java/com/example/InkJadeJourneyTest.kt",
+  "testSourceSha256": "53623c7a24d36f6f26593bf28bf5123c894746de4a212c60c11a5f987fc549c0",
+  "frames": {
+    "statement-loading-200-ar.png": {
+      "file": "journeys/statement-loading-200-ar.png",
+      "language": "ar",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "8d3361980aa0eca8a77b430a27488632ec2040cf21a40c19114ae4d707c00295",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-failed-200-ar.png": {
+      "file": "journeys/statement-failed-200-ar.png",
+      "language": "ar",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "1f526d563cf0cc8b987a55871e2f551ba9573cfc573b38c30b852f8f06e2dad6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-totals-200-ar.png": {
+      "file": "journeys/statement-totals-200-ar.png",
+      "language": "ar",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "03de88544d58d940d1235d8f3528b62f33140c352730805fad35f26da9e4812a",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-recovered-200-ar.png": {
+      "file": "journeys/statement-recovered-200-ar.png",
+      "language": "ar",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "a24845bcd3774357eed134e03cd97cd45f3b4fc818e2a01364a4d4b5a2996d8d",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-empty-200-ar.png": {
+      "file": "journeys/statement-empty-200-ar.png",
+      "language": "ar",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "4fca55856e3dbd19f24c7dd97038a869b1ef742f76e29c1e72e20b164b3f5edc",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-restricted-200-ar.png": {
+      "file": "journeys/supplier-restricted-200-ar.png",
+      "language": "ar",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "c6db78ae64be0ce2156b43f8e401222dd5d0c7425a8e81d9b5bd1b77f575a175",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-payment-none-200-ar.png": {
+      "file": "journeys/supplier-payment-none-200-ar.png",
+      "language": "ar",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "6b3e55f234a3b2d15602a15e225d8c75a67fe9e85aa1db5890c6bef0226d5835",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-payment-confirmed-200-ar.png": {
+      "file": "journeys/supplier-payment-confirmed-200-ar.png",
+      "language": "ar",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126",
+        "A109"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "4f5d8856c9e3a3e415411eff563afca5531f089d7721cf01222ee8603f98749c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "first-bottle-ar.png": {
+      "file": "journeys/first-bottle-ar.png",
+      "language": "ar",
+      "testMethod": "emptyBasketShowsTheUnitPriceAndStockUsedByTapAndScan",
+      "register": [
+        "A070",
+        "A071",
+        "A072",
+        "A074",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "ea567b6b4437e797b4606bdcc8b37a27a14471f6efbd57b6b6cbcd6d2b185058",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "last-bottle-ar.png": {
+      "file": "journeys/last-bottle-ar.png",
+      "language": "ar",
+      "testMethod": "emptyBasketShowsTheUnitPriceAndStockUsedByTapAndScan",
+      "register": [
+        "A070",
+        "A071",
+        "A072",
+        "A074",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "45fecb5bb8006aa058a67fa8ff53050e4e8a482fde7fd54719439332424a714e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tablet-quantity-ar.png": {
+      "file": "journeys/tablet-quantity-ar.png",
+      "language": "ar",
+      "testMethod": "tabletCatalogAndLineControlsShareOneBasket",
+      "register": [
+        "A070",
+        "A071",
+        "A074",
+        "A076"
+      ],
+      "host": "960x600 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "744210c3bb0e01f1188a5b2adaf46be406071e0088ce46085e9a0a64383a39a1",
+      "px": [
+        960,
+        600
+      ]
+    },
+    "tablet-mixed-prices-ar.png": {
+      "file": "journeys/tablet-mixed-prices-ar.png",
+      "language": "ar",
+      "testMethod": "tabletCatalogAndLineControlsShareOneBasket",
+      "register": [
+        "A070",
+        "A071",
+        "A074",
+        "A076"
+      ],
+      "host": "960x600 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "1ef63281832616bda74b6f1b1a0c2e0e44d712488573800ccd6da590c85204d6",
+      "px": [
+        960,
+        600
+      ]
+    },
+    "purchase-search-200-ar.png": {
+      "file": "journeys/purchase-search-200-ar.png",
+      "language": "ar",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A111",
+        "A112"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "334c9772ac972d848f295ac33f2d617a7bfeb96642b5177f8d88e5a538d796cb",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "purchase-identity-200-ar.png": {
+      "file": "journeys/purchase-identity-200-ar.png",
+      "language": "ar",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "85e8d6203306b34f507584e1aef46aea038093fe3e7ceefdc798c425e8262290",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-identity-200-ar.png": {
+      "file": "journeys/supplier-identity-200-ar.png",
+      "language": "ar",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "7dee81678e23299202203ca60bcc40772689a4199d16f45089c3a57de44d89fd",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-amounts-200-ar.png": {
+      "file": "journeys/supplier-amounts-200-ar.png",
+      "language": "ar",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A021",
+        "A107",
+        "A108",
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "c33da083e2a6b34fcaa2bf7c8d10dc41afd1c5f7a9a6adb44c47202fbfedb087",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-invoice-200-ar.png": {
+      "file": "journeys/apply-invoice-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "f9e5e537d574f62ff8204d52068334d43dc75ec4d0ae7901c794399d0dfd35e8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-invoice-200-ar.png": {
+      "file": "journeys/applied-invoice-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "00d747634d3bcbc6d329532fde18ae5b5faf3ea77f2457ace22e9438f3cfee07",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-purchase-200-ar.png": {
+      "file": "journeys/apply-purchase-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A089"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "d1bc89c084b15a50fdfa4aa63c46ea32444b67b559f88fc52fe44b860316cfe8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-purchase-200-ar.png": {
+      "file": "journeys/applied-purchase-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A089"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "d1bc89c084b15a50fdfa4aa63c46ea32444b67b559f88fc52fe44b860316cfe8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-opening_trade_item-200-ar.png": {
+      "file": "journeys/apply-opening_trade_item-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "4d91d35f0323a92b0734a8fa123f65fd41e5f714a6de01f704616741d1519690",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-opening_trade_item-200-ar.png": {
+      "file": "journeys/applied-opening_trade_item-200-ar.png",
+      "language": "ar",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "4d91d35f0323a92b0734a8fa123f65fd41e5f714a6de01f704616741d1519690",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-identity-200-ar.png": {
+      "file": "journeys/customer-identity-200-ar.png",
+      "language": "ar",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "cbd9e4c3552aad26e95064ade6a2a72212fcbc6f0a38aa34c88623586048b51e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-actions-200-ar.png": {
+      "file": "journeys/customer-actions-200-ar.png",
+      "language": "ar",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "e4e3dbe64ee9f214d4e4c815262559a342c7dd3e4b7ec8ce8a6a9c9236a42706",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-actions-200-ar.png": {
+      "file": "journeys/supplier-actions-200-ar.png",
+      "language": "ar",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "48dc402a22e5251a2301382fde3d85ecda54442ff0d83b656aac7a907eabc807",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-basket-ar.png": {
+      "file": "journeys/sale-basket-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A070",
+        "A071",
+        "A074"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "e6ed3a16ceb6ff55afe757bd8fb3cb4e4cc4021d458b02839b86900f62a550f8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-review-ar.png": {
+      "file": "journeys/sale-review-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A056"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "6df3b8ce24152862e5c6813f6178c23b7ffb4e95bf28bb0715d525a3fdbaa6b4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-tender-ar.png": {
+      "file": "journeys/sale-tender-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A038"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "2ac918f079beb09e67bb1c95adfcaaeb792f7015683d5555072e4f263d989156",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "cash-keypad-ar.png": {
+      "file": "journeys/cash-keypad-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A038",
+        "A039"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "72c80ae96be1eeb998e5559322094856d531175aa1d3fe8116fc342490492e62",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "unconfigured-launch-ar.png": {
+      "file": "journeys/unconfigured-launch-ar.png",
+      "language": "ar",
+      "testMethod": "missingServerUsesDeviceLocaleAndThemedLayoutWithoutAWorkspace",
+      "register": [
+        "A136",
+        "A157"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "bc470fa5b970aa6d7d2826458bd13610bfac0696707741c3c22f756235c2f3dd",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-phone-excess-ar.png": {
+      "file": "journeys/basket-phone-excess-ar.png",
+      "language": "ar",
+      "testMethod": "trackedStockInPhoneBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "a651b3fdd53b6bea14cad4be9bbd15b90b3871ba7ba6003acd85cafa8e2ca3fc",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-phone-maximum-ar.png": {
+      "file": "journeys/basket-phone-maximum-ar.png",
+      "language": "ar",
+      "testMethod": "trackedStockInPhoneBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "19aa42114831433c7750d6421f6685fe8cb7d47c77e4cf1d36cb6b7bbea822e7",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-tablet-excess-ar.png": {
+      "file": "journeys/basket-tablet-excess-ar.png",
+      "language": "ar",
+      "testMethod": "trackedStockInTabletBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A076"
+      ],
+      "host": "920x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "4b2d9a80bdc0728bffaf6cd828b235e8a083c595a56ecd095e7de56625e4898b",
+      "px": [
+        920,
+        720
+      ]
+    },
+    "basket-tablet-maximum-ar.png": {
+      "file": "journeys/basket-tablet-maximum-ar.png",
+      "language": "ar",
+      "testMethod": "trackedStockInTabletBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A076"
+      ],
+      "host": "920x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "65eca0ba92b80c7690d46d269ddf76e5acbdead95d8d47a38fb688306c301f44",
+      "px": [
+        920,
+        720
+      ]
+    },
+    "customer-search-200-ar.png": {
+      "file": "journeys/customer-search-200-ar.png",
+      "language": "ar",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "2e4e59020fc3a95fce9c716337ed92bc0a6873e655aea5133f414dfeeec1ae46",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-row-200-ar.png": {
+      "file": "journeys/customer-row-200-ar.png",
+      "language": "ar",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "067141891861bba790dab80c72847f65d8725c0f91ebd6ff93ddccbfbae271d3",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-search-200-ar.png": {
+      "file": "journeys/supplier-search-200-ar.png",
+      "language": "ar",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "5bfaaa9a7ba1041dc2ffd84a99a124e01df01a30dde4fab6dd9054d2b999b1cb",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-row-200-ar.png": {
+      "file": "journeys/supplier-row-200-ar.png",
+      "language": "ar",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "c37c5b2962759b55627613d1d143691e2f7a7f36f4e9ddec76b67e0d0c3405a2",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-200-ar.png": {
+      "file": "journeys/tub-200-ar.png",
+      "language": "ar",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "bd042e22c03e449b7cb1a457dc133be4ecd3ef94512f887b5c618c0d1b8ad774",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-pricing-200-ar.png": {
+      "file": "journeys/tub-pricing-200-ar.png",
+      "language": "ar",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "69a98147e4da277bf27620334453c094c348a3fd4fdd882b48b46da069aae658",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-editor-200-ar.png": {
+      "file": "journeys/tub-editor-200-ar.png",
+      "language": "ar",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093",
+        "A201",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "8ac9adf45c2d4db42c0073830a33cc4e9733d9e724693dcccb87009ad97962e3",
+      "px": [
+        320,
+        584
+      ]
+    },
+    "tub-editor-focus-200-ar.png": {
+      "file": "journeys/tub-editor-focus-200-ar.png",
+      "language": "ar",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093",
+        "A201",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "48fd8c0c1e8659518fea51307ba8bc69ef6127834d2ce55e8b914679270257ea",
+      "px": [
+        320,
+        584
+      ]
+    },
+    "selling-pack-200-ar.png": {
+      "file": "journeys/selling-pack-200-ar.png",
+      "language": "ar",
+      "testMethod": "sellingUnitsAtDoubleText",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "3c45830ea25d337346eb0060432daee83f2214d92e0bfee395e42714e9cd5a55",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "selling-tub-200-ar.png": {
+      "file": "journeys/selling-tub-200-ar.png",
+      "language": "ar",
+      "testMethod": "sellingUnitsAtDoubleText",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "160a2f63022f48218d314bafd35e632d08ce9b76c90ff031df9fe235c2183633",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "statement-row-ar.png": {
+      "file": "journeys/statement-row-ar.png",
+      "language": "ar",
+      "testMethod": "statementInvoiceAndTimestampKeepTheirOrder",
+      "register": [
+        "A043",
+        "A046"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "f8d06529992e1a64e2df3a91313f1e39d87004f57b66ea74ad6962de3a65265b",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "payable-light-ar.png": {
+      "file": "journeys/payable-light-ar.png",
+      "language": "ar",
+      "testMethod": "openSupplierBillsUsePayableColorForBothMetricAndRow",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "97e1ba64e0bc2175c2ae647b1379a480c76ccd8f6527475eb926fb423a85f3d7",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "payable-dark-ar.png": {
+      "file": "journeys/payable-dark-ar.png",
+      "language": "ar",
+      "testMethod": "openSupplierBillsUsePayableColorForBothMetricAndRow",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "476043ba93b828e8d0786382c413035d2621c8d0843adc3c7683ce30d1505f8e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-date-ar.png": {
+      "file": "journeys/count-date-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A052",
+        "A153"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "a703232e4860f237c07a6bb4c3b988cf3ce595039caaf4f56ad7ac726aba6aa1",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-drawer-ar.png": {
+      "file": "journeys/count-drawer-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A031",
+        "A153",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "0fccaa7b803823f72097d985030ce2fb1ade36da8fd55c5eec6cadce6bf77c67",
+      "px": [
+        320,
+        361
+      ]
+    },
+    "sale-completed-ar.png": {
+      "file": "journeys/sale-completed-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "5ec0865fad383996be48050b25c833366cf2d53e37f16b6443bf810984399eb7",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-completed-line-ar.png": {
+      "file": "journeys/sale-completed-line-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "3dfb40d25399532270e83658562c2300f1e5540d8486fa5388abccb08123815d",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-home-ar.png": {
+      "file": "journeys/sale-home-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "ce3cf8c7214844254d59e492ef4279b6abd715ae06920555a5213afeb661a5b9",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-home-line-ar.png": {
+      "file": "journeys/sale-home-line-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "8d54e8ea0ca09439c92f849d0180c82aec12137963180aa91f2c3208cec9706f",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-history-ar.png": {
+      "file": "journeys/sale-history-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "ce3cf8c7214844254d59e492ef4279b6abd715ae06920555a5213afeb661a5b9",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-history-line-ar.png": {
+      "file": "journeys/sale-history-line-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "8d54e8ea0ca09439c92f849d0180c82aec12137963180aa91f2c3208cec9706f",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-home-ar.png": {
+      "file": "journeys/paid-home-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A053",
+        "A055"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "dc3b04576249934318b740da23916621ed544344606e0b0d77da65e513c48722",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-history-ar.png": {
+      "file": "journeys/paid-history-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A055",
+        "A068",
+        "A069",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "368908a7a925d569e1ddcd3d241f6a16239ade9c26dab3abe167e2c50033c71c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-cleared-ar.png": {
+      "file": "journeys/paid-cleared-ar.png",
+      "language": "ar",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryArabic",
+      "register": [
+        "A068",
+        "A069",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "491b58100a6bb836818d4348e40e890417f3c2ffbf90794e1dee2b74e817b492",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-ar.png": {
+      "file": "journeys/catalog-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A091",
+        "A092"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "ca7c9081a033389cf6dade13d94666a3c3fe86f728f5e945d9f1f2cfcd401b87",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-detail-ar.png": {
+      "file": "journeys/catalog-detail-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "9b9d18f31d70d22b014e17edf5787ffa1745023fe2d6ab3b384380f68f274893",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-stock-ar.png": {
+      "file": "journeys/catalog-stock-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "c958d6de64b5c93fe6890cd4da3acd1aefcaed3e4b9022ac88ee5de4203677a6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-match-ar.png": {
+      "file": "journeys/customer-match-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "48cf5aabdab78dc011b32730c5384de65e81e49e5176cc54193004c199ff831e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-clear-ar.png": {
+      "file": "journeys/customer-clear-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "f55f1d7fee3b245c28f3cef4dc7bffab95d4528c4fdeb6d23954c90e0880ba4a",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-empty-ar.png": {
+      "file": "journeys/customer-empty-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "8bac27311b148bd24b20d0ce0351645775e59edd2beddd182cde61a77b7153c0",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-reset-ar.png": {
+      "file": "journeys/customer-reset-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "f9ed8b10091ed9f8932ed629ed75cb076b53d4fc1733d475fdfcc39d2b12bcfd",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-match-ar.png": {
+      "file": "journeys/supplier-match-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "27ffbd581a4583367342792ffac0d4dadf455ed2a1cec5a9f429841a0b5ca132",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-clear-ar.png": {
+      "file": "journeys/supplier-clear-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "51d2d8aba6fff3ab8c1d88596746cfa01dbd5162e353550b139aacdf8c24f9a0",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-empty-ar.png": {
+      "file": "journeys/supplier-empty-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "be31a9a795f3583c105aeba5218b9b2d77a3ab0a03578a1010f5ed21a080d86c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-reset-ar.png": {
+      "file": "journeys/supplier-reset-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "675cc17e254472f6d456c1398227ce9de656b092a6915ce73907d0b9c50ffcb4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customers-return-ar.png": {
+      "file": "journeys/customers-return-ar.png",
+      "language": "ar",
+      "testMethod": "peopleAndCatalogArabic",
+      "register": [
+        "A042",
+        "A079",
+        "A081",
+        "A090"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "b6192f4a0502404a4ae2af38a8694e3463ce5f1cfac2d83c2370cab341cbbc1b",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "partial-totals-200-ar.png": {
+      "file": "journeys/partial-totals-200-ar.png",
+      "language": "ar",
+      "testMethod": "partialFilterTotalsFitAfterScrollingAtDoubleText",
+      "register": [
+        "A068",
+        "A069"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "0007db18f81aa7352c6d21fa36f97ae4b75ff18fcce97b8c6c28fc3cc69290f4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "selling-units-ar.png": {
+      "file": "journeys/selling-units-ar.png",
+      "language": "ar",
+      "testMethod": "sellingUnitsFollowThePrintedPriceInBothLanguages",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "390x844 xhdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "fe6cd4429455c3c94f686edae333909f101cb6e7577fb11e163049cf385f9a7e",
+      "px": [
+        780,
+        1389
+      ]
+    },
+    "expense-200-selected-ar.png": {
+      "file": "journeys/expense-200-selected-ar.png",
+      "language": "ar",
+      "testMethod": "demoExpenseSelectionWrapsAndChangesAtDoubleText",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "3ce803d27665a8c2bb6f7c37f81c489ba94af8f6df6ae0e0def8d878c2ca8ac5",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "expense-200-changed-ar.png": {
+      "file": "journeys/expense-200-changed-ar.png",
+      "language": "ar",
+      "testMethod": "demoExpenseSelectionWrapsAndChangesAtDoubleText",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "82ee39247ed01974362a137038b25c2cc651748526fb6b5ffa8927906b8b5579",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "expense-failed-ar.png": {
+      "file": "journeys/expense-failed-ar.png",
+      "language": "ar",
+      "testMethod": "liveExpenseArabic",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "688bd904643eedbe6daa08e791ea4e6a4d47b9b037ded5596fa6d58e064d3e3e",
+      "px": [
+        320,
+        617
+      ]
+    },
+    "expense-live-ar.png": {
+      "file": "journeys/expense-live-ar.png",
+      "language": "ar",
+      "testMethod": "liveExpenseArabic",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "410d79323cbc22dbdf77c945e911d6fa01d4ae3a81ed1ddc288df004f5b6dc59",
+      "px": [
+        320,
+        601
+      ]
+    },
+    "expense-missing-ar.png": {
+      "file": "journeys/expense-missing-ar.png",
+      "language": "ar",
+      "testMethod": "liveExpenseArabic",
+      "register": [
+        "A029",
+        "A183",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "714fd66d758a3f44e37b637e3d278b2a07224ca217dcd77eab2476190eac3dc1",
+      "px": [
+        320,
+        253
+      ]
+    },
+    "expense-resend-ar.png": {
+      "file": "journeys/expense-resend-ar.png",
+      "language": "ar",
+      "testMethod": "liveExpenseArabic",
+      "register": [
+        "A029",
+        "A183",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "8f95be019ef5f507d9b81831ef25a75c5cdce283737e55549cbea4ceef9b9966",
+      "px": [
+        320,
+        328
+      ]
+    },
+    "count-no-drawer-ar.png": {
+      "file": "journeys/count-no-drawer-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A052"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "22b8f42883da51ef6f704063566f7bef85cea0e60209b4f3bd237ea5809373f1",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-ready-ar.png": {
+      "file": "journeys/count-ready-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A052"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "a33c82358249aab65d577495fe34441d7326da22b2a89b2544448dfd0b5e9235",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-error-ar.png": {
+      "file": "journeys/count-error-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "fc99567b4fe3d8c86e4601727d5a9d24b10c1e89f9b0ee647a71b1919ac1dcd5",
+      "px": [
+        320,
+        476
+      ]
+    },
+    "count-entry-ar.png": {
+      "file": "journeys/count-entry-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "a577fc6179ae7a35c22109719bab9826808edf4d24b55eccd3889beef45bfcf1",
+      "px": [
+        320,
+        448
+      ]
+    },
+    "count-recovery-ar.png": {
+      "file": "journeys/count-recovery-ar.png",
+      "language": "ar",
+      "testMethod": "liveCashCountArabic",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "ba299c693346e8ab133335a6a98cc491abfd658d3d43b7c647149ac2e78a3259",
+      "px": [
+        320,
+        298
+      ]
+    },
+    "statement-loading-200-en.png": {
+      "file": "journeys/statement-loading-200-en.png",
+      "language": "en",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "f52b1a76eaa0e5664a8e1abe4cf2cba2ec70571dee78660aec228c2e62ac96c7",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-failed-200-en.png": {
+      "file": "journeys/statement-failed-200-en.png",
+      "language": "en",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "f06b867b8dcf5cb529055e435170bb0f33a7141efda29b0201afed61ffbfafa6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-totals-200-en.png": {
+      "file": "journeys/statement-totals-200-en.png",
+      "language": "en",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "b712613fb0beb015e5eb0ea577559ddc0ec00fa4573f691be2d1b0cec8c8adf8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-recovered-200-en.png": {
+      "file": "journeys/statement-recovered-200-en.png",
+      "language": "en",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "d676e5fdd5d8d0639a565d1f89cb55aba9073ce55e2d03a4619da5e15ed434fc",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "statement-empty-200-en.png": {
+      "file": "journeys/statement-empty-200-en.png",
+      "language": "en",
+      "testMethod": "customerHistoryCountRequiresAConfirmedStatementAfterRetry",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "1a451b5dfea077d781a0dd26d5a2b3683ae75af2d342a77791a5a7bcefa57c64",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-restricted-200-en.png": {
+      "file": "journeys/supplier-restricted-200-en.png",
+      "language": "en",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "978469c025504dbb1a00360b0f8856ea7fe1f79447d44d1f1ed075c7fc063706",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-payment-none-200-en.png": {
+      "file": "journeys/supplier-payment-none-200-en.png",
+      "language": "en",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "918fe8a83be748da10d79734b91dd18545e1f9a0632ba7487b472b805f65f2b2",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-payment-confirmed-200-en.png": {
+      "file": "journeys/supplier-payment-confirmed-200-en.png",
+      "language": "en",
+      "testMethod": "supplierPaymentsShowOnlyWorkspaceConfirmationsWithBalanceAccess",
+      "register": [
+        "A126",
+        "A109"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "9d49385e9daa1364ee1701e78dd0db3895d43587c5927701c416531ca7b90a71",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "first-bottle-en.png": {
+      "file": "journeys/first-bottle-en.png",
+      "language": "en",
+      "testMethod": "emptyBasketShowsTheUnitPriceAndStockUsedByTapAndScan",
+      "register": [
+        "A070",
+        "A071",
+        "A072",
+        "A074",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "3651d177806c636d99c7013944efeb01b0333128c0096113e341d6f05897c5a5",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "last-bottle-en.png": {
+      "file": "journeys/last-bottle-en.png",
+      "language": "en",
+      "testMethod": "emptyBasketShowsTheUnitPriceAndStockUsedByTapAndScan",
+      "register": [
+        "A070",
+        "A071",
+        "A072",
+        "A074",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "87f3226869f39a71d9a9f29c39ac290d0ceadd3b777c5fd2a746d152bd33f0e0",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tablet-quantity-en.png": {
+      "file": "journeys/tablet-quantity-en.png",
+      "language": "en",
+      "testMethod": "tabletCatalogAndLineControlsShareOneBasket",
+      "register": [
+        "A070",
+        "A071",
+        "A074",
+        "A076"
+      ],
+      "host": "960x600 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "a815336c7c1ea39a7c5c56dfcf5f6078ce9f24e4381a772bce0757b149a7b4c9",
+      "px": [
+        960,
+        600
+      ]
+    },
+    "tablet-mixed-prices-en.png": {
+      "file": "journeys/tablet-mixed-prices-en.png",
+      "language": "en",
+      "testMethod": "tabletCatalogAndLineControlsShareOneBasket",
+      "register": [
+        "A070",
+        "A071",
+        "A074",
+        "A076"
+      ],
+      "host": "960x600 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "ea3ee01070dca287a1be61f36ee505592b98fdec137b0cfad076929c22c3048b",
+      "px": [
+        960,
+        600
+      ]
+    },
+    "purchase-search-200-en.png": {
+      "file": "journeys/purchase-search-200-en.png",
+      "language": "en",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A111",
+        "A112"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "d038d2ce473008f2f6776b3ac2ce3e416786ec6e1437960488b367d6175c9c46",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "purchase-identity-200-en.png": {
+      "file": "journeys/purchase-identity-200-en.png",
+      "language": "en",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "57a8b61c4a6c145bfe6955859edb25562a432eace268ec1d742917e6d27bc08c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-identity-200-en.png": {
+      "file": "journeys/supplier-identity-200-en.png",
+      "language": "en",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "acf0bea8b6fa0879587fac259b77ac1899872283cbfa1f53a6a859b3f14f14c3",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-amounts-200-en.png": {
+      "file": "journeys/supplier-amounts-200-en.png",
+      "language": "en",
+      "testMethod": "purchaseSearchAndSupplierIdentityWrapAtDoubleText",
+      "register": [
+        "A021",
+        "A107",
+        "A108",
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "0af42da12abba0170af3447443feeda0e43a4aea206b65e375cec4e342e0b57d",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-invoice-200-en.png": {
+      "file": "journeys/apply-invoice-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "046664e47d2db1a3c8db9faad7f7a7a09ea8f5043d92a07274d66259ffa86f31",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-invoice-200-en.png": {
+      "file": "journeys/applied-invoice-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "5945fa46894218cb6c025ffe896102e8ce132a412b07361d0978604786caae21",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-purchase-200-en.png": {
+      "file": "journeys/apply-purchase-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A089"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "2df6704b3c69f4b99348c0d79fbd6d7b21689ac12ce41e1ab05257777dc88c83",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-purchase-200-en.png": {
+      "file": "journeys/applied-purchase-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A089"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "14b7e6c5340bb7db5b5eb81955b458564b3f5320e97ff26e34e293c9f352d9df",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "apply-opening_trade_item-200-en.png": {
+      "file": "journeys/apply-opening_trade_item-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "89c27790372a5caf4637bba9de00681dfa4652f9075dd5ac559849d5d2eb73d1",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "applied-opening_trade_item-200-en.png": {
+      "file": "journeys/applied-opening_trade_item-200-en.png",
+      "language": "en",
+      "testMethod": "paymentPortionKeepsDocumentCurrencyAndValueAtDoubleText",
+      "register": [
+        "A082",
+        "A083",
+        "A085",
+        "A087",
+        "A200",
+        "A218",
+        "A219",
+        "A088"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "501abe02fec2606a4fbcf064c4c737f7b7c983727063b73f53017faae30f62d6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-identity-200-en.png": {
+      "file": "journeys/customer-identity-200-en.png",
+      "language": "en",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "329e48c0b1dea43ca1dbbbadbf6161165d30955ebb0d54deca7462ec37448a83",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-actions-200-en.png": {
+      "file": "journeys/customer-actions-200-en.png",
+      "language": "en",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A043"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "06187ecc4f905233a72ce5c8fb8524dbacfea48bdf7af773e4e04dd2c9f6b08c",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-actions-200-en.png": {
+      "file": "journeys/supplier-actions-200-en.png",
+      "language": "en",
+      "testMethod": "accountActionsKeepWholeWordsAndTouchTargetsAtDoubleText",
+      "register": [
+        "A126"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "4b9f42db476a5990004435f1692778d7d9c1e682ac593327775d85f442da8c3f",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-basket-en.png": {
+      "file": "journeys/sale-basket-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A070",
+        "A071",
+        "A074"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "657472d386976869183f6705edb00f76d02744c42fdffb7399cc3ecd45829a33",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-review-en.png": {
+      "file": "journeys/sale-review-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A056"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "09c9162f9fd061cf7b0ff99798c1ae77dfbf08d9552bc4a9a28862e96cfaf90a",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-tender-en.png": {
+      "file": "journeys/sale-tender-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A038"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "0a8030534fb4e3a24ed5022b753f60b7b966925fcea7ef727843ef220c6ab999",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "cash-keypad-en.png": {
+      "file": "journeys/cash-keypad-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A038",
+        "A039"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "3c6cb6b8bfa4fca109a9a43bbaa7fb2f8053cde732a296a203e17863f00b11e8",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "unconfigured-launch-en.png": {
+      "file": "journeys/unconfigured-launch-en.png",
+      "language": "en",
+      "testMethod": "missingServerUsesDeviceLocaleAndThemedLayoutWithoutAWorkspace",
+      "register": [
+        "A136",
+        "A157"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "8d6cb22c6638bc2a6c5755d3b557ae38d8adbef5b8d610a944d7959fe0987a5d",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-phone-excess-en.png": {
+      "file": "journeys/basket-phone-excess-en.png",
+      "language": "en",
+      "testMethod": "trackedStockInPhoneBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "711494867b480a017d5554c180bc8e3460812d3f225749c02446b2a2e5b1d690",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-phone-maximum-en.png": {
+      "file": "journeys/basket-phone-maximum-en.png",
+      "language": "en",
+      "testMethod": "trackedStockInPhoneBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A075"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "b720817e85e1e5a187788702f23bd7cd7e89ab85a8ca9eca1f4b910385988354",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "basket-tablet-excess-en.png": {
+      "file": "journeys/basket-tablet-excess-en.png",
+      "language": "en",
+      "testMethod": "trackedStockInTabletBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A076"
+      ],
+      "host": "920x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "0e426723bb68f9159425656c4bdd18f4e4260315996c1bfff25b0a522fc75b1e",
+      "px": [
+        920,
+        720
+      ]
+    },
+    "basket-tablet-maximum-en.png": {
+      "file": "journeys/basket-tablet-maximum-en.png",
+      "language": "en",
+      "testMethod": "trackedStockInTabletBasket",
+      "register": [
+        "A070",
+        "A077",
+        "A076"
+      ],
+      "host": "920x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "94ff612e81cee2f56fbf12005ce2332144542d61601ad396a26ee8075657d7d3",
+      "px": [
+        920,
+        720
+      ]
+    },
+    "customer-search-200-en.png": {
+      "file": "journeys/customer-search-200-en.png",
+      "language": "en",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "8371673b4b7c5036e3e3aef8e7b6ab384eb5cc1295120ef49b77049389b599ab",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-row-200-en.png": {
+      "file": "journeys/customer-row-200-en.png",
+      "language": "en",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "d226825946c6b8bf7e789c5102c2b7e7cc369c5917ab064ddd9d796a85d58c87",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-search-200-en.png": {
+      "file": "journeys/supplier-search-200-en.png",
+      "language": "en",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "e62bd92e995b0062e572f7938d22f287dd762545cda6802c8418e45a2ad3acce",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-row-200-en.png": {
+      "file": "journeys/supplier-row-200-en.png",
+      "language": "en",
+      "testMethod": "latinSearchAndBothDirectoriesAtDoubleText",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "eda3e293aaf184fdb251480fd91b1e074001e3a310c7415e11d08f4ab35a63b6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-200-en.png": {
+      "file": "journeys/tub-200-en.png",
+      "language": "en",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "26e786e9e6d95976855639d0385557d84293db1654fac8695f7e804051016160",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-pricing-200-en.png": {
+      "file": "journeys/tub-pricing-200-en.png",
+      "language": "en",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "64af9306949c000383dc16b6af6deaaf5cce38bf83badd35ea8fcbaec0014d00",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "tub-editor-200-en.png": {
+      "file": "journeys/tub-editor-200-en.png",
+      "language": "en",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093",
+        "A201",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "ab240ffa12ff33a30e3d42a2f64890040ce98c13490b7c6883fd5e0762e8e630",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "tub-editor-focus-200-en.png": {
+      "file": "journeys/tub-editor-focus-200-en.png",
+      "language": "en",
+      "testMethod": "productIdentityPriceAndMixedUnitEditorAtDoubleText",
+      "register": [
+        "A093",
+        "A201",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "83cade3a59ff2239a317add903286441db5a9fd7ac8120c3fc4b3617a5800023",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "selling-pack-200-en.png": {
+      "file": "journeys/selling-pack-200-en.png",
+      "language": "en",
+      "testMethod": "sellingUnitsAtDoubleText",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "6bbc73617ec65e3f3e513f3bfa0b36ca1df27f007ab52e16ec76a939102a3f1d",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "selling-tub-200-en.png": {
+      "file": "journeys/selling-tub-200-en.png",
+      "language": "en",
+      "testMethod": "sellingUnitsAtDoubleText",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "567d8013f788b2e3162f3928c89ec59ec689120e6e7cba6caefbda057c732605",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "statement-row-en.png": {
+      "file": "journeys/statement-row-en.png",
+      "language": "en",
+      "testMethod": "statementInvoiceAndTimestampKeepTheirOrder",
+      "register": [
+        "A043",
+        "A046"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "66df2313dccfad9741c5b03ccfba9425d8476a1ab8056c265fa45c356e44498d",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "payable-light-en.png": {
+      "file": "journeys/payable-light-en.png",
+      "language": "en",
+      "testMethod": "openSupplierBillsUsePayableColorForBothMetricAndRow",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "2af6af36a701befe3afd933356e54a774925cdcebd54d4c4600effa13dcbc059",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "payable-dark-en.png": {
+      "file": "journeys/payable-dark-en.png",
+      "language": "en",
+      "testMethod": "openSupplierBillsUsePayableColorForBothMetricAndRow",
+      "register": [
+        "A111",
+        "A112",
+        "A113"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "877575b420215d206ec097e73f9139bd766831a7a40ebe7522cd0781fc55ec25",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-date-en.png": {
+      "file": "journeys/count-date-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A052",
+        "A153"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "298426bfaf04ae794f223da8be522d1646f7181fd095a92231c5f607918da662",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-drawer-en.png": {
+      "file": "journeys/count-drawer-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A031",
+        "A153",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "7671a7b4828385efce9eee93d5d822d5515ab37a5a4e9bee97b0e0f23a7f1b42",
+      "px": [
+        320,
+        383
+      ]
+    },
+    "sale-completed-en.png": {
+      "file": "journeys/sale-completed-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "c3638c2432ae47cc61175844041df03fe2f407ce4d6df1912e5a54e35d6a8b0a",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-completed-line-en.png": {
+      "file": "journeys/sale-completed-line-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "7d98b477ec2d6804fc5c8c2c5c025e01a4b831c1b373499fe04715b4d4be6745",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-home-en.png": {
+      "file": "journeys/sale-home-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "6fcb015b70be05120f410c50e104b1cf3b1b5e8d9ecc603e0bd627bf34d938e4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-home-line-en.png": {
+      "file": "journeys/sale-home-line-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "487585e205b501e840947d92343b180d99014b818efefd620c33dbdcef6c7b0e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-history-en.png": {
+      "file": "journeys/sale-history-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A117",
+        "A118"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "6fcb015b70be05120f410c50e104b1cf3b1b5e8d9ecc603e0bd627bf34d938e4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "sale-history-line-en.png": {
+      "file": "journeys/sale-history-line-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A116",
+        "A119"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "487585e205b501e840947d92343b180d99014b818efefd620c33dbdcef6c7b0e",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-home-en.png": {
+      "file": "journeys/paid-home-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A053",
+        "A055"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "5dd053873427427edebfd1053769367f525b013233552f23001bfa84e56ca465",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-history-en.png": {
+      "file": "journeys/paid-history-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A055",
+        "A068",
+        "A069",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "623f060622b9fe38b521887176cb9d6019d0184a40458c06f5545f763e49f96f",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "paid-cleared-en.png": {
+      "file": "journeys/paid-cleared-en.png",
+      "language": "en",
+      "testMethod": "twoBottlesPaidThroughReceiptHomeAndHistoryEnglish",
+      "register": [
+        "A068",
+        "A069",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "2ee66d2ffde52fa134a6461407a336ead78a18b1c7d010e3cd7e765840294ef1",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-en.png": {
+      "file": "journeys/catalog-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A091",
+        "A092"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "39ae22556efe0185d868de70fa1a450309d0d52cfef9b8a3bdde98cdf3ab67c5",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-detail-en.png": {
+      "file": "journeys/catalog-detail-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "2db9cc7e2ca0622447b010ab0fe66de1dd022dc7bb1c5d5b0103b875082b1c07",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "catalog-stock-en.png": {
+      "file": "journeys/catalog-stock-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A093"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "3f056d21498603c459ee74a4bac7c5f5918dc4aac79f4ce6d1cd7a6edce200c6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-match-en.png": {
+      "file": "journeys/customer-match-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "2261548444221b37c1976e5738cd22cad00a50d029873ec23582e5ed26dd0f64",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-clear-en.png": {
+      "file": "journeys/customer-clear-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "9dceac6e397a03e77dc2bbbc9f14ed12d0b81e8f17af0e2bf83ba3236a2d370b",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-empty-en.png": {
+      "file": "journeys/customer-empty-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "4de88ad610af424a5166ae1e02ecf16ca6309ef7b2dbece8cf2c11b44ab5bfb5",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customer-reset-en.png": {
+      "file": "journeys/customer-reset-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A042",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "d31aaf5104940b1e86b88fbd379c523035d2cc4bdf887e4f2db7bd73dd30e741",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-match-en.png": {
+      "file": "journeys/supplier-match-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "925c9272cd3de5e14d5e76fe49df78bc513b2a8400dff31f88bc522c931f5fac",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-clear-en.png": {
+      "file": "journeys/supplier-clear-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "79e19ed520b1394b013c503dbf6ff9f09bab1352f3768ec85085f8036d823cdb",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-empty-en.png": {
+      "file": "journeys/supplier-empty-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "5608ea069916fb45bc9c5bcc15b8e18f098beb4eab862cc4decff5044c8aee65",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "supplier-reset-en.png": {
+      "file": "journeys/supplier-reset-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A125",
+        "A079",
+        "A090",
+        "A221",
+        "A225",
+        "A081"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "069640609dff6419bf51892ae627fe0430f199b6fd23bd35e38297a4dd6451e6",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "customers-return-en.png": {
+      "file": "journeys/customers-return-en.png",
+      "language": "en",
+      "testMethod": "peopleAndCatalogEnglish",
+      "register": [
+        "A042",
+        "A079",
+        "A081",
+        "A090"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "554f96ddeed95161ba6dc1a65444ec7f8c2cb3671f995c0ac502ec95134d74d4",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "partial-totals-200-en.png": {
+      "file": "journeys/partial-totals-200-en.png",
+      "language": "en",
+      "testMethod": "partialFilterTotalsFitAfterScrollingAtDoubleText",
+      "register": [
+        "A068",
+        "A069"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "activity",
+      "sha256": "a640ed0a3727b79e5d7259792ed52a0cf5befd33dc38b40a04eaf90a51059db9",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "selling-units-en.png": {
+      "file": "journeys/selling-units-en.png",
+      "language": "en",
+      "testMethod": "sellingUnitsFollowThePrintedPriceInBothLanguages",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "390x844 xhdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "acd99fb15db6e82d2bd705665d95b25bc4c017a4d0f33c8a51ab37e33b9830a5",
+      "px": [
+        780,
+        1433
+      ]
+    },
+    "expense-200-selected-en.png": {
+      "file": "journeys/expense-200-selected-en.png",
+      "language": "en",
+      "testMethod": "demoExpenseSelectionWrapsAndChangesAtDoubleText",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "95335d26e697cd9fa3486ddd9d26b3f9462c5e667dec6c49b174b8f82c5b9dd1",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "expense-200-changed-en.png": {
+      "file": "journeys/expense-200-changed-en.png",
+      "language": "en",
+      "testMethod": "demoExpenseSelectionWrapsAndChangesAtDoubleText",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "8b5c7a2bf3b008e6e366387411e1f430ef89e79d91d748fe75bd404472424d5c",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "expense-failed-en.png": {
+      "file": "journeys/expense-failed-en.png",
+      "language": "en",
+      "testMethod": "liveExpenseEnglish",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "fa1819acb022d682e363e62ee9123488acd9f418198fabaf249b243e8aa8abcd",
+      "px": [
+        320,
+        639
+      ]
+    },
+    "expense-live-en.png": {
+      "file": "journeys/expense-live-en.png",
+      "language": "en",
+      "testMethod": "liveExpenseEnglish",
+      "register": [
+        "A030",
+        "A184",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "627183d5c441016f6cf276a10b549d483ec12752c955a9e6853c15dedf40e53f",
+      "px": [
+        320,
+        662
+      ]
+    },
+    "expense-missing-en.png": {
+      "file": "journeys/expense-missing-en.png",
+      "language": "en",
+      "testMethod": "liveExpenseEnglish",
+      "register": [
+        "A029",
+        "A183",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "4b397b48ce9fcf793a1aaf275618d0680bf5d61d08503c0d93db8250d7ef8531",
+      "px": [
+        320,
+        253
+      ]
+    },
+    "expense-resend-en.png": {
+      "file": "journeys/expense-resend-en.png",
+      "language": "en",
+      "testMethod": "liveExpenseEnglish",
+      "register": [
+        "A029",
+        "A183",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "93baa677d8cb4e2897568a66e85efa15439539193e689af95e4011f0233d343f",
+      "px": [
+        320,
+        328
+      ]
+    },
+    "count-no-drawer-en.png": {
+      "file": "journeys/count-no-drawer-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A052"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "c6056edd86ff0c72ee5e48fba8209c3e8103f08808ea48905503356c8121b615",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-ready-en.png": {
+      "file": "journeys/count-ready-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A052"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "activity",
+      "sha256": "e3275efe495b2a6cb6e27075b85d1dcaf832e7d42e37e185d01a82f329122fe2",
+      "px": [
+        320,
+        720
+      ]
+    },
+    "count-error-en.png": {
+      "file": "journeys/count-error-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "7028b5ce2c42923bb575c0be60a8e58255d37b7ad55d8872951ad4fc09c9da85",
+      "px": [
+        320,
+        460
+      ]
+    },
+    "count-entry-en.png": {
+      "file": "journeys/count-entry-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "c305a08c07e1d639cc4b423456cebaac8a1a9d7c8c508f66fcc5d9e28a6921b7",
+      "px": [
+        320,
+        432
+      ]
+    },
+    "count-recovery-en.png": {
+      "file": "journeys/count-recovery-en.png",
+      "language": "en",
+      "testMethod": "liveCashCountEnglish",
+      "register": [
+        "A031",
+        "A185",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "bd98d02611449647dd5dfc76784f90fd2aa76040c78df5adfa512d8333bbdb8b",
+      "px": [
+        320,
+        320
+      ]
+    },
+    "latin-unit-ar.png": {
+      "file": "journeys/latin-unit-ar.png",
+      "language": "ar",
+      "testMethod": "latinSellingUnitInArabicKeepsItsQuantityAndPrice",
+      "register": [
+        "A097",
+        "A207",
+        "A220"
+      ],
+      "host": "320x720 mdpi",
+      "fontScale": 1,
+      "window": "dialog",
+      "sha256": "1c4fc60bdf22675a47b708ebc7df68d71570616a1e81b8f749e53d8e6c453992",
+      "px": [
+        320,
+        456
+      ]
+    },
+    "compact-200-cancel-ar.png": {
+      "file": "journeys/compact-200-cancel-ar.png",
+      "language": "ar",
+      "testMethod": "bothCompactArabicActionsCanBeSeenAndTappedAtDoubleText",
+      "register": [
+        "A220"
+      ],
+      "host": "640x320 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "95fcf68d9c7140a6b908fc5461433fb0116cafcfa39daa86e3ed7cfbe49275b9",
+      "px": [
+        480,
+        242
+      ]
+    },
+    "compact-200-confirm-ar.png": {
+      "file": "journeys/compact-200-confirm-ar.png",
+      "language": "ar",
+      "testMethod": "bothCompactArabicActionsCanBeSeenAndTappedAtDoubleText",
+      "register": [
+        "A220"
+      ],
+      "host": "640x320 mdpi",
+      "fontScale": 2,
+      "window": "dialog",
+      "sha256": "ab36fdf25391bd2d2eea94887922eabc67984ff6716222f60ba7270c4839cf53",
+      "px": [
+        480,
+        242
+      ]
+    }
+  }
+}

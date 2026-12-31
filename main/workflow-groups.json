@@ -1,0 +1,30 @@
+{
+  "count": 169,
+  "distinct": 163,
+  "duplicateGroups": [
+    [
+      "journeys/apply-opening_trade_item-200-ar.png",
+      "journeys/applied-opening_trade_item-200-ar.png"
+    ],
+    [
+      "journeys/apply-purchase-200-ar.png",
+      "journeys/applied-purchase-200-ar.png"
+    ],
+    [
+      "journeys/sale-home-ar.png",
+      "journeys/sale-history-ar.png"
+    ],
+    [
+      "journeys/sale-home-en.png",
+      "journeys/sale-history-en.png"
+    ],
+    [
+      "journeys/sale-home-line-ar.png",
+      "journeys/sale-history-line-ar.png"
+    ],
+    [
+      "journeys/sale-home-line-en.png",
+      "journeys/sale-history-line-en.png"
+    ]
+  ]
+}

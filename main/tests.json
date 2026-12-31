@@ -1,0 +1,26 @@
+{
+  "com.example.InkJadeCheckoutVisualTest": {
+    "tests": 12,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "com.example.InkJadeFieldTest": {
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "com.example.NativeVisualEvidenceTest": {
+    "tests": 43,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "com.example.NewSaleScreenDesignTest": {
+    "tests": 10,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  }
+}

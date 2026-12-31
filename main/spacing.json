@@ -1,0 +1,213 @@
+{
+  "source": "5552fd33ad5afb7c4dd13cbbcdc33fbe5bec3a6d",
+  "revision": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "method": "Physical pixels in original API 35 PNGs. The label at xhdpi uses ink whose RGB channels are all below 130 in rows 375 through 475. The compact mdpi editor uses the white glyph core with all channels over 224 in rows 59 through 84 and the solid #FFDD87 caret. The clear and scanner targets occupy the opposing 96px. Coordinates are inclusive. Margins count pixels beyond the nearest glyph or caret on the typing edge. Compose separately verifies the exact 13 characters, ordering and available width.",
+  "preceding": {
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "sha256": "0a28432d9c4f7fc83fab74233ca75d13e8cb0d349f6458738c78c5b410eb5a4c",
+      "left": 266,
+      "right": 4,
+      "ink": 4939
+    },
+    "pos-en-320dp-200-96-price.png": {
+      "sha256": "f75ac541cdd221d42f9d018ca9c213035e693bebf73b20793633343778781001",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 6,
+      "glyphEnd": 209,
+      "glyphPixels": 838,
+      "caretStart": 210,
+      "caretEnd": 211,
+      "caretPixels": 78,
+      "margin": 6
+    },
+    "pos-en-320dp-200-240-price.png": {
+      "sha256": "c26b43975dd76bf419689ecbd2087f191bf094012a4e499c8dedfa8ef6b3d51e",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 6,
+      "glyphEnd": 209,
+      "glyphPixels": 838,
+      "caretStart": 210,
+      "caretEnd": 211,
+      "caretPixels": 78,
+      "margin": 6
+    },
+    "pos-en-320dp-200-270-price.png": {
+      "sha256": "50da94f7bedc3c06d692d1ab40131919e78bbd9b0268f35f84a2d06aca74a795",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 6,
+      "glyphEnd": 209,
+      "glyphPixels": 838,
+      "caretStart": 210,
+      "caretEnd": 211,
+      "caretPixels": 78,
+      "margin": 6
+    },
+    "pos-en-640dp-200-96-price.png": {
+      "sha256": "d82cef23797ce6b171bdf7f1d767bf3b04fc632c2c5179113d53369bc853432b",
+      "fontScale": 2,
+      "width": 640,
+      "glyphStart": 6,
+      "glyphEnd": 209,
+      "glyphPixels": 838,
+      "caretStart": 210,
+      "caretEnd": 211,
+      "caretPixels": 78,
+      "margin": 6
+    },
+    "pos-ar-320dp-200-96-price.png": {
+      "sha256": "81dab47f6fe520c780f87ae240dae1faf04902bcce3b8ac618219ac2f0b5356b",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 110,
+      "glyphEnd": 313,
+      "glyphPixels": 838,
+      "caretStart": 314,
+      "caretEnd": 315,
+      "caretPixels": 78,
+      "margin": 4
+    },
+    "pos-ar-320dp-200-240-price.png": {
+      "sha256": "052cea5afacf3aef8b90570b0b456fb24b624cf06dd0216f1caf59a7ed65cb6e",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 110,
+      "glyphEnd": 313,
+      "glyphPixels": 838,
+      "caretStart": 314,
+      "caretEnd": 315,
+      "caretPixels": 78,
+      "margin": 4
+    },
+    "pos-ar-320dp-200-270-price.png": {
+      "sha256": "e4d195bcf0b86f55f348a5734b396d715e95064165c05aeb6522674fd209f66b",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 110,
+      "glyphEnd": 313,
+      "glyphPixels": 838,
+      "caretStart": 314,
+      "caretEnd": 315,
+      "caretPixels": 78,
+      "margin": 4
+    },
+    "pos-ar-640dp-200-96-price.png": {
+      "sha256": "12cbe488e3d367809e7dac2c047574cb2b3ec9ba229348605b6ed7a45e05bf06",
+      "fontScale": 2,
+      "width": 640,
+      "glyphStart": 430,
+      "glyphEnd": 633,
+      "glyphPixels": 838,
+      "caretStart": 634,
+      "caretEnd": 635,
+      "caretPixels": 78,
+      "margin": 4
+    }
+  },
+  "candidate": {
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "sha256": "2ef47eb6863d65c6f68df2eed673da73e55452adf2229fa02bb0f176b56b89c8",
+      "left": 242,
+      "right": 28,
+      "ink": 4939
+    },
+    "pos-en-320dp-200-96-price.png": {
+      "sha256": "fdb42ce0655f4150ed6135e26ff4f169921ed17304a7c0b466240e973d47360b",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 14,
+      "glyphEnd": 217,
+      "glyphPixels": 838,
+      "caretStart": 218,
+      "caretEnd": 219,
+      "caretPixels": 78,
+      "margin": 14
+    },
+    "pos-en-320dp-200-240-price.png": {
+      "sha256": "00cad1171d754d8370947df98854fb3bed8a0e1b33ec403f53d791d2f54d632a",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 14,
+      "glyphEnd": 217,
+      "glyphPixels": 838,
+      "caretStart": 218,
+      "caretEnd": 219,
+      "caretPixels": 78,
+      "margin": 14
+    },
+    "pos-en-320dp-200-270-price.png": {
+      "sha256": "2dfa764e4cbe4635a944ae3956652709ad9298cc8b88ebaeeac40b3817f33bf1",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 14,
+      "glyphEnd": 217,
+      "glyphPixels": 838,
+      "caretStart": 218,
+      "caretEnd": 219,
+      "caretPixels": 78,
+      "margin": 14
+    },
+    "pos-en-640dp-200-96-price.png": {
+      "sha256": "332b2da3b1857cc9bb2b4f695dae62573342d386aa39a3dd0ef754fe82855f6e",
+      "fontScale": 2,
+      "width": 640,
+      "glyphStart": 14,
+      "glyphEnd": 217,
+      "glyphPixels": 838,
+      "caretStart": 218,
+      "caretEnd": 219,
+      "caretPixels": 78,
+      "margin": 14
+    },
+    "pos-ar-320dp-200-96-price.png": {
+      "sha256": "248fcaa41f9eab97c45f858928e4c350a080abbd00f7d3533f9e0720ad32776b",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 102,
+      "glyphEnd": 305,
+      "glyphPixels": 838,
+      "caretStart": 306,
+      "caretEnd": 307,
+      "caretPixels": 78,
+      "margin": 12
+    },
+    "pos-ar-320dp-200-240-price.png": {
+      "sha256": "c317d420cd97cf97035de886bea955c2ca7440b6e4f0d425a9128c164cba8762",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 102,
+      "glyphEnd": 305,
+      "glyphPixels": 838,
+      "caretStart": 306,
+      "caretEnd": 307,
+      "caretPixels": 78,
+      "margin": 12
+    },
+    "pos-ar-320dp-200-270-price.png": {
+      "sha256": "7aab48dd64cb0983bd7ed8acf954b0990580e41a7d942f7efb6f0c1b93adc251",
+      "fontScale": 2,
+      "width": 320,
+      "glyphStart": 102,
+      "glyphEnd": 305,
+      "glyphPixels": 838,
+      "caretStart": 306,
+      "caretEnd": 307,
+      "caretPixels": 78,
+      "margin": 12
+    },
+    "pos-ar-640dp-200-96-price.png": {
+      "sha256": "e62b6da211e1f141e8210ed0d303400e1025fbaa0bc943f621d88689b10ace05",
+      "fontScale": 2,
+      "width": 640,
+      "glyphStart": 422,
+      "glyphEnd": 625,
+      "glyphPixels": 838,
+      "caretStart": 626,
+      "caretEnd": 627,
+      "caretPixels": 78,
+      "margin": 12
+    }
+  }
+}

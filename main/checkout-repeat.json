@@ -1,0 +1,580 @@
+{
+  "commit": "1c88b5124a8c96dd75666a6e8ec3415f8f0da5b2",
+  "tree": "d33b5681e97162ec53117c297a5729488300dd87",
+  "same": 143,
+  "different": [],
+  "frames": {
+    "jade-ar-dark-800dp-150-large.png": {
+      "focused": "4b5a7d48783fe69fd32a7743956e7191d76ef1b9384591296f696317ded381bb",
+      "visual": "4b5a7d48783fe69fd32a7743956e7191d76ef1b9384591296f696317ded381bb"
+    },
+    "jade-ar-dark-360dp-150-resized.png": {
+      "focused": "c95fd13d64145a67e4fe0c02c41248c4232368fcf47941aef261cd83c25d3f3a",
+      "visual": "c95fd13d64145a67e4fe0c02c41248c4232368fcf47941aef261cd83c25d3f3a"
+    },
+    "jade-en-dark-360dp-100-large.png": {
+      "focused": "6ce1e55d79ce9b02a5a786b78ac5b736066906c4984db328feaf802bd6c2145b",
+      "visual": "6ce1e55d79ce9b02a5a786b78ac5b736066906c4984db328feaf802bd6c2145b"
+    },
+    "jade-en-dark-360dp-200-resized.png": {
+      "focused": "3f51e25f479dfe3a81f2e997bf42dc00c6249d6aee6f80e0ea09201cd477e87b",
+      "visual": "3f51e25f479dfe3a81f2e997bf42dc00c6249d6aee6f80e0ea09201cd477e87b"
+    },
+    "jade-en-dark-360dp-200-large.png": {
+      "focused": "3f0e6088f932cc9a882dd0bcbb8e1d34703911756b5f0fd5c9282b02d7032d3d",
+      "visual": "3f0e6088f932cc9a882dd0bcbb8e1d34703911756b5f0fd5c9282b02d7032d3d"
+    },
+    "jade-ar-dark-360dp-200-large.png": {
+      "focused": "c7e45335b7f10b1bce8e2b1af05c4c6b5244e7102a3541a6a6bc3be4645854a0",
+      "visual": "c7e45335b7f10b1bce8e2b1af05c4c6b5244e7102a3541a6a6bc3be4645854a0"
+    },
+    "jade-en-light-360dp-100-total.png": {
+      "focused": "986613bd81b5278d635f28ac5659cd1182cb5ca26c3379f8c065c09a55eec8be",
+      "visual": "986613bd81b5278d635f28ac5659cd1182cb5ca26c3379f8c065c09a55eec8be"
+    },
+    "jade-en-dark-360dp-150-partial.png": {
+      "focused": "0a44096bb66d2864e639e7f357724d6e7384c2ffe51f5571065c8c11592238b3",
+      "visual": "0a44096bb66d2864e639e7f357724d6e7384c2ffe51f5571065c8c11592238b3"
+    },
+    "jade-en-light-800dp-100-resized.png": {
+      "focused": "d2babce09396c3694321c126ba4728e176621ed8f73c08570fafff5eefc2ad50",
+      "visual": "d2babce09396c3694321c126ba4728e176621ed8f73c08570fafff5eefc2ad50"
+    },
+    "jade-en-light-360dp-100-resized.png": {
+      "focused": "46eef9b7a271245b9f9e2dfb5cc9bd910ad8200be1e3b4d4530f99f91d6d8c77",
+      "visual": "46eef9b7a271245b9f9e2dfb5cc9bd910ad8200be1e3b4d4530f99f91d6d8c77"
+    },
+    "jade-ar-light-800dp-200-total.png": {
+      "focused": "5291cc30a5142f25242ef4acee97dbf942fe7a0214af9c12b2eaf607353a599f",
+      "visual": "5291cc30a5142f25242ef4acee97dbf942fe7a0214af9c12b2eaf607353a599f"
+    },
+    "jade-en-light-320dp-100-partial.png": {
+      "focused": "6c08991d4a794476648df28e1986a6fa03fa5e1a2137c2b9486be002b1e1a268",
+      "visual": "6c08991d4a794476648df28e1986a6fa03fa5e1a2137c2b9486be002b1e1a268"
+    },
+    "jade-ar-light-800dp-150-resized.png": {
+      "focused": "a89025804e18f2f3778efc7cdf06f8ed1de465db6f017bc55d27b31cad5b20c4",
+      "visual": "a89025804e18f2f3778efc7cdf06f8ed1de465db6f017bc55d27b31cad5b20c4"
+    },
+    "jade-ar-light-800dp-200-partial.png": {
+      "focused": "6f3f62c50febb02812eda5f0f9a7856fdc8b22e43419b311c40cc3c7579e488d",
+      "visual": "6f3f62c50febb02812eda5f0f9a7856fdc8b22e43419b311c40cc3c7579e488d"
+    },
+    "jade-en-light-800dp-200-large.png": {
+      "focused": "8e783e1b4699b29a36b1a70ea43b70d74735f7c1cc94307fbe951468627bf6c1",
+      "visual": "8e783e1b4699b29a36b1a70ea43b70d74735f7c1cc94307fbe951468627bf6c1"
+    },
+    "jade-ar-light-800dp-100-partial.png": {
+      "focused": "91b4a2ec02f2ca2d652fadb6d2f07d49bbabb80ed107e7218b1330788783618d",
+      "visual": "91b4a2ec02f2ca2d652fadb6d2f07d49bbabb80ed107e7218b1330788783618d"
+    },
+    "jade-ar-light-800dp-150-total.png": {
+      "focused": "7d445d0999b9966a4cfa3164ae21b0beb69048eafb58cb3882882aeb27587885",
+      "visual": "7d445d0999b9966a4cfa3164ae21b0beb69048eafb58cb3882882aeb27587885"
+    },
+    "jade-en-dark-800dp-150-partial.png": {
+      "focused": "33c7a7f016e2804cbc96dba6b321e0077f9c9f3098e8986c68527d0a85f555f5",
+      "visual": "33c7a7f016e2804cbc96dba6b321e0077f9c9f3098e8986c68527d0a85f555f5"
+    },
+    "jade-en-dark-800dp-150-large.png": {
+      "focused": "81ff679213d9eeeb64f08d3ab786564dfe819d0c0fef30fcf41be4ef1aca2227",
+      "visual": "81ff679213d9eeeb64f08d3ab786564dfe819d0c0fef30fcf41be4ef1aca2227"
+    },
+    "jade-ar-dark-360dp-100-large.png": {
+      "focused": "d6e633e82b9ccae925d8aee1f01743d10793043701f4e1b2240e5aed07504713",
+      "visual": "d6e633e82b9ccae925d8aee1f01743d10793043701f4e1b2240e5aed07504713"
+    },
+    "jade-ar-dark-320dp-200-busy.png": {
+      "focused": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39",
+      "visual": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39"
+    },
+    "jade-ar-dark-320dp-200-large.png": {
+      "focused": "83ea9088af2b581eea90802dc4d43d56da8d653d1b3009b4b99ee696b4d37312",
+      "visual": "83ea9088af2b581eea90802dc4d43d56da8d653d1b3009b4b99ee696b4d37312"
+    },
+    "jade-en-light-320dp-100-large.png": {
+      "focused": "5016e0245b2e0a3f8be6723853c278bec2ce2fea63f6c8a71cb687f002288d46",
+      "visual": "5016e0245b2e0a3f8be6723853c278bec2ce2fea63f6c8a71cb687f002288d46"
+    },
+    "jade-en-dark-800dp-200-resized.png": {
+      "focused": "ed178ea10018a3a4a2f4da0245d4a7b419480b63ca3018640e2313914050ac2b",
+      "visual": "ed178ea10018a3a4a2f4da0245d4a7b419480b63ca3018640e2313914050ac2b"
+    },
+    "jade-en-dark-360dp-150-large.png": {
+      "focused": "9d2222faf0e85a38d6d8de4581675eeb4647a5c775bde395c5d8fe0ecfe24623",
+      "visual": "9d2222faf0e85a38d6d8de4581675eeb4647a5c775bde395c5d8fe0ecfe24623"
+    },
+    "jade-en-light-800dp-150-resized.png": {
+      "focused": "805fd149cfa38f8e2fc27c772f38211605f38302d24af7c716468bd03d0a6d77",
+      "visual": "805fd149cfa38f8e2fc27c772f38211605f38302d24af7c716468bd03d0a6d77"
+    },
+    "jade-ar-light-360dp-200-partial.png": {
+      "focused": "db7d244a277787fa6309d4ff280b019045b082e31e617f1c907b3e5981659d54",
+      "visual": "db7d244a277787fa6309d4ff280b019045b082e31e617f1c907b3e5981659d54"
+    },
+    "jade-en-dark-800dp-200-large.png": {
+      "focused": "e4959ca2a3758f244cfe6b2f39dcad68aa1df50ce714987e37509d24e8f62858",
+      "visual": "e4959ca2a3758f244cfe6b2f39dcad68aa1df50ce714987e37509d24e8f62858"
+    },
+    "jade-en-light-360dp-200-partial.png": {
+      "focused": "72075a91ff75e2b72d48dadaf7449e5693751d5d0e9449801810e0007da3f853",
+      "visual": "72075a91ff75e2b72d48dadaf7449e5693751d5d0e9449801810e0007da3f853"
+    },
+    "jade-en-light-320dp-150-large.png": {
+      "focused": "55ae8df88304ed76b7cf47e54cf20eca57e839050e55e7c67875acaae1b4229f",
+      "visual": "55ae8df88304ed76b7cf47e54cf20eca57e839050e55e7c67875acaae1b4229f"
+    },
+    "jade-ar-dark-360dp-100-partial.png": {
+      "focused": "843d78716934c0091e54bb73b03275d444db682dabee1e47b164dac112bcadb0",
+      "visual": "843d78716934c0091e54bb73b03275d444db682dabee1e47b164dac112bcadb0"
+    },
+    "jade-en-dark-800dp-100-resized.png": {
+      "focused": "f7c075703f057eb4ba94c524c5e3b4296085ab4235054b8108aa72bd96be917e",
+      "visual": "f7c075703f057eb4ba94c524c5e3b4296085ab4235054b8108aa72bd96be917e"
+    },
+    "jade-ar-light-360dp-100-partial.png": {
+      "focused": "608cc2b4cabd97f0b39be96581bf1c2aaa445fa4673848020fc3a68b1cce65d0",
+      "visual": "608cc2b4cabd97f0b39be96581bf1c2aaa445fa4673848020fc3a68b1cce65d0"
+    },
+    "jade-ar-dark-320dp-200-partial.png": {
+      "focused": "cd042f821589db42fe458179537233d5c4d2b4d2ddd2b560f91b7df8daa03fe1",
+      "visual": "cd042f821589db42fe458179537233d5c4d2b4d2ddd2b560f91b7df8daa03fe1"
+    },
+    "07_compact_catalog_360dp_font2_stress.png": {
+      "focused": "2ef47eb6863d65c6f68df2eed673da73e55452adf2229fa02bb0f176b56b89c8",
+      "visual": "2ef47eb6863d65c6f68df2eed673da73e55452adf2229fa02bb0f176b56b89c8"
+    },
+    "jade-ar-light-800dp-200-busy.png": {
+      "focused": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5",
+      "visual": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5"
+    },
+    "jade-en-light-360dp-200-busy.png": {
+      "focused": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3",
+      "visual": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3"
+    },
+    "jade-ar-light-360dp-150-large.png": {
+      "focused": "4ede3cf0f6ddb5411781dd02e9af62f3d3634fe4a5eb071d51a6986f5cd651c5",
+      "visual": "4ede3cf0f6ddb5411781dd02e9af62f3d3634fe4a5eb071d51a6986f5cd651c5"
+    },
+    "jade-ar-dark-320dp-200-total.png": {
+      "focused": "1c54ce920b4d2eaa6ea29e56d654c295f27175f4c9207b1a50feb762da045691",
+      "visual": "1c54ce920b4d2eaa6ea29e56d654c295f27175f4c9207b1a50feb762da045691"
+    },
+    "jade-en-dark-360dp-100-resized.png": {
+      "focused": "30330d99445c931b2402f646b6853d4848d29a4ead7e39b09c5fcdbc73935a5a",
+      "visual": "30330d99445c931b2402f646b6853d4848d29a4ead7e39b09c5fcdbc73935a5a"
+    },
+    "jade-ar-light-360dp-200-total.png": {
+      "focused": "020e3f0b3d6a8d43eadd6b56e442918870bac900fbc038d86aa9b06ead7c3e5c",
+      "visual": "020e3f0b3d6a8d43eadd6b56e442918870bac900fbc038d86aa9b06ead7c3e5c"
+    },
+    "jade-en-light-320dp-150-total.png": {
+      "focused": "8d03c37c780598db8b060ee3e21845f53fd2dc485578fb0419d6d0caf1eb39bc",
+      "visual": "8d03c37c780598db8b060ee3e21845f53fd2dc485578fb0419d6d0caf1eb39bc"
+    },
+    "jade-ar-dark-800dp-100-large.png": {
+      "focused": "57394895eb36e2b1de5451b4b9d42851e212fcf3059daf4a55aadcb682163c7f",
+      "visual": "57394895eb36e2b1de5451b4b9d42851e212fcf3059daf4a55aadcb682163c7f"
+    },
+    "jade-ar-dark-360dp-100-resized.png": {
+      "focused": "14ec53e93fe9f403eeacfe880185a717deb715d37c00432f80b479ab889ee0b2",
+      "visual": "14ec53e93fe9f403eeacfe880185a717deb715d37c00432f80b479ab889ee0b2"
+    },
+    "jade-ar-dark-360dp-200-total.png": {
+      "focused": "4e6f2977086622230049a82b3dd2b1c392a82c36907156ca1bed127243ca5ec2",
+      "visual": "4e6f2977086622230049a82b3dd2b1c392a82c36907156ca1bed127243ca5ec2"
+    },
+    "jade-ar-dark-360dp-200-submitting.png": {
+      "focused": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a",
+      "visual": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a"
+    },
+    "jade-en-light-800dp-100-large.png": {
+      "focused": "25843ac300e24530a41f7e65f64507091c4a764a76b0c508bc4d04984f61038e",
+      "visual": "25843ac300e24530a41f7e65f64507091c4a764a76b0c508bc4d04984f61038e"
+    },
+    "jade-ar-dark-800dp-200-busy.png": {
+      "focused": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9",
+      "visual": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9"
+    },
+    "jade-ar-dark-320dp-200-resized.png": {
+      "focused": "e2cbb20d8c457844d056b3247084d9c35d9671177b71c8b822b6a0a5622da1d5",
+      "visual": "e2cbb20d8c457844d056b3247084d9c35d9671177b71c8b822b6a0a5622da1d5"
+    },
+    "jade-en-light-360dp-150-total.png": {
+      "focused": "f0baf856b002e70913d03ce4c1d718f9d723541d8754b584dfad5a94a02547d7",
+      "visual": "f0baf856b002e70913d03ce4c1d718f9d723541d8754b584dfad5a94a02547d7"
+    },
+    "jade-ar-light-360dp-200-large.png": {
+      "focused": "8f26f2f37452f8f23802ccfe7eb945d1a73368a333498f8be0551667f884a497",
+      "visual": "8f26f2f37452f8f23802ccfe7eb945d1a73368a333498f8be0551667f884a497"
+    },
+    "jade-ar-dark-360dp-200-resized.png": {
+      "focused": "34534123247769253f7936e3d0d54b6e0e1d1b208110c583ab08b31ce414a543",
+      "visual": "34534123247769253f7936e3d0d54b6e0e1d1b208110c583ab08b31ce414a543"
+    },
+    "jade-en-light-320dp-200-resized.png": {
+      "focused": "0dd586ccb438ff155b9f8c8845f8f59549318b7ef97b25bc7cd7ab2bf0b47f54",
+      "visual": "0dd586ccb438ff155b9f8c8845f8f59549318b7ef97b25bc7cd7ab2bf0b47f54"
+    },
+    "jade-ar-light-360dp-150-partial.png": {
+      "focused": "54dad16f7ffbe9cba3a73c719c76a38e63f3f23d944df0e6f717e430c1028667",
+      "visual": "54dad16f7ffbe9cba3a73c719c76a38e63f3f23d944df0e6f717e430c1028667"
+    },
+    "jade-en-light-800dp-200-busy.png": {
+      "focused": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0",
+      "visual": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0"
+    },
+    "jade-dialog-compact-200-cancel.png": {
+      "focused": "a851e4ff8b78928087cd49169df6b9bc997ec368777d0ddb33a3bee88a685b80",
+      "visual": "a851e4ff8b78928087cd49169df6b9bc997ec368777d0ddb33a3bee88a685b80"
+    },
+    "jade-ar-dark-320dp-150-large.png": {
+      "focused": "8a8b3525823b9d5012ef2649d1bc7782d31d79a58ff006907515a09af34c270b",
+      "visual": "8a8b3525823b9d5012ef2649d1bc7782d31d79a58ff006907515a09af34c270b"
+    },
+    "jade-en-dark-800dp-150-resized.png": {
+      "focused": "168666d17c8f6ceae84a9ae94bae859950d7425ccb5ac7e91a3886def115be0e",
+      "visual": "168666d17c8f6ceae84a9ae94bae859950d7425ccb5ac7e91a3886def115be0e"
+    },
+    "jade-en-dark-800dp-200-submitting.png": {
+      "focused": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83",
+      "visual": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83"
+    },
+    "jade-en-light-800dp-100-total.png": {
+      "focused": "5177e8c791482a8642d85b45411ab14b13faf1bd37804234e5909f7fb10e7491",
+      "visual": "5177e8c791482a8642d85b45411ab14b13faf1bd37804234e5909f7fb10e7491"
+    },
+    "jade-ar-dark-800dp-200-partial.png": {
+      "focused": "e26b8754185055b85f3d331507e3f48350a43cb7dd4656b78653803de542a828",
+      "visual": "e26b8754185055b85f3d331507e3f48350a43cb7dd4656b78653803de542a828"
+    },
+    "jade-en-dark-360dp-100-total.png": {
+      "focused": "f9a8b06c0ce84b9adfb3e1f879ad8320afcdd86ad2e666a062a15156729ba746",
+      "visual": "f9a8b06c0ce84b9adfb3e1f879ad8320afcdd86ad2e666a062a15156729ba746"
+    },
+    "jade-en-dark-800dp-150-total.png": {
+      "focused": "315c67e8faa68197cd98d5218f42a0bc58becf71abff02f042e112c8995acdad",
+      "visual": "315c67e8faa68197cd98d5218f42a0bc58becf71abff02f042e112c8995acdad"
+    },
+    "jade-en-light-800dp-100-partial.png": {
+      "focused": "446ee628ddf4e864cf828737b6480df8ae679d85fd158274fabf2bf24697c64c",
+      "visual": "446ee628ddf4e864cf828737b6480df8ae679d85fd158274fabf2bf24697c64c"
+    },
+    "jade-en-light-360dp-200-resized.png": {
+      "focused": "49faf9d1ed36a6538abba99eab5cd049f5206edd652d28eee3b43b38d0793c4f",
+      "visual": "49faf9d1ed36a6538abba99eab5cd049f5206edd652d28eee3b43b38d0793c4f"
+    },
+    "jade-ar-dark-360dp-150-partial.png": {
+      "focused": "859a39ec70b600ec8abe7db2ace067f2e45e5cbc9394ccf192c78e9343cf40a4",
+      "visual": "859a39ec70b600ec8abe7db2ace067f2e45e5cbc9394ccf192c78e9343cf40a4"
+    },
+    "jade-en-light-320dp-200-partial.png": {
+      "focused": "de4fa5caf382770425443c9eb07d3008a19b216164a93018c1c5c2491c03bb21",
+      "visual": "de4fa5caf382770425443c9eb07d3008a19b216164a93018c1c5c2491c03bb21"
+    },
+    "jade-ar-light-800dp-100-total.png": {
+      "focused": "72f7ae81a9f73baf170c90d2c58ecb548e6a965434029836396b5a0abd6d2d36",
+      "visual": "72f7ae81a9f73baf170c90d2c58ecb548e6a965434029836396b5a0abd6d2d36"
+    },
+    "jade-ar-light-360dp-100-large.png": {
+      "focused": "1e59161831826e47daf62c2842c48f1f6965c5d8a051520410b981f937f4ecf3",
+      "visual": "1e59161831826e47daf62c2842c48f1f6965c5d8a051520410b981f937f4ecf3"
+    },
+    "jade-en-dark-800dp-200-total.png": {
+      "focused": "781748071388003aacc9ded4b4438d1169239fe859c632da5c0cd8b6a8f178ee",
+      "visual": "781748071388003aacc9ded4b4438d1169239fe859c632da5c0cd8b6a8f178ee"
+    },
+    "jade-ar-light-800dp-200-large.png": {
+      "focused": "e562f6208cbff30f2d87d4c2d9636c3456513fdd21c8b8b83020a0cdb06bf363",
+      "visual": "e562f6208cbff30f2d87d4c2d9636c3456513fdd21c8b8b83020a0cdb06bf363"
+    },
+    "jade-en-light-320dp-150-partial.png": {
+      "focused": "fc42b9b2642504d40b083e27a2349ac5e3cd1f44a8460b85834a8178ce1a3c31",
+      "visual": "fc42b9b2642504d40b083e27a2349ac5e3cd1f44a8460b85834a8178ce1a3c31"
+    },
+    "jade-en-light-320dp-200-busy.png": {
+      "focused": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050",
+      "visual": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050"
+    },
+    "jade-ar-dark-800dp-100-total.png": {
+      "focused": "9c37d1fea5b757db198c8cd2321eebaf5e09d0df217a6b8078360ac8591f2ecc",
+      "visual": "9c37d1fea5b757db198c8cd2321eebaf5e09d0df217a6b8078360ac8591f2ecc"
+    },
+    "jade-en-dark-360dp-100-partial.png": {
+      "focused": "d290c6519fb9a1b7e0dd166b71a69a19624bd0fba1a685e2672b66c6e44c6f40",
+      "visual": "d290c6519fb9a1b7e0dd166b71a69a19624bd0fba1a685e2672b66c6e44c6f40"
+    },
+    "jade-ar-light-800dp-200-submitting.png": {
+      "focused": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5",
+      "visual": "a3adcb207474533658fc138762a69845e5dc838ba590e86a451550092ebcdbc5"
+    },
+    "jade-en-light-360dp-150-partial.png": {
+      "focused": "c0a77b6e58f76d735ef978a645659328b085db20d89f9341979c65cefdfa8739",
+      "visual": "c0a77b6e58f76d735ef978a645659328b085db20d89f9341979c65cefdfa8739"
+    },
+    "jade-en-dark-360dp-200-total.png": {
+      "focused": "7f7466e35889581c9998bb1e6e2468c792dec25623dfa4ba66764bb14130dad3",
+      "visual": "7f7466e35889581c9998bb1e6e2468c792dec25623dfa4ba66764bb14130dad3"
+    },
+    "jade-en-light-800dp-150-total.png": {
+      "focused": "def06e8568d01b90247ebb7a4fb9801e954e3d10698d0d60ccb8252ba5207f62",
+      "visual": "def06e8568d01b90247ebb7a4fb9801e954e3d10698d0d60ccb8252ba5207f62"
+    },
+    "jade-en-light-360dp-100-partial.png": {
+      "focused": "277f4be9d8d06a193c2210e8b30e679fc8cd7ad14e433ee6bb97cd43b850c9ef",
+      "visual": "277f4be9d8d06a193c2210e8b30e679fc8cd7ad14e433ee6bb97cd43b850c9ef"
+    },
+    "jade-en-light-320dp-100-total.png": {
+      "focused": "da4b0e0607f683b06066be4bb549b2d5f3c72b2d90349b0acda713a1d9122076",
+      "visual": "da4b0e0607f683b06066be4bb549b2d5f3c72b2d90349b0acda713a1d9122076"
+    },
+    "jade-ar-light-800dp-150-partial.png": {
+      "focused": "596417041f6c2fd16c8986dae97892023fbf41267ca2eca33844acdbb25b2ef6",
+      "visual": "596417041f6c2fd16c8986dae97892023fbf41267ca2eca33844acdbb25b2ef6"
+    },
+    "jade-ar-dark-320dp-100-partial.png": {
+      "focused": "b17ce93933b5c9771a7c0bd59502bd769bafe6f1f331b6f9a46798e8c12e3c7b",
+      "visual": "b17ce93933b5c9771a7c0bd59502bd769bafe6f1f331b6f9a46798e8c12e3c7b"
+    },
+    "jade-ar-dark-320dp-150-partial.png": {
+      "focused": "fd5c008bf8d039c0ffa4804854ddcb770738ed8605b73c6d93e1a17cba1ce42a",
+      "visual": "fd5c008bf8d039c0ffa4804854ddcb770738ed8605b73c6d93e1a17cba1ce42a"
+    },
+    "jade-en-dark-360dp-150-resized.png": {
+      "focused": "8be105bb5f4f4c3049cd8358e218240b6dcc4c0d02f480340b5175bc78bd0a8e",
+      "visual": "8be105bb5f4f4c3049cd8358e218240b6dcc4c0d02f480340b5175bc78bd0a8e"
+    },
+    "jade-ar-light-800dp-100-large.png": {
+      "focused": "8de9a43a9af8ba437c7695d88c61f4cc9c23f075db21c73be1aba2f7141512ff",
+      "visual": "8de9a43a9af8ba437c7695d88c61f4cc9c23f075db21c73be1aba2f7141512ff"
+    },
+    "jade-en-dark-800dp-100-partial.png": {
+      "focused": "1d03f9e53a89f8ec99ad98686c1c18b01560cb3eb2c0e9912b541c31b14b9167",
+      "visual": "1d03f9e53a89f8ec99ad98686c1c18b01560cb3eb2c0e9912b541c31b14b9167"
+    },
+    "jade-en-dark-800dp-100-large.png": {
+      "focused": "696de18c46749e0912ec332c9b12e4cde0d252c6ba317dda41f598e80c9cede1",
+      "visual": "696de18c46749e0912ec332c9b12e4cde0d252c6ba317dda41f598e80c9cede1"
+    },
+    "jade-en-dark-360dp-200-busy.png": {
+      "focused": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e",
+      "visual": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e"
+    },
+    "jade-en-light-360dp-200-submitting.png": {
+      "focused": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3",
+      "visual": "eaa7481dfc6bd78b8ae2ac63a7eeca964f32951f5bfddc271879aaf1d270c3f3"
+    },
+    "jade-ar-light-800dp-150-large.png": {
+      "focused": "4d6690b077f5ccb14fc265a6e69b1e26e616b29d3cf5e31add1d5514e4b4d463",
+      "visual": "4d6690b077f5ccb14fc265a6e69b1e26e616b29d3cf5e31add1d5514e4b4d463"
+    },
+    "jade-ar-dark-800dp-150-partial.png": {
+      "focused": "b6b3facb609698881603751e5fef93361cdb734fad1af19eaaeb03abcfc290a4",
+      "visual": "b6b3facb609698881603751e5fef93361cdb734fad1af19eaaeb03abcfc290a4"
+    },
+    "jade-en-light-360dp-100-large.png": {
+      "focused": "8c409fc2f0eb02574e50835cbcb9a6975347b3f5ce86796cdde19fdb5753bc20",
+      "visual": "8c409fc2f0eb02574e50835cbcb9a6975347b3f5ce86796cdde19fdb5753bc20"
+    },
+    "jade-ar-dark-800dp-200-total.png": {
+      "focused": "16916ac734b17def4ee0a9e0b0558bdecfacc6926113fcbe726b29415270fe76",
+      "visual": "16916ac734b17def4ee0a9e0b0558bdecfacc6926113fcbe726b29415270fe76"
+    },
+    "jade-en-light-800dp-150-large.png": {
+      "focused": "e3d83d981352e3b8dbda4032f97b9a9545f2ece0066263ed2161052e82d1403f",
+      "visual": "e3d83d981352e3b8dbda4032f97b9a9545f2ece0066263ed2161052e82d1403f"
+    },
+    "jade-en-light-320dp-100-resized.png": {
+      "focused": "4cd355173e9e122ea438e0ab16c1cceaa6462c3450f2d3ec2fd1efea86eec9af",
+      "visual": "4cd355173e9e122ea438e0ab16c1cceaa6462c3450f2d3ec2fd1efea86eec9af"
+    },
+    "jade-ar-dark-800dp-200-large.png": {
+      "focused": "934a2e2318755f5103785fd297c9c0d10bedac981dca662472391d8daf1dc149",
+      "visual": "934a2e2318755f5103785fd297c9c0d10bedac981dca662472391d8daf1dc149"
+    },
+    "jade-en-dark-800dp-200-partial.png": {
+      "focused": "e751f4e28f184b04b1ecbc985d412cd61e60ac10dceafe8983a61c416752d1d0",
+      "visual": "e751f4e28f184b04b1ecbc985d412cd61e60ac10dceafe8983a61c416752d1d0"
+    },
+    "jade-ar-dark-320dp-200-submitting.png": {
+      "focused": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39",
+      "visual": "39c0a6099cd541eda9049af19642c56ea6a37ce0b3330e2108b63183ea410a39"
+    },
+    "jade-en-light-360dp-200-total.png": {
+      "focused": "6f6fe6682b95edf5956e02a18c60f241249cce0c7d8bc9cea93a6526ee3326ed",
+      "visual": "6f6fe6682b95edf5956e02a18c60f241249cce0c7d8bc9cea93a6526ee3326ed"
+    },
+    "jade-en-dark-800dp-200-busy.png": {
+      "focused": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83",
+      "visual": "a7fcf18677eaf0935dc22ad511763a9a5b2702b0ce8629c3b6ab12a1255f8e83"
+    },
+    "jade-ar-light-800dp-100-resized.png": {
+      "focused": "391cd30886cf55d99312a7efe42f1939339a840bb6cc3da7b51ce7c480a01cfa",
+      "visual": "391cd30886cf55d99312a7efe42f1939339a840bb6cc3da7b51ce7c480a01cfa"
+    },
+    "jade-en-dark-800dp-100-total.png": {
+      "focused": "6f2ebc9a7a07a9610e4e7d7c37b0237bf980506c8532a1044aee80594afbd36d",
+      "visual": "6f2ebc9a7a07a9610e4e7d7c37b0237bf980506c8532a1044aee80594afbd36d"
+    },
+    "jade-en-light-320dp-200-large.png": {
+      "focused": "b40518c493af40634496b4ef8e5ffbdee400f8bc617531ec2c7c4562aa46ae4e",
+      "visual": "b40518c493af40634496b4ef8e5ffbdee400f8bc617531ec2c7c4562aa46ae4e"
+    },
+    "jade-ar-light-360dp-100-total.png": {
+      "focused": "468284133bee042b0ea6a6b03ebb39296021bf1bb70a2e0c94cdd3d15d988950",
+      "visual": "468284133bee042b0ea6a6b03ebb39296021bf1bb70a2e0c94cdd3d15d988950"
+    },
+    "jade-ar-dark-800dp-100-resized.png": {
+      "focused": "677af7f13dde953c6dab11d1c80937f0edf22a666b80d65c5355d51f2b6c7d0c",
+      "visual": "677af7f13dde953c6dab11d1c80937f0edf22a666b80d65c5355d51f2b6c7d0c"
+    },
+    "jade-ar-light-360dp-150-total.png": {
+      "focused": "b38e5e22b832e0443dbe3e774478247d28c5d46e9ca850b946ab5579e576f5b8",
+      "visual": "b38e5e22b832e0443dbe3e774478247d28c5d46e9ca850b946ab5579e576f5b8"
+    },
+    "jade-en-light-800dp-200-total.png": {
+      "focused": "d6fa660e88fca4a0f292175d22b9e88f1d0c5e310e6ebf0a4bab7e9261e1f334",
+      "visual": "d6fa660e88fca4a0f292175d22b9e88f1d0c5e310e6ebf0a4bab7e9261e1f334"
+    },
+    "jade-ar-dark-800dp-200-submitting.png": {
+      "focused": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9",
+      "visual": "0b2967fc0953b1cf275e47044989af29cc7ba6cc6369355d66f07ff84cd551b9"
+    },
+    "jade-ar-dark-320dp-100-total.png": {
+      "focused": "717b68a0bcde84b7cb29ba44c7e4211be672619d4f4098c37d64862199ff83d5",
+      "visual": "717b68a0bcde84b7cb29ba44c7e4211be672619d4f4098c37d64862199ff83d5"
+    },
+    "jade-ar-dark-360dp-150-total.png": {
+      "focused": "c76b13db19904810f5af8bdf51985388253e21363b0179bdee6cba53a5e5b686",
+      "visual": "c76b13db19904810f5af8bdf51985388253e21363b0179bdee6cba53a5e5b686"
+    },
+    "jade-en-light-360dp-150-large.png": {
+      "focused": "53319587acc2fe883a45941e45788e01741d4da3e98b20a79314bc78a9133b9a",
+      "visual": "53319587acc2fe883a45941e45788e01741d4da3e98b20a79314bc78a9133b9a"
+    },
+    "jade-en-light-360dp-200-large.png": {
+      "focused": "a275d61f639a94a07b1c1a3db5e139d220eef81e402aa9b35286b1079f21730f",
+      "visual": "a275d61f639a94a07b1c1a3db5e139d220eef81e402aa9b35286b1079f21730f"
+    },
+    "jade-ar-dark-800dp-100-partial.png": {
+      "focused": "88df548b0266ee4fe67ffbda6d71026d3a1c4f17eb0f066cebcf71ead42854f8",
+      "visual": "88df548b0266ee4fe67ffbda6d71026d3a1c4f17eb0f066cebcf71ead42854f8"
+    },
+    "jade-dialog-compact-200-confirm.png": {
+      "focused": "b4dc28dd7292f896e59715880aa42eb37ff3e8b8e9a8a505009be24f4385cf03",
+      "visual": "b4dc28dd7292f896e59715880aa42eb37ff3e8b8e9a8a505009be24f4385cf03"
+    },
+    "jade-ar-dark-320dp-150-resized.png": {
+      "focused": "e44f21e79ff535b6ff7f0a7a3bbe2f95e789cc4d935d331135351fd754fe608f",
+      "visual": "e44f21e79ff535b6ff7f0a7a3bbe2f95e789cc4d935d331135351fd754fe608f"
+    },
+    "jade-ar-dark-320dp-100-large.png": {
+      "focused": "650c536b7ddefdd184b83ea47af91181b1aebb3fb16db7ef65a1b5cb9a15a482",
+      "visual": "650c536b7ddefdd184b83ea47af91181b1aebb3fb16db7ef65a1b5cb9a15a482"
+    },
+    "jade-en-light-800dp-200-submitting.png": {
+      "focused": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0",
+      "visual": "77a0f4b5785ddec1f3d1c848900b08162e2613db12f8f70d990a456d5fdc68d0"
+    },
+    "jade-ar-light-800dp-200-resized.png": {
+      "focused": "8c431f717d2b8158eea9500cea13976de0afc3f57471e4655cc8c247dde3c269",
+      "visual": "8c431f717d2b8158eea9500cea13976de0afc3f57471e4655cc8c247dde3c269"
+    },
+    "jade-ar-dark-800dp-200-resized.png": {
+      "focused": "b848f415caf7237d809280dd53315f679a030f76784f5efd6a1ca71d59526f93",
+      "visual": "b848f415caf7237d809280dd53315f679a030f76784f5efd6a1ca71d59526f93"
+    },
+    "jade-ar-dark-360dp-100-total.png": {
+      "focused": "7618703a417edbf97329777ee5745c916635c14a7f8c5b1c570be85e9beebb94",
+      "visual": "7618703a417edbf97329777ee5745c916635c14a7f8c5b1c570be85e9beebb94"
+    },
+    "jade-en-dark-360dp-200-submitting.png": {
+      "focused": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e",
+      "visual": "91f2edf232a8fec17e54ff109c29fd71b65acea314779cb334c2bb96f565b54e"
+    },
+    "jade-ar-light-360dp-100-resized.png": {
+      "focused": "e52a4b671696deb76d7f9da66f35770a2e6d39ccf8f7d347de5e4a8834684361",
+      "visual": "e52a4b671696deb76d7f9da66f35770a2e6d39ccf8f7d347de5e4a8834684361"
+    },
+    "jade-en-light-800dp-200-resized.png": {
+      "focused": "bdec7ff40ec687981062a9fff2e1cdd03eff9edd7b4bef6ad3348a204cfcd10f",
+      "visual": "bdec7ff40ec687981062a9fff2e1cdd03eff9edd7b4bef6ad3348a204cfcd10f"
+    },
+    "jade-ar-dark-800dp-150-total.png": {
+      "focused": "7a775cba4ab40a7054a2b174f6660d2faa20db8e7e4b20550ee76bd6b0e73aa7",
+      "visual": "7a775cba4ab40a7054a2b174f6660d2faa20db8e7e4b20550ee76bd6b0e73aa7"
+    },
+    "jade-en-light-360dp-150-resized.png": {
+      "focused": "4cf0c3c9ac95899aee9097252e473a9973d03085ad4d570b148baba74b822522",
+      "visual": "4cf0c3c9ac95899aee9097252e473a9973d03085ad4d570b148baba74b822522"
+    },
+    "jade-en-light-800dp-200-partial.png": {
+      "focused": "1def066f93b1a0a6e6695871540377a324946ca95fde07e8f711d82a09c25198",
+      "visual": "1def066f93b1a0a6e6695871540377a324946ca95fde07e8f711d82a09c25198"
+    },
+    "jade-en-light-320dp-200-total.png": {
+      "focused": "247e04459dfa813b37c851bfef1a424aaf2e6837625a5aa41b57f759ed265697",
+      "visual": "247e04459dfa813b37c851bfef1a424aaf2e6837625a5aa41b57f759ed265697"
+    },
+    "jade-en-light-320dp-200-submitting.png": {
+      "focused": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050",
+      "visual": "c4b8491d9be551b6a8c4e5750f5e2c5af3e1556bb5d6a1e26813700647840050"
+    },
+    "jade-en-dark-360dp-200-partial.png": {
+      "focused": "129329fe847e00d364cab0006c8c69516985b5338dd0089852bd946a7b4b987e",
+      "visual": "129329fe847e00d364cab0006c8c69516985b5338dd0089852bd946a7b4b987e"
+    },
+    "jade-en-light-320dp-150-resized.png": {
+      "focused": "ea4af19933a057222822581370d45b764fac37cc18234fd58d421f61acc34e9e",
+      "visual": "ea4af19933a057222822581370d45b764fac37cc18234fd58d421f61acc34e9e"
+    },
+    "jade-ar-light-360dp-200-resized.png": {
+      "focused": "6944f2157709f767f3e7fd307d1d2142daea613f369aa96ff8608dcc793aa284",
+      "visual": "6944f2157709f767f3e7fd307d1d2142daea613f369aa96ff8608dcc793aa284"
+    },
+    "jade-ar-light-360dp-200-busy.png": {
+      "focused": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef",
+      "visual": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef"
+    },
+    "jade-ar-dark-320dp-150-total.png": {
+      "focused": "b21c58c5c6f44a6c9244ef265d2bebfa13326417977c5eb7cb3bc5e41f6c87fc",
+      "visual": "b21c58c5c6f44a6c9244ef265d2bebfa13326417977c5eb7cb3bc5e41f6c87fc"
+    },
+    "jade-en-light-800dp-150-partial.png": {
+      "focused": "fc7443b6e1753dc1c13a78cb4891cb508f753b252fc8f51a188a4b32943a68d8",
+      "visual": "fc7443b6e1753dc1c13a78cb4891cb508f753b252fc8f51a188a4b32943a68d8"
+    },
+    "jade-en-dark-360dp-150-total.png": {
+      "focused": "7a28b75514eebd7c5dbbf98fcdae88b495f488e18419fbbd7cdf8f7082768b1d",
+      "visual": "7a28b75514eebd7c5dbbf98fcdae88b495f488e18419fbbd7cdf8f7082768b1d"
+    },
+    "jade-ar-dark-800dp-150-resized.png": {
+      "focused": "b05c24878e2107b19007a196b2f1463ca9a04ccef5d4ef371037657ccb6da475",
+      "visual": "b05c24878e2107b19007a196b2f1463ca9a04ccef5d4ef371037657ccb6da475"
+    },
+    "jade-ar-light-360dp-150-resized.png": {
+      "focused": "ffec9be440078302287dc4fbc90aaa72934d82819fe5d8d6514493217df09688",
+      "visual": "ffec9be440078302287dc4fbc90aaa72934d82819fe5d8d6514493217df09688"
+    },
+    "jade-ar-dark-360dp-150-large.png": {
+      "focused": "9c2bdedc315c163380667cc3dac54fa04f30c2e1ccfc9793b9a58eb421424caf",
+      "visual": "9c2bdedc315c163380667cc3dac54fa04f30c2e1ccfc9793b9a58eb421424caf"
+    },
+    "jade-ar-dark-360dp-200-partial.png": {
+      "focused": "a548ffeb4f76d55d63846bae422922734c0c74087a055b61fb72c643b5fc47ea",
+      "visual": "a548ffeb4f76d55d63846bae422922734c0c74087a055b61fb72c643b5fc47ea"
+    },
+    "jade-ar-dark-360dp-200-busy.png": {
+      "focused": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a",
+      "visual": "65726e9e6ba00bc38a424d2ad678b12c6846f48c3f2dea640529823ede35b60a"
+    },
+    "jade-ar-light-360dp-200-submitting.png": {
+      "focused": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef",
+      "visual": "5ad262e52fd0d09a2a58d0dd45ad73c32b51352ec0fe062d2f81c9fc81fb6bef"
+    },
+    "jade-ar-dark-320dp-100-resized.png": {
+      "focused": "466bcc4ceaeb6c4f032d17421c6e799b88bd7b54282c0b6f09d79091a153b138",
+      "visual": "466bcc4ceaeb6c4f032d17421c6e799b88bd7b54282c0b6f09d79091a153b138"
+    }
+  }
+}
