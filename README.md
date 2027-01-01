@@ -27,3 +27,11 @@ Warm local MariaDB pairs alternating baseline and candidate. Elapsed time exclud
 - [Sales return draft restore](return-restore.csv) columns are lines, pair, variant, elapsed time, SQL count. With 30 pairs per size, one line 22.73 → 19.04 ms, 25 lines 49.30 → 44.38 ms, 100 lines 150.24 → 136.57 ms. SQL count 17 → 13. Change dd7d9060.
 
 No general application speedup is established. This gallery excludes production, external providers, Android devices and the final Assistant integration.
+
+## Follow-up review
+
+[Decoded pixel comparisons](verified-pixels.csv) cover all 556 captures. Against application build 1a8d7396, 225 match exactly in RGB, 252 differ only in the top 55 pixels where the synthetic account identifier varies, 10 purchase detail views include a changing confirmation time, and 69 invoice entry or review captures need closer inspection. The [review groups](review-groups.csv) classify the changed area without masking any pixels. None of the 556 match the design references exactly. A difference can reflect content, layout or rendering. These counts do not establish approval.
+
+[Scroll coverage at 900 px height](https://github.com/Bassamalsaqqa/account/actions/runs/53065526242/job/164320514258) found all 769 text rectangles in 32 sampled invoice and payment regions reachable across 68 scroll positions. The smallest reading area was 335 CSS px. This probe opened review programmatically and used browser scrolling with a center hit test. It does not cover physical touch or screen readers.
+
+[Shorter screens](https://github.com/Bassamalsaqqa/account/actions/runs/53067427820/job/164326739011) passed at widths 320 and 390 and heights 568 and 720 CSS px in English and Arabic with 100% and 200% text. The minimum available height was 155 CSS px. All 1,538 rectangles across 64 regions were reachable over 194 positions. The [96 region records](scroll) include every sampled position. For each file the union of seen indices across windows covers zero through count minus one. No unreachable rectangles or reported errors. Filenames without an explicit height use 900 px.
