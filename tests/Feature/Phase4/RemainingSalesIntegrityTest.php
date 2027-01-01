@@ -462,6 +462,8 @@ final class RemainingSalesIntegrityTest extends SalesInvoicePostingAndFefoTest
 
     public function test_actual_return_and_invoice_routes_render_existing_posted_documents(): void
     {
+        // The default customer statement covers the current year through today.
+        $this->travelTo(now('UTC')->setDate(2026, 10, 5)->setTime(12, 0));
         $invoice = $this->posted();
         $this->get('/invoices')->assertOk()->assertSee($invoice->invoice_number);
         $this->get('/customers/'.$this->customer->public_id.'/statement')->assertOk()->assertSee($invoice->invoice_number);

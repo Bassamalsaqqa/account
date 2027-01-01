@@ -122,7 +122,16 @@ final class PurchaseEntryReceivingTest extends TestCase
             ->assertDontSeeHtml('data-mobile-confirm')
             ->assertDontSeeHtml('id="purchase-settlement-mode-unpaid"');
         $html = HTMLDocument::createFromString($draft->html(false), LIBXML_NOERROR);
-        $this->assertSame(1, $html->querySelectorAll('[data-mobile-actions] button')->length);
+        $actions = $html->querySelectorAll('[data-mobile-actions] button:not([x-cloak])');
+        $this->assertSame(1, $actions->length);
+        $this->assertSame('handleSaveDraft()', $actions->item(0)?->getAttribute('x-on:click'));
+
+        $recovery = $html->querySelectorAll('[data-mobile-actions] button[x-cloak]');
+        $this->assertSame(2, $recovery->length);
+        $this->assertSame('resetFailedUnits(true)', $recovery->item(0)?->getAttribute('x-on:click'));
+        $this->assertSame('retryPurchasePreview()', $recovery->item(1)?->getAttribute('x-on:click'));
+        $this->assertSame(2, $html->querySelectorAll('[data-mobile-actions] button[x-cloak][x-show]')->length);
+
         $draft->call('saveDraft')->assertHasNoErrors();
         $this->assertTrue(Purchase::sole()->isDraft());
         $this->assertDatabaseCount('stock_movements', 0);
