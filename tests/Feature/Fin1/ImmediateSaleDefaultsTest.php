@@ -8,8 +8,10 @@ use App\Actions\Sales\CreateSalesInvoiceDraftAction;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Models\MoneyAccount;
 use App\Models\SalesInvoice;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\Support\SalesCorrectionFixtures;
 use Tests\TestCase;
 
@@ -39,8 +41,10 @@ final class ImmediateSaleDefaultsTest extends TestCase
         $form = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])->set('settlement.mode', 'full')
             ->assertSet('settlement.payment_date', now($this->company->timezone)->toDateString())
             ->assertSet('settlement.amount', '100.00')->assertSet('settlement.exchange_rate', '1.0000000000')
-            ->assertDontSee('id="settlement-exchange_rate"', false)->assertDontSee('id="settlement-payment_currency_amount"', false)
-            ->assertSee('data-mobile-confirm', false)->call('saveAndConfirm')->assertHasNoErrors();
+            ->assertDontSee('id="settlement-exchange_rate"', false)->assertDontSee('id="settlement-payment_currency_amount"', false);
+        $page = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
+        $this->assertSame(1, $page->querySelectorAll('button[data-mobile-confirm]')->length);
+        $form->call('saveAndConfirm')->assertHasNoErrors();
         if ($form->get('showPreview')) {
             $form->call('confirmPost')->assertHasNoErrors();
         }
@@ -97,10 +101,15 @@ final class ImmediateSaleDefaultsTest extends TestCase
     {
         $invoice = $this->draft();
         foreach ($this->owner->roles as $role) {
+            $this->assertInstanceOf(Role::class, $role);
             $role->revokePermissionTo('sales.invoice.post');
         }
         $this->owner->unsetRelation('roles')->unsetRelation('permissions');
-        Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id])->assertDontSee('data-mobile-confirm', false);
+        $this->assertFalse($this->owner->can('sales.invoice.post'));
+        $form = Livewire::test(InvoiceForm::class, ['publicId' => $invoice->public_id]);
+        $page = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
+        $this->assertSame(0, $page->querySelectorAll('[data-mobile-confirm]')->length);
+        $form->assertSee(__('mobile.save_draft'));
     }
 
     public function test_disabled_accounts_are_never_defaulted_and_missing_selection_is_not_replaced_on_submit(): void
