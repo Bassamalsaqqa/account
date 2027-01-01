@@ -6,7 +6,10 @@ try{
 for(const lang of (process.argv[3]?[process.argv[3]]:['ar','en'])){
 const p=await b.newPage({viewport:{width:1363,height:936},deviceScaleFactor:1,locale:lang==='ar'?'ar-PS':'en-GB',timezoneId:'Asia/Hebron',colorScheme:'light',reducedMotion:'reduce'})
 p.setDefaultTimeout(36000)
-async function snap(name){await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+async function snap(name,verify){await p.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
+// Retain all evidence even when a first-row visibility assertion fails.
+try { await require('./check-entry.cjs')(p,name,lang) }
+catch (error) { console.error('ENTRY-FAIL', name,lang,error.message); process.exitCode=1 }
 const {width,height}=p.viewportSize(),key=out+'/'+name+'__'+lang+'__'+width+'x'+height
 if(name==='purchase'||name==='purchase-expanded'||name==='purchase-share'){
  const warning=await p.evaluate(()=>{
@@ -52,6 +55,7 @@ if(name==="sale"||name==="purchase"){
    return {key,top:bar.top,bottoms:rows.map(r=>r.bottom),starts:rows.map(r=>r.top),complete:rows.filter(r=>r.top>=0 && r.bottom<=bar.top).length}
  },key)))
 }
+if(verify&&!await p.evaluate(verify))throw Error('focus obscured after layout '+key)
 const a=await p.evaluate(audit);fs.writeFileSync(key+'.json',JSON.stringify(a));await p.screenshot({path:key+'.png',animations:'disabled',caret:'hide'});console.log(key,a.overflow,a.fields.filter(x=>x.problems.length).length)}
 await p.goto(url+'/login')
 if(await p.locator('html').getAttribute('lang')===lang)await snap('login')
@@ -113,8 +117,14 @@ for(const quotation of fixture.drafts.slice(0,2)){
 
  await p.check('#'+hook+'settlement-mode-partial');await delay()
  await enter(amount,quotation.paid);await delay()
- const actual=await p.locator('body').innerText()
- if(!actual.includes(quotation.remaining))throw Error('remainder not rendered: '+quotation.remaining)
+ const balance=buy?'.settlement-balance > div:first-child dd bdi':'#settlement-prospective-summary span[dir=ltr]'
+ async function checkBalance(remaining=quotation.remaining){
+   await p.waitForFunction(({balance,expected})=>{
+     const el=document.querySelector(balance)
+     return el && el.innerText.trim().replace(/\s+/g,' ')===expected && getComputedStyle(el).visibility==='visible'
+   },{balance,expected:remaining+' '+fixture.currency},{timeout:5000})
+ }
+ await checkBalance()
  console.log('balanced',lang,name,quotation.total,await p.locator(amount).inputValue(),quotation.remaining)
  await p.evaluate(()=>{document.activeElement.blur();window.scrollTo(0,0)})
  if(buy){await shots('purchase-expanded');await p.click('button[aria-controls=extendedDetailsDrawer]');await delay()}
@@ -138,6 +148,12 @@ for(const quotation of fixture.drafts.slice(0,2)){
    },scale)
    console.log('DATE_SUMMARY',lang,name,width,scale,JSON.stringify(bounds))
    if(!bounds.intact || !bounds.safe || !bounds.centered || bounds.count!==(buy?1:2) || bounds.height<44 || bounds.overflow>1)throw Error('mobile date layout')
+ }
+ await p.setViewportSize({width:320,height:720})
+ for(const percent of [100,150,200]){
+   await p.evaluate(scale=>document.documentElement.style.fontSize=scale+'%',percent)
+   await checkBalance()
+   await require('./check-entry.cjs').reach(p,{amount,balance,buy,percent,lang})
  }
  await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
  await p.setViewportSize({width:1363,height:936})
@@ -201,6 +217,8 @@ for(const quotation of fixture.drafts.slice(0,2)){
      const check=async phase=>{
        const hidden=await p.locator('.line-total bdi,.line-total [data-line-discount],[data-document-total],[data-mobile-total] bdi').evaluateAll(es=>es.length>=8&&es.every(el=>getComputedStyle(el).visibility==='hidden'))
        console.log('PREVIEW',lang,phase,hidden)
+       const balanceHidden=await p.locator(balance).evaluate(el=>getComputedStyle(el).visibility==='hidden')
+       if(!balanceHidden)throw Error('stale purchase balance visible '+phase)
        if(!hidden)throw Error('stale amounts visible '+phase)
      }
      await p.route('**/*',delayDiscount)
@@ -221,6 +239,7 @@ for(const quotation of fixture.drafts.slice(0,2)){
      }finally{release()}
      await p.waitForFunction(()=>{const el=document.querySelector('[data-mobile-total] bdi');return el?.textContent.includes('49,431.18')&&getComputedStyle(el).visibility==='visible'})
      await p.unroute('**/*',hold)
+     await checkBalance('49,331.18')
      if((await first.locator('.line-total bdi').innerText()).trim()!=='49,380.68'||(await first.locator('[data-line-discount] > [dir=ltr]').evaluate(el=>el.firstChild.textContent.trim()))!=='−2.00')throw Error('incorrect refreshed net or deduction')
      console.log('PREVIEW',lang,'refreshed',await first.locator('.line-total').innerText())
    }else{await price.fill('12345.67');await price.press('Tab');await delay()}
@@ -272,6 +291,41 @@ for(const quotation of fixture.drafts.slice(0,2)){
        await snap(name+'-total-200')
      }
    }
+   // Keep the original amount and price captures independent of this traversal.
+   const quantity=first.locator('.line-quantity input')
+   for(const field of [quantity,price]){
+     const label=first.locator('label[for="'+await field.getAttribute('id')+'"]')
+     await label.click()
+     if(!await field.evaluate(el=>document.activeElement===el))throw Error('label did not focus its field')
+   }
+   const visibleQuantity=()=>{
+     const el=document.querySelector('[data-document-row] .line-quantity input')
+     if(!el||document.activeElement!==el||!el.matches(':focus-visible'))return false
+     const style=getComputedStyle(el)
+     if(style.backgroundColor!=='rgb(21, 63, 112)'||style.color!=='rgb(255, 255, 255)')return false
+     const r=el.getBoundingClientRect()
+     const top=document.querySelector('.app-topbar').getBoundingClientRect().bottom
+     const bars=[...document.querySelectorAll('[data-mobile-actions],.mobile-bottom-nav')]
+       .filter(b=>b.getClientRects().length&&['fixed','sticky'].includes(getComputedStyle(b).position))
+     const bottom=Math.min(innerHeight,...bars.map(b=>b.getBoundingClientRect().top))
+     if(r.width<44||r.height<44||r.left<0||r.right>innerWidth||r.top<top||r.bottom>bottom)return false
+     // Check both edges and the center while staying inside rounded corners.
+     return [[.5,.05],[.5,.95],[.05,.5],[.95,.5],[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]]
+       .every(([x,y])=>document.elementFromPoint(r.left+x*r.width,r.top+y*r.height)===el)
+   }
+   for(const percent of [100,150,200]){
+     await p.evaluate(scale=>document.documentElement.style.fontSize=scale+'%',percent)
+     await price.focus()
+     for(let n=0;n<3;n++){
+       await p.keyboard.press('Shift+Tab')
+       if(await quantity.evaluate(el=>document.activeElement===el))break
+     }
+     await p.waitForFunction(visibleQuantity,null,{timeout:3000})
+     const scene=name+'-quantity-focus-'+percent
+     await snap(scene,visibleQuantity)
+     if(!await p.evaluate(visibleQuantity))throw Error('quantity moved during capture '+scene)
+     await quantity.blur()
+   }
    await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
    await price.fill(quotation.items[0].unit);await price.press('Tab');await delay()
    await p.setViewportSize({width:1363,height:936})
@@ -304,10 +358,19 @@ for(const quotation of fixture.drafts.slice(0,2)){
    console.log('VERIFY',name,lang,'saved draft and return destination retained after preview')
  }
  await p.locator('[data-document-total]').filter({hasText:quotation.total}).first().waitFor()
- if(!(await p.locator('body').innerText()).includes(quotation.remaining))throw Error('before direct post: balance')
+ await checkBalance()
+ const started=performance.now()
  await p.locator('[data-mobile-confirm]').click()
  await p.waitForURL(u=>u.origin===url && new RegExp('^/'+(buy?'purchases':'invoices')+'/[a-zA-Z0-9-]{12,}$').test(u.pathname),{timeout:21000})
+ const painted=async()=>p.evaluate(async()=>{
+   await document.fonts.ready
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+ })
+ await painted()
+ const postedMs=performance.now()-started
  await p.reload()
+ await painted()
+ const reloadMs=performance.now()-started
  const values=[quotation.remaining,quotation.total,quotation.paid,buy?'75.59':'98.84',buy?'1.21':'1.16']
  const amounts = text=>text.match(/(?<![\d.])\d+[.]\d{2}(?!\d)/g)||[]
  const posted=amounts(await p.locator('body').innerText())
@@ -318,6 +381,10 @@ for(const quotation of fixture.drafts.slice(0,2)){
  const persisted=JSON.parse(require('node:child_process').execFileSync('bash',['document-proof',name,documentKey],{encoding:'utf8'}))
  fs.writeFileSync(out+'/posting-'+lang+'-'+name+'.json',JSON.stringify(persisted,null,2))
  console.log('PERSISTED',lang,name,JSON.stringify(persisted))
+ fs.writeFileSync(out+'/confirm-'+lang+'-'+name+'.json',JSON.stringify({
+   lang,name,viewport:p.viewportSize(),postedMs,reloadMs,
+   scope:'Single synthetic confirmation through document load and two frames, then cumulative through reload. Separate persistence check.'
+ },null,2))
  const doc=url+'/pdf/'+(buy?'purchase':'invoice')+'/'+new URL(p.url()).pathname.split('/').pop()+'?locale='+lang+'&format='
  const pdf=await p.context().request.get(doc+'pdf')
  const bytes=await pdf.body()
@@ -343,6 +410,11 @@ for(const quotation of fixture.drafts.slice(0,2)){
  fs.writeFileSync(out+'/'+name+'-'+lang+'-diagnostic.txt',await p.locator('body').innerText())
  process.exitCode=1
  }
+}
+for(const kind of ['sale','purchase'])for(const scale of [100,150,200]){
+ const base=out+'/'+kind+'-quantity-focus-'+scale+'__'+lang+'__320x720'
+ if(!fs.statSync(base+'.png').size||!JSON.parse(fs.readFileSync(base+'.json','utf8')).fields.some(f=>f.focus))
+   throw Error('missing keyboard evidence '+base)
 }
 await p.close()}
 }finally{await b.close()}})()
