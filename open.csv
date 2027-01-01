@@ -1,0 +1,49 @@
+group,language,case,state,limit,run,commit
+inventory,ar,W033,PARTIAL,"Product recovery scope only. Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions. Keyboard, Back and barcode empty state checked for owner. No printable barcode in the tracked fixture. No print or share execution. Keyboard, Back and barcode empty state checked for reader. No printable barcode in the tracked fixture. No print or share execution.",53061935998,1a8d7396a4f35b5e453dcb565a78730a53c5dc5a
+inventory,en,W033,PARTIAL,"Product recovery scope only. Scoped to stock inspection, expiry filtering, movement directions and reader cost restrictions. Keyboard, Back and barcode empty state checked for owner. No printable barcode in the tracked fixture. No print or share execution. Keyboard, Back and barcode empty state checked for reader. No printable barcode in the tracked fixture. No print or share execution.",53061935998,1a8d7396a4f35b5e453dcb565a78730a53c5dc5a
+settings,ar,W028,PARTIAL,"Identity, localization, locked currency hold, security/data holds, users count, protected owner role, audit filter, and mixed grants. No member/role/currency mutations.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,ar,W065,PARTIAL,"Quotation sequence blank-prefix error, save, reload persistence, audit, and restore.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,ar,W066,PARTIAL,"Synthetic tax rate create, duplicate error, edit/deactivate, reload persistence, and audit.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,ar,W067,PARTIAL,"Cash toggle, edit locks, deactivation, ledger rename and audit. Bank validation, correction, ledger linkage and reload. No bank identifiers entered.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,ar,W068,PARTIAL,"Native terms rejection, corrected save, reload persistence, and audit.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,ar,W069,PARTIAL,"301 redirect including conflicting section and denied roles, sandboxed srcdoc live preview across 3 document types, save, reload persistence, and audit. No logo upload or PDF stream.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W028,PARTIAL,"Identity, localization, locked currency hold, security/data holds, users count, protected owner role, audit filter, and mixed grants. No member/role/currency mutations.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W065,PARTIAL,"Quotation sequence blank-prefix error, save, reload persistence, audit, and restore.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W066,PARTIAL,"Synthetic tax rate create, duplicate error, edit/deactivate, reload persistence, and audit.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W067,PARTIAL,"Cash toggle, edit locks, deactivation, ledger rename and audit. Bank validation, correction, ledger linkage and reload. No bank identifiers entered.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W068,PARTIAL,"Native terms rejection, corrected save, reload persistence, and audit.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+settings,en,W069,PARTIAL,"301 redirect including conflicting section and denied roles, sandboxed srcdoc live preview across 3 document types, save, reload persistence, and audit. No logo upload or PDF stream.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,ar,W018,PARTIAL,"Disabled AI. No issued form, beacon delivery or deletion of live memory tested.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,ar,W029,PARTIAL,No confirmed owner export or archive delivery attempted.,53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,ar,W122,PARTIAL,Local server only. Nonlocal exclusion checked in source only. Specimen heading is English.,53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,en,W018,PARTIAL,"Disabled AI. No issued form, beacon delivery or deletion of live memory tested.",53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,en,W029,PARTIAL,No confirmed owner export or archive delivery attempted.,53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+limits,en,W122,PARTIAL,Local server only. Nonlocal exclusion checked in source only. Specimen heading is English.,53060582794,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,J43,PARTIAL,"419 inspected as a direct response, then recovered through the browser. Guest protected pages lead to sign-in. 403 checked for authenticated users.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W124,DISABLED,Registration is off. Both verbs return 404. No feature flag changed.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W128,PARTIAL,No email sent. The already verified action is tested separately.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W132,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W135,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W136,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W137,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W139,PARTIAL,Direct route validation only. The interactive form uses Livewire.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W141,PARTIAL,Direct route validation only. The interactive form uses Livewire.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W143,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W144,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W145,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W146,PARTIAL,Unauthenticated access and invalid update only. No successful profile mutation requested.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,ar,W147,PARTIAL,Unauthenticated access and invalid update only. No successful profile mutation requested.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,J43,PARTIAL,"419 inspected as a direct response, then recovered through the browser. Guest protected pages lead to sign-in. 403 checked for authenticated users.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W124,DISABLED,Registration is off. Both verbs return 404. No feature flag changed.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W128,PARTIAL,No email sent. The already verified action is tested separately.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W132,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W135,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W136,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W137,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W139,PARTIAL,Direct route validation only. The interactive form uses Livewire.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W141,PARTIAL,Direct route validation only. The interactive form uses Livewire.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W143,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W144,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W145,PARTIAL,"Guest and recent-confirmation gates only. No enrollment, material retrieval or settings changes.",53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W146,PARTIAL,Unauthenticated access and invalid update only. No successful profile mutation requested.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1
+identity,en,W147,PARTIAL,Unauthenticated access and invalid update only. No successful profile mutation requested.,53061266970,a00df3dcdf75386049f4594cf329776fe9d1b6c1

@@ -1,0 +1,557 @@
+scene,against_1a8d7396,approved_reference_file,audit,focus_of_review,acceptance
+actions__ar__320x720,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__ar__360x800,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__ar__390x844,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__ar__393x852,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__en__320x720,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__en__360x800,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__en__390x844,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+actions__en__393x852,unchanged,different,clear,"Action wording and availability depend on grants. Confirm sheet height, text contrast and background context.",open
+customer__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customer__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+customers__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+drawer__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expense-form__ar__1024x768,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__1363x936,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__1366x768,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__1440x900,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__320x720,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__360x800,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__390x844,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__393x852,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__ar__768x1024,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__1024x768,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__1363x936,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__1366x768,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__1440x900,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__320x720,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__360x800,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__390x844,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__393x852,unchanged,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expense-form__en__768x1024,file changed,different,clear,"Full expense route retains required payment method, category, date, currency, attachment and recovery controls. Prototype shows a short sheet.",open
+expenses__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+expenses__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+fields__ar__1024x768,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__1363x936,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__1366x768,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__1440x900,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__320x720,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__360x800,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__390x844,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__393x852,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__ar__768x1024,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__1024x768,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__1363x936,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__1366x768,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__1440x900,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__320x720,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__360x800,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__390x844,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__393x852,unchanged,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+fields__en__768x1024,file changed,different,clear,Actual shared Blade components mounted in a disposable test harness. Prototype is a stand-alone demonstration.,open
+form-error__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+form-error__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+home__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+money__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment-invalid__ar__1024x768,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__1363x936,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__1366x768,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__1440x900,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__320x720,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__360x800,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__390x844,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__393x852,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__ar__768x1024,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__1024x768,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__1363x936,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__1366x768,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__1440x900,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__320x720,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__360x800,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__390x844,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__393x852,unchanged,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment-invalid__en__768x1024,file changed,different,clear,Genuine zero-tender rejection with inline correction.,open
+payment__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+payment__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+period__ar__1024x768,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__1363x936,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__1366x768,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__1440x900,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__320x720,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__360x800,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__390x844,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__393x852,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__ar__768x1024,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__1024x768,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__1363x936,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__1366x768,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__1440x900,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__320x720,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__360x800,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__390x844,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__393x852,unchanged,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+period__en__768x1024,file changed,different,clear,Preserve reporting presets and custom dates. Reference shows fewer shortcuts and a different reporting range.,open
+products__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+products__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase-detail__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchase__ar__1024x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__1366x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__360x800,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__390x844,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__393x852,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__ar__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__1024x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__1366x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__360x800,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__390x844,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__393x852,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchase__en__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+purchases__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+purchases__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+reports__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-customer__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-detail__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-discard__ar__1024x768,sampled layout changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__1363x936,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__1366x768,sampled layout changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__1440x900,sampled layout changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__320x720,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__360x800,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__390x844,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__393x852,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__ar__768x1024,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__1024x768,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__1363x936,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__1366x768,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__1440x900,sampled layout changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__320x720,unchanged,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__360x800,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__390x844,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__393x852,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-discard__en__768x1024,file changed,different,clear,"The Back action in the edited invoice opens the discard dialog. Dismissal retains lines, amount and focus. Browser reload, saved draft resume and confirmed deletion have separate coverage.",open
+sale-empty__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-empty__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-focus__ar__1024x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__1366x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__360x800,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__390x844,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__393x852,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__ar__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__1024x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__1366x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__360x800,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__390x844,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__393x852,unchanged,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-focus__en__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale-lookup__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-lookup__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sale-review__ar__1024x768,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__1363x936,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__1366x768,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__1440x900,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__320x720,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__360x800,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__390x844,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__393x852,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__ar__768x1024,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__1024x768,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__1363x936,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__1366x768,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__1440x900,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__320x720,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__360x800,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__390x844,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__393x852,sampled layout changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale-review__en__768x1024,file changed,different,clear,"Check line captions, amount wrapping, tax, discount shares and payment hierarchy in reading order.",open
+sale__ar__1024x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__1366x768,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__360x800,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__390x844,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__393x852,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__ar__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__1024x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__1363x936,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__1366x768,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__1440x900,sampled layout changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__320x720,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__360x800,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__390x844,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__393x852,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sale__en__768x1024,file changed,different,clear,"Check editable price cue, focus, line totals, discount and mobile actions.",open
+sales__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+sales__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+search__ar__1024x768,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__1363x936,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__1366x768,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__1440x900,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__320x720,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__360x800,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__390x844,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__393x852,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__ar__768x1024,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__1024x768,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__1363x936,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__1366x768,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__1440x900,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__320x720,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__360x800,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__390x844,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__393x852,unchanged,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+search__en__768x1024,file changed,different,clear,"Source requires at least two typed characters before scoped lookup. Fixtures show initial empty search. Compare dialog placement, input and keyboard navigation.",open
+settings__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+settings__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier-payment__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+supplier__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__ar__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__1024x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__1363x936,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__1366x768,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__1440x900,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__320x720,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__360x800,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__390x844,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__393x852,unchanged,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
+suppliers__en__768x1024,file changed,different,clear,"Live records, access, document, language and navigation differ by scenario. Inspect layout separately.",open
