@@ -235,3 +235,37 @@ test('shell teardown disconnects observers and pending focus work', () => {
     assert.equal(f.disconnected(), 2);
     assert.equal(f.properties.size, 0);
 });
+
+test('focused partial payment keeps its remaining amount above wrapped actions in both directions', () => {
+    for (const [id, direction] of [['settlement-amount', 'rtl'], ['purchase-settlement-amount', 'ltr']]) {
+        const f = fixture({barHeight: 296, direction, fieldHeight: 72});
+        f.field.id = id;
+        const amount = {getBoundingClientRect: () => ({
+            bottom: f.field.getBoundingClientRect().bottom + 122, height: 24,
+        })};
+        f.field.closest = selector => selector === '.trade-summary' ? {querySelector: () => amount} : null;
+        f.flush();
+        assert.equal(amount.getBoundingClientRect().bottom, f.bar.getBoundingClientRect().top - 8);
+        const settled = f.scroll();
+        f.controller.schedule();
+        f.flush();
+        assert.equal(f.scroll(), settled);
+        f.browser.visualViewport.height = 220;
+        f.controller.schedule();
+        f.flush();
+        assert.ok(f.field.getBoundingClientRect().top >= 72);
+        assert.ok(f.field.getBoundingClientRect().bottom <= 212);
+    }
+});
+
+test('a read-only full payment does not move the footer for the balance', () => {
+    const f = fixture({barHeight: 296});
+    f.field.id = 'purchase-settlement-amount';
+    f.field.readOnly = true;
+    f.field.closest = selector => selector === '.trade-summary' ? {querySelector: () => {
+        throw new Error('full payment should not group the balance');
+    }} : null;
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), false);
+    assert.equal(f.field.getBoundingClientRect().bottom, f.bar.getBoundingClientRect().top - 8);
+});
