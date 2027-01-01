@@ -54,9 +54,10 @@ function mount() {
         runTimers: () => { for (const fn of [...timers.values()]) fn(); timers.clear(); },
         messageCreated: (...actions) => {
             let send = () => {};
-            let success;
-            interceptor({ message: { actions: actions.map(name => ({ name })) },
-                onSend: fn => { send = fn; }, onSuccess: fn => { success = fn; } });
+            let success, failure;
+            interceptor({ message: { actions: actions.map(name => typeof name === 'string' ? { name } : name) },
+                onFailure: fn => { failure = fn; }, onSend: fn => { send = fn; }, onSuccess: fn => { success = fn; } });
+            send.fail = () => failure();
             send.respond = effects => {
                 let morph = () => {};
                 success({ payload: { effects }, onMorphed: fn => { morph = fn; } });
@@ -339,7 +340,13 @@ test('purchase amounts stay hidden through debounce, lookup, older replies and f
     first.respond({html: 'older'})();
     assert.equal(stale(), true);
     runTimers();
-    messageCreated()(); // Transport failure, no success callback.
+    const failed = messageCreated();
+    failed();
+    failed.fail();
+    assert.equal(state.previewFailed, true);
+    const trigger = template.match(/data-retry-purchase-preview[^>]*x-on:click="([^"]+)"/)[1];
+    vm.runInNewContext('with (state) { ' + trigger + ' }', {state});
+    assert.equal(state.previewFailed, false);
     assert.equal(stale(), true);
     const retry = messageCreated('$refresh');
     retry();
@@ -394,4 +401,55 @@ test('a product selection rendering the current price still consumes the pending
     form.runTimers();
     assert.equal(form.commits, 0);
     assert.equal(form.state.previewPending, false);
+});
+
+test('each optimistic purchase step hides old amounts until the final batch morph', () => {
+    const { state, messageCreated } = mount();
+    const stale = () => vm.runInNewContext('(' + template.match(/:class="([^"]*purchase-preview-stale[^"]*)"/)[1] + ')', state)['purchase-preview-stale'];
+    const step = () => state.purchaseQueueState({ busy: true, blocked: false, quantityStep: true });
+    step();
+    assert.equal(stale(), true);
+    const first = messageCreated('batchStepQuantity');
+    first();
+    step();
+    first.respond({html: 'intermediate'})();
+    assert.equal(stale(), true);
+    const last = messageCreated('batchStepQuantity');
+    last();
+    state.purchaseQueueState({busy: false, blocked: false});
+    assert.equal(stale(), true);
+    last.respond({html: 'final'})();
+    assert.equal(stale(), false);
+    first.fail();
+    assert.equal(state.previewFailed, false);
+});
+
+test('failed unit commands require explicit reselection, even after a different preview renders', () => {
+    const form = mount();
+    const { state, messageCreated, context } = form;
+    const select = { options: ['', '1', '2'], value: '2' };
+    const row = { dataset: { documentRow: 'row-A' }, querySelector: () => select };
+    context.$wire.$el = { querySelectorAll: () => [row] };
+    context.$wire.lines = [{ row_key: 'row-A', product_unit_id: 1 }];
+    const unit = { name: 'changeUnit', params: ['row-A', '2'] };
+    state.previewRevision++;
+    messageCreated(unit).fail();
+    assert.equal(select.value, '');
+    assert.equal(state.purchaseBlocked('saveDraft'), true);
+    state.retryPurchasePreview();
+    assert.equal(form.commits, 0);
+    select.value = '1';
+    messageCreated('$refresh').respond({html: 'old unit'})();
+    assert.equal(select.value, '');
+    assert.equal(state.purchaseBlocked('saveAndConfirm'), true);
+    select.value = '2';
+    state.previewRevision++;
+    messageCreated(unit).respond({html: 'exchange rate missing'})();
+    assert.equal(select.value, '');
+    assert.equal(state.purchaseBlocked('saveAndConfirm'), true);
+    select.value = '2';
+    context.$wire.lines[0].product_unit_id = 2;
+    messageCreated(unit).respond({html: 'unit two'})();
+    assert.equal(select.value, '2');
+    assert.equal(state.purchaseBlocked('saveAndConfirm'), false);
 });

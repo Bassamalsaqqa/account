@@ -34,8 +34,8 @@ function failedTargets(state) {
             field: job.field ?? 'quantity',
         }));
 }
-function announce(state) {
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
+function announce(state, quantityStep = false) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, quantityStep, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
 }
 export function isDocumentBusy(wire) {
     const state = queues.get(keyFor(wire));
@@ -228,7 +228,7 @@ export function enqueueQuantityStep(wire, index, direction, options = {}) {
     const delay = Math.min(150, Math.max(0, options.debounceMs ?? 100), Math.max(0, 300 - (Date.now() - job.created)));
     if (job.directions.length === 100) seal(state);
     else job.timer = setTimeout(() => { if (state.open === job) seal(state); void drain(state); }, delay);
-    announce(state);
+    announce(state, true);
     void drain(state);
     return promise;
 }
