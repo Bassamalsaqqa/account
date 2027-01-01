@@ -54,7 +54,7 @@ for(const [width,height] of [[1363,936],[390,844]]){
   })
   const html=await r.body()
   const details={lang,width,variant,trial,cold,ready:metrics.ready,nav,htmlBytes:html.length,htmlGzip:gzipSync(html,{level:6}).length}
-  if (!!await p.locator('.trade-defaults').count() !== (variant==='candidate')) throw Error('unexpected layout for '+variant)
+  if (!await p.locator('.trade-defaults').count()) throw Error('unexpected layout for '+variant)
   if(metrics.locale!==lang)throw Error('wrong locale')
   if(trial>=0)console.log('TRIAL',JSON.stringify({lang,width,variant,trial,cold,...metrics}))
   if(width===390&&lang==='ar'||width===1363&&lang==='en'){
@@ -70,6 +70,10 @@ for(const [width,height] of [[1363,936],[390,844]]){
     p.on('request',observe)
     const startCpu=await timings(cdp)
     const request=p.waitForResponse(r=>r.request().method()==='POST' && r.url().startsWith(url+'/') && r.ok(),{timeout:12000})
+    await p.evaluate(()=>{
+      const el=document.querySelector('#invoice-product-search')
+      for(const type of ['focus','input'])el.addEventListener(type,()=>{el.dataset[type+'Time']=performance.now()},{once:true})
+    })
     const timeBase=await p.evaluate(()=>performance.now())
     const start=performance.now()
     await p.fill('#invoice-product-search',term)
@@ -80,7 +84,13 @@ for(const [width,height] of [[1363,936],[390,844]]){
     await res.finished()
     const stats=await p.evaluate(since=>performance.getEntriesByType('resource').filter(e=>e.startTime>=since && (e.initiatorType==='fetch'||e.initiatorType==='xmlhttprequest')).map(e=>({start:e.startTime-since,ttfb:e.responseStart-e.requestStart,ms:e.duration,bytes:e.encodedBodySize})),timeBase)
     p.off('request',observe)
-    details.search={ms,requests:stats,methods,cpu:difference(startCpu,endCpu)}
+    const focus=await p.evaluate(start=>{
+      const el=document.querySelector('#invoice-product-search')
+      const icons=Array.from(el.closest('.field-actions').querySelectorAll('button,svg,span')).filter(n=>n.getClientRects().length).map(n=>getComputedStyle(n).color)
+      return {active:document.activeElement===el,icons,focusMs:Number(el.dataset.focusTime)-start,inputMs:Number(el.dataset.inputTime)-start}
+    },timeBase)
+    if(!focus.active || methods.flat().filter(x=>x==='exact').length!==1)throw Error('unexpected search state')
+    details.search={focus,ms,requests:stats,methods,cpu:difference(startCpu,endCpu)}
     if(trial>=0)console.log('SEARCH',JSON.stringify({lang,width,variant,trial,ms:Math.round(ms)}))
     await p.keyboard.press('Escape')
   }
