@@ -1,0 +1,42 @@
+{
+  "archive": "779812f18ca29ee790a821333f5ad2842c852e26",
+  "capture_rows": 445,
+  "current_scope": {
+    "HOST CHECKS ONLY": 25,
+    "HOST FIX VERIFIED": 5,
+    "NOT RERUN": 238,
+    "ROTATION OPEN": 1,
+    "STILL BLOCKED": 11
+  },
+  "distinct_methods": 116,
+  "emulator": "Unverified target",
+  "hardware": "Not tested",
+  "host": "Robolectric SDK 35",
+  "html_images": 445,
+  "images": {
+    "New file": 293,
+    "Prior archive": 62,
+    "Same packet": 90
+  },
+  "local_links_checked": 2093,
+  "original_blobs": 3589,
+  "original_status": {
+    "BLOCKED": 11,
+    "FAIL": 5,
+    "OPEN": 264
+  },
+  "original_subtrees": {
+    "acceptance": "83326829f53baafa75f33aba38fb1e3a3a815f42",
+    "main": "576e2f37b829172594016cb4c9dc26d6085291cb",
+    "supplement": "63d06b62ae62bc27cf349147b70ea650d9e749fc"
+  },
+  "register": 280,
+  "release": "Held",
+  "revisions": {
+    "8566cd87ad69a03451f2378ae78fa39ed673b137": 110,
+    "f1b5baf9f1b0ace5b579fc4d56bc96f603b926e4": 16
+  },
+  "source_digests": 567,
+  "talkback": "Not tested",
+  "test_executions": 126
+}

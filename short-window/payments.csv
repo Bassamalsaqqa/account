@@ -1,0 +1,7 @@
+label,case,verdict,before_asserted_stored,click_received,click_stored,click_shown,click_open,click_submitting,click_error,dispatched_received,dispatched_stored,dispatched_shown,dispatched_open,dispatched_submitting,dispatched_error,stored_delta,full_result_confirmations,test_source_sha256,trace_sha256
+trial3,cancelEnglish,PASS,0,0,0,0,true,true,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970
+trial3,directEnglish,PASS,0,1,1,0,true,true,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970
+trial3,correctionEnglish,PASS,0,0,0,0,true,true,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970
+trial3,cancelArabic,PASS,0,0,0,0,true,true,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970
+trial3,directArabic,PASS,0,1,1,1,false,false,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970
+trial3,correctionArabic,PASS,0,1,0,0,true,true,null,1,1,1,false,false,null,1,1,9c35d6b70f7757d2251070656c5213d2c7709834b69c5d7eb156ee6de592ed21,73fb8de9a3e63ed7d5ea7df42766669fc739541a513ba4fa5acd09286da8d970

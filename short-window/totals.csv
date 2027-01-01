@@ -1,0 +1,5 @@
+image,value,sha256,left_limit,right_limit_exclusive,left_ink,right_ink_inclusive,top_ink,bottom_ink_inclusive,interior_pixels,editor_dp
+split-fit-EN-wrap-expanded-270.png,"25,000,000.25 USD",cee89e56a4452b4bb77585960eeed2e383f1a55ff920aa1cc56843f85aa6738f,516,776,518,773,160,183,1704,51.0
+split-fit-EN-wrap-updated.png,"50,000,000.50 USD",efbfb80e0cefae806f90675600101edc848299329b4f17db4537aae4025334d9,516,776,518,773,160,183,1742,51.0
+split-fit-AR-wrap-expanded-270.png,"25,000,000.25 USD",92b29b63c8da850ac2df0f9f6603a4297bbda4732102bbae98d5b09390c03dc1,80,308,94,305,165,184,1284,57.0
+split-fit-AR-wrap-updated.png,"50,000,000.50 USD",41a1c25e592cbd69929ea10aa090c0209d4ffc2531b793ab342ffb2072c754b1,80,308,94,305,165,184,1300,57.0
