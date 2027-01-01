@@ -136,7 +136,7 @@
             @enderror
         </div>
 
-        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }}</label>
+        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }} <x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" /></label>
             <input wire:key="inv-price-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-unit-price" aria-label="{{ __('sales.unit_price') }} {{ $index + 1 }}" @error('lines.'.$index.'.unit_price') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-unit-price-error" @enderror type="number" inputmode="decimal"
                    step="any"
                    wire:model="lines.{{ $index }}.unit_price"

@@ -192,16 +192,19 @@
         <h3 class="text-xs font-bold text-text-primary">
             {{ __('commands.lines_summary') }}
         </h3>
-        <div class="overflow-x-auto">
+        @php
+            $amountLabel = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($discountTotal) ? __('documents.after_discount') : __('commands.line_total');
+        @endphp
+        <div class="review-lines overflow-x-auto">
             <table class="w-full text-start text-xs border-collapse">
                 <thead>
                     <tr class="bg-surface-soft text-text-muted font-bold text-xs border-b border-border">
-                        <th class="py-2 px-3 text-start">#</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.product') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.unit') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.quantity') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.unit_price') }}</th>
-                        <th class="py-2 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($discountTotal) ? __('documents.after_discount') : __('commands.line_total') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">#</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.product') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.unit') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.quantity') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.unit_price') }}</th>
+                        <th scope="col" class="py-2 px-3 text-end">{{ $amountLabel }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -232,10 +235,22 @@
                                     <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
                                 @endif
                             </td>
-                            <td class="py-2 px-3 text-text-muted">{{ $unitName ?: '—' }}</td>
-                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($quantity) }}</td>
-                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unitPrice) : '—' }}</td>
-                            <td class="py-2 px-3 font-mono font-bold text-end break-all" dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lineTotal) : '—' }}</td>
+                            <td class="py-2 px-3 text-text-muted">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.unit') }}</span>
+                                <bdi>{{ $unitName ?: '—' }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono break-all">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.quantity') }}</span>
+                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($quantity) }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono break-all">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.unit_price') }}</span>
+                                <bdi dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unitPrice) : '—' }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono font-bold text-end break-all">
+                                <span class="review-caption" aria-hidden="true">{{ $amountLabel }}</span>
+                                <bdi dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lineTotal) : '—' }}</bdi>
+                            </td>
                         </tr>
                     @empty
                         <tr>

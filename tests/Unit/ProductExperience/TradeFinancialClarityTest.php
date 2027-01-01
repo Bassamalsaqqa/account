@@ -68,6 +68,9 @@ final class TradeFinancialClarityTest extends TestCase
             app()->setLocale($locale);
             $data = new DocumentData('sales_invoice', $locale, ['name' => 'Shop'], ['name' => 'Buyer'], $document, [$line]);
             $review = Blade::render('<x-sales-command-preview :preview="$preview" />', compact('preview'));
+            foreach ([__('commands.unit'), __('commands.quantity'), __('commands.unit_price'), $label] as $caption) {
+                $this->assertStringContainsString('aria-hidden="true">'.e($caption).'</span>', $review);
+            }
             foreach ([$review, view('pdf.document', compact('data'))->render()] as $html) {
                 foreach ([$label, '1.16', '98.84', '172.00', '170.00'] as $text) {
                     $this->assertStringContainsString($text, $html);
