@@ -1,0 +1,62 @@
+name: Synthetic review evidence
+on:
+  push:
+    branches: [qa/ink-jade-cancel152-5bed6c8a]
+permissions:
+  contents: read
+env:
+  CANDIDATE: 2ae78a9c05dd34ec06271ac52ac3cbec6b5a6f3e
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        group: [ar-partial, ar-credit, ar-change, en-partial, en-credit, en-change]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.CANDIDATE }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
+        with:
+          php-version: '8.4'
+          extensions: bcmath, curl, gd, intl, mbstring, pdo_mysql, xml, zip
+          coverage: none
+          tools: composer:v2
+      - name: Prepare disposable database tools and locked builds
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends mariadb-server mariadb-client xvfb xauth xdotool
+          sudo systemctl stop mariadb
+          cd candidate
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
+          php artisan package:discover
+          npm ci --ignore-scripts --no-audit --no-fund
+          git apply ../probes/cancel.patch
+          npm run build
+      - name: Run real workflows with synthetic records on loopback
+        env:
+          GROUP: ${{ matrix.group }}
+          MARIADB_ROOT: /usr
+        run: xvfb-run -a -s '-screen 0 1600x1100x24' bash run-capture
+      - name: Save only the public observations
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: jade-5bed6c8a-${{ matrix.group }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 5
