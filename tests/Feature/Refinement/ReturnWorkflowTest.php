@@ -206,6 +206,28 @@ final class ReturnWorkflowTest extends Phase5ETestCase
             ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->orderBy('id')->get()->toJson()])->all();
     }
 
+    public function test_sales_draft_reopens_with_saved_totals_and_one_prior_return_sum(): void
+    {
+        $this->partialReturnForm(true)->call('save', false)->assertHasNoErrors();
+        $draft = SalesReturn::sole();
+
+        DB::enableQueryLog();
+        try {
+            $offset = count(DB::getQueryLog());
+            $form = Livewire::test(ReturnForm::class, ['publicId' => $draft->public_id]);
+            $queries = array_slice(DB::getQueryLog(), $offset);
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $form->assertHasNoErrors()
+            ->assertSet('lines.0.return_quantity', '1.000000')
+            ->assertSet('returnTotal', '20.000000')
+            ->assertSet('postReturnTotal', '80.000000');
+        $this->assertCount(1, array_filter($queries, static fn (array $query): bool => str_contains(strtolower(str_replace('`', '', $query['query'])), 'sum(grand_total_currency) as aggregate from sales_returns')
+        ));
+    }
+
     public function test_sales_return_source_changes_only_on_a_deliberate_selection(): void
     {
         $invoice = $this->invoice();
