@@ -215,7 +215,14 @@ for(const quotation of fixture.drafts.slice(0,2)){
        await route.fulfill({response})
      }
      const check=async phase=>{
-       const hidden=await p.locator('.line-total bdi,.line-total [data-line-discount],[data-document-total],[data-mobile-total] bdi').evaluateAll(es=>es.length>=8&&es.every(el=>getComputedStyle(el).visibility==='hidden'))
+       // At the high test price the entire 2.00 discount belongs to the first row.
+       const counts=await p.evaluate(()=>['.line-total bdi','.line-total [data-line-discount]','[data-document-total]','[data-mobile-total] bdi'].map(q=>{
+         const elements=[...document.querySelectorAll(q)]
+         return [elements.length,elements.filter(el=>getComputedStyle(el).visibility!=='hidden').length]
+       }))
+       const discounts=['discount-in-flight','failed'].includes(phase)?3:1
+       console.log('PREVIEW',lang,phase,'counts and visible',JSON.stringify(counts))
+       const hidden=counts.every(([total,visible],i)=>total===[3,discounts,1,1][i]&&visible===0)
        console.log('PREVIEW',lang,phase,hidden)
        const balanceHidden=await p.locator(balance).evaluate(el=>getComputedStyle(el).visibility==='hidden')
        if(!balanceHidden)throw Error('stale purchase balance visible '+phase)
