@@ -97,6 +97,13 @@ final class TradeFinancialClarityTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             app()->setLocale($locale);
             $html = Blade::render('<x-sales-command-preview :preview="$preview" />', compact('preview'));
+            $this->assertStringContainsString(__('fin1.atomic_help'), $html);
+            $this->assertStringNotContainsString(__('fin1.check_receipt_help'), $html);
+            $check = $preview;
+            $check['settlement']['payment_method'] = 'check';
+            $checkHtml = Blade::render('<x-sales-command-preview :preview="$check" />', compact('check'));
+            $this->assertStringContainsString(__('fin1.atomic_help'), $checkHtml);
+            $this->assertStringContainsString(__('fin1.check_receipt_help'), $checkHtml);
             foreach (['discount_total' => '-2.00', 'tax_total' => '+0.005'] as $key => $amount) {
                 $label = preg_quote(__('commands.'.$key), '~');
                 $value = preg_quote($amount, '~');

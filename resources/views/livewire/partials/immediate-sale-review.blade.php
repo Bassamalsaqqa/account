@@ -10,5 +10,10 @@
                 <div class="flex flex-wrap justify-between gap-x-3"><dt class="text-text-secondary">{{ __('fin1.'.$field) }}</dt><dd class="font-semibold"><bdi dir="{{ in_array($field, ['bank_name', 'drawer'], true) ? 'auto' : 'ltr' }}">{{ $review[$field] ?? '—' }}</bdi></dd></div>
             @endforeach
         </dl>
-        <p class="text-sm text-text-secondary">{{ __('fin1.atomic_help') }}</p>
+        <p class="text-sm text-text-secondary">
+            {{ __('fin1.atomic_help') }}
+            @if ($review['payment_method'] === 'check')
+                {{ __('fin1.check_receipt_help') }}
+            @endif
+        </p>
     </section>
