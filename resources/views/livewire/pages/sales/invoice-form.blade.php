@@ -7,6 +7,15 @@
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
                  onSuccess(({ payload, onRender }) => {
                      if (payload.effects?.redirect) this.edited = false;
+                     else if ([...message.actions].some(action => action.name === 'cancelPreview')) {
+                         // The editor actions are recreated when the preview closes.
+                         onRender(() => {
+                             if (document.activeElement !== document.body) return;
+                             const button = $wire.$el.querySelector('#invoice-actions [data-mobile-confirm]');
+                             if (button && !button.disabled) button.focus();
+                             else $wire.$el.querySelector('#invoice-actions')?.focus();
+                         });
+                     }
                      else if ([...message.actions].some(action => action.name === 'saveQuickCustomer')) {
                          onRender(() => { if (!$wire.showQuickCustomerModal) this.edited = true; });
                      }
@@ -201,10 +210,7 @@
             </div>
 
             @if (! $showPreview)
-                <div id="invoice-actions" tabindex="-1"
-                     @if ($canPost)
-                         @focus.self="$nextTick(() => $el.querySelector('[data-mobile-confirm]')?.focus())"
-                     @endif>
+                <div id="invoice-actions" tabindex="-1">
                     <x-document-mobile-actions integrated :review-first="$this->requiresPaymentReview()" :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
                 </div>
             @endif
@@ -212,7 +218,7 @@
     </div>
 
     @if ($showPreview && $previewData)
-        <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="invoice-actions" />
+        <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="" />
     @endif
 
     @include('livewire.partials.quick-customer-modal')
