@@ -50,7 +50,7 @@ return [
     'line' => 'Line',
     'product' => 'Product',
     'select_product' => 'Select stock product',
-    'search_products' => 'Name, SKU, barcode',
+    'search_products' => 'Name or code',
     'product_search_help' => 'Narrow the product lists below. Products already on the purchase stay selected.',
     'products_searching' => 'Finding products…',
     'no_matching_products' => 'No matching active products. Try a different name or code.',
