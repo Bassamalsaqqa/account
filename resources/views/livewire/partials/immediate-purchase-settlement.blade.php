@@ -75,6 +75,7 @@
                            class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 max-[400px]:px-1 text-base lg:text-sm"
                            :disabled="documentBusy || saving" />
                     @error('settlement.payment_date') <p id="purchase-settlement-payment_date-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+                    <p id="settlement-date-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.date_help') }}</p>
                 </div>
 
                 <div>
@@ -197,7 +198,6 @@
             </div>
 
             {{-- Currency has no separate input. Its error stays in the form summary. --}}
-            <p id="settlement-date-help" class="text-sm text-text-secondary">{{ __('purchase_settlement.date_help') }}</p>
             @if (! $isBasePayment || ! $isSameCurrency)
                 <p class="text-sm text-text-secondary">{{ __('purchase_settlement.fx_help') }}</p>
             @endif

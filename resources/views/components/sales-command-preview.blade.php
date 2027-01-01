@@ -111,18 +111,18 @@
         </div>
     @endif
 
-    <!-- Customer & Warehouse Server Identity -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-soft/40 rounded-control text-xs">
-        <div>
-            <span class="text-text-muted block text-xs">{{ __('commands.customer') }}</span>
-            <span class="font-bold text-text-primary">{{ $customerName ?: '—' }}</span>
+    <dl class="space-y-1 text-sm wrap-anywhere">
+        <div class="flex flex-wrap justify-between gap-x-3">
+            <dt class="text-text-secondary">{{ __('commands.customer') }}</dt>
+            <dd class="font-bold"><bdi>{{ $customerName ?: '—' }}</bdi></dd>
         </div>
-        <div>
-            <span class="text-text-muted block text-xs">{{ __('commands.warehouse') }}</span>
-            <span class="font-bold text-text-primary">{{ $warehouseName ?: '—' }}</span>
-        </div>
-    </div>
-
+        @if (!empty($invoiceData['due_date']))
+            <div class="flex flex-wrap justify-between gap-x-3">
+                <dt class="text-text-secondary">{{ __('sales.due_date') }}</dt>
+                <dd><bdi dir="ltr" class="tabular-nums">{{ $invoiceData['due_date'] }}</bdi></dd>
+            </div>
+        @endif
+    </dl>
 
     <!-- Blockers (if any) - Strict localized code or generic, never raw message leak -->
     @if ($hasBlockers)
@@ -168,78 +168,23 @@
         </div>
     @endif
 
-    <!-- Totals & EXACT Exchange Rate Summary Grid (Responsive, break-all for long numbers) -->
     @if ($grandTotal !== null)
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 p-3.5 bg-surface-soft/60 rounded-control text-xs">
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.currency') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $currencyCode }}</span>
+        <dl class="space-y-1 text-sm wrap-anywhere">
+            @foreach (['subtotal' => ['', $subtotal], 'discount_total' => ['-', $discountTotal], 'tax_total' => ['+', $taxTotal]] as $label => [$sign, $amount])
+                <div class="flex flex-wrap justify-between gap-x-3">
+                    <dt class="text-text-secondary">{{ __('commands.'.$label) }}</dt>
+                    <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ $sign }}{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }}</bdi></dd>
+                </div>
+            @endforeach
+            <div class="flex flex-wrap justify-between gap-x-3 border-t border-border pt-1 font-bold text-primary">
+                <dt>{{ __('commands.grand_total') }}</dt>
+                <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($grandTotal) }} {{ $currencyCode }}</bdi></dd>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.subtotal') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($subtotal) }}</span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.discount_total') }} / {{ __('commands.tax_total') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">
-                    <span>-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($discountTotal) }}</span> /
-                    <span>+{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($taxTotal) }}</span>
-                </span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.grand_total') }}</span>
-                <span class="font-bold font-mono text-primary text-sm break-all" dir="ltr">
-                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($grandTotal) }} {{ $currencyCode }}
-                </span>
-            </div>
-        </div>
+        </dl>
     @endif
 
-    <!-- Stock Availability & FEFO Allocations -->
-    @if (!empty($stockProducts))
-        <div class="space-y-3 pt-3 border-t border-border">
-            <h3 class="text-xs font-bold text-text-primary">
-                {{ __('commands.stock_allocation') }}
-            </h3>
-
-            <div class="space-y-2">
-                @foreach ($stockProducts as $productStock)
-                    <div class="p-3 bg-surface-soft/60 rounded-control space-y-2 text-xs">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                            <bdi class="min-w-0 font-bold text-text-primary wrap-anywhere">{{ $productStock['product_name'] }}</bdi>
-                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                                <span>{{ __('commands.quantity_needed') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_needed_base']) }}</strong></span>
-                                <span>{{ __('commands.quantity_available') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_available_base']) }}</strong></span>
-                                <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $productStock['is_sufficient'] ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
-                                    {{ $productStock['is_sufficient'] ? __('commands.sufficient_stock') : __('commands.insufficient_stock') }}
-                                </span>
-                            </div>
-                        </div>
-
-                        @if (!empty($productStock['fefo_allocations']))
-                            <div class="mt-1 pt-1.5 border-t border-border/50 text-xs space-y-1">
-                                <span class="text-text-muted font-bold block">{{ __('commands.lot_number') }}:</span>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                                    @foreach ($productStock['fefo_allocations'] as $alloc)
-                                        <div class="p-1.5 bg-surface rounded-control border border-border/60 text-xs tabular-nums wrap-anywhere">
-                                            <div>{{ __('commands.lot') }}: <bdi class="font-bold text-text-primary">{{ $alloc['lot_number'] }}</bdi></div>
-                                            @if (!empty($alloc['expiry_date']))
-                                                <div class="text-text-muted">{{ __('commands.expiry') }}: <bdi dir="ltr">{{ $alloc['expiry_date'] }}</bdi></div>
-                                            @endif
-                                            <div class="text-primary font-bold">{{ __('commands.qty') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($alloc['quantity']) }}</bdi></div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
+    @if (isset($preview['settlement']))
+        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement']])
     @endif
 
     <!-- Line Items Table -->
@@ -302,17 +247,82 @@
         </div>
     </div>
 
-    @if (isset($preview['settlement']))
-        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement']])
+    <div class="grid gap-2 sm:grid-cols-3 bg-surface-soft/60 rounded-control p-3 text-xs wrap-anywhere">
+        <div>
+            <span class="text-text-muted block">{{ __('commands.warehouse') }}</span>
+            <bdi class="font-bold">{{ $warehouseName ?: '—' }}</bdi>
+        </div>
+        @if ($grandTotal !== null)
+            <div>
+                <span class="text-text-muted block text-xs">{{ __('commands.currency') }}</span>
+                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $currencyCode }}</span>
+            </div>
+            <div>
+                <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
+                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
+            </div>
+        @endif
+    </div>
+
+    <!-- Stock Availability & FEFO Allocations -->
+    @if (!empty($stockProducts))
+        <div class="space-y-3 pt-3 border-t border-border">
+            <h3 class="text-xs font-bold text-text-primary">
+                {{ __('commands.stock_allocation') }}
+            </h3>
+
+            <div class="space-y-2">
+                @foreach ($stockProducts as $productStock)
+                    <div class="p-3 bg-surface-soft/60 rounded-control space-y-2 text-xs">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <bdi class="min-w-0 font-bold text-text-primary wrap-anywhere">{{ $productStock['product_name'] }}</bdi>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                <span>{{ __('commands.quantity_needed') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_needed_base']) }}</strong></span>
+                                <span>{{ __('commands.quantity_available') }}: <strong class="inline-block text-text-primary tabular-nums" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($productStock['quantity_available_base']) }}</strong></span>
+                                <span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $productStock['is_sufficient'] ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger' }}">
+                                    {{ $productStock['is_sufficient'] ? __('commands.sufficient_stock') : __('commands.insufficient_stock') }}
+                                </span>
+                            </div>
+                        </div>
+
+                        @if (!empty($productStock['fefo_allocations']))
+                            <div class="mt-1 pt-1.5 border-t border-border/50 text-xs space-y-1">
+                                <span class="text-text-muted font-bold block">{{ __('commands.lot_number') }}:</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                                    @foreach ($productStock['fefo_allocations'] as $alloc)
+                                        <div class="p-1.5 bg-surface rounded-control border border-border/60 text-xs tabular-nums wrap-anywhere">
+                                            <div>{{ __('commands.lot') }}: <bdi class="font-bold text-text-primary">{{ $alloc['lot_number'] }}</bdi></div>
+                                            @if (!empty($alloc['expiry_date']))
+                                                <div class="text-text-muted">{{ __('commands.expiry') }}: <bdi dir="ltr">{{ $alloc['expiry_date'] }}</bdi></div>
+                                            @endif
+                                            <div class="text-primary font-bold">{{ __('commands.qty') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($alloc['quantity']) }}</bdi></div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
     @endif
 
-    <!-- Action Buttons with Live Status and Focus Restoration -->
-    <div class="flex flex-wrap items-center justify-end gap-3 pt-3">
+    {{-- Keep actions after the full review for warnings, checks, conversion and excess receipts. --}}
+    @php
+        $payment = $preview['settlement'] ?? null;
+        $simpleReview = !$payment || ($payment['payment_method'] !== 'check'
+            && $payment['payment_currency'] === $payment['invoice_currency']
+            && !\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($payment['unallocated_payment_amount']));
+    @endphp
+    <div @class([
+        'flex flex-wrap items-center justify-end gap-2 bg-surface py-2',
+        'max-lg:[@media(min-height:36rem)]:sticky bottom-(--mobile-nav-height) z-10' => $canExecute && empty($warnings) && $simpleReview && preg_match('/^1(?:\.0+)?$/D', $exchangeRate),
+    ])>
         <button type="button"
                 wire:click="{{ $cancelAction }}"
                 @click="if (returnFocusId) { setTimeout(() => document.getElementById(returnFocusId)?.focus(), 50); }"
                 wire:loading.attr="disabled"
-                class="min-h-11 px-4 py-2 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">
+                class="min-h-11 px-3 py-2 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">
             {{ __('commands.cancel_preview') }}
         </button>
 
@@ -320,7 +330,7 @@
             <button type="button"
                     wire:click="{{ $confirmAction }}"
                     wire:loading.attr="disabled"
-                    class="min-h-11 px-5 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer flex items-center gap-2">
+                    class="min-h-11 px-3 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer flex items-center gap-2">
                 <span wire:loading wire:target="{{ $confirmAction }}" class="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
                 <span>{{ __('commands.confirm_post') }}</span>
             </button>
@@ -329,7 +339,7 @@
                     disabled
                     aria-disabled="true"
                     title="{{ __('commands.cannot_confirm_blockers') }}"
-                    class="min-h-11 px-5 py-2 rounded-control bg-slate-200 text-slate-500 text-sm font-bold cursor-not-allowed">
+                    class="min-h-11 px-3 py-2 rounded-control bg-slate-200 text-slate-500 text-sm font-bold cursor-not-allowed">
                 {{ __('commands.confirm_post') }}
             </button>
         @endif

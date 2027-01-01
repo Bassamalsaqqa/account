@@ -80,6 +80,9 @@ final class FormAccessibilityTest extends TestCase
             $rowKey = $invoice->get('lines.'.$index.'.row_key');
             $id = 'invoice-line-'.$rowKey.'-quantity';
             $this->assertSame(1, substr_count($invoice->html(), 'id="'.$id.'"'));
+            foreach (['quantity', 'unit-price'] as $field) {
+                $this->assertSame(1, substr_count($invoice->html(), 'for="invoice-line-'.$rowKey.'-'.$field.'"'));
+            }
             $invoice->assertSee('aria-label="'.__('sales.quantity').' '.($index + 1).'"', false);
         }
         $invoice->assertSee('id="sales-discount-type"', false);

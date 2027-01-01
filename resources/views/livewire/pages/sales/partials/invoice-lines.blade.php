@@ -113,7 +113,7 @@
             @endif
         </div>
 
-        <div class="document-entry-field line-quantity min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
+        <div class="document-entry-field line-quantity min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-quantity" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</label>
             @php
                 $selectedProductUnit = $selectedProduct && !empty($line['product_unit_id']) ? $selectedProduct->productUnits->firstWhere('id', $line['product_unit_id']) : null;
                 $lineAllowsFraction = $selectedProductUnit?->unit?->allows_fraction ?? false;
@@ -136,7 +136,7 @@
             @enderror
         </div>
 
-        <div class="document-entry-field line-price min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }}</span>
+        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }}</label>
             <input wire:key="inv-price-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-unit-price" aria-label="{{ __('sales.unit_price') }} {{ $index + 1 }}" @error('lines.'.$index.'.unit_price') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-unit-price-error" @enderror type="number" inputmode="decimal"
                    step="any"
                    wire:model="lines.{{ $index }}.unit_price"

@@ -218,7 +218,7 @@
                             />
                             @if ($canManageVendors)
                                 <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
-                                    + {{ __('workflow.quick_vendor') }}
+                                    <span aria-hidden="true">+</span> <span class="party-create-label">{{ __('workflow.quick_vendor') }}</span>
                                 </button>
                             @endif
                         </div>
@@ -231,8 +231,9 @@
                     @include('livewire.partials.trade-item-search', [
                         'prefix' => 'purchase',
                         'context' => 'purchasing',
-                        'searchHint' => __('sales.find_product'),
-                        'searchLabel' => __('purchasing.search_products'),
+                        'searchHint' => __('purchasing.search_products'),
+                        'searchLabel' => __('sales.search_products'),
+                        'entryCount' => $hideStarter ? 0 : count($lines),
                     ])
 
                     <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"

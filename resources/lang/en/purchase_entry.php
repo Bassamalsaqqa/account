@@ -3,7 +3,7 @@
 return [
     'choose_product' => 'Choose a product',
     'deducted' => 'Amount deducted',
-    'confirm_hint' => 'Confirming adds all quantities to stock and locks this purchase. Save a draft if more goods are due.',
+    'confirm_hint' => 'Confirm adds all units to stock and locks the bill. More goods due? Save a draft.',
     'retry_unchanged' => 'Result unknown. Check for this purchase before making changes. If needed, retry only “:action” when available. Leave all entries unchanged.',
     'save_waiting' => 'This purchase may have been saved. Keep this tab open. Do not submit again, even if the purchase is missing from the list.',
     'update_waiting' => 'Waiting for an update. No save request has been sent yet. Keep this tab open and do not submit again.',

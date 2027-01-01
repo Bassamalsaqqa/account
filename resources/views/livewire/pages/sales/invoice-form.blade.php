@@ -122,7 +122,7 @@
                         />
                         @if ($canManageCustomers)
                             <button type="button" id="invoice-create-customer" wire:click="openQuickCustomerModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
-                                + {{ __('sales.invoice_new_customer') }}
+                                <span aria-hidden="true">+</span> <span class="party-create-label">{{ __('sales.invoice_new_customer') }}</span>
                             </button>
                         @endif
                     </div>
@@ -137,6 +137,7 @@
                     'context' => 'sales',
                     'searchHint' => __('sales.find_product'),
                     'searchLabel' => __('sales.search_products'),
+                    'entryCount' => $hideStarter ? 0 : count($lines),
                 ])
                 <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>
 

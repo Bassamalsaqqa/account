@@ -307,6 +307,12 @@ final class ImmediateSaleLivewireTest extends TestCase
                 ->assertHasNoErrors()
                 ->assertSee(__('fin1.outstanding_invoice_amount'))
                 ->assertSee('60.00 USD')
+                ->assertSeeHtmlInOrder([
+                    'id="settlement-amount"',
+                    'id="settlement-prospective-summary"',
+                    '60.00 USD',
+                    'id="settlement-method"',
+                ])
                 ->set('settlement.amount', '150')
                 ->assertSee(__('fin1.partial_amount_exceeds_total'));
         }

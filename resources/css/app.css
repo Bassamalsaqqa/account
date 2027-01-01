@@ -1041,10 +1041,40 @@ div:has(> .party-picker > .party-create-button) {
 @container (21rem <= width < 32rem) {
     #extendedDetailsDrawer { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-/* Two complete rows on a typical phone. Keep selectors in source order and
-   let the remove action wrap when the net amount needs the whole column. */
-@container (21rem <= width < 36rem) {
-    .trade-panel .invoice-line[data-document-row], .trade-panel .purchase-entry[data-document-row] { padding-block: .25rem; }
+/* On small phones keep the draft and confirm actions beside ordinary totals.
+   Large amounts, enlarged type and longer translations still wrap as a group. */
+@media (width < 25rem) {
+    [data-entry-form]:has(.trade-cart) {
+        & > :has(h1) { margin-block-end: .25rem; }
+        & .trade-party { margin-block-end: .375rem; }
+        & .trade-panel > :not(:last-child) { margin-block-end: .25rem; }
+        & .mobile-document-actions {
+            padding-inline: .5rem;
+            & :is([data-mobile-total] + div, :has(> [data-mobile-total])) { gap: .25rem; }
+            & [data-mobile-total] bdi { font-size: 1rem; }
+            & [data-mobile-total] + div button { padding-inline: .25rem; font-size: .875rem; }
+        }
+    }
+}
+@container (16rem <= width < 21rem) {
+    .trade-party > div:has(> .party-picker > .party-create-button) {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        column-gap: .25rem;
+        & .party-picker > div { grid-column: 1; }
+        & .party-create-button { grid-area: 2 / 2; padding: 0; font-size: 1.125rem; }
+        & .party-create-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    }
+    /* Expand to full width before editing the native date or showing errors. */
+    .trade-dates:has([aria-controls="purchase-dates"][aria-expanded="false"]) {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: .25rem;
+        & > div { grid-column: auto; }
+        & button { padding-inline: .25rem; gap: .25rem; }
+    }
+    .invoice-line .line-product:not(:has(details[open])) > details:first-child { flex-basis: 5rem; }
+    .trade-panel [data-document-row] { padding-block: .25rem; }
+}
+@container (16rem <= width < 36rem) {
     /* Keep the live status and its pending dot beside the quantity label.
        Failed operations retain the full explanation below the stepper. */
     .invoice-line .line-quantity [data-stepper-feedback]:not(.text-danger) {
@@ -1054,6 +1084,11 @@ div:has(> .party-picker > .party-create-button) {
         width: .75rem;
         & .truncate { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
     }
+}
+/* Two complete rows on a typical phone. Keep selectors in source order and
+   let the remove action wrap when the net amount needs the whole column. */
+@container (21rem <= width < 36rem) {
+    .trade-panel .invoice-line[data-document-row], .trade-panel .purchase-entry[data-document-row] { padding-block: .25rem; }
     .invoice-line:not(:has(.line-tax, details[open])) {
         /* Share part of the price column with the unit in the row above.
            This keeps the stepper and amount widths independent of the label. */
