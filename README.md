@@ -4,7 +4,7 @@ Draft review snapshot. No release approval. The [approved reference and implemen
 
 ## Original design comparison
 
-Independent reviewers inspected 110 distinct image pairs across all 32 screen families at [4d46cff8](https://github.com/Bassamalsaqqa/account/commit/4d46cff8b709cbe8dac3a9ac03c948deb5215f6c). These are sampled visual findings for investigation. Different fixture states, permissions or data can prevent an equivalent comparison. Proposed justifications are subject to validation. The remaining 446 pairs have no new individual verdict here.
+Independent reviewers inspected 190 distinct image pairs across all 32 screen families at [4d46cff8](https://github.com/Bassamalsaqqa/account/commit/4d46cff8b709cbe8dac3a9ac03c948deb5215f6c). These are sampled visual findings for investigation. Different fixture states, permissions or data can prevent an equivalent comparison. Proposed justifications are subject to validation. The remaining 366 pairs have no new individual verdict here.
 
 - [Sales and purchasing](trade.csv) covers 24 pairs.
 - [Money, payments, expenses and reports](payments.csv) covers 18 pairs.
@@ -13,6 +13,8 @@ Independent reviewers inspected 110 distinct image pairs across all 32 screen fa
 The 244 identical, 275 header-only and 37 body differences compare successive application builds. They establish no match to the original prototype. The separate [workflow register](https://github.com/Bassamalsaqqa/account/blob/2cae8709bea301835d2ada62bac491b78b2e7ebb/coverage-disposition.csv) retains 46 partial and two disabled language entries.
 
 The [additional invoice and purchase comparisons](visual-0.csv) cover 48 more viewport pairs. The saved review screens compare partial payment with an excess receipt. The first viewport omits confirmation and cancellation in these captures. Matched payment states and interactive checks are still required.
+
+The [sale workflow comparisons](visual-1.csv) include 80 additional pairs. Five lookup captures show the results overlapping the warehouse row. The proposed fix still needs fresh screenshots.
 
 ## Acceptance matrix
 
