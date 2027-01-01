@@ -162,6 +162,11 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       session.verifyServer()
       ctx = await browser.newContext(makeContextOptions())
       let setup = true
+      let pendingSave = null
+      const permit = (route, expected) => {
+        must(!setup && !pendingSave && !blocked && here(p) === route)
+        pendingSave = {route, expected}
+      }
       await ctx.route('**/*', async route => {
         const req = route.request()
         try {
@@ -181,7 +186,24 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
           const memo = JSON.parse(snapshot).memo
           must(memo.origin === origin && '/' + memo.path === here(p))
           if (calls.some(c => c.method === 'save')) {
-            must(armed && saves < 2 && !blocked && memo.path === 'products/create' && memo.name.endsWith('product-form'))
+            if (pendingSave) {
+              const {route: target, expected} = pendingSave
+              pendingSave = null
+              must(!blocked && target === '/' + memo.path && memo.name.endsWith('product-form'))
+              must(calls.length === 1 && JSON.stringify(calls[0].params) === '[false]')
+              const data = JSON.parse(snapshot).data
+              must(data.isEditing === target.endsWith('/edit'))
+              const values = {...updates}
+              if ('base_unit_id' in expected) {
+                const unit = 'base_unit_id' in values ? values.base_unit_id : data.base_unit_id
+                must(typeof unit === 'string' || typeof unit === 'number')
+                values.base_unit_id = String(unit)
+              }
+              must(Object.keys(values).length === Object.keys(expected).length &&
+                Object.entries(expected).every(([k, v]) => values[k] === v))
+              return await route.continue()
+            }
+            must(label === "Product recovery" && armed && saves < 2 && !blocked && memo.path === 'products/create' && memo.name.endsWith('product-form'))
             must(calls.length === 1 && JSON.stringify(calls[0].params) === '[false]' && updates.sku === sku)
             const body = JSON.stringify(Object.entries(updates).sort())
             must(!original || original === body)
@@ -232,7 +254,8 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
       p.setDefaultTimeout(12000)
       p.setDefaultNavigationTimeout(20000)
       p.on('pageerror', () => { runtimeErrors++ })
-      await fn(p, () => { setup = false })
+      await fn(p, () => { setup = false }, permit)
+      must(!pendingSave)
       session.verifyServer()
       must(!blocked && !runtimeErrors)
     } catch (err) {
@@ -485,9 +508,10 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     check([sku,label,'42.75',fields['name-'+lang]].every(v=>text.includes(v)) && persisted(),'Reloaded product matches original submission')
     await capture(p,'J24-recovered')
     end('J24','PASS','Web with a unique SKU. Same-tab repeat is blocked. An intentional new identical submission is rejected and the saved record can be found by SKU. No general replay guarantee for blank SKUs.')
-    end('W030 W031 W033','PARTIAL','Product recovery scope only.')
+    end('W030 W033','PARTIAL','Product recovery scope only.')
+    end('W031', 'PARTIAL')
   })
-  // Only the existing J24 retry submits a duplicate. Never submit the edit form.
+  // Inspect both forms without submitting here. The isolated saves run last.
   for (const id of ['W031', 'W032']) await withContext(id + ' product editor', id, async (p, finishSetup) => {
     await login(p)
     finishSetup()
@@ -590,8 +614,7 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     }
     check(saves === priorSaves && snapshot() === before && economic() === counts,
       'No additional saves, product identity, price, unit, timestamp or economic count changes')
-    end(id, 'PARTIAL', 'Native unit constraint only on a novalidate form. Header exit discards the draft. ' +
-      (edit ? 'No edit submission or server-side edit errors exercised.' : 'Duplicate correction is local only, without a third submission.'))
+    end(id, 'PARTIAL')
   })
 
   const inventoryKeys = 'J25 W038 W033 W044 W039'
@@ -1367,6 +1390,82 @@ async function runLocale(browser, session, auditFn, lang, outDir, results, flush
     await checkDenied(p, '/inventory/transfers/create', forbidden)
     step('W031', 'Stock reader denied product creation with localized feedback')
     await checkDenied(p, '/products/create', forbidden)
+  })
+  // Run last, with a dedicated SKU namespace. Never edit the duplicate fixture or J24.
+  await withContext('Product correction and persistence', 'W031 W032', async (p, finishSetup, permit) => {
+    await login(p)
+    finishSetup()
+    const code = 'QA-W031-' + lang.toUpperCase()
+    const revised = 'QA-W032-' + lang.toUpperCase()
+    const duplicate = 'IJ-J25'
+    const unit = sql(`SELECT id FROM units WHERE company_id=${co} AND code='packij' AND active=1`)
+    const lookup = sku => sql(`SELECT public_id FROM products WHERE company_id=${co} AND sku='${sku}'`)
+    check(/^\d+$/.test(unit) && ulid.test(lookup(duplicate)) && !lookup(code) && !lookup(revised),
+      'Active unit, duplicate fixture and two unused locale-specific codes')
+    const catalog = (exclude = '') => sql(`SELECT id,public_id,sku,name_ar,name_en,base_unit_id,default_sale_price_base,updated_at
+      FROM products WHERE company_id=${co} AND public_id<>'${exclude}' ORDER BY id`)
+    const baseline = catalog(), counts = economic()
+    const submit = p.locator('form[data-entry-start=name] button[type=submit]')
+    const input = k => p.locator('#product-' + k.replaceAll('_', '-'))
+    const verify = async values => {
+      for (const [k, value] of Object.entries(values)) {
+        const actual = await input(k).inputValue()
+        check(actual === value || (k === 'suggested_sale_price' && actual.startsWith(value) &&
+          /^0+$/.test(actual.slice(value.length))), 'Expected editor value for ' + k)
+      }
+    }
+    let key
+    for (const edit of [false, true]) {
+      const id = edit ? 'W032' : 'W031'
+      const route = edit ? '/products/' + key + '/edit' : '/products/create'
+      const next = edit ? revised : code
+      const changes = {name_ar: 'اختبار حفظ ' + next, name_en: 'Save test ' + next,
+        suggested_sale_price: edit ? '53.29' : '31.17', sku: duplicate}
+      const before = catalog()
+      step(id, 'Submit duplicate and retain changes')
+      await go(p, route)
+      await ready(p)
+      await localized(p)
+      if (!edit) await input('base_unit_id').selectOption(unit)
+      for (const [k, value] of Object.entries(changes)) await input(k).fill(value)
+      const save = async expected => {
+        permit(route, expected)
+        await waitWire(p, c => c.calls.some(call => call.method === 'save'), () => submit.click())
+      }
+      await save(edit ? changes : {...changes, base_unit_id: unit})
+      const error = p.locator('#product-sku-error[role=alert]')
+      await error.waitFor()
+      await p.locator('#product-sku:focus[aria-invalid=true][aria-describedby="product-sku-error"]').waitFor()
+      check((await error.innerText()).trim() === (ar ? 'هذا الرمز مستخدم. أدخل رمزًا آخر.' : 'This SKU is in use. Enter another code.') &&
+        before === catalog() && counts === economic(), 'Localized duplicate error with unchanged catalog fields and economic counts')
+      await verify({...changes, base_unit_id: unit})
+      await capture(p, id + '-duplicate-retained')
+      step(id, 'Correct only SKU and reload saved record')
+      await input('sku').fill(next)
+      await save({sku: next})
+      await p.locator('[data-entry-form] [role=status]').getByText(
+        ar ? 'تم حفظ الصنف بنجاح.' : 'Product saved successfully.', {exact:true}).waitFor()
+      check(!await error.count(), 'SKU error cleared after save')
+      if (!edit) key = lookup(next)
+      check(ulid.test(key) && lookup(next) === key && (!edit || !lookup(code)), 'Unique SKU resolves to the same saved identity')
+      const path = '/products/' + key + '/edit'
+      await go(p, path)
+      const res = await p.reload()
+      check(res.status() === 200 && here(p) === path, 'Saved editor reloads by public ID')
+      await ready(p)
+      await localized(p)
+      await verify({...changes, sku: next, base_unit_id: unit})
+      check(catalog(key) === baseline && economic() === counts && sql(`SELECT COUNT(*) FROM products p
+        JOIN product_units u ON u.product_id=p.id AND u.company_id=p.company_id
+        WHERE p.company_id=${co} AND p.public_id='${key}' AND p.sku='${next}' AND p.base_unit_id=${unit}
+        AND p.name_ar='${changes.name_ar}' AND p.name_en='${changes.name_en}' AND p.default_sale_price_base=${changes.suggested_sale_price}
+        AND p.track_stock=1 AND u.unit_id=${unit} AND u.is_base=1 AND u.conversion_to_base=1
+        AND NOT EXISTS (SELECT 1 FROM stock_movements WHERE product_id=p.id)
+        AND NOT EXISTS (SELECT 1 FROM inventory_balances WHERE product_id=p.id)`) === '1',
+      'Exact persisted product and base conversion, unchanged other catalog fields and economic counts, no opening stock')
+      await capture(p, id + '-saved-reloaded')
+      end(id)
+    }
   })
 }
 async function main() {
