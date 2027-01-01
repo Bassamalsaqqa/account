@@ -96,9 +96,14 @@ final class PurchaseEntryReceivingTest extends TestCase
             $this->assertSame(1, $cart->querySelectorAll('#purchase-discount-value')->length);
             $this->assertSame(1, $cart->querySelectorAll('[data-mobile-actions]')->length);
             $this->assertSame(1, $cart->querySelectorAll('[data-mobile-confirm]')->length);
-            $form->assertSeeInOrder(['purchase-discount-type', 'data-document-total', 'purchase-settlement-mode-unpaid', 'data-mobile-confirm'])
+            $this->assertSame(1, $cart->querySelectorAll('#purchase-confirm-hint')->length);
+            $this->assertNotNull($cart->querySelector('.trade-summary-body > #purchase-confirm-hint'));
+            $this->assertNull($cart->querySelector('[data-mobile-actions] #purchase-confirm-hint'));
+            $this->assertStringContainsString('purchase-confirm-hint', $cart->querySelector('[data-mobile-confirm]')->getAttribute('x-bind:aria-describedby'));
+            $form->assertSeeInOrder(['purchase-discount-type', 'data-document-total', 'purchase-settlement-mode-unpaid', 'purchase-confirm-hint', 'data-mobile-confirm'])
                 ->call('removeLine', $key)
                 ->assertSet('documentTotalsValid', false)
+                ->assertDontSeeHtml('id="purchase-confirm-hint"')
                 ->assertDontSeeHtml('data-document-total');
         }
         $this->assertDatabaseCount('purchases', 0);

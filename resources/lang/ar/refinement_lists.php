@@ -10,6 +10,7 @@ return [
     'find_invoice' => 'رقم الفاتورة أو اسم الزبون',
     'outstanding' => 'برصيد متبقٍ',
     'unpaid' => 'غير مسددة',
+    'total_and_balance' => 'الإجمالي والرصيد',
     'due' => 'المتبقي',
     'correct_invoice' => 'تصحيح الفاتورة',
     'draft_options' => 'خيارات المسودة',

@@ -169,6 +169,8 @@ final class CheckoutRecoveryTest extends TestCase
     public static function cashChoices(): array
     {
         return [
+            ['en', 'change', '85.000000', '0.000000'],
+            ['ar', 'credit', '100.000000', '15.000000'],
             ['ar', 'change', '85.000000', '0.000000'],
             ['en', 'credit', '100.000000', '15.000000'],
         ];
@@ -186,7 +188,11 @@ final class CheckoutRecoveryTest extends TestCase
             ->assertSetStrict('settlement.amount', '100.00');
         $this->assertTrue($invoice->fresh()->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
-        $form->set('cashExcess', $choice)->call('save', true)->assertHasNoErrors()
+        $form->set('cashExcess', $choice)->assertSee(__('commands.preview_title'))
+            ->call('saveAndConfirm', true)->assertHasNoErrors()->assertSet('showPreview', true)
+            ->assertSee(__('fin1.'.($choice === 'change' ? 'return_change' : 'customer_credit')))
+            ->assertDontSee(__('fin1.'.($choice === 'change' ? 'customer_credit' : 'return_change')))
+            ->assertSee('100.00 ILS')->assertSee('15.00 ILS')->assertDontSee(__('fin1.exchange_rate'))
             ->assertSetStrict('previewData.settlement.received_amount', $receipt)
             ->assertSetStrict('previewData.settlement.unallocated_payment_amount', $credit)
             ->assertSetStrict('previewData.settlement.invoice_amount', '85.000000')

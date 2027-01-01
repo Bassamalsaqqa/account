@@ -99,6 +99,17 @@ final class TradeFinancialClarityTest extends TestCase
             $html = Blade::render('<x-sales-command-preview :preview="$preview" />', compact('preview'));
             $this->assertStringContainsString(__('fin1.atomic_help'), $html);
             $this->assertStringNotContainsString(__('fin1.check_receipt_help'), $html);
+            $fx = $preview;
+            $fx['base_currency'] = 'ILS';
+            $fx['settlement']['exchange_rate'] = '4.0000000001';
+            $fx['settlement']['received_amount'] = '35';
+            $fx['settlement']['payment_currency_amount'] = '25';
+            $fx['settlement']['unallocated_payment_amount'] = '10';
+            $fxHtml = Blade::render('<x-sales-command-preview :preview="$fx" />', compact('fx'));
+            foreach (['35.00 USD', '25.00 USD', '10.00 USD', '4.0000000001', __('fin1.customer_credit'), '70.005 ILS'] as $expected) {
+                $this->assertStringContainsString($expected, $fxHtml);
+            }
+            $this->assertStringNotContainsString(__('fin1.return_change'), $fxHtml);
             $check = $preview;
             $check['settlement']['payment_method'] = 'check';
             $checkHtml = Blade::render('<x-sales-command-preview :preview="$check" />', compact('check'));

@@ -105,6 +105,10 @@
                         {{ __('app.app_subtitle') }}
                     </div>
                 </div>
+                <button type="button" @click="closeMobileMenu()" aria-label="{{ __('workflow.close') }}"
+                        class="shell:hidden inline-flex size-11 shrink-0 items-center justify-center rounded-control text-text-primary hover:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary">
+                    <x-icon name="close" class="size-5" aria-hidden="true" />
+                </button>
             </div>
 
             <div class="mt-3 rounded-control bg-surface-soft px-3 py-2 text-xs text-text-secondary"

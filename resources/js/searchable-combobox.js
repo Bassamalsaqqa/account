@@ -54,6 +54,7 @@ export function computeOverlayGeometry({
     viewportOffsetLeft = 0,
     safeTop = 8,
     safeBottom = null,
+    bottomObstacles = [],
     dir = 'ltr',
     minPopupWidth = 280,
     desiredMaxHeight = 256,
@@ -68,7 +69,7 @@ export function computeOverlayGeometry({
     const rawBottomBound = safeBottom !== null && safeBottom !== undefined
         ? Number(safeBottom)
         : (vpHeight - margin);
-    const bottomBound = Math.min(viewportOffsetTop + vpHeight - margin, Math.max(topBound + 80, rawBottomBound + viewportOffsetTop));
+    let bottomBound = Math.min(viewportOffsetTop + vpHeight - margin, Math.max(topBound + 80, rawBottomBound + viewportOffsetTop));
 
     if (!triggerRect) {
         return {
@@ -86,6 +87,20 @@ export function computeOverlayGeometry({
     const rectLeft = Number(triggerRect.left) || 0;
     const rectRight = Number(triggerRect.right) || rectLeft;
     const rectWidth = Math.max(120, Number(triggerRect.width) || 240);
+
+    const maxAllowedWidth = Math.max(180, vpWidth - (margin * 2));
+    const targetWidth = Math.min(Math.max(rectWidth, minPopupWidth), maxAllowedWidth);
+
+    let left = dir === 'rtl' ? (rectRight - targetWidth) : rectLeft;
+    const minLeft = viewportOffsetLeft + margin;
+    const maxLeft = Math.max(minLeft, viewportOffsetLeft + vpWidth - targetWidth - margin);
+    left = Math.min(Math.max(left, minLeft), maxLeft);
+
+    // A desktop payment column beside the popup doesn't obstruct its results.
+    for (const rect of bottomObstacles) {
+        if (rect.right <= left || rect.left >= left + targetWidth) continue;
+        bottomBound = Math.min(bottomBound, rect.top - 4);
+    }
 
     const belowAnchor = Math.max(topBound, rectBottom + gap);
     const aboveAnchor = Math.min(bottomBound, rectTop - gap);
@@ -105,14 +120,6 @@ export function computeOverlayGeometry({
             maxHeight: vpHeight,
         };
     }
-
-    const maxAllowedWidth = Math.max(180, vpWidth - (margin * 2));
-    const targetWidth = Math.min(Math.max(rectWidth, minPopupWidth), maxAllowedWidth);
-
-    let left = dir === 'rtl' ? (rectRight - targetWidth) : rectLeft;
-    const minLeft = viewportOffsetLeft + margin;
-    const maxLeft = Math.max(minLeft, viewportOffsetLeft + vpWidth - targetWidth - margin);
-    left = Math.min(Math.max(left, minLeft), maxLeft);
 
     const openBelow = spaceBelow >= Math.min(desiredMaxHeight, 210) || spaceBelow >= spaceAbove;
     const placement = openBelow ? 'bottom' : 'top';
@@ -138,7 +145,7 @@ function measureFixedObstacles(vpHeight) {
     }
 
     let safeTop = 8;
-    let safeBottom = vpHeight - 8;
+    const bottomObstacles = [];
 
     const headerCandidates = document.querySelectorAll('.mobile-top-bar, header.sticky, [data-sticky-top]');
     headerCandidates.forEach(el => {
@@ -156,11 +163,11 @@ function measureFixedObstacles(vpHeight) {
         if (style && (style.display === 'none' || style.visibility === 'hidden')) return;
         const rect = el.getBoundingClientRect();
         if (rect.height > 0 && rect.width > 0 && rect.top > vpHeight * 0.35 && rect.top < vpHeight) {
-            safeBottom = Math.min(safeBottom, rect.top - 4);
+            bottomObstacles.push(rect);
         }
     });
 
-    return { safeTop, safeBottom };
+    return { safeTop, bottomObstacles };
 }
 
 export function searchableCombobox(config) {
@@ -515,7 +522,7 @@ export function searchableCombobox(config) {
                 ? ((typeof window.getComputedStyle === 'function' ? window.getComputedStyle(document.documentElement).direction : null) || document.documentElement.dir || 'ltr')
                 : 'ltr';
 
-            const { safeTop, safeBottom } = measureFixedObstacles(viewportHeight);
+            const obstacles = measureFixedObstacles(viewportHeight);
 
             const geom = computeOverlayGeometry({
                 triggerRect,
@@ -523,8 +530,7 @@ export function searchableCombobox(config) {
                 viewportHeight,
                 viewportOffsetTop,
                 viewportOffsetLeft,
-                safeTop,
-                safeBottom,
+                ...obstacles,
                 dir,
             });
 

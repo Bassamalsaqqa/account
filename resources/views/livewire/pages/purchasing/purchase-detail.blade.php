@@ -1,10 +1,10 @@
 <div class="space-y-6">
     <!-- Header Card -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums">
+                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums min-w-0 wrap-anywhere">
                         @if($document['purchase_number'])
                             <bdi dir="ltr">{{ $document['purchase_number'] }}</bdi>
                         @else

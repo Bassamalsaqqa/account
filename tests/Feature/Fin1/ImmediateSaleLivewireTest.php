@@ -93,10 +93,14 @@ final class ImmediateSaleLivewireTest extends TestCase
     public function test_explicit_confirm_preserves_atomic_partial_payment_and_allocation(): void
     {
         $invoice = $this->draft();
-        $this->form($invoice)->set('settlement.mode', 'partial')
+        $form = $this->form($invoice)->set('settlement.mode', 'partial')
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', '40')->set('settlement.invoice_amount', '40')
             ->set('settlement.exchange_rate', '3.5')->call('saveAndConfirm')
+            ->assertHasNoErrors()->assertNoRedirect()->assertSet('showPreview', true);
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
+        $form->call('confirmPost')
             ->assertHasNoErrors()->assertRedirect(route('invoices.show', $invoice->public_id));
         $this->assertTrue($invoice->fresh()->isPosted());
         $this->assertSame('60.000000', (string) $invoice->fresh()->calculateOutstanding());
@@ -111,7 +115,8 @@ final class ImmediateSaleLivewireTest extends TestCase
             $component = $this->form($invoice)->set('settlement.mode', 'partial')
                 ->set('settlement.money_account_id', (string) $this->cash->id)
                 ->set('settlement.amount', '40')->set('settlement.invoice_amount', '40')
-                ->set('settlement.exchange_rate', '3.5')->call('save', true)
+                ->set('settlement.exchange_rate', '3.5')->assertSee(__('commands.preview_title'))
+                ->call('saveAndConfirm', true)
                 ->assertHasNoErrors()->assertSet('showPreview', true)->assertSet('settlementPreview', true)
                 ->assertSee(__('fin1.review'))->assertSet('previewData.settlement.outstanding_invoice_amount', '60.000000');
             $this->assertTrue($invoice->fresh()->isDraft());
@@ -215,6 +220,22 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->assertSet('prospectiveRemainingExact', '60.000000')
             ->assertSee(__('fin1.outstanding_invoice_amount'))
             ->assertSee('60.00 USD');
+    }
+
+    public function test_full_cross_currency_excess_pauses_for_credit_review_without_a_client_flag(): void
+    {
+        $invoice = $this->draft();
+        $cashIls = MoneyAccount::where('company_id', $this->company->id)->where('currency_code', 'ILS')->first()
+            ?? app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, ['account_type' => 'cash', 'name_ar' => 'صندوق شيكل', 'name_en' => 'Cash ILS', 'currency_code' => 'ILS']);
+        $this->form($invoice)->set('settlement.mode', 'full')
+            ->set('settlement.money_account_id', (string) $cashIls->id)
+            ->set('settlement.amount', '380')->set('settlement.payment_currency_amount', '350')
+            ->set('settlement.exchange_rate', '1')->assertSee(__('commands.preview_title'))
+            ->call('saveAndConfirm')->assertHasNoErrors()->assertNoRedirect()
+            ->assertSet('showPreview', true)->assertSee(__('fin1.customer_credit'))
+            ->assertSee('30.00 ILS')->assertSee('350.00 ILS')->assertSee('380.00 ILS');
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_prospective_remaining_balance_updates_for_cross_currency_partial_settlement(): void

@@ -25,7 +25,7 @@
         <div class="document-entry-field line-product min-w-0">
             <details wire:key="inv-product-{{ $line['row_key'] }}" data-entry-disclosure
                      data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
-                <summary class="cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <summary class="invoice-product-summary cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
                     <bdi>{{ $selectedProduct?->displayName() ?? __('sales.product') }}</bdi>
                     <span class="flex flex-wrap gap-x-2 text-xs font-normal text-text-secondary">
                         @if ($selectedProduct?->sku)
@@ -136,7 +136,7 @@
             @enderror
         </div>
 
-        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }} <x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" /></label>
+        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }} @if ($canChangePrice)<x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" />@endif</label>
             <input wire:key="inv-price-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-unit-price" aria-label="{{ __('sales.unit_price') }} {{ $index + 1 }}" @error('lines.'.$index.'.unit_price') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-unit-price-error" @enderror type="number" inputmode="decimal"
                    step="any"
                    wire:model="lines.{{ $index }}.unit_price"

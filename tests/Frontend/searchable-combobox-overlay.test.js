@@ -957,3 +957,33 @@ test('fallback Tab wraps across tabbable controls, excluding native option butto
         else globalThis.document = previous;
     }
 });
+
+test('desktop sale search ignores the adjacent payment column but avoids overlapping action bars', () => {
+    const oldWindow = globalThis.window;
+    const oldDocument = globalThis.document;
+    const comp = makeComponent();
+    comp.open = true;
+    globalThis.window = { innerWidth: 1024, innerHeight: 768 };
+    try {
+        for (const dir of ['rtl', 'ltr']) {
+            const left = dir === 'rtl' ? 568 : 28;
+            comp.$refs.searchInput.getBoundingClientRect = () => ({ left, right: left + 428, width: 428, top: 325, bottom: 363 });
+            const sidebar = dir === 'rtl' ? 20 : 650;
+            const bars = [{ left: sidebar, right: sidebar + 354, width: 354, top: 292, height: 60 }];
+            globalThis.document = {
+                documentElement: { dir },
+                querySelectorAll: selector => selector.includes('mobile-document-actions')
+                    ? bars.map(rect => ({ getBoundingClientRect: () => rect })) : [],
+            };
+            comp.repositionOverlay();
+            assert.match(comp.overlayStyle, /top: 369px;/);
+            bars.push({ left: 0, right: 1024, width: 1024, top: 420, height: 80 });
+            comp.repositionOverlay();
+            assert.match(comp.overlayStyle, /top: 319px;/);
+            assert.match(comp.overlayStyle, /translateY\(-100%\)/);
+        }
+    } finally {
+        globalThis.window = oldWindow;
+        globalThis.document = oldDocument;
+    }
+});

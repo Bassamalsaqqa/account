@@ -995,6 +995,17 @@ div:has(> .party-picker > .party-create-button) {
 @container (width < 36rem) {
     .trade-panel { --panel-space: .5rem; }
     .trade-party { row-gap: 0; }
+    .invoice-line .line-product .invoice-product-summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        list-style: none;
+        font-size: 1rem;
+        line-height: 1.25;
+        &::-webkit-details-marker { display: none; }
+        & > bdi { text-decoration: underline dotted var(--color-text-secondary); text-underline-offset: .18em; }
+    }
+    .invoice-line[data-document-row] .line-price > label > svg { display: none; }
     .invoice-line .line-product summary bdi[dir="ltr"] { display: block; }
     .invoice-line .line-total > div > :first-child { margin-bottom: 0; }
     .invoice-line .line-total > div > output { padding: 0; }

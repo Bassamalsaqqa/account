@@ -184,7 +184,7 @@
     @endif
 
     @if (isset($preview['settlement']))
-        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement']])
+        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement'], 'change' => $preview['cash_change'] ?? null, 'tendered' => $preview['cash_tendered'] ?? null, 'baseCurrency' => $preview['base_currency'] ?? null])
     @endif
 
     <!-- Line Items Table -->
@@ -272,10 +272,12 @@
                 <span class="text-text-muted block text-xs">{{ __('commands.currency') }}</span>
                 <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $currencyCode }}</span>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
-            </div>
+            @if (($preview['base_currency'] ?? null) !== $currencyCode || !preg_match('/^1(?:\.0+)?$/D', $exchangeRate))
+                <div>
+                    <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
+                    <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
+                </div>
+            @endif
         @endif
     </div>
 

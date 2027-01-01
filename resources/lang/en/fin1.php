@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'return_change' => 'Give back to the customer', 'customer_credit' => 'Customer credit',
     'title' => 'Payment with this invoice',
     'help' => 'Record a payment now, or leave unpaid to collect it later.',
     'mode' => 'Payment choice', 'mode_unpaid' => 'Unpaid', 'mode_full' => 'Pay in full', 'mode_partial' => 'Pay part',

@@ -10,6 +10,7 @@ return [
     'find_invoice' => 'Invoice number or customer',
     'outstanding' => 'Balance due',
     'unpaid' => 'Unpaid',
+    'total_and_balance' => 'Total and balance',
     'due' => 'Due',
     'correct_invoice' => 'Correct invoice',
     'draft_options' => 'Draft options',

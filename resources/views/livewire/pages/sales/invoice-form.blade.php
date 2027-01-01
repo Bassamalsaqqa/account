@@ -205,7 +205,7 @@
                      @if ($canPost)
                          @focus.self="$nextTick(() => $el.querySelector('[data-mobile-confirm]')?.focus())"
                      @endif>
-                    <x-document-mobile-actions integrated :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
+                    <x-document-mobile-actions integrated :review-first="$this->requiresPaymentReview()" :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
                 </div>
             @endif
         </section>

@@ -6,7 +6,7 @@
                     <th scope="col" class="text-start">{{ $sales ? __('sales.invoice_number') : __('purchasing.purchase_number') }}</th>
                     <th scope="col" class="text-start">{{ $sales ? __('sales.invoice_customer') : __('purchasing.vendor') }}</th>
                     <th scope="col" class="text-start">{{ __('sales.status') }}</th>
-                    <th scope="col" class="text-end">{{ $sales || $withCost ? __('sales.grand_total') : __('purchasing.currency') }}</th>
+                    <th scope="col" class="text-end">{{ $sales || $withCost ? __('refinement_lists.total_and_balance') : __('purchasing.currency') }}</th>
                     <th scope="col" class="text-end">{{ __('sales.actions') }}</th>
                 </tr>
             </thead>
