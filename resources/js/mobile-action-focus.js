@@ -74,13 +74,19 @@ export function mobileActionFocus(browser = window, page = document) {
         const paymentHeight = balance ? balance.getBoundingClientRect().bottom - field.getBoundingClientRect().top : 0;
         const requiredSpace = Math.max(60, paymentHeight + 16, (net?.getBoundingClientRect().height ?? 0) + 16,
             keepVisible ? field.getBoundingClientRect().height + 16 : 0);
-        const cramped = mobile && viewportBottom - top - navHeight - barHeight < requiredSpace;
+        // Keep at least two thirds of the viewport clear for the purchase and balance before a tap.
+        const oversizedPurchase = barHeight * 3 > viewportBottom - viewportTop &&
+            activeBars.some(bar => bar.dataset?.mobileActions === 'purchase');
+        const cramped = mobile && (oversizedPurchase || viewportBottom - top - navHeight - barHeight < requiredSpace);
         root.classList.toggle('mobile-actions-inline', cramped);
         const clearance = mobile ? inset + navHeight + (cramped ? 0 : barHeight) : 0;
         root.style.setProperty('--mobile-action-clearance', `${clearance}px`);
 
         // Dialogs and top-layer pickers have their own bounded scrolling/focus rules.
-        if (!mobile || !keepVisible) return;
+        // A keyboard-focused action can move to the end of the document on resize.
+        const inlineAction = cramped && field?.matches('button:focus-visible') &&
+            activeBars.some(bar => bar.dataset?.mobileActions === 'purchase' && bar.contains(field));
+        if (!mobile || (!keepVisible && !inlineAction)) return;
         const rect = field.getBoundingClientRect();
         let bottom = Math.min(viewportBottom, navRect?.top ?? viewportBottom);
         if (!cramped) for (const bar of activeBars) {

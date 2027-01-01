@@ -319,7 +319,7 @@
             </section>
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
-            <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
+            <footer data-mobile-actions="purchase" class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
                 <p wire:loading.delay wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.saving') }}</p>
                 <p wire:loading.delay wire:target="saveAndConfirm" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.confirming') }}</p>
                 <x-secondary-button type="button" x-cloak x-show="failedUnits.length" x-on:click="resetFailedUnits(true)">

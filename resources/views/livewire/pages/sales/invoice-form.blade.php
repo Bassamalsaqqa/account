@@ -7,10 +7,10 @@
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
                  onSuccess(({ payload, onRender }) => {
                      if (payload.effects?.redirect) this.edited = false;
-                     else if ([...message.actions].some(action => action.name === 'cancelPreview')) {
+                     else if ([...message.actions].some(action => action.name === 'cancelPreview' || action.name === 'confirmPost')) {
                          // The editor actions are recreated when the preview closes.
                          onRender(() => {
-                             if (document.activeElement !== document.body) return;
+                             if ($wire.showPreview || document.activeElement !== document.body) return;
                              const button = $wire.$el.querySelector('#invoice-actions [data-mobile-confirm]');
                              if (button && !button.disabled) button.focus();
                              else $wire.$el.querySelector('#invoice-actions')?.focus();

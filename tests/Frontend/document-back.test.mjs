@@ -201,3 +201,20 @@ test('sale cancel focuses the restored action after rendering without stealing f
     renderAction('cancelPreview')();
     assert.deepEqual(focused, ['review']);
 });
+
+test('a rejected confirmation restores focus only if the preview closes and focus was lost', () => {
+    const {scope, renderAction, focused} = editor('sale');
+    scope.document.activeElement = scope.document.body = {};
+    scope.$wire.$el.querySelector = selector => selector === '#invoice-actions [data-mobile-confirm]'
+        ? { focus: () => focused.push('review') } : null;
+    scope.$wire.showPreview = true;
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, []);
+    const render = renderAction('confirmPost');
+    scope.$wire.showPreview = false;
+    render();
+    assert.deepEqual(focused, ['review']);
+    scope.document.activeElement = {tagName: 'INPUT'};
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, ['review']);
+});
