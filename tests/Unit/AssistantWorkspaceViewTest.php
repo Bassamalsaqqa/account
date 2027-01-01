@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Models\Company;
+use App\Models\CompanyLanguage;
 use App\Models\User;
 use App\Support\Assistant\WorkspaceContext;
 use App\Support\Tenancy\CompanyContext;
@@ -60,6 +61,7 @@ final class AssistantWorkspaceViewTest extends TestCase
     public function test_page_and_context_share_localized_controls_and_restricted_document_destinations(): void
     {
         $company = new Company(['public_id' => (string) Str::ulid(), 'name_en' => 'Test shop', 'name_ar' => 'متجر الاختبار']);
+        $company->setRelation('languages', collect([new CompanyLanguage(['locale' => 'en', 'enabled' => true])]));
         $user = new User(['public_id' => (string) Str::ulid(), 'name' => '<b>Operator</b>']);
         $this->actingAs($user);
         $tenant = $this->createStub(CompanyContext::class);
@@ -104,9 +106,24 @@ final class AssistantWorkspaceViewTest extends TestCase
                     self::assertSame(1, substr_count($cash, 'id="aw-cash-'.$field.'-error"'));
                 }
                 // Native maxlength truncates pasted numbers before exact validation can reject them.
-                preg_match_all('~<input\b(?=[^>]*\binputmode="decimal")[^>]*>~i', $html, $decimalInputs);
-                self::assertGreaterThanOrEqual(6, count($decimalInputs[0]));
-                foreach ($decimalInputs[0] as $input) {
+                self::assertStringNotContainsString('inputmode="decimal"', $html);
+                self::assertSame(1, preg_match('~<input\b[^>]*\bid="aw-amount"[^>]*>~i', $html, $editor));
+                self::assertStringContainsString("x-bind:inputmode=\"edit.field === 'correction' ? 'text' : 'decimal'\"", html_entity_decode($editor[0], ENT_QUOTES));
+                self::assertStringNotContainsString('maxlength=', $editor[0]);
+
+                $workspace['workflows'] = false;
+                foreach (['records', 'returns', 'openings', 'inventory', 'catalog', 'payroll'] as $profile) {
+                    $workspace[$profile] = true;
+                }
+                $records = view('assistant.entry', compact('workspace'))->render();
+                self::assertStringNotContainsString('id="aw-cash-amount"', $records);
+                $decimal = '~<input\b(?=[^>]*\binputmode="decimal")[^>]*>~i';
+                preg_match_all($decimal, $cash, $cashInputs);
+                preg_match_all($decimal, $records, $recordInputs);
+                self::assertCount(1, $cashInputs[0]);
+                self::assertStringContainsString('id="aw-cash-amount"', $cashInputs[0][0]);
+                self::assertGreaterThanOrEqual(6, count($recordInputs[0]));
+                foreach (array_merge($cashInputs[0], $recordInputs[0]) as $input) {
                     self::assertStringNotContainsString('maxlength=', $input);
                 }
                 self::assertSame(1, substr_count($html, 'id="aw-message"'));
