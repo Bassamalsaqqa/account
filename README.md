@@ -1,37 +1,79 @@
-# Ink & Jade · Web review · January 1
+# Ink & Jade web review
 
-[Web #152](https://github.com/Bassamalsaqqa/account/pull/152) at [579ccb583c871cb47cd1f8495ef425391af4a0f3](https://github.com/Bassamalsaqqa/account/commit/579ccb583c871cb47cd1f8495ef425391af4a0f3). Synthetic shops only. This is a review snapshot. Release, complete visual acceptance and paired Assistant qualification remain open.
+[Application revision 4a62dca8](https://github.com/Bassamalsaqqa/account/commit/4a62dca84f89267923c9908b0faaa584d231d584) includes localized calendar hints beside native date controls, a purchase date label and shorter purchase search prompts. Synthetic shops only.
 
-Download the ZIP for this evidence branch, extract the archive and open index.html locally. Use Tab and Enter to expand each screen and size. Select either image for the original resolution. Individual examples on GitHub include [English purchase](current/purchase__en__390x844.png), [Arabic invoice](current/sale-review__ar__390x844.png), [English review](current/sale-review__en__320x720.png) and [Arabic unit recovery](unit-recovery/ar-blocked.png).
+Download this branch as a ZIP, extract it and open index.html locally. Use Tab and Enter to open a screen and size. Follow each image link for the original. Examples include [English sales entry](current/sale__en__1024x768.png), [Arabic purchases](current/purchase__ar__320x720.png) and [Arabic invoice review](current/sale-review__ar__390x844.png).
 
-## Visual review
+Each pair uses the original approved reference and the new application capture. The [pixel comparison](comparison.csv) instead compares the new capture with the preceding 579ccb58 application gallery. Bounding boxes use unmasked RGB differences. Header-only differences are limited to the first 55 pixels vertically and include changing synthetic account identifiers. A pixel match does not establish design approval.
 
-The 556 [references](reference) match every Git blob in [the earlier collection](https://github.com/Bassamalsaqqa/account/tree/93a7258703daba002eb289e6341f986f65202573/assessed-web/comparison/reference). The [current captures](current) cover 32 screen states and 5,760 sampled controls. All 1,112 image links were checked. No reference was replaced.
+[Register and zoom](https://github.com/Bassamalsaqqa/account/actions/runs/53084149621) passed. Two invoice jobs from that run used an obsolete draft selector which picked a hidden recovery action. Those invoice captures are excluded. [Both corrected invoice jobs](https://github.com/Bassamalsaqqa/account/actions/runs/53085376559) passed on the same application revision. The supplementary partial-payment probe opens review programmatically. These checks do not establish physical touch, screen reader or final paired acceptance.
 
-[File and layout classifications](file-differences.csv) compare each PNG with the approved reference and the prior application build 1a8d7396. Relative to that build, 223 files had identical bytes and sampled geometry, 305 changed bytes with stable sampled geometry, and 28 changed sampled geometry. Two of those 28 had identical screenshot bytes. Sampling includes offscreen elements. File equality, sampled geometry and visual acceptance are separate judgments. The [initial comparison](initial.csv) records current digests and differences against the previous published gallery at 105e0d29. Independent approval of the entire set is open.
+The [prior 69 invoice assessments](prior-invoice-assessment.csv) and [earlier open cases](coverage-disposition.csv) retain their original scope. Neither establishes independent visual approval of this revision. No release approval.
 
-Independent sample review found the editable price cue and mobile heading fragmentation fixed. At 320 px with 200% text the fixed purchase actions use about 48% of a 900 px viewport. Arabic SKU wrapping merits further inspection. [Earlier partial and disabled cases](open.csv) retain their own revision, scope and status. They are not counted as passes here.
+## Measured coverage
 
-## Workflow evidence
+Across 556 pairs, 247 matched the preceding application capture, 213 differed in the top 55 pixels only and 96 differed in the body. Body changes include 18 purchase entries, 10 purchase detail screens and 68 sales or form states. This classifies the location of the changes. It does not approve all 96. The harness sampled 5,760 fields and reported no field problems or page overflow. Each invoice job checked eight changes to the date hint and 24 mobile date layouts at 100% and 200% text.
 
-- [Register, controls, payments and zoom](https://github.com/Bassamalsaqqa/account/actions/runs/53064022570). The two PHP groups passed 37 tests with 487 assertions and 587 with 14,738. All eight zoom checks passed from 100% to 300%. Initial draft and decision probes picked a hidden recovery button.
-- [Draft and unit checks](https://github.com/Bassamalsaqqa/account/actions/runs/53064392972). Corrected selectors. Drafts passed 532 assertions. A dropped unit change blocked both writes and restored focus for explicit reselection. Price retry restored the correct amount. A subsequent test assumed three discount labels even when one row absorbed the entire 2.00.
-- [Bilingual decision and supplementary review](https://github.com/Bassamalsaqqa/account/actions/runs/53064758116) used exact per-phase counts. Delayed optimistic steps kept stale amounts hidden through the intermediate response. The supplementary path invoked Livewire review programmatically before confirming through the UI. [Results](results.log) include 12 payment checks, 32 review regions and verification of two paths × two languages × two document types. Every document had one payment, one allocation, two balanced posting batches and three matching stock movements. The printable document shows discount shares. The print probe found no paid or due snapshot.
-- To inspect the harness, see the pinned [register](https://github.com/Bassamalsaqqa/account/tree/584c378e864376603b3725c85fc8b30acd26e600), [draft](https://github.com/Bassamalsaqqa/account/tree/9c84fb3b87a28776c0c280f9ce54fe5d16f02ec2) and [decision](https://github.com/Bassamalsaqqa/account/tree/4ce43ae3f00f2dd6d72263c28828861ad5d9a8da) workflow revisions. Use only disposable synthetic data. Hosted artifacts expire.
+## Supplemental partial payment captures
 
-## Measured server paths
+The synthetic sale shows 170.00 ILS total, 100.00 received and 70.00 due. The purchase shows 125.30 ILS total, 100.00 paid and 25.30 due. Numbered suffixes identify scroll positions.
 
-Warm local MariaDB pairs alternating baseline and candidate. Elapsed time excludes browser rendering and network. Raw durations are nanoseconds.
-
-- [Inventory](inventory.csv) columns are pair, variant, initial list, exact SKU search. With 5,000 balances and cost states, 20 pairs, list median 149.44 → 65.85 ms and search median 146.72 → 64.24 ms. Change 628ac0b3.
-- [Sales return draft restore](return-restore.csv) columns are lines, pair, variant, elapsed time, SQL count. With 30 pairs per size, one line 22.73 → 19.04 ms, 25 lines 49.30 → 44.38 ms, 100 lines 150.24 → 136.57 ms. SQL count 17 → 13. Change dd7d9060.
-
-No general application speedup is established. This gallery excludes production, external providers, Android devices and the final Assistant integration.
-
-## Follow-up review
-
-[Decoded pixel comparisons](verified-pixels.csv) cover all 556 captures. Against application build 1a8d7396, 225 match exactly in RGB, 252 differ only in the top 55 pixels where the synthetic account identifier varies, 10 purchase detail views include a changing confirmation time, and 69 invoice entry or review captures need closer inspection. The [review groups](review-groups.csv) classify the changed area without masking any pixels. None of the 556 match the design references exactly. A difference can reflect content, layout or rendering. These counts do not establish approval.
-
-[Scroll coverage at 900 px height](https://github.com/Bassamalsaqqa/account/actions/runs/53065526242/job/164320514258) found all 769 text rectangles in 32 sampled invoice and payment regions reachable across 68 scroll positions. The smallest reading area was 335 CSS px. This probe opened review programmatically and used browser scrolling with a center hit test. It does not cover physical touch or screen readers.
-
-[Shorter screens](https://github.com/Bassamalsaqqa/account/actions/runs/53067427820/job/164326739011) passed at widths 320 and 390 and heights 568 and 720 CSS px in English and Arabic with 100% and 200% text. The minimum available height was 155 CSS px. All 1,538 rectangles across 64 regions were reachable over 194 positions. The [96 region records](scroll) include every sampled position. For each file the union of seen indices across windows covers zero through count minus one. No unreachable rectangles or reported errors. Filenames without an explicit height use 900 px.
+- [purchase-ar-320-100-lines](partial/purchase-ar-320-100-lines.png)
+- [purchase-ar-320-100-settlement](partial/purchase-ar-320-100-settlement.png)
+- [purchase-ar-320-200-lines](partial/purchase-ar-320-200-lines.png)
+- [purchase-ar-320-200-settlement-1100](partial/purchase-ar-320-200-settlement-1100.png)
+- [purchase-ar-320-200-settlement-550](partial/purchase-ar-320-200-settlement-550.png)
+- [purchase-ar-320-200-settlement](partial/purchase-ar-320-200-settlement.png)
+- [purchase-ar-390-100-lines](partial/purchase-ar-390-100-lines.png)
+- [purchase-ar-390-100-settlement](partial/purchase-ar-390-100-settlement.png)
+- [purchase-ar-390-200-lines](partial/purchase-ar-390-200-lines.png)
+- [purchase-ar-390-200-settlement-1100](partial/purchase-ar-390-200-settlement-1100.png)
+- [purchase-ar-390-200-settlement-550](partial/purchase-ar-390-200-settlement-550.png)
+- [purchase-ar-390-200-settlement](partial/purchase-ar-390-200-settlement.png)
+- [purchase-en-320-100-lines](partial/purchase-en-320-100-lines.png)
+- [purchase-en-320-100-settlement](partial/purchase-en-320-100-settlement.png)
+- [purchase-en-320-200-lines](partial/purchase-en-320-200-lines.png)
+- [purchase-en-320-200-settlement-1100](partial/purchase-en-320-200-settlement-1100.png)
+- [purchase-en-320-200-settlement-550](partial/purchase-en-320-200-settlement-550.png)
+- [purchase-en-320-200-settlement](partial/purchase-en-320-200-settlement.png)
+- [purchase-en-390-100-lines](partial/purchase-en-390-100-lines.png)
+- [purchase-en-390-100-settlement](partial/purchase-en-390-100-settlement.png)
+- [purchase-en-390-200-lines](partial/purchase-en-390-200-lines.png)
+- [purchase-en-390-200-settlement-1100](partial/purchase-en-390-200-settlement-1100.png)
+- [purchase-en-390-200-settlement-550](partial/purchase-en-390-200-settlement-550.png)
+- [purchase-en-390-200-settlement](partial/purchase-en-390-200-settlement.png)
+- [sale-ar-320-100-lines-550](partial/sale-ar-320-100-lines-550.png)
+- [sale-ar-320-100-lines](partial/sale-ar-320-100-lines.png)
+- [sale-ar-320-100-settlement](partial/sale-ar-320-100-settlement.png)
+- [sale-ar-320-200-lines-1100](partial/sale-ar-320-200-lines-1100.png)
+- [sale-ar-320-200-lines-550](partial/sale-ar-320-200-lines-550.png)
+- [sale-ar-320-200-lines](partial/sale-ar-320-200-lines.png)
+- [sale-ar-320-200-settlement-1100](partial/sale-ar-320-200-settlement-1100.png)
+- [sale-ar-320-200-settlement-550](partial/sale-ar-320-200-settlement-550.png)
+- [sale-ar-320-200-settlement](partial/sale-ar-320-200-settlement.png)
+- [sale-ar-390-100-lines-550](partial/sale-ar-390-100-lines-550.png)
+- [sale-ar-390-100-lines](partial/sale-ar-390-100-lines.png)
+- [sale-ar-390-100-settlement](partial/sale-ar-390-100-settlement.png)
+- [sale-ar-390-200-lines-1100](partial/sale-ar-390-200-lines-1100.png)
+- [sale-ar-390-200-lines-550](partial/sale-ar-390-200-lines-550.png)
+- [sale-ar-390-200-lines](partial/sale-ar-390-200-lines.png)
+- [sale-ar-390-200-settlement-550](partial/sale-ar-390-200-settlement-550.png)
+- [sale-ar-390-200-settlement](partial/sale-ar-390-200-settlement.png)
+- [sale-en-320-100-lines-550](partial/sale-en-320-100-lines-550.png)
+- [sale-en-320-100-lines](partial/sale-en-320-100-lines.png)
+- [sale-en-320-100-settlement](partial/sale-en-320-100-settlement.png)
+- [sale-en-320-200-lines-1100](partial/sale-en-320-200-lines-1100.png)
+- [sale-en-320-200-lines-550](partial/sale-en-320-200-lines-550.png)
+- [sale-en-320-200-lines](partial/sale-en-320-200-lines.png)
+- [sale-en-320-200-settlement-1100](partial/sale-en-320-200-settlement-1100.png)
+- [sale-en-320-200-settlement-550](partial/sale-en-320-200-settlement-550.png)
+- [sale-en-320-200-settlement](partial/sale-en-320-200-settlement.png)
+- [sale-en-390-100-lines-550](partial/sale-en-390-100-lines-550.png)
+- [sale-en-390-100-lines](partial/sale-en-390-100-lines.png)
+- [sale-en-390-100-settlement](partial/sale-en-390-100-settlement.png)
+- [sale-en-390-200-lines-1100](partial/sale-en-390-200-lines-1100.png)
+- [sale-en-390-200-lines-550](partial/sale-en-390-200-lines-550.png)
+- [sale-en-390-200-lines](partial/sale-en-390-200-lines.png)
+- [sale-en-390-200-settlement-1100](partial/sale-en-390-200-settlement-1100.png)
+- [sale-en-390-200-settlement-550](partial/sale-en-390-200-settlement-550.png)
+- [sale-en-390-200-settlement](partial/sale-en-390-200-settlement.png)

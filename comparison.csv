@@ -1,0 +1,557 @@
+scene,change from 579ccb58,pixel bounds,run
+actions__ar__320x720,Pixel match,,53084149621
+actions__ar__360x800,Pixel match,,53084149621
+actions__ar__390x844,Pixel match,,53084149621
+actions__ar__393x852,Pixel match,,53084149621
+actions__en__320x720,Pixel match,,53084149621
+actions__en__360x800,Pixel match,,53084149621
+actions__en__390x844,Pixel match,,53084149621
+actions__en__393x852,Pixel match,,53084149621
+customer__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+customer__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+customer__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+customer__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+customer__ar__320x720,Pixel match,,53084149621
+customer__ar__360x800,Pixel match,,53084149621
+customer__ar__390x844,Pixel match,,53084149621
+customer__ar__393x852,Pixel match,,53084149621
+customer__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+customer__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+customer__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+customer__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+customer__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+customer__en__320x720,Pixel match,,53084149621
+customer__en__360x800,Pixel match,,53084149621
+customer__en__390x844,Pixel match,,53084149621
+customer__en__393x852,Pixel match,,53084149621
+customer__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+customers__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+customers__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+customers__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+customers__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+customers__ar__320x720,Pixel match,,53084149621
+customers__ar__360x800,Pixel match,,53084149621
+customers__ar__390x844,Pixel match,,53084149621
+customers__ar__393x852,Pixel match,,53084149621
+customers__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+customers__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+customers__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+customers__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+customers__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+customers__en__320x720,Pixel match,,53084149621
+customers__en__360x800,Pixel match,,53084149621
+customers__en__390x844,Pixel match,,53084149621
+customers__en__393x852,Pixel match,,53084149621
+customers__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+drawer__ar__320x720,Pixel match,,53084149621
+drawer__ar__360x800,Pixel match,,53084149621
+drawer__ar__390x844,Pixel match,,53084149621
+drawer__ar__393x852,Pixel match,,53084149621
+drawer__en__320x720,Pixel match,,53084149621
+drawer__en__360x800,Pixel match,,53084149621
+drawer__en__390x844,Pixel match,,53084149621
+drawer__en__393x852,Pixel match,,53084149621
+expense-form__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+expense-form__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+expense-form__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+expense-form__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+expense-form__ar__320x720,Pixel match,,53084149621
+expense-form__ar__360x800,Pixel match,,53084149621
+expense-form__ar__390x844,Pixel match,,53084149621
+expense-form__ar__393x852,Pixel match,,53084149621
+expense-form__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+expense-form__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+expense-form__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+expense-form__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+expense-form__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+expense-form__en__320x720,Pixel match,,53084149621
+expense-form__en__360x800,Pixel match,,53084149621
+expense-form__en__390x844,Pixel match,,53084149621
+expense-form__en__393x852,Pixel match,,53084149621
+expense-form__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+expenses__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+expenses__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+expenses__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+expenses__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+expenses__ar__320x720,Pixel match,,53084149621
+expenses__ar__360x800,Pixel match,,53084149621
+expenses__ar__390x844,Pixel match,,53084149621
+expenses__ar__393x852,Pixel match,,53084149621
+expenses__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+expenses__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+expenses__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+expenses__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+expenses__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+expenses__en__320x720,Pixel match,,53084149621
+expenses__en__360x800,Pixel match,,53084149621
+expenses__en__390x844,Pixel match,,53084149621
+expenses__en__393x852,Pixel match,,53084149621
+expenses__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+fields__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+fields__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+fields__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+fields__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+fields__ar__320x720,Pixel match,,53084149621
+fields__ar__360x800,Pixel match,,53084149621
+fields__ar__390x844,Pixel match,,53084149621
+fields__ar__393x852,Pixel match,,53084149621
+fields__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+fields__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+fields__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+fields__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+fields__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+fields__en__320x720,Pixel match,,53084149621
+fields__en__360x800,Pixel match,,53084149621
+fields__en__390x844,Pixel match,,53084149621
+fields__en__393x852,Pixel match,,53084149621
+fields__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+form-error__ar__1024x768,Body changed,"(106, 36, 645, 177)",53084149621
+form-error__ar__1363x936,Body changed,"(118, 42, 676, 199)",53084149621
+form-error__ar__1366x768,Body changed,"(118, 42, 676, 191)",53084149621
+form-error__ar__1440x900,Body changed,"(120, 42, 722, 191)",53084149621
+form-error__ar__320x720,Pixel match,,53084149621
+form-error__ar__360x800,Pixel match,,53084149621
+form-error__ar__390x844,Pixel match,,53084149621
+form-error__ar__393x852,Pixel match,,53084149621
+form-error__ar__768x1024,Body changed,"(58, 36, 312, 192)",53084149621
+form-error__en__1024x768,Body changed,"(375, 36, 991, 173)",53084149621
+form-error__en__1363x936,Body changed,"(683, 42, 1318, 195)",53084149621
+form-error__en__1366x768,Body changed,"(685, 42, 1311, 182)",53084149621
+form-error__en__1440x900,Body changed,"(714, 42, 1384, 187)",53084149621
+form-error__en__320x720,Pixel match,,53084149621
+form-error__en__360x800,Pixel match,,53084149621
+form-error__en__390x844,Pixel match,,53084149621
+form-error__en__393x852,Pixel match,,53084149621
+form-error__en__768x1024,Body changed,"(451, 36, 735, 188)",53084149621
+home__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+home__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+home__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+home__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+home__ar__320x720,Pixel match,,53084149621
+home__ar__360x800,Pixel match,,53084149621
+home__ar__390x844,Pixel match,,53084149621
+home__ar__393x852,Pixel match,,53084149621
+home__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+home__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+home__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+home__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+home__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+home__en__320x720,Pixel match,,53084149621
+home__en__360x800,Pixel match,,53084149621
+home__en__390x844,Pixel match,,53084149621
+home__en__393x852,Pixel match,,53084149621
+home__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+money__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+money__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+money__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+money__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+money__ar__320x720,Pixel match,,53084149621
+money__ar__360x800,Pixel match,,53084149621
+money__ar__390x844,Pixel match,,53084149621
+money__ar__393x852,Pixel match,,53084149621
+money__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+money__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+money__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+money__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+money__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+money__en__320x720,Pixel match,,53084149621
+money__en__360x800,Pixel match,,53084149621
+money__en__390x844,Pixel match,,53084149621
+money__en__393x852,Pixel match,,53084149621
+money__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+payment-invalid__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+payment-invalid__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+payment-invalid__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+payment-invalid__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+payment-invalid__ar__320x720,Pixel match,,53084149621
+payment-invalid__ar__360x800,Pixel match,,53084149621
+payment-invalid__ar__390x844,Pixel match,,53084149621
+payment-invalid__ar__393x852,Pixel match,,53084149621
+payment-invalid__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+payment-invalid__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+payment-invalid__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+payment-invalid__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+payment-invalid__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+payment-invalid__en__320x720,Pixel match,,53084149621
+payment-invalid__en__360x800,Pixel match,,53084149621
+payment-invalid__en__390x844,Pixel match,,53084149621
+payment-invalid__en__393x852,Pixel match,,53084149621
+payment-invalid__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+payment__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+payment__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+payment__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+payment__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+payment__ar__320x720,Pixel match,,53084149621
+payment__ar__360x800,Pixel match,,53084149621
+payment__ar__390x844,Pixel match,,53084149621
+payment__ar__393x852,Pixel match,,53084149621
+payment__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+payment__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+payment__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+payment__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+payment__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+payment__en__320x720,Pixel match,,53084149621
+payment__en__360x800,Pixel match,,53084149621
+payment__en__390x844,Pixel match,,53084149621
+payment__en__393x852,Pixel match,,53084149621
+payment__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+period__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+period__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+period__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+period__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+period__ar__320x720,Pixel match,,53084149621
+period__ar__360x800,Pixel match,,53084149621
+period__ar__390x844,Pixel match,,53084149621
+period__ar__393x852,Pixel match,,53084149621
+period__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+period__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+period__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+period__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+period__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+period__en__320x720,Pixel match,,53084149621
+period__en__360x800,Pixel match,,53084149621
+period__en__390x844,Pixel match,,53084149621
+period__en__393x852,Pixel match,,53084149621
+period__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+products__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+products__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+products__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+products__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+products__ar__320x720,Pixel match,,53084149621
+products__ar__360x800,Pixel match,,53084149621
+products__ar__390x844,Pixel match,,53084149621
+products__ar__393x852,Pixel match,,53084149621
+products__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+products__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+products__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+products__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+products__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+products__en__320x720,Pixel match,,53084149621
+products__en__360x800,Pixel match,,53084149621
+products__en__390x844,Pixel match,,53084149621
+products__en__393x852,Pixel match,,53084149621
+products__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+purchase-detail__ar__1024x768,Body changed,"(106, 36, 921, 514)",53084149621
+purchase-detail__ar__1363x936,Body changed,"(118, 42, 1004, 529)",53084149621
+purchase-detail__ar__1366x768,Body changed,"(118, 42, 1007, 529)",53084149621
+purchase-detail__ar__1440x900,Body changed,"(120, 42, 1079, 529)",53084149621
+purchase-detail__ar__320x720,Pixel match,,53084149621
+purchase-detail__ar__360x800,Pixel match,,53084149621
+purchase-detail__ar__390x844,Pixel match,,53084149621
+purchase-detail__ar__393x852,Pixel match,,53084149621
+purchase-detail__ar__768x1024,Body changed,"(106, 36, 665, 649)",53084149621
+purchase-detail__en__1024x768,Body changed,"(210, 36, 991, 514)",53084149621
+purchase-detail__en__1363x936,Body changed,"(466, 42, 1318, 529)",53084149621
+purchase-detail__en__1366x768,Body changed,"(466, 42, 1311, 529)",53084149621
+purchase-detail__en__1440x900,Body changed,"(468, 42, 1384, 529)",53084149621
+purchase-detail__en__320x720,Pixel match,,53084149621
+purchase-detail__en__360x800,Pixel match,,53084149621
+purchase-detail__en__390x844,Pixel match,,53084149621
+purchase-detail__en__393x852,Pixel match,,53084149621
+purchase-detail__en__768x1024,Body changed,"(210, 36, 735, 679)",53084149621
+purchase__ar__1024x768,Body changed,"(107, 36, 801, 358)",53085376559
+purchase__ar__1363x936,Body changed,"(119, 42, 826, 423)",53085376559
+purchase__ar__1366x768,Body changed,"(119, 42, 819, 372)",53085376559
+purchase__ar__1440x900,Body changed,"(121, 42, 837, 372)",53085376559
+purchase__ar__320x720,Body changed,"(168, 215, 293, 391)",53085376559
+purchase__ar__360x800,Body changed,"(168, 215, 333, 391)",53085376559
+purchase__ar__390x844,Body changed,"(168, 235, 359, 410)",53085376559
+purchase__ar__393x852,Body changed,"(168, 235, 362, 410)",53085376559
+purchase__ar__768x1024,Body changed,"(107, 36, 439, 428)",53085376559
+purchase__en__1024x768,Body changed,"(12, 36, 996, 768)",53085376559
+purchase__en__1363x936,Body changed,"(269, 42, 1322, 936)",53085376559
+purchase__en__1366x768,Body changed,"(269, 42, 1325, 764)",53085376559
+purchase__en__1440x900,Body changed,"(287, 42, 1397, 370)",53085376559
+purchase__en__320x720,Body changed,"(28, 214, 179, 389)",53085376559
+purchase__en__360x800,Body changed,"(28, 214, 208, 389)",53085376559
+purchase__en__390x844,Body changed,"(32, 234, 248, 408)",53085376559
+purchase__en__393x852,Body changed,"(32, 234, 248, 408)",53085376559
+purchase__en__768x1024,Body changed,"(48, 36, 740, 426)",53085376559
+purchases__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+purchases__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+purchases__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+purchases__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+purchases__ar__320x720,Pixel match,,53084149621
+purchases__ar__360x800,Pixel match,,53084149621
+purchases__ar__390x844,Pixel match,,53084149621
+purchases__ar__393x852,Pixel match,,53084149621
+purchases__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+purchases__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+purchases__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+purchases__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+purchases__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+purchases__en__320x720,Pixel match,,53084149621
+purchases__en__360x800,Pixel match,,53084149621
+purchases__en__390x844,Pixel match,,53084149621
+purchases__en__393x852,Pixel match,,53084149621
+purchases__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+reports__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+reports__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+reports__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+reports__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+reports__ar__320x720,Pixel match,,53084149621
+reports__ar__360x800,Pixel match,,53084149621
+reports__ar__390x844,Pixel match,,53084149621
+reports__ar__393x852,Pixel match,,53084149621
+reports__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+reports__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+reports__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+reports__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+reports__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+reports__en__320x720,Pixel match,,53084149621
+reports__en__360x800,Pixel match,,53084149621
+reports__en__390x844,Pixel match,,53084149621
+reports__en__393x852,Pixel match,,53084149621
+reports__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+sale-customer__ar__1024x768,Body changed,"(106, 36, 645, 177)",53084149621
+sale-customer__ar__1363x936,Body changed,"(118, 42, 676, 199)",53084149621
+sale-customer__ar__1366x768,Body changed,"(118, 42, 678, 191)",53084149621
+sale-customer__ar__1440x900,Body changed,"(120, 42, 722, 191)",53084149621
+sale-customer__ar__320x720,Pixel match,,53084149621
+sale-customer__ar__360x800,Pixel match,,53084149621
+sale-customer__ar__390x844,Pixel match,,53084149621
+sale-customer__ar__393x852,Pixel match,,53084149621
+sale-customer__ar__768x1024,Body changed,"(58, 36, 312, 192)",53084149621
+sale-customer__en__1024x768,Body changed,"(375, 36, 991, 173)",53084149621
+sale-customer__en__1363x936,Body changed,"(683, 42, 1318, 195)",53084149621
+sale-customer__en__1366x768,Body changed,"(684, 42, 1311, 187)",53084149621
+sale-customer__en__1440x900,Body changed,"(714, 42, 1384, 187)",53084149621
+sale-customer__en__320x720,Pixel match,,53084149621
+sale-customer__en__360x800,Pixel match,,53084149621
+sale-customer__en__390x844,Pixel match,,53084149621
+sale-customer__en__393x852,Pixel match,,53084149621
+sale-customer__en__768x1024,Body changed,"(451, 36, 735, 188)",53084149621
+sale-detail__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+sale-detail__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+sale-detail__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+sale-detail__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+sale-detail__ar__320x720,Pixel match,,53084149621
+sale-detail__ar__360x800,Pixel match,,53084149621
+sale-detail__ar__390x844,Pixel match,,53084149621
+sale-detail__ar__393x852,Pixel match,,53084149621
+sale-detail__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+sale-detail__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+sale-detail__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+sale-detail__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+sale-detail__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+sale-detail__en__320x720,Pixel match,,53084149621
+sale-detail__en__360x800,Pixel match,,53084149621
+sale-detail__en__390x844,Pixel match,,53084149621
+sale-detail__en__393x852,Pixel match,,53084149621
+sale-detail__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+sale-discard__ar__1024x768,Body changed,"(107, 36, 645, 177)",53085376559
+sale-discard__ar__1363x936,Body changed,"(119, 42, 676, 199)",53085376559
+sale-discard__ar__1366x768,Body changed,"(119, 42, 678, 191)",53085376559
+sale-discard__ar__1440x900,Body changed,"(121, 42, 722, 191)",53085376559
+sale-discard__ar__320x720,Pixel match,,53085376559
+sale-discard__ar__360x800,Pixel match,,53085376559
+sale-discard__ar__390x844,Pixel match,,53085376559
+sale-discard__ar__393x852,Pixel match,,53085376559
+sale-discard__ar__768x1024,Body changed,"(65, 36, 312, 192)",53085376559
+sale-discard__en__1024x768,Body changed,"(375, 36, 996, 173)",53085376559
+sale-discard__en__1363x936,Body changed,"(683, 42, 1322, 195)",53085376559
+sale-discard__en__1366x768,Body changed,"(684, 42, 1325, 187)",53085376559
+sale-discard__en__1440x900,Body changed,"(714, 42, 1397, 187)",53085376559
+sale-discard__en__320x720,Pixel match,,53085376559
+sale-discard__en__360x800,Pixel match,,53085376559
+sale-discard__en__390x844,Pixel match,,53085376559
+sale-discard__en__393x852,Pixel match,,53085376559
+sale-discard__en__768x1024,Body changed,"(451, 36, 740, 188)",53085376559
+sale-empty__ar__1024x768,Body changed,"(106, 36, 645, 177)",53084149621
+sale-empty__ar__1363x936,Body changed,"(118, 42, 676, 199)",53084149621
+sale-empty__ar__1366x768,Body changed,"(118, 42, 678, 191)",53084149621
+sale-empty__ar__1440x900,Body changed,"(120, 42, 722, 191)",53084149621
+sale-empty__ar__320x720,Pixel match,,53084149621
+sale-empty__ar__360x800,Pixel match,,53084149621
+sale-empty__ar__390x844,Pixel match,,53084149621
+sale-empty__ar__393x852,Pixel match,,53084149621
+sale-empty__ar__768x1024,Body changed,"(58, 36, 312, 192)",53084149621
+sale-empty__en__1024x768,Body changed,"(375, 36, 991, 173)",53084149621
+sale-empty__en__1363x936,Body changed,"(683, 42, 1318, 195)",53084149621
+sale-empty__en__1366x768,Body changed,"(684, 42, 1311, 187)",53084149621
+sale-empty__en__1440x900,Body changed,"(714, 42, 1384, 187)",53084149621
+sale-empty__en__320x720,Pixel match,,53084149621
+sale-empty__en__360x800,Pixel match,,53084149621
+sale-empty__en__390x844,Pixel match,,53084149621
+sale-empty__en__393x852,Pixel match,,53084149621
+sale-empty__en__768x1024,Body changed,"(451, 36, 735, 188)",53084149621
+sale-focus__ar__1024x768,Body changed,"(107, 36, 645, 135)",53085376559
+sale-focus__ar__1363x936,Body changed,"(119, 42, 676, 199)",53085376559
+sale-focus__ar__1366x768,Body changed,"(119, 42, 678, 157)",53085376559
+sale-focus__ar__1440x900,Body changed,"(121, 42, 722, 191)",53085376559
+sale-focus__ar__320x720,Body changed,"(45, 290, 47, 291)",53085376559
+sale-focus__ar__360x800,Pixel match,,53085376559
+sale-focus__ar__390x844,Pixel match,,53085376559
+sale-focus__ar__393x852,Pixel match,,53085376559
+sale-focus__ar__768x1024,Header only,"(107, 36, 188, 45)",53085376559
+sale-focus__en__1024x768,Header only,"(914, 36, 996, 45)",53085376559
+sale-focus__en__1363x936,Body changed,"(683, 42, 1322, 156)",53085376559
+sale-focus__en__1366x768,Body changed,"(684, 42, 1325, 163)",53085376559
+sale-focus__en__1440x900,Body changed,"(714, 42, 1397, 187)",53085376559
+sale-focus__en__320x720,Pixel match,,53085376559
+sale-focus__en__360x800,Pixel match,,53085376559
+sale-focus__en__390x844,Pixel match,,53085376559
+sale-focus__en__393x852,Pixel match,,53085376559
+sale-focus__en__768x1024,Header only,"(658, 36, 740, 45)",53085376559
+sale-lookup__ar__1024x768,Body changed,"(106, 36, 645, 177)",53084149621
+sale-lookup__ar__1363x936,Body changed,"(118, 42, 676, 199)",53084149621
+sale-lookup__ar__1366x768,Body changed,"(118, 42, 678, 191)",53084149621
+sale-lookup__ar__1440x900,Body changed,"(120, 42, 722, 191)",53084149621
+sale-lookup__ar__320x720,Pixel match,,53084149621
+sale-lookup__ar__360x800,Pixel match,,53084149621
+sale-lookup__ar__390x844,Pixel match,,53084149621
+sale-lookup__ar__393x852,Pixel match,,53084149621
+sale-lookup__ar__768x1024,Body changed,"(58, 36, 312, 192)",53084149621
+sale-lookup__en__1024x768,Body changed,"(375, 36, 991, 173)",53084149621
+sale-lookup__en__1363x936,Body changed,"(683, 42, 1318, 195)",53084149621
+sale-lookup__en__1366x768,Body changed,"(684, 42, 1311, 187)",53084149621
+sale-lookup__en__1440x900,Body changed,"(714, 42, 1384, 187)",53084149621
+sale-lookup__en__320x720,Pixel match,,53084149621
+sale-lookup__en__360x800,Pixel match,,53084149621
+sale-lookup__en__390x844,Pixel match,,53084149621
+sale-lookup__en__393x852,Pixel match,,53084149621
+sale-lookup__en__768x1024,Body changed,"(451, 36, 735, 188)",53084149621
+sale-review__ar__1024x768,Header only,"(107, 36, 188, 45)",53085376559
+sale-review__ar__1363x936,Header only,"(119, 42, 201, 51)",53085376559
+sale-review__ar__1366x768,Header only,"(119, 42, 201, 51)",53085376559
+sale-review__ar__1440x900,Header only,"(121, 42, 203, 51)",53085376559
+sale-review__ar__320x720,Pixel match,,53085376559
+sale-review__ar__360x800,Pixel match,,53085376559
+sale-review__ar__390x844,Pixel match,,53085376559
+sale-review__ar__393x852,Pixel match,,53085376559
+sale-review__ar__768x1024,Header only,"(107, 36, 188, 45)",53085376559
+sale-review__en__1024x768,Header only,"(914, 36, 996, 45)",53085376559
+sale-review__en__1363x936,Header only,"(1241, 42, 1322, 51)",53085376559
+sale-review__en__1366x768,Header only,"(1244, 42, 1325, 51)",53085376559
+sale-review__en__1440x900,Header only,"(1316, 42, 1397, 51)",53085376559
+sale-review__en__320x720,Pixel match,,53085376559
+sale-review__en__360x800,Pixel match,,53085376559
+sale-review__en__390x844,Pixel match,,53085376559
+sale-review__en__393x852,Pixel match,,53085376559
+sale-review__en__768x1024,Header only,"(658, 36, 740, 45)",53085376559
+sale__ar__1024x768,Body changed,"(107, 36, 645, 177)",53085376559
+sale__ar__1363x936,Body changed,"(119, 42, 676, 199)",53085376559
+sale__ar__1366x768,Body changed,"(119, 42, 678, 191)",53085376559
+sale__ar__1440x900,Body changed,"(121, 42, 722, 191)",53085376559
+sale__ar__320x720,Pixel match,,53085376559
+sale__ar__360x800,Pixel match,,53085376559
+sale__ar__390x844,Pixel match,,53085376559
+sale__ar__393x852,Pixel match,,53085376559
+sale__ar__768x1024,Body changed,"(65, 36, 312, 192)",53085376559
+sale__en__1024x768,Body changed,"(375, 36, 996, 173)",53085376559
+sale__en__1363x936,Body changed,"(683, 42, 1322, 195)",53085376559
+sale__en__1366x768,Body changed,"(684, 42, 1325, 187)",53085376559
+sale__en__1440x900,Body changed,"(714, 42, 1397, 187)",53085376559
+sale__en__320x720,Pixel match,,53085376559
+sale__en__360x800,Pixel match,,53085376559
+sale__en__390x844,Pixel match,,53085376559
+sale__en__393x852,Pixel match,,53085376559
+sale__en__768x1024,Body changed,"(451, 36, 740, 188)",53085376559
+sales__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+sales__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+sales__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+sales__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+sales__ar__320x720,Pixel match,,53084149621
+sales__ar__360x800,Pixel match,,53084149621
+sales__ar__390x844,Pixel match,,53084149621
+sales__ar__393x852,Pixel match,,53084149621
+sales__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+sales__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+sales__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+sales__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+sales__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+sales__en__320x720,Pixel match,,53084149621
+sales__en__360x800,Pixel match,,53084149621
+sales__en__390x844,Pixel match,,53084149621
+sales__en__393x852,Pixel match,,53084149621
+sales__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+search__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+search__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+search__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+search__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+search__ar__320x720,Pixel match,,53084149621
+search__ar__360x800,Pixel match,,53084149621
+search__ar__390x844,Pixel match,,53084149621
+search__ar__393x852,Pixel match,,53084149621
+search__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+search__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+search__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+search__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+search__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+search__en__320x720,Pixel match,,53084149621
+search__en__360x800,Pixel match,,53084149621
+search__en__390x844,Pixel match,,53084149621
+search__en__393x852,Pixel match,,53084149621
+search__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+settings__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+settings__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+settings__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+settings__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+settings__ar__320x720,Pixel match,,53084149621
+settings__ar__360x800,Pixel match,,53084149621
+settings__ar__390x844,Pixel match,,53084149621
+settings__ar__393x852,Pixel match,,53084149621
+settings__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+settings__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+settings__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+settings__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+settings__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+settings__en__320x720,Pixel match,,53084149621
+settings__en__360x800,Pixel match,,53084149621
+settings__en__390x844,Pixel match,,53084149621
+settings__en__393x852,Pixel match,,53084149621
+settings__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+supplier-payment__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+supplier-payment__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+supplier-payment__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+supplier-payment__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+supplier-payment__ar__320x720,Pixel match,,53084149621
+supplier-payment__ar__360x800,Pixel match,,53084149621
+supplier-payment__ar__390x844,Pixel match,,53084149621
+supplier-payment__ar__393x852,Pixel match,,53084149621
+supplier-payment__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+supplier-payment__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+supplier-payment__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+supplier-payment__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+supplier-payment__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+supplier-payment__en__320x720,Pixel match,,53084149621
+supplier-payment__en__360x800,Pixel match,,53084149621
+supplier-payment__en__390x844,Pixel match,,53084149621
+supplier-payment__en__393x852,Pixel match,,53084149621
+supplier-payment__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+supplier__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+supplier__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+supplier__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+supplier__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+supplier__ar__320x720,Pixel match,,53084149621
+supplier__ar__360x800,Pixel match,,53084149621
+supplier__ar__390x844,Pixel match,,53084149621
+supplier__ar__393x852,Pixel match,,53084149621
+supplier__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+supplier__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+supplier__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+supplier__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+supplier__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+supplier__en__320x720,Pixel match,,53084149621
+supplier__en__360x800,Pixel match,,53084149621
+supplier__en__390x844,Pixel match,,53084149621
+supplier__en__393x852,Pixel match,,53084149621
+supplier__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621
+suppliers__ar__1024x768,Header only,"(106, 36, 175, 45)",53084149621
+suppliers__ar__1363x936,Header only,"(118, 42, 187, 51)",53084149621
+suppliers__ar__1366x768,Header only,"(118, 42, 196, 51)",53084149621
+suppliers__ar__1440x900,Header only,"(120, 42, 198, 51)",53084149621
+suppliers__ar__320x720,Pixel match,,53084149621
+suppliers__ar__360x800,Pixel match,,53084149621
+suppliers__ar__390x844,Pixel match,,53084149621
+suppliers__ar__393x852,Pixel match,,53084149621
+suppliers__ar__768x1024,Header only,"(106, 36, 175, 45)",53084149621
+suppliers__en__1024x768,Header only,"(913, 36, 991, 45)",53084149621
+suppliers__en__1363x936,Header only,"(1240, 42, 1318, 51)",53084149621
+suppliers__en__1366x768,Header only,"(1243, 42, 1311, 51)",53084149621
+suppliers__en__1440x900,Header only,"(1315, 42, 1384, 51)",53084149621
+suppliers__en__320x720,Pixel match,,53084149621
+suppliers__en__360x800,Pixel match,,53084149621
+suppliers__en__390x844,Pixel match,,53084149621
+suppliers__en__393x852,Pixel match,,53084149621
+suppliers__en__768x1024,Header only,"(657, 36, 735, 45)",53084149621

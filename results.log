@@ -1,8 +1,0 @@
-12 payment checks verified
-ar sale {'posted': 1, 'total': '170.000000', 'due': '70.000000', 'allocations': '1', 'payments': '1', 'allocated': '100.000000', 'paid': '100.000000', 'reversed': '0', 'batches': '2', 'lines': '3', 'movementMatches': '3', 'quantityDelta': '-9.000000'}
-ar purchase {'posted': 1, 'total': '125.300000', 'due': '25.300000', 'allocations': '1', 'payments': '1', 'allocated': '100.000000', 'paid': '100.000000', 'reversed': '0', 'batches': '2', 'lines': '3', 'movementMatches': '3', 'quantityDelta': '9.000000'}
-en sale {'posted': 1, 'total': '170.000000', 'due': '70.000000', 'allocations': '1', 'payments': '1', 'allocated': '100.000000', 'paid': '100.000000', 'reversed': '0', 'batches': '2', 'lines': '3', 'movementMatches': '3', 'quantityDelta': '-9.000000'}
-en purchase {'posted': 1, 'total': '125.300000', 'due': '25.300000', 'allocations': '1', 'payments': '1', 'allocated': '100.000000', 'paid': '100.000000', 'reversed': '0', 'batches': '2', 'lines': '3', 'movementMatches': '3', 'quantityDelta': '9.000000'}
-32 partial review regions checked
-{'assertions': 532, 'failures': 0, 'unrun': 0, 'partial': 0}
-Verified payment, discount, stock, posting and PDF results for both paths in both languages
