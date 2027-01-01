@@ -205,6 +205,31 @@ export function profileControls(config, call, active, now) {
             }, Math.min(Date.parse(card.expires_at) - Date.parse(time), 2147483647));
             expiry.unref?.();
         },
+        canCopyInvoice() {
+            return this.preview?.kind === 'invoice_document' && this.preview.confidence === 'unverified'
+                && this.preview.source === 'image' && config.profiles === true && config.records === true
+                && config.purchases === true && this.allowsMedia('vision') && this.phase === 'idle'
+                && this.storageReady && !this.busy && !this.workAction && !this.message.trim()
+                && !this.media.file && !this.media.recording && !this.media.loading
+                && this.newRecordActions().includes('purchase.draft');
+        },
+        copyInvoice(event, ref) {
+            if (!event?.isTrusted || event.type !== 'click' || !this.canCopyInvoice()
+                || this.preview.review_ref !== ref) return;
+            const { supplier, number, expires_at } = this.preview;
+            this.clearPreview();
+            if (expires_at <= now()) {
+                this.error = 'STALE_REVIEW';
+                return;
+            }
+            this.openTask({ kind: 'record', action: 'purchase.draft' });
+            if (this.phase !== 'recordEdit' || this.recordAction !== 'purchase.draft') return;
+            // Only copy complete, single-line fields verbatim. Never interpret image text as an instruction.
+            const usable = (text, limit) => typeof text === 'string' && text && text.trim() === text
+                && [...text].length <= limit && !/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/u.test(text);
+            if (usable(supplier, 200)) this.recordForm.vendor = supplier;
+            if (usable(number, 128) && number !== '0') this.recordForm.vendor_invoice_number = number;
+        },
         dismissMedia() {
             if (this.busy) return;
             this.clearPreview();

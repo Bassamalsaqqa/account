@@ -240,6 +240,18 @@ final class AssistantWire
         }
         if ($profile !== null) {
             $fields[] = $profile->field();
+            if (property_exists($object, 'reselect_lines')) {
+                self::check(($profile === RecordProfile::Records && $action === 'revise' && $message['action'] === 'sale.draft')
+                    || ($profile === RecordProfile::Drafts && in_array($action, ['prepare', 'revise'], true) && $message['action'] === 'sale.edit'));
+                $lines = $profile === RecordProfile::Records ? $message['form']['lines'] : $message['form']['proposed']['lines'];
+                self::check(is_array($object->reselect_lines) && $object->reselect_lines !== []);
+                $last = -1;
+                foreach ($object->reselect_lines as $index) {
+                    self::check(is_int($index) && $index > $last && $index < count($lines) && $index < 12);
+                    $last = $index;
+                }
+                $fields[] = 'reselect_lines';
+            }
         }
         $fields[] = 'protocol_version';
         if ($action !== 'capabilities') {
@@ -298,7 +310,7 @@ final class AssistantWire
         self::check(count($fields) === count($data) && array_diff($fields, array_keys($data)) === []);
         foreach ($data as $key => $value) {
             $valid = match ($key) {
-                'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form' => true,
+                'kind', 'protocol_version', 'statement_version', 'staff_report_version', 'profile_version','workflow_version', 'card_versions', 'menu_version', 'profiles', 'record_version', 'update_version', 'draft_version', 'catalog_version', 'directory_version', 'staff_version', 'payroll_version', 'payroll_reversal_version', 'quote_version', 'purchase_version', 'inventory_version', 'amendment_version', 'correction_version', 'stock_opening_version', 'opening_version', 'return_version', 'posting_version', 'receiving_version', 'action', 'form', 'reselect_lines' => true,
                 'approved' => $value === true,
                 'sharing_version', 'alias_version' => $value === 1,
                 'memory_revision' => self::uuid($value),

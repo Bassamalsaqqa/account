@@ -80,10 +80,11 @@ final class SalesDrafts implements DocumentRecord
 
     /**
      * @param  array<string,mixed>  $form
+     * @param  list<int>  $reselect
      * @param  array<string,array{string,string}>  $handoff  Previously sealed selection, never from the wire.
      * @return array<string,mixed>
      */
-    public function prepare(AssistantIdentity $who, string $action, array $form, array $handoff = []): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, array $handoff = [], array $reselect = []): array
     {
         $permissions = $this->authorize($who, $action);
         $company = Company::whereKey($who->company->id)->where('status', 'active')->lockForUpdate()->first();
@@ -103,6 +104,11 @@ final class SalesDrafts implements DocumentRecord
         $rules->header($company, 'ILS', $fx, $date, $locale);
         $catalogue = new SalesDraftCatalogue($company->id);
         // Changed fields must resolve normally, including barcode and ambiguity checks.
+        // A recreated selector is catalogue input even if it exactly matches
+        // the displayed name of the product previously chosen at that index.
+        foreach ($reselect as $index) {
+            unset($handoff['product'.$index]);
+        }
         $pins = [];
         $selection = static function (string $key, ?string $label) use ($handoff, &$pins): ?string {
             if (isset($handoff[$key]) && $handoff[$key][0] === $label) {

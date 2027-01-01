@@ -36,6 +36,13 @@ export function lineAmounts(quantity, price, percentage, inclusive) {
     return { subtotal, tax, total: inclusive ? subtotal : subtotal + tax };
 }
 
+export function matchesSaleSource(terms, line, source) {
+    return source.customer_id === terms.customer.id && source.product_id === line.product.id
+        && source.unit_id === line.unit.id && source.unit_label === line.unit.label
+        && millionths(source.conversion) === millionths(line.conversion)
+        && source.currency === terms.currency && source.source_date <= terms.business_date;
+}
+
 function checkTerms(terms) {
     const ids = new Set();
     const offers = new Set();
@@ -49,10 +56,7 @@ function checkTerms(terms) {
             offers.add(line.offer.choice_ref);
         }
         for (const source of [line.offer?.source, line.basis.source].filter(Boolean)) {
-            check(source.customer_id === terms.customer.id && source.product_id === line.product.id
-                && source.unit_id === line.unit.id && source.unit_label === line.unit.label
-                && millionths(source.conversion) === millionths(line.conversion)
-                && source.currency === terms.currency && source.source_date <= terms.business_date);
+            check(matchesSaleSource(terms, line, source));
         }
         if (line.basis.source) check(line.basis.source.unit_price === line.unit_price);
         const quantity = millionths(line.quantity);

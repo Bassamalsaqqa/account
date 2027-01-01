@@ -231,6 +231,20 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     check(balance === null || (action === 'profiles/ask' && !followUp && !Object.hasOwn(request, 'context_ref')
         && !Object.hasOwn(request, 'operation_ref') && (!selecting || valid(balance, clarification.$defs.token))), 'INVALID_REQUEST');
     check(!followUp || (followUp === true && action === 'profiles/ask' && !Object.hasOwn(request, 'context_ref')), 'INVALID_REQUEST');
+    const masked = Object.hasOwn(request, 'reselect_lines');
+    const discovery = action === 'records/capabilities' || action === 'drafts/capabilities';
+    let base = request;
+    if (masked) {
+        const edit = request.action === 'sale.edit' && ['drafts/prepare', 'drafts/revise'].includes(action);
+        const lines = edit ? request.form?.proposed?.lines : request.form?.lines;
+        const mask = request.reselect_lines;
+        check((edit || (request.action === 'sale.draft' && action === 'records/revise'))
+            && Array.isArray(lines) && Array.isArray(mask) && mask.length > 0 && mask.length <= 12
+            && Array.from(mask).every((i, n) => Number.isInteger(i) && i >= 0 && i < 12 && i < lines.length
+                && (!n || i > mask[n - 1])), 'INVALID_REQUEST');
+        base = { ...request };
+        delete base.reselect_lines;
+    }
     const path = '/api/assistant/v1/' + action;
     if (action === 'records/menu') return postMenu(path, request, csrf, send);
     if (action === 'sale-handoff') {
@@ -265,10 +279,11 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     const optional = operations && Object.hasOwn(operations, verb) ? operations[verb] : null;
     const body = JSON.stringify(request);
     check(csrf && (optional || operation) && ((contract !== workflows && !isRecord(contract)) || distinctIds(request)) && encoder.encode(body).length <= 65536
-        && valid(request, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
+        && valid(base, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
     const lifecycle = ['records', 'drafts', 'posting', 'receiving'].includes(family) && ['confirm', 'status', 'cancel'].includes(verb);
+    if (masked || discovery) headers['X-Assistant-Sale-Reselect'] = '1';
     if (lifecycle) headers['X-Assistant-Receipt-Lifecycle'] = '1';
     if (action === 'capabilities') headers[clarification.handoffHeader] = '1';
     if (action === 'profiles/capabilities' || balance) headers[clarification.balanceHeader] = '1';
@@ -313,7 +328,9 @@ export async function post(action, request, csrf, send = fetch, followUp = false
                 && (result.recordStatus === 'removed' ? ['sale.draft', 'sale.edit'].includes(card.action)
                     : ['posting', 'receiving'].includes(family)));
         }
-        return { card, started, time, shopDate, recordStatus: result.recordStatus };
+        if (masked) check(result.reselection, 'UNAVAILABLE');
+        return { card, started, time, shopDate, recordStatus: result.recordStatus,
+            ...(masked || discovery ? { reselection: result.reselection } : {}) };
     }
     if (contract === workflows) return { card, started, time, shopDate, documentStatus };
     return card.kind === 'receipt' && documentStatus ? { card, started, time, documentStatus } : { card, started, time };
@@ -344,6 +361,7 @@ async function exchange(send, path, csrf, body, headers) {
         saleHandoff: response.headers.get(clarification.handoffHeader) === '1',
         balanceChoices: response.headers.get(clarification.balanceHeader) === '1',
         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
+        reselection: response.headers.get('X-Assistant-Sale-Reselect') === '1',
         lifecycle: response.headers.get('X-Assistant-Receipt-Lifecycle') === '1',
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }

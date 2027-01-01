@@ -1,6 +1,9 @@
 <form class="aw-record-form" x-ref="recordFields" x-id="['record-error']" autocomplete="off" @invalid.capture.prevent="invalidRecordField($event.target)" @submit.prevent="prepareRecord()" :aria-busy="!!busy">
     <fieldset :disabled="!!busy" @paste="guardRecordPaste($event)" @drop="guardRecordPaste($event)">
+        @if (($workspace['payroll'] ?? false))
         @include('assistant.payroll-form')
+        @endif
+        @if (($workspace['returns'] ?? false))
         <template x-if="isReturn()">
             <div>
                 <p x-show="!recordParent && !isPurchaseReturn()">{{ $r['return_hint'] }}</p>
@@ -28,6 +31,8 @@
                 </div>
             </div>
         </template>
+        @endif
+        @if (($workspace['openings'] ?? false))
         <template x-if="isOpening()">
             <div>
                 <p>{{ $r['opening_effect'] }}</p>
@@ -51,6 +56,8 @@
                 </div>
             </div>
         </template>
+        @endif
+        @if (($workspace['inventory'] ?? false))
         <template x-if="isInventory() || isCorrection() || isStockOpening()">
             <div>
                 <p x-show="isInventory()">{{ $r['transfer_hint'] }}</p>
@@ -97,6 +104,8 @@
                 </div>
             </div>
         </template>
+        @endif
+        @if (($workspace['quotes'] ?? false) || ($workspace['updates'] ?? false))
         <template x-if="isQuoteStatus() || recordAction === 'quotation.convert'">
             <div>
                 <p x-show="!isQuoteStatus()">{{ $r['accepted_quote'] }}</p>
@@ -113,6 +122,8 @@
                 </div>
             </div>
         </template>
+        @endif
+        @if (($workspace['directories'] ?? false) || ($workspace['staff'] ?? false))
         <template x-if="isDirectory()">
             <div>
                 <label>{{ $r['code'] }}
@@ -159,6 +170,8 @@
                 </div>
             </template>
         @endforeach
+        @endif
+        @if (($workspace['updates'] ?? false) || ($workspace['catalog'] ?? false) || ($workspace['directories'] ?? false))
         <template x-if="recordForm.changes && !isStaff()">
             <div>
                 <template x-if="recordAction === 'product.edit'">
@@ -201,6 +214,7 @@
                 </div>
             </div>
         </template>
+        @endif
         <template x-if="recordAction.endsWith('.create') && !isStaff()">
             <div>
                 <p x-show="!isDirectory()">{{ $r['names'] }}</p>
@@ -277,6 +291,7 @@
                     <template x-if="'customer' in recordForm">
                         <label @input="customerChanged()">{{ $r['customer'] }}
                             <x-assistant.record-input field="customer" x-bind:readonly="isDraftEdit()" required maxlength="200" dir="auto" />
+                            <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="saleEditReference()"></bdi>
                         </label>
                     </template>
                     <template x-if="isPurchase()">
@@ -316,8 +331,9 @@
                     <fieldset class="aw-row">
                         <legend>{{ $r['line'] }} <bdi dir="ltr" x-text="i + 1"></bdi></legend>
                         <div class="aw-fields">
-                            <label>{{ $r['product'] }}
+                            <label @input="editSaleProduct(i)">{{ $r['product'] }}
                                 <x-assistant.record-input field="product" :line="true" required maxlength="200" dir="auto" />
+                            <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="saleEditReference(i)"></bdi>
                             </label>
                             <label>{{ $r['quantity'] }}
                                 <x-assistant.record-input field="quantity" class="tabular-nums" :line="true" required inputmode="decimal" dir="ltr" />

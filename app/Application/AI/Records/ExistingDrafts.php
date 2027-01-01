@@ -79,16 +79,17 @@ final class ExistingDrafts implements DocumentRecord
 
     /**
      * @param  array<string,mixed>  $form
+     * @param  list<int>  $reselect
      * @return array<string,mixed>
      */
-    public function prepare(AssistantIdentity $who, string $action, array $form): array
+    public function prepare(AssistantIdentity $who, string $action, array $form, array $reselect = []): array
     {
         if (count($form) !== 2 || ! array_key_exists('source', $form) || ! array_key_exists('proposed', $form)
             || ! is_string($form['source']) || ! is_array($form['proposed'])) {
             throw new InvalidArgumentException;
         }
         $loaded = $this->loadSource($who, $action, $form['source']);
-        $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed'], $loaded['handoff']);
+        $proposed = $this->drafts->prepare($who, self::ACTIONS[$action]['draft'], $form['proposed'], $loaded['handoff'], $reselect);
         $before = $loaded['terms'];
         $after = $proposed['terms'];
         if (Json::computeDigest($before) === Json::computeDigest($after) || $after['issue_date'] !== $before['issue_date']
@@ -119,6 +120,7 @@ final class ExistingDrafts implements DocumentRecord
                 'source_evidence' => $loaded['evidence'],
                 'source_receipt_digest' => $loaded['receipt_digest'],
                 'proposed' => $proposed,
+                ...($reselect ? ['reselect_lines' => $reselect] : []),
             ],
         ];
     }
@@ -139,7 +141,7 @@ final class ExistingDrafts implements DocumentRecord
         $fresh = $this->prepare($who, $action, [
             'source' => $quote['terms']['source']['operation_ref'],
             'proposed' => $quote['terms']['after']['form'],
-        ]);
+        ], $quote['private']['reselect_lines'] ?? []);
         if ($quote !== $fresh) {
             throw new InvalidArgumentException;
         }

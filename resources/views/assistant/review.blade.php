@@ -16,7 +16,7 @@
                     <div class="aw-party">
                         <div>
                             <small>{{ __('assistant_workspace.customer') }}</small>
-                            <strong><bdi x-text="card.terms.customer.label"></bdi></strong>
+                            <strong><bdi x-text="card.terms.customer.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="card.terms.customer.id"></bdi></strong>
                         </div>
                         <span class="aw-waiting">{{ __('assistant_workspace.proposal') }}</span>
                     </div>
@@ -31,12 +31,12 @@
                         <template x-for="line in card.terms.lines" :key="line.line_ref">
                             <li>
                                 <div class="aw-between">
-                                    <strong><bdi x-text="line.product.label"></bdi></strong>
+                                    <strong><bdi x-text="line.product.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="line.product.id"></bdi></strong>
                                     <bdi dir="ltr" x-text="line.line_total"></bdi>
                                 </div>
                                 <div class="aw-line-values">
                                     <button type="button" class="aw-link" @click="beginEdit('quantity', line)" :disabled="!canEdit || !!edit">
-                                        <span class="sr-only">{{ __('assistant_workspace.quantity') }} <bdi x-text="line.product.label"></bdi></span>
+                                        <span class="sr-only">{{ __('assistant_workspace.quantity') }} <bdi x-text="line.product.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="line.product.id"></bdi></span>
                                         <bdi dir="ltr" x-text="quantityLabel(line.quantity)"></bdi>
                                         <bdi x-text="line.unit.label"></bdi>
                                         <x-icon name="edit" aria-hidden="true" />
@@ -44,7 +44,7 @@
                                     <span aria-hidden="true">×</span>
                                     @if ($workspace['canChangePrice'])
                                         <button type="button" class="aw-link" @click="beginEdit('unit_price', line)" :disabled="!canEdit || !!edit">
-                                            <span class="sr-only">{{ __('assistant_workspace.unit_price') }} <bdi x-text="line.product.label"></bdi></span>
+                                            <span class="sr-only">{{ __('assistant_workspace.unit_price') }} <bdi x-text="line.product.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="line.product.id"></bdi></span>
                                             <bdi dir="ltr" x-text="line.unit_price"></bdi>
                                             <x-icon name="edit" aria-hidden="true" />
                                         </button>
@@ -65,7 +65,7 @@
                                             <bdi dir="ltr" x-text="(line.basis.source ?? line.offer.source).unit_price + ' ' + card.terms.currency"></bdi>
                                         </div>
                                         <p>
-                                            <bdi x-text="card.terms.customer.label"></bdi> ·
+                                            <bdi x-text="card.terms.customer.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="card.terms.customer.id"></bdi> ·
                                             <bdi dir="ltr" x-text="quantityLabel((line.basis.source ?? line.offer.source).prior_quantity)"></bdi>
                                             <bdi x-text="line.unit.label"></bdi> ·
                                             <bdi dir="ltr" x-text="(line.basis.source ?? line.offer.source).source_number"></bdi> ·
@@ -122,7 +122,7 @@
             <form @submit.prevent="applyEdit()" class="aw-editor" @keydown.escape.stop.prevent="edit = null; error = ''">
                 <label for="aw-amount">
                     <span x-text="labels.edit[edit.field]"></span>
-                    <bdi x-text="edit.field === 'correction' ? '' : (edit.line?.product.label ?? card.terms.currency)"></bdi>
+                    <bdi x-text="edit.field === 'correction' ? '' : (edit.line?.product.label ?? card.terms.currency)"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="edit.field === 'correction' ? '' : (edit.line?.product.id ?? card.terms.customer.id)"></bdi>
                 </label>
                 <x-text-input x-bind:dir="edit.field === 'correction' ? 'auto' : 'ltr'" x-bind:inputmode="edit.field === 'correction' ? 'text' : 'decimal'" id="aw-amount" autocomplete="off"
                               x-ref="amount" x-model="edit.value" @input="error = ''" x-bind:disabled="!!busy"

@@ -17,6 +17,11 @@
                 <div class="aw-between">{{ __('assistant_workspace.supplier') }} <bdi x-text="invoiceField(preview.supplier)"></bdi></div>
                 <div class="aw-between">{{ __('assistant_workspace.number') }} <bdi dir="ltr" x-text="invoiceField(preview.number)"></bdi></div>
                 <div class="aw-between">{{ __('assistant_workspace.page') }} <bdi dir="ltr" x-text="preview.page"></bdi></div>
+                <template x-for="ref in canCopyInvoice() ? [preview.review_ref] : []" :key="ref">
+                    <x-secondary-button type="button" @click="copyInvoice($event, ref)">
+                        {{ __('assistant_workspace.copy_invoice') }}
+                    </x-secondary-button>
+                </template>
             </div>
         </template>
         <button type="button" class="aw-link" @click="dismissMedia()" :disabled="!!busy">{{ __('assistant_workspace.dismiss') }}</button>

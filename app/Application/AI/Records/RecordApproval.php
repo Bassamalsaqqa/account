@@ -93,6 +93,7 @@ final class RecordApproval
                 $quote = match (true) {
                     $service instanceof MasterRecords => $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['unit_locale'] ?? null),
                     $service instanceof SalesDrafts => $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['handoff'] ?? []),
+                    $service instanceof ExistingDrafts => $service->prepare($who, $row->action_family, $saved['form'], $saved['quote']['private']['reselect_lines'] ?? []),
                     default => $service->prepare($who, $row->action_family, $saved['form']),
                 };
             } catch (InvalidArgumentException) {

@@ -23,11 +23,14 @@ export function recordControls(config, services, call, active, now, workspace) {
     const editEnabled = action => purchaseAction(action) ? amendmentsEnabled()
         : config.enabled && config.records && config.drafts === true;
     const storage = () => store ??= recordRecovery(config, services);
+    const reselectProfiles = new Set();
     async function discover(token, type) {
         const result = await call(token, endpoint(type, 'capabilities'), type);
         checkClock(result);
         check(validRecord(result.card, 'Capabilities') && matches(result.card, type));
         checkScope(result.card, config);
+        if (result.reselection === true) reselectProfiles.add(type);
+        else reselectProfiles.delete(type);
         return result;
     }
     async function discoverMenu(token, types) {
@@ -84,6 +87,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         let result, nextTarget;
         try {
             result = await call(token, endpoint(request, review ? 'revise' : 'prepare'), request);
+            if (request.reselect_lines) check(result.reselection === true, 'UNAVAILABLE');
             await checkRecordReview(result, config, request, review, replay,
                 invoicePosting(request) ? { receipt: verified, invoiceDigest } : opened);
             nextTarget = await targetProof(result.card, receivingEnabled(config));
@@ -94,7 +98,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 opened = replacement = ui.recordForm = null;
                 ui.phase = 'recordStale';
             }
-            if (active(token) && review && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
+            if (active(token) && (review || request.reselect_lines) && (result || !['STALE_REVIEW', 'DENIED_WITHOUT_DATA', 'STOPPED',
                 'INVALID_REQUEST', 'CANNOT_PREPARE', 'CONFLICT', 'RATE_LIMITED'].includes(error.message))) {
                 // The server may already have replaced the parent. Only replay the identical edit.
                 ui.phase = 'recordInterrupted';
@@ -118,6 +122,7 @@ export function recordControls(config, services, call, active, now, workspace) {
         if (ui.advanceName) ui.resetStatementForm();
         ui.recordDate = result.shopDate;
         ui.recordParent = true;
+        ui.saleLineOrigins = null;
         ui.recordForm = invoicePosting(request) ? null : request.form.changes
             ? { ...request.form, changes: { ...emptyForm(request.action).changes, ...request.form.changes } }
             : request.form.proposed ?? request.form;
@@ -332,6 +337,7 @@ export function recordControls(config, services, call, active, now, workspace) {
             reviewedAt = time;
             this.recordAction = card.action;
             this.recordParent = true;
+            this.saleLineOrigins = null;
             this.recordDate = shopDate;
             this.recordForm = structuredClone(after.form);
             review = this.recordCard = Object.freeze(card);
@@ -382,6 +388,7 @@ export function recordControls(config, services, call, active, now, workspace) {
                 replacement = null;
                 opened = result.card;
                 this.recordForm = structuredClone(opened.terms.form);
+                this.saleLineOrigins = null;
                 this.recordAction = action;
                 this.recordDate = result.shopDate;
                 this.recordParent = false;
@@ -659,6 +666,23 @@ export function recordControls(config, services, call, active, now, workspace) {
             this.phase = 'recordEdit';
             focus(this);
         },
+        saleLineOrigins: null,
+        editSaleProduct(index) {
+            if (!['sale.draft', 'sale.edit'].includes(this.recordAction) || !this.recordForm?.lines[index]) return;
+            this.saleLineOrigins ??= this.recordForm.lines.map((_, i) => i);
+            this.saleLineOrigins[index] = null;
+        },
+        saleEditReference(index = null) {
+            if (this.phase !== 'recordEdit' || !['sale.draft', 'sale.edit'].includes(this.recordAction)) return '';
+            const terms = this.recordCard?.terms ?? opened?.terms;
+            const snapshot = terms?.after ?? terms;
+            if (!snapshot?.form || !this.recordForm) return '';
+            if (index === null) return snapshot.form.customer === this.recordForm.customer ? snapshot.customer.id : '';
+            const lines = this.recordForm.lines;
+            const origin = this.saleLineOrigins === null ? index : this.saleLineOrigins[index];
+            if (!Number.isInteger(origin) || !lines[index] || lines[index].product !== snapshot.form.lines[origin]?.product) return '';
+            return snapshot.lines[origin]?.product.id ?? '';
+        },
         customerChanged() {
             if (this.phase !== 'recordEdit' || !['sale.draft', 'quotation.draft'].includes(this.recordAction)) return;
             for (const line of this.recordForm.lines) {
@@ -670,9 +694,14 @@ export function recordControls(config, services, call, active, now, workspace) {
         changeRecordLine(index) {
             const lines = this.recordForm?.lines;
             if (this.busy || this.phase !== 'recordEdit' || !lines) return;
-            if (index === undefined && lines.length < 12) lines.push(blankLine(this.recordAction));
-            else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) lines.splice(index, 1);
-            else return;
+            this.saleLineOrigins ??= lines.map((_, i) => i);
+            if (index === undefined && lines.length < 12) {
+                lines.push(blankLine(this.recordAction));
+                this.saleLineOrigins.push(null);
+            } else if (lines.length > 1 && Number.isInteger(index) && index >= 0 && index < lines.length) {
+                lines.splice(index, 1);
+                this.saleLineOrigins.splice(index, 1);
+            } else return;
             this.clearRecordProblem(this.recordProblem);
             this.$nextTick?.(() => {
                 const row = Math.min(index ?? lines.length, lines.length - 1);
@@ -688,16 +717,16 @@ export function recordControls(config, services, call, active, now, workspace) {
             focus(this);
         },
         retryRecord() {
-            if (this.busy || this.phase !== 'recordInterrupted' || !replacement || !review) return;
+            if (this.busy || this.phase !== 'recordInterrupted' || !replacement || (!review && !replacement.request.reselect_lines)) return;
             // A parent may already be superseded. Do not rebuild, redate or edit
             // this request, including when a second attempt is rate limited.
             return this.run('recordPrepare', async token => {
-                if (review.return_version) check(returnAllowed(config, review.action), 'DENIED_WITHOUT_DATA');
+                if (review?.return_version) check(returnAllowed(config, review?.action), 'DENIED_WITHOUT_DATA');
                 if (payrollProfile(review)) check(payrollAllowed(config, review), 'DENIED_WITHOUT_DATA');
-                if (review.opening_version) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
-                if (review.stock_opening_version) check(stockOpeningsEnabled(config), 'DENIED_WITHOUT_DATA');
-                if (review.correction_version) check(correctionsEnabled(), 'DENIED_WITHOUT_DATA');
-                if (review.amendment_version) check(amendmentsEnabled(), 'DENIED_WITHOUT_DATA');
+                if (review?.opening_version) check(openingsEnabled(config), 'DENIED_WITHOUT_DATA');
+                if (review?.stock_opening_version) check(stockOpeningsEnabled(config), 'DENIED_WITHOUT_DATA');
+                if (review?.correction_version) check(correctionsEnabled(), 'DENIED_WITHOUT_DATA');
+                if (review?.amendment_version) check(amendmentsEnabled(), 'DENIED_WITHOUT_DATA');
                 if (!this.recordActions.includes(this.recordAction)) {
                     const state = await this.loadRecords(token);
                     if (!active(token) || state === 'paused') return;
@@ -711,6 +740,36 @@ export function recordControls(config, services, call, active, now, workspace) {
             const action = this.recordAction;
             if (this.busy || action === postingAction || action === receivingAction || this.phase !== 'recordEdit' || !this.recordActions.includes(action) || saved) return;
             if (this.error === 'record_single_line' && this.recordProblem) return this.focusRecordField();
+            if (['sale.draft', 'sale.edit'].includes(action)) {
+                const terms = this.recordCard?.terms ?? opened?.terms;
+                const current = terms?.after ?? terms;
+                // Saved edits resolve against the source as well as the latest proposal.
+                const snapshots = [current, terms?.before].filter(snapshot => snapshot?.form?.lines);
+                const lines = this.recordForm.lines;
+                const moved = i => this.saleLineOrigins !== null && this.saleLineOrigins[i] !== i;
+                const row = lines.findIndex((line, index) => snapshots.some(snapshot => {
+                    const original = snapshot.form.lines;
+                    const label = line.product.trim();
+                    if (!label || original[index]?.product !== label) return false;
+                    // A unique SKU can also be its own display name. Check both
+                    // reviews for a competing identity, including a name matching
+                    // another row's code, before reusing a positional selection.
+                    if (moved(index) || current.form.lines[index]?.product !== label) {
+                        const id = snapshot.lines[index].product.id;
+                        return snapshots.some(review => review.lines.some(({ product }, i) =>
+                            product.id !== id && (product.label === label || review.form.lines[i].product === label)));
+                    }
+                    return original.some((prior, i) => prior.product === label
+                        && snapshot.lines[i].product.id !== snapshot.lines[index].product.id
+                        && (moved(i) || lines[i]?.product.trim() !== current.form.lines[i]?.product
+                            || current.lines[i]?.product.id !== snapshot.lines[i].product.id));
+                }));
+                if (row >= 0) {
+                    this.recordProblem = row + '-product';
+                    this.error = 'record_reselect_product';
+                    return this.focusRecordField();
+                }
+            }
             return this.run('recordPrepare', async token => {
                 this.recordProblem = '';
                 let request;
@@ -744,6 +803,18 @@ export function recordControls(config, services, call, active, now, workspace) {
                     check(config.records === true && config.purchases === true
                         && (!config.recordLocales || config.recordLocales.includes(proposed.document_locale)), 'record_fields');
                 } else check(config.canChangePrice === true || !(request.form.proposed ?? request.form).lines?.some(line => line.unit_price !== null), 'record_fields');
+                if ((action === 'sale.draft' && review) || action === 'sale.edit') {
+                    const prior = review?.terms?.after ?? review?.terms ?? opened?.terms;
+                    const lines = (request.form.proposed ?? request.form).lines;
+                    const mask = lines.flatMap((line, i) => (this.saleLineOrigins !== null && this.saleLineOrigins[i] !== i)
+                        || line.product !== prior?.form.lines[i]?.product ? [i] : []);
+                    if (mask.length) {
+                        const type = action === 'sale.edit' ? draftVersion : version;
+                        if (!reselectProfiles.has(type)) await discover(token, type);
+                        check(reselectProfiles.has(type), 'UNAVAILABLE');
+                        request.reselect_lines = mask;
+                    }
+                }
                 const fingerprint = await digest({ ...request, request_key: null });
                 if (!active(token)) return;
                 const replay = replacement?.fingerprint === fingerprint;

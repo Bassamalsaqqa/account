@@ -632,3 +632,44 @@ test('a refused balance selection clears private state and allows fresh discover
     await ui.start();
     assert.equal(ui.canSend, true);
 });
+
+test('an explicit invoice copy opens only editable purchase fields and sends nothing', async () => {
+    for (const mode of ['copy', 'expired', 'withdrawn', 'invalid', 'unavailable']) {
+        const photo = example('media/review', 1);
+        if (mode === 'invalid') Object.assign(photo, { supplier: 'Company\u2028Paid', number: '0' });
+        const { ui, config, calls, advance } = fixture({ 'profiles/media/review': photo });
+        await ui.start();
+        ui.media.preview(new Blob(['test'], { type: 'image/jpeg' }));
+        await ui.sendMessage();
+        assert.equal(ui.preview?.kind, 'invoice_document');
+        const count = calls.length;
+        const click = { type: 'click', isTrusted: true };
+        assert.equal(ui.canCopyInvoice(), false);
+        config.records = config.purchases = true;
+        ui.recordActions = ['purchase.draft'];
+        ui.copyInvoice({ ...click, isTrusted: false }, photo.review_ref);
+        ui.copyInvoice(click, crypto.randomUUID());
+        assert.equal(ui.phase, 'idle');
+        if (mode === 'expired') advance(180000);
+        if (mode === 'withdrawn') ui.profile.consent.find(item => item.purpose === 'vision').allowed = false;
+        if (mode === 'unavailable') ui.recordActions = [];
+        ui.copyInvoice(click, photo.review_ref);
+        if (mode === 'copy' || mode === 'invalid') {
+            assert.equal(ui.phase, 'recordEdit');
+            assert.equal(ui.recordAction, 'purchase.draft');
+            assert.equal(ui.preview, null);
+            assert.equal(ui.recordForm.vendor, mode === 'copy' ? photo.supplier : '');
+            assert.equal(ui.recordForm.vendor_invoice_number, mode === 'copy' ? photo.number : '');
+            assert.deepEqual(ui.recordForm.lines, [{ product: '', quantity: '', unit_code: '', unit_cost: '', tax_code: '' }]);
+            ui.recordForm.vendor = 'Corrected';
+            ui.copyInvoice(click, photo.review_ref);
+            assert.equal(ui.recordForm.vendor, 'Corrected');
+        } else {
+            assert.equal(ui.phase, 'idle');
+            assert.equal(ui.recordForm, null);
+            if (mode === 'expired') assert.equal(ui.error, 'STALE_REVIEW');
+        }
+        assert.equal(calls.length, count);
+        ui.invalidate();
+    }
+});

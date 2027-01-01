@@ -50,8 +50,21 @@ final class SaleCandidates
                 $ref = self::token();
                 $input['choices'][$ref] = $record->public_id;
                 $label = self::named($record, $input['locale'])['label'];
-                $suffix = $record instanceof Product && $record->sku ? $record->sku : substr($record->public_id, -6);
-                $options[] = ['choice_ref' => $ref, 'label' => self::label($label.' · '.$suffix)];
+                $suffix = ' · '.substr($record->public_id, -6);
+                if ($record instanceof Customer || $record instanceof Product) {
+                    $suffix = ' · '.$record->public_id;
+                    if ($record instanceof Product && $record->sku !== null && $record->sku !== '') {
+                        $suffix .= ' · '.self::label($record->sku, 128);
+                    }
+                    if (preg_match('/[\x{0085}\x{2028}\x{2029}]/u', $label.$suffix)) {
+                        throw new InvalidArgumentException('Record label cannot be displayed safely.');
+                    }
+                    $available = 200 - mb_strlen($suffix);
+                    if (mb_strlen($label) > $available) {
+                        $label = mb_substr($label, 0, $available - 1).'…';
+                    }
+                }
+                $options[] = ['choice_ref' => $ref, 'label' => self::label($label.$suffix)];
             }
 
             return ['choice' => ['field' => $field, 'options' => $options], 'private' => ['input' => $input]];

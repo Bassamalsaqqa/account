@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import reselect from '../../contracts/assistant/sale_reselect/v1/cases.json' with { type: 'json' };
 import records from '../../contracts/assistant/records/v1/examples.json' with { type: 'json' };
 import catalog from '../../contracts/assistant/catalog/v1/examples.json' with { type: 'json' };
 import drafts from '../../contracts/assistant/drafts/v1/examples.json' with { type: 'json' };
@@ -181,12 +182,14 @@ test('a sale draft can be edited twice only from the latest receipt, without man
     let current = structuredClone(drafts.open[0].response);
     let review, original, proof, manual = false;
     const sources = [];
+    const attempts = [];
+    let supported = false;
     const services = {
         store: memory(), recordStore: memory(), draftStore: memory(),
         send: async (path, body) => {
             if (path === 'capabilities') return result(sale.enabled);
             if (path === 'records/capabilities') return result(records.capabilities[0].response);
-            if (path === 'drafts/capabilities') return result(drafts.capabilities[0].response);
+            if (path === 'drafts/capabilities') return { ...result(drafts.capabilities[0].response), reselection: supported };
             if (path === 'records/status') return result(original);
             if (path === 'drafts/open') {
                 sources.push(body.source);
@@ -199,6 +202,10 @@ test('a sale draft can be edited twice only from the latest receipt, without man
                 return result(opened);
             }
             if (path.endsWith('/prepare')) {
+                if (body.reselect_lines) {
+                    attempts.push(structuredClone(body));
+                    if (attempts.length > 1) return { ...result(review), reselection: true };
+                }
                 const create = path === 'records/prepare';
                 review = structuredClone(create ? records.prepare[4].response : drafts.prepare[0].response);
                 review.operation_ref = create ? current.source.operation_ref : crypto.randomUUID();
@@ -254,7 +261,30 @@ test('a sale draft can be edited twice only from the latest receipt, without man
         assert.equal(sources.at(-1), latest);
         assert.deepEqual(ui.recordForm, current.terms.form);
         ui.recordForm.due_date = due;
-        await save();
+        if (due === '2027-01-10') {
+            // An edited selector is untrusted even if typed back verbatim.
+            const product = ui.recordForm.lines[0].product;
+            ui.editSaleProduct(0);
+            ui.recordForm.lines[0].product = 'different';
+            ui.recordForm.lines[0].product = product;
+            await ui.prepareRecord();
+            assert.equal(ui.phase, 'recordEdit');
+            assert.equal(attempts.length, 0);
+            supported = true;
+            await ui.prepareRecord();
+            assert.equal(ui.phase, 'recordInterrupted');
+            assert.equal(attempts.length, 1);
+            assert.deepEqual(attempts[0].reselect_lines, [0]);
+            await ui.retryRecord();
+            assert.equal(attempts.length, 2);
+            assert.deepEqual(attempts[0], attempts[1]);
+            assert.equal(ui.phase, 'recordReview', ui.error);
+            await ui.saveRecord(ui.recordCard.review_ref);
+            assert.equal(ui.phase, 'recordSaved', ui.error);
+        } else {
+            await save();
+            assert.equal(attempts.length, 2);
+        }
         assert.notEqual(current.source.operation_ref, latest);
     }
     // A second tab saw the receipt before the first tab saved either change.
@@ -329,4 +359,120 @@ test('a quantity revision keeps both same-name sale products in their original p
     response.terms.lines.pop();
     response.terms.subtotal = response.terms.total = '12.00';
     await assert.rejects(check(response));
+});
+
+function sameNameEditor(selectors, saved = false) {
+    const ui = workspace({ ...scope, enabled: true, records: true, drafts: true });
+    const snapshot = names => ({
+        form: { lines: names.map(product => ({ product, quantity: '1' })) },
+        lines: ['A', 'B'].map(id => ({ product: { id, label: 'A4 paper' } })),
+    });
+    const current = snapshot(selectors);
+    const terms = saved ? { before: snapshot(['A4 paper', 'A4 paper']), after: current } : current;
+    const action = saved ? 'sale.edit' : 'sale.draft';
+    return Object.assign(ui, {
+        phase: 'recordEdit', recordActions: [action], recordAction: action,
+        recordCard: { terms }, recordForm: structuredClone(current.form),
+        run: stage => stage,
+    });
+}
+
+test('a shifted same-name row keeps its own reference and cannot reuse a saved positional pin', () => {
+    const ui = sameNameEditor(['ST-301', 'A4 paper'], true);
+    ui.recordForm.lines[1].quantity = '3';
+    assert.equal(ui.prepareRecord(), 'recordPrepare');
+    ui.changeRecordLine(0);
+    ui.changeRecordLine();
+    ui.recordForm.lines[1].product = 'ST-302';
+    assert.equal(ui.saleEditReference(0), 'B');
+    assert.equal(ui.saleEditReference(1), '');
+    assert.equal(ui.prepareRecord(), undefined);
+    assert.equal(ui.error, 'record_reselect_product');
+    assert.equal(ui.recordProblem, '0-product');
+    ui.recordForm.lines[0].product = 'ST-302';
+    assert.equal(ui.saleEditReference(0), '');
+    assert.equal(ui.prepareRecord(), 'recordPrepare');
+});
+
+test('replacing a duplicate requires a code on the surviving name, even without removing a row', () => {
+    const ui = sameNameEditor(['A4 paper', 'A4 paper']);
+    ui.recordForm.lines[1].product = 'ST-303';
+    assert.equal(ui.prepareRecord(), undefined);
+    assert.equal(ui.recordProblem, '0-product');
+    ui.recordForm.lines[0].product = 'ST-301';
+    assert.equal(ui.prepareRecord(), 'recordPrepare');
+});
+
+test('reentering a unique SKU after recreating its row allows review', () => {
+    const ui = sameNameEditor(['ST-301', 'ST-302']);
+    ui.changeRecordLine(1);
+    ui.changeRecordLine();
+    ui.recordForm.lines[1].product = 'ST-302';
+    assert.equal(ui.saleEditReference(1), '');
+    assert.equal(ui.prepareRecord(), 'recordPrepare');
+});
+
+for (const saved of [false, true]) {
+    const kind = saved ? 'saved' : 'fresh';
+
+    test(kind + ' recreated row accepts a unique SKU identical to its display name', () => {
+        const ui = sameNameEditor(['ST-301', 'ST-302'], saved);
+        const terms = ui.recordCard.terms;
+        for (const snapshot of saved ? [terms.before, terms.after] : [terms]) {
+            snapshot.lines[1].product.label = 'ST-302';
+            snapshot.form.lines[1].product = 'ST-302';
+        }
+        ui.changeRecordLine(1);
+        ui.changeRecordLine();
+        ui.recordForm.lines[1].product = 'ST-302';
+        assert.equal(ui.prepareRecord(), 'recordPrepare');
+    });
+
+    test(kind + ' recreated row blocks a SKU matching another product name', () => {
+        const ui = sameNameEditor(['ST-301', 'ST-302'], saved);
+        const terms = ui.recordCard.terms;
+        (terms.before ?? terms).lines[0].product.label = 'ST-302';
+        ui.changeRecordLine(1);
+        ui.changeRecordLine();
+        ui.recordForm.lines[1].product = 'ST-302';
+        assert.equal(ui.prepareRecord(), undefined);
+        assert.equal(ui.recordProblem, '1-product');
+    });
+}
+
+test('sale reselection requires a strict mask, scoped action and matching acknowledgement', async () => {
+    const headers = { 'Cache-Control': 'no-store', 'X-Assistant-Time': time,
+        'X-Assistant-Started-At': time, 'X-Assistant-Shop-Date': time.slice(0, 10) };
+    for (const path of reselect.discovery) {
+        const { request, response } = (path.startsWith('drafts/') ? drafts : records).capabilities[0];
+        for (const echo of [null, '1']) {
+            const answer = await post(path, request, 'csrf', async (_, options) => {
+                assert.equal(options.headers[reselect.header], '1');
+                assert.deepEqual(JSON.parse(options.body), request);
+                return Response.json(response, { headers: echo ? { ...headers, [reselect.header]: echo } : headers });
+            });
+            assert.equal(answer.reselection, !!echo);
+        }
+    }
+    for (const [path, action] of Object.entries(reselect.actions)) {
+        const [family, verb] = path.split('/');
+        const { request, response } = (family === 'drafts' ? drafts : records)[verb].find(x => x.request.action === action);
+        const flagged = { ...request, reselect_lines: [0] };
+        for (const echo of [null, '2', '1, 1', '1']) {
+            let sends = 0;
+            const attempt = post(path, flagged, 'csrf', async (_, options) => {
+                sends++;
+                assert.equal(options.headers[reselect.header], '1');
+                assert.deepEqual(JSON.parse(options.body), flagged);
+                return Response.json(response, { headers: echo ? { ...headers, [reselect.header]: echo } : headers });
+            });
+            if (echo === '1') assert.deepEqual((await attempt).card, response);
+            else await assert.rejects(attempt, /UNAVAILABLE/);
+            assert.equal(sends, 1);
+        }
+        for (const mask of [...reselect.invalidForTwoLines, Array(1), [0, ,], Array(13)]) {
+            await assert.rejects(post(path, { ...request, reselect_lines: mask }, 'csrf', assert.fail), /INVALID_REQUEST/);
+        }
+    }
+    await assert.rejects(post('records/prepare', { ...records.prepare[4].request, reselect_lines: [0] }, 'csrf', assert.fail), /INVALID_REQUEST/);
 });

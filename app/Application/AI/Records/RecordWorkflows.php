@@ -317,8 +317,13 @@ final readonly class RecordWorkflows
                 }
                 $previous = $this->current($who, $row, $permissions, true);
             }
+            // Saved edits reload the source receipt each time. Carry every
+            // discarded source position forward, including across lost replies.
+            $reselect = $input['reselect_lines'] ?? [];
             $quote = match (true) {
-                $service instanceof SalesDrafts => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['handoff'] ?? []),
+                $service instanceof SalesDrafts => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['handoff'] ?? [], $reselect),
+                $service instanceof ExistingDrafts => $service->prepare($who, $input['action'], $input['form'],
+                    array_values(array_unique([...($previous['quote']['private']['reselect_lines'] ?? []), ...$reselect]))),
                 $service instanceof StaffDirectory => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['private']['source'] ?? null),
                 $service instanceof PayrollReversals => $service->prepare($who, $input['action'], $input['form'], $previous['quote'] ?? null),
                 $service instanceof PayrollRecords => $service->prepare($who, $input['action'], $input['form'], $previous['quote']['terms']['employee'] ?? null),
@@ -411,8 +416,12 @@ final readonly class RecordWorkflows
             return;
         }
         if (in_array($newQuote['action'], ['sale.edit', 'quotation.edit'], true)) {
+            // Reselection belongs to the proposal. It can discard more source
+            // pins, but cannot restore one or change the source evidence.
+            $mutable = ['proposed', 'reselect_lines'];
             if ($before['source'] !== $after['source']
-                || Arr::except($oldQuote['private'], 'proposed') !== Arr::except($newQuote['private'], 'proposed')) {
+                || array_diff($oldQuote['private']['reselect_lines'] ?? [], $newQuote['private']['reselect_lines'] ?? [])
+                || Arr::except($oldQuote['private'], $mutable) !== Arr::except($newQuote['private'], $mutable)) {
                 throw AssistantFault::stale();
             }
             // Apply the same line identity checks used for creating a new draft.

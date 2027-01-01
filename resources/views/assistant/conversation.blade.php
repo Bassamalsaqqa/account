@@ -112,7 +112,7 @@
                     <h2 x-text="labels.choice[card.field]"></h2>
                     <template x-for="item in card.options" :key="item.choice_ref">
                         <x-secondary-button @click="revise({kind: 'choose', choice_ref: item.choice_ref})" x-bind:disabled="!!busy">
-                            <bdi x-text="item.label"></bdi>
+                            <bdi class="min-w-0 break-all whitespace-normal" x-text="item.label"></bdi>
                         </x-secondary-button>
                     </template>
                     <button type="button" class="aw-cancel" @click="cancel()" :disabled="!!busy">{{ __('assistant_workspace.cancel') }}</button>

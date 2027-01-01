@@ -77,6 +77,7 @@ export function aliasControls(config, call, active, granted) {
                 return;
             }
             const current = generation;
+            const codeField = selecting ? this.$refs?.party_code : null;
             return this.run('alias', async token => {
                 const body = { protocol_version: 1, alias_version: 1, request_key: crypto.randomUUID(), nickname, ...fields };
                 // Retry an uncertain save with its original key only for the identical statement and consent.
@@ -134,7 +135,9 @@ export function aliasControls(config, call, active, granted) {
                     this.clearStatementPage(true);
                     this.aliasChoice = { ...match.party, code: match.party_code };
                     this.statementForm.party_code = match.party_code;
-                    this.$nextTick?.(() => this.$refs.party_code?.focus());
+                    this.$nextTick?.(() => {
+                        if (active(token) && this.aliasChoice?.id === match.party.id && codeField?.isConnected) codeField.focus();
+                    });
                 }
             });
         },

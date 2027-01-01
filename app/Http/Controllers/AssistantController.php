@@ -54,12 +54,24 @@ final class AssistantController
         }
         $data = $action === 'media/transfer' ? [] : AssistantWire::parse($action, AssistantBoundary::message($request));
 
+        $reselect = 'X-Assistant-Sale-Reselect';
+        $offered = $request->headers->has($reselect);
+        $masked = array_key_exists('reselect_lines', $data);
+        if (($offered && ($request->headers->all($reselect) !== ['1']
+            || (! $masked && ! in_array($action, ['records/capabilities', 'drafts/capabilities'], true))))
+            || ($masked && ! $offered)) {
+            throw new AssistantFault;
+        }
+
         if (str_starts_with($action, 'aliases/')) {
             return response()->json(app(CustomerAliases::class)->handle($identity, substr($action, 8), $data));
         }
         if (RecordProfile::tryFrom(explode('/', $action, 2)[0]) !== null) {
             $card = app(RecordWorkflows::class)->handle($identity, explode('/', $action, 2)[1], $data, $recordStatus);
             $response = response()->json($card)->header('X-Assistant-Shop-Date', now($identity->company->timezone)->toDateString());
+            if ($offered) {
+                $response->headers->set($reselect, '1');
+            }
             if ($card['kind'] === 'record_result' && $recordStatus !== null) {
                 if ($recordStatus === 'removed' || ($recordStatus === 'void' && ! str_starts_with($action, 'returns/'))) {
                     if (! $extended) {

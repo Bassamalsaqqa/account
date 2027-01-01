@@ -32,8 +32,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 use Spatie\Permission\PermissionRegistrar;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 final class SalesSelectedUnitReadOptimizationTest extends TestCase
@@ -389,6 +391,100 @@ final class SalesSelectedUnitReadOptimizationTest extends TestCase
         DB::transaction(function () use ($rules, $staleProduct): void {
             $rules->selectedUnit($staleProduct, $this->baseProductUnit->id, Quantity::of('1'));
         });
+    }
+
+    public function test_preview_keeps_each_line_and_aggregates_stock_across_repeated_and_distinct_units(): void
+    {
+        $commands = app(SalesInvoiceCommands::class);
+        $draft = $this->mixedUnitDraft($commands);
+
+        $preview = $commands->preview($draft, $this->owner);
+
+        $this->assertSame([], $preview['blockers']);
+        $this->assertSame(['12.000000', '24.000000', '3.000000'], array_column($preview['lines'], 'quantity_base'));
+        $products = $preview['stock_availability']['products'];
+        $this->assertCount(1, $products);
+        $this->assertSame((int) $this->product->id, $products[0]['product_id']);
+        $this->assertSame('39.000000', $products[0]['quantity_needed_base']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function changedPriceSources(): array
+    {
+        return [
+            'product' => ['product'],
+            'repeated carton' => ['cartonProductUnit'],
+            'distinct piece' => ['baseProductUnit'],
+        ];
+    }
+
+    #[DataProvider('changedPriceSources')]
+    public function test_confirmation_rechecks_each_price_fingerprint(string $source): void
+    {
+        $commands = app(SalesInvoiceCommands::class);
+        $draft = $this->mixedUnitDraft($commands);
+        $preview = $commands->preview($draft, $this->owner);
+        $this->assertTrue($preview['can_execute']);
+
+        $this->{$source}->update(['default_sale_price_base' => '31.000000']);
+
+        try {
+            $commands->execute($draft, $this->owner, $preview['confirmation_token'], (string) Str::uuid());
+            $this->fail('A changed catalog price must invalidate confirmation.');
+        } catch (HttpException $exception) {
+            $this->assertSame(409, $exception->getStatusCode());
+            $this->assertSame('Inventory, tax, or pricing context has changed since preview.', $exception->getMessage());
+        }
+
+        $this->assertTrue($draft->refresh()->isDraft());
+        $fresh = $commands->preview($draft, $this->owner);
+        $this->assertTrue($fresh['can_execute']);
+        $this->assertSame($preview['draft_revision'], $fresh['draft_revision']);
+        $this->assertNotSame($preview['preview_revision'], $fresh['preview_revision']);
+    }
+
+    public function test_preview_revalidates_fractional_quantity_on_second_line_of_same_unit(): void
+    {
+        $this->cartonUnit->update(['allows_fraction' => true, 'decimal_places' => 2]);
+        $commands = app(SalesInvoiceCommands::class);
+        $draft = $this->mixedUnitDraft($commands, '0.5');
+        $this->assertTrue($commands->preview($draft, $this->owner)['can_execute']);
+
+        // Half a carton still converts to six whole pieces. Only the carton rule changed.
+        $this->cartonUnit->update(['allows_fraction' => false, 'decimal_places' => 0]);
+
+        $this->expectException(InvalidQuantityException::class);
+        $this->expectExceptionMessage('does not allow fractional quantities');
+        $commands->preview($draft, $this->owner);
+    }
+
+    private function mixedUnitDraft(SalesInvoiceCommands $commands, string $secondQuantity = '2'): SalesInvoice
+    {
+        $carton = [
+            'product_id' => $this->product->id,
+            'product_unit_id' => $this->cartonProductUnit->id,
+            'item_description' => 'Olive Oil',
+            'quantity' => '1',
+            'unit_price' => '300.00',
+            'discount_type' => null,
+            'discount_value' => '0',
+            'tax_rate_id' => null,
+        ];
+
+        return $commands->create($this->company, $this->owner, [
+            'customer_id' => $this->customer->id,
+            'warehouse_id' => $this->warehouse->id,
+            'currency_code' => 'ILS',
+            'exchange_rate' => '1.0000000000',
+            'issue_date' => '2026-10-05',
+            'due_date' => '2026-11-05',
+            'document_locale' => 'en',
+            'lines' => [
+                $carton,
+                [...$carton, 'quantity' => $secondQuantity],
+                [...$carton, 'product_unit_id' => $this->baseProductUnit->id, 'quantity' => '3', 'unit_price' => '25.00'],
+            ],
+        ], (string) Str::uuid());
     }
 
     public function test_sales_checkout_preview_and_execute_parity_preserved(): void

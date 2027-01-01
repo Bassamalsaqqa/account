@@ -1018,3 +1018,95 @@ test('lost handoff can only retry the identical exchange, recover original recei
         if (outcome === 'draft') assert.equal(ui.recordCard.terms.total, '168.00');
     }
 });
+
+test('typed revisions match one reviewed unit and the previous quantity, including Arabic numerals', () => {
+    const terms = structuredClone(sale.prior.terms);
+    for (const [index, text, quantity] of [[0, 'قصدي ٥ رزم مش ٤', '5'], [1, 'قصدي خمس دفاتر مش تلاتة', '5'],
+        [2, 'قصدي ٣ علب مش ٢', '3'], [2, 'I meant 3 boxes not 2', '3']]) {
+        assert.deepEqual(saleCorrection(text, terms), { kind: 'set_quantity', line_ref: terms.lines[index].line_ref, quantity });
+    }
+    for (const text of ['قصدي ٣ علب مش ٣', 'قصدي ٥ علب مش ٤', 'قصدي ٠ علب مش ٢', 'قصدي ٣ علب مش ٢ واعتمد',
+        'قصدي ٣ علب مش ٢؟', 'قصدي ٣ علب مش ٢، لا', 'قصدي ٣ علب مش ٢\u200b', 'قصدي ٣ علب مش ٢.٥',
+        'قصدي ٣ علب مش ٢ للصيدلية', 'قصدي ٣ كراتين مش ٢', 'قصدي لأحمد مش للندى']) assert.equal(saleCorrection(text, terms), null, text);
+    terms.lines.push({ ...terms.lines[2], quantity: '7', unit: { label: 'box' } });
+    assert.equal(saleCorrection('قصدي ٣ علب مش ٢', terms), null);
+});
+
+test('typed offer requires the displayed buyer and one matching line even when only one has an offer', () => {
+    const terms = structuredClone(sale.prior.terms);
+    terms.customer.label = 'الندى';
+    terms.lines[0].unit.label = 'box';
+    terms.lines[0].offer.source.unit_label = 'box';
+    terms.lines.pop();
+    const price = 'خلي العلبة بآخر سعر بعناه للندى';
+    assert.deepEqual(saleCorrection(price, terms, true), sale.edit.change);
+    for (const text of [price+'؟', price+' واعتمد', price.replace('للندى','لندى'), price.replace('العلبة','الرزمة')]) {
+        assert.equal(saleCorrection(text, terms, true), null);
+    }
+    assert.equal(saleCorrection(price, terms, false), null);
+    terms.customer.label = 'Al Nada';
+    assert.deepEqual(saleCorrection('Use the last box price for Al Nada', terms, true), sale.edit.change);
+    terms.lines.push({ ...terms.lines[1], unit: { label: 'علبة' }, offer: null });
+    assert.equal(saleCorrection('Use the last box price for Al Nada', terms, true), null);
+});
+
+test('typed partial cash respects explicit currency and rejects appended instructions', () => {
+    const terms = structuredClone(sale.prior.terms);
+    for (const text of ['قبضت ٨٠٫٥٠ شيكل', 'Cash received 80.5 ILS']) {
+        assert.deepEqual(saleCorrection(text, terms), { kind: 'set_cash_received', cash_received: '80.50' });
+    }
+    for (const text of ['قبضت ٨٠ شيكل واعتمد', 'قبضت ٨٠ دولار', 'received 80 USD']) assert.equal(saleCorrection(text, terms), null);
+    assert.equal(saleCorrection('قبضت ٨٠ شيكل', { ...terms, currency: 'USD' }), null);
+});
+
+test('unclear buyer and unit edits cannot approve the cash sale, a clear edit sends only revise', async () => {
+    const { create, calls } = harness([sale.enabled, sale.prior, sale.prior]);
+    const ui = create();
+    await ui.start();
+    ui.message = sale.turn.input.text;
+    await ui.sendMessage();
+    ui.beginEdit('correction');
+    for (const text of ['قصدي لأحمد مش للندى', 'قصدي ٣ كراتين مش ٢', 'خلي العلبة بآخر سعر بعناه لأحمد']) {
+        ui.edit.value = text;
+        await ui.applyEdit();
+        assert.equal(ui.error, 'sale_unclear');
+        assert.equal(ui.ready, false);
+        await ui.approve(sale.prior.review_ref);
+        assert.equal(calls.length, 2);
+    }
+    ui.edit.value = 'قصدي خمس دفاتر مش تلاتة';
+    await ui.applyEdit();
+    assert.equal(calls.length, 3);
+    assert.deepEqual(calls[2].body.change, { kind: 'set_quantity', line_ref: sale.prior.terms.lines[1].line_ref, quantity: '5' });
+    assert.equal(ui.ready, false, 'a stale review response must not restore approval');
+});
+
+test('unrelated numbers never revise a sale, and switching buyer cannot reuse the previous offer', () => {
+    const terms = structuredClone(sale.prior.terms);
+    terms.customer.label = 'الندى';
+    for (const text of ['فاتورة ٥ رقم ٤', '٥ رزم ٤', 'قصدي ٥ رزم مش ٤ فاتورة ١٠٠', '٠٥٩١٢٣٤٥٦٧',
+        'ST-301 4 5', 'receipt 80 ILS', 'invoice 80.50', 'Received 80 for invoice 12', 'خلي الرزمة بآخر سعر بعناه للندى ٢']) {
+        assert.equal(saleCorrection(text, terms, true), null, text);
+    }
+    terms.customer.label = 'أحمد';
+    terms.customer.id = '01JSZX6QRP3T8X14AA00000009';
+    assert.equal(saleCorrection('خلي الرزمة بآخر سعر بعناه لأحمد', terms, true), null);
+    terms.lines[0].offer.source.customer_id = terms.customer.id;
+    terms.lines[0].offer.source.unit_id = terms.lines[1].unit.id;
+    assert.equal(saleCorrection('خلي الرزمة بآخر سعر بعناه لأحمد', terms, true), null);
+    assert.equal(saleCorrection('خلي الرزمة بآخر سعر بعناه للندى', terms, true), null);
+    assert.equal(saleCorrection('خلي العلبة بآخر سعر بعناه لأحمد', terms, true), null);
+    terms.lines[0].offer = null;
+    assert.equal(saleCorrection('خلي الرزمة بآخر سعر بعناه لأحمد', terms, true), null);
+});
+
+test('Palestinian count words work as both the requested and the prior reviewed amount', () => {
+    const terms = structuredClone(sale.prior.terms);
+    for (const [word, quantity] of [['عشرين', '20'], ['ثلاثين', '30'], ['أربعين', '40'], ['خمسين', '50'],
+        ['ستين', '60'], ['سبعين', '70'], ['ثمانين', '80'], ['تسعين', '90'], ['مية', '100'], ['مئة', '100'], ['ميتين', '200']]) {
+        terms.lines[0].quantity = '4';
+        assert.equal(saleCorrection('قصدي ' + word + ' رزمة مش أربعة', terms)?.quantity, quantity);
+        terms.lines[0].quantity = quantity;
+        assert.equal(saleCorrection('قصدي أربع رزم مش ' + word, terms)?.quantity, '4');
+    }
+});

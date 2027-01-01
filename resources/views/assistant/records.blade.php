@@ -4,9 +4,11 @@
     <section class="aw-history aw-records" :aria-busy="!!busy">
         <h2 x-ref="recordTitle" tabindex="-1" x-text="labels.records[recordAction || recordCard?.action] || stockLabel(phase) || labels.state[phase]"></h2>
         <p role="status" aria-live="polite" aria-atomic="true" x-text="receiptHasEffect ? stockLabel('recordSaved') : ''"></p>
+        @if ($workspace['records'] ?? false)
         <template x-if="phase === 'recordEdit'">
             @include('assistant.record-form')
         </template>
+        @endif
         <template x-for="review in (phase === 'recordReview' ? [recordCard] : [])" :key="review.review_ref">
             <div class="aw-record-details">
                 <p><bdi x-text="review.company.label"></bdi> · <span x-show="review.payroll_reversal_version">{{ $p['operator'] }}</span> <bdi x-text="review.actor.label"></bdi></p>
@@ -279,7 +281,7 @@
                             <template x-if="snapshot.{{ $key }}">
                                 <div class="aw-between">
                                     <span>{{ $r[$key] }} <bdi x-text="snapshot.form.{{ $key }} ?? (snapshot.source && '{{ $key }}' === 'customer' ? '' : labels.recordValues.automatic)"></bdi></span>
-                                    <span>{{ $r['resolved'] }} <strong><bdi x-text="snapshot.{{ $key }}.label"></bdi></strong></span>
+                                    <span>{{ $r['resolved'] }} <strong><bdi x-text="snapshot.{{ $key }}.label"></bdi>@if ($key === 'customer')<bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="review.action.startsWith('sale.') ? snapshot.customer.id : ''"></bdi>@endif</strong></span>
                                 </div>
                             </template>
                         @endforeach
@@ -301,7 +303,7 @@
                                 <li>
                                     <div class="aw-between">
                                         <span>{{ $r['product'] }} <bdi x-text="snapshot.form.lines?.[i].product ?? ''"></bdi></span>
-                                        <span>{{ $r['resolved'] }} <strong><bdi x-text="line.product.label"></bdi></strong></span>
+                                        <span>{{ $r['resolved'] }} <strong><bdi x-text="line.product.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="review.action.startsWith('sale.') ? line.product.id : ''"></bdi></strong></span>
                                     </div>
                                     <div class="aw-between">
                                         <span>{{ $r['unit'] }} <bdi x-text="snapshot.form.lines?.[i].unit_code ?? (snapshot.source ? '' : labels.recordValues.automatic)"></bdi></span>
@@ -364,7 +366,7 @@
                     <div>
                         <div class="aw-between">{{ $r['credit_paid'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.paid + ' ILS'"></bdi></div>
                         <div class="aw-between">
-                            <strong>{{ $r['credit_due'] }} <bdi x-text="review.terms.invoice.customer.label"></bdi></strong>
+                            <strong>{{ $r['credit_due'] }} <bdi x-text="review.terms.invoice.customer.label"></bdi> <bdi dir="ltr" class="block break-all tabular-nums text-sm" x-text="review.terms.invoice.customer.id"></bdi></strong>
                             <strong><bdi dir="ltr" class="tabular-nums" x-text="review.terms.amount_due + ' ILS'"></bdi></strong>
                         </div>
                         <p>{{ $r['credit_effect'] }}</p>
