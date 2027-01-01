@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [decision, drafts, dialogs, zoom, register, inventory, statements, reports, insights, funds, supplier, limits, settings, quotation, operator, lookup, expense, drawer, identity, history, gates, timing, reversal]
+        group: [operator, identity, quotation]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
