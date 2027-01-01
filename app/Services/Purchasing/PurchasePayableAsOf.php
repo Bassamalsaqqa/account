@@ -17,6 +17,7 @@ use App\Models\VendorPaymentAllocation;
 use App\Support\Tenancy\CompanyContext;
 use Brick\Math\BigDecimal;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Collection as ModelCollection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -77,13 +78,15 @@ final class PurchasePayableAsOf
                 || $purchase->purchase_date->format('Y-m-d') > $date) {
                 throw new InvalidArgumentException('Purchase is outside the historical company/date boundary.');
             }
-            if ($deep) {
-                app(PurchasePostingCommandBuilder::class)->validatePosted($purchase);
-            }
             $result[(int) $purchase->id] = BigDecimal::of($purchase->grand_total_currency);
         }
         $ids = array_keys($result);
-        if (! $deep) {
+        if ($deep) {
+            // Batch only validation inputs. Keep a single cutoff read for all allocations.
+            foreach ($purchases->chunk(20) as $chunk) {
+                $this->validatePostedPurchases($chunk->all());
+            }
+        } else {
             $this->assertReadProvenance($companyId, $ids, $date);
         }
         if ($deep) {
@@ -143,6 +146,23 @@ final class PurchasePayableAsOf
         }
 
         return $components;
+    }
+
+    /** @param array<array-key, Purchase> $purchases */
+    private function validatePostedPurchases(array $purchases): void
+    {
+        // Keep the caller's relations untouched. The validator must see foreign children to reject them.
+        $batch = new ModelCollection(array_map(fn (Purchase $purchase) => $purchase->withoutRelations(), $purchases));
+        $batch->load([
+            'lines' => fn ($lines) => $lines->withoutGlobalScopes()->with([
+                'product',
+                'lots' => fn ($lots) => $lots->withoutGlobalScopes(),
+            ]),
+            'postingBatch',
+        ]);
+        foreach ($batch as $purchase) {
+            app(PurchasePostingCommandBuilder::class)->validatePosted($purchase);
+        }
     }
 
     /** @param list<int> $ids */

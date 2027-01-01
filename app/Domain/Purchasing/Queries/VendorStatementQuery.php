@@ -118,6 +118,7 @@ class VendorStatementQuery
             ->get();
 
         $returns = PurchaseReturn::query()
+            ->with(['purchase' => fn ($query) => $query->where('company_id', $companyId)->select(['id', 'company_id', 'purchase_number'])])
             ->where('company_id', $companyId)
             ->where('vendor_id', $vendor->id)
             ->where('status', Purchase::STATUS_POSTED)
@@ -432,8 +433,9 @@ class VendorStatementQuery
             ->where('opening_date', '<=', $asOf->toDateString())
             ->get();
 
+        $openingPositions = OpeningTradeItem::calculateOutstandingBatch($openingItems, $asOf->toDateString());
         foreach ($openingItems as $item) {
-            $outstanding = $item->calculateOutstanding($asOf->toDateString());
+            $outstanding = $openingPositions[(int) $item->id];
             if ($outstanding->isLessThanOrEqualTo(0)) {
                 continue;
             }
