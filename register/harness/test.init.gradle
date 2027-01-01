@@ -1,0 +1,16 @@
+def harness = new File(System.getenv("TEST_OVERLAY")).canonicalFile
+def results = new File(System.getenv("RESULTS")).canonicalFile
+gradle.beforeProject { project ->
+    project.layout.buildDirectory.set(new File(results, "build/" + project.name))
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { android ->
+                android.sourceSets.getByName('test').kotlin.srcDir(harness)
+                android.sourceSets.getByName('test').java.srcDir(harness)
+            }
+            project.tasks.configureEach { task ->
+                if (task.name == 'testDebugUnitTest') task.outputs.upToDateWhen { false }
+            }
+        }
+    }
+}

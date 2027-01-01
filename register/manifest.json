@@ -1,0 +1,94 @@
+{
+  "verified_internal_link_occurrences": 15131,
+  "external_github_links_by_target": 806,
+  "row_image_associations": 5757,
+  "test_methods": 674,
+  "captures": 1236,
+  "distinct_capture_hashes": 1131,
+  "current": {
+    "Launch open": 6,
+    "Pilot held": 5,
+    "Host state": 193,
+    "Host workflow": 56,
+    "Fix retested": 5,
+    "Host control": 2,
+    "Web only": 12,
+    "Rotation open": 1
+  },
+  "prior": {
+    "STILL BLOCKED": 11,
+    "NOT RERUN": 238,
+    "HOST CHECKS ONLY": 25,
+    "HOST FIX VERIFIED": 5,
+    "ROTATION OPEN": 1
+  },
+  "visual_comparisons": 1409,
+  "comparison_outcomes": {
+    "different": 247,
+    "identical": 1162
+  },
+  "retained_subtrees": {
+    "main": "576e2f37b829172594016cb4c9dc26d6085291cb",
+    "supplement": "63d06b62ae62bc27cf349147b70ea650d9e749fc",
+    "acceptance": "83326829f53baafa75f33aba38fb1e3a3a815f42",
+    "short-window": "ee2ab0b75c98775868f9d95d5d57240f0fa8c721"
+  },
+  "source_commit": "f1b5baf9f1b0ace5b579fc4d56bc96f603b926e4",
+  "source_tree": "e49e61aff01b7b263482e6b7ecd90174b52f6994",
+  "evidence_parent": "49939f38b0da498d645ac3054933cd131d3da097",
+  "source_agrees_before_after": true,
+  "physical_accepted": 0,
+  "release_authorized": false,
+  "gallery_functional_test": {
+    "registerLookups": 280,
+    "associatedLinks": 5757,
+    "photos": 1236,
+    "filters": "EN AR prior current zero result previous next",
+    "method": "Node DOM simulation, no browser or device"
+  },
+  "created_utc": "2027-01-01T09:40:58+00:00",
+  "digest_algorithm": "SHA-256",
+  "content_list_sha256": "57e7627581154d31d96b16540eec1787090dd63a1733826a70c286fe36fe8deb",
+  "content_files": 472,
+  "content_bytes": 14329191,
+  "group_counts": {
+    "Core screens": 551,
+    "Invoice filters": 20,
+    "Checkout and payments": 246,
+    "Targeted host checks": 26,
+    "Workflow": 179,
+    "Supplement": 214
+  },
+  "language_counts": {
+    "AR": 628,
+    "EN": 608
+  },
+  "runtime_jar_sha256": [
+    "acb122a40988629eba640c649883bae6a23e16fecf21d4057c04312c838f9ab5"
+  ],
+  "reference": "2cae8709bea301835d2ada62bac491b78b2e7ebb",
+  "launch_claim": "No authenticated device launch",
+  "emulator": "Separate historical empty login only",
+  "physical": "Unavailable",
+  "pilot": "Held",
+  "independent_approval": "No blanket acceptance",
+  "prior_comparison": "Digests, differing pixels and bounding bands. No visual baseline replacement",
+  "comparison_groups": {
+    "Date or time area": 147,
+    "Arabic subtotal alignment": 4,
+    "Unchanged": 1162,
+    "Catalog viewport and checkout summary": 3,
+    "Right-aligned subtotal in Arabic": 11,
+    "Compact landscape checkout and catalog height": 10,
+    "Anchored checkout below the scrollable stock lines": 4,
+    "Shared-stock maximum label": 2,
+    "Expanded basket list with anchored checkout": 40,
+    "Compact checkout with amount beside Review": 20,
+    "Shorter checkout and taller catalog": 6
+  },
+  "open_statement": [
+    "A043",
+    "A046",
+    "J23"
+  ]
+}
