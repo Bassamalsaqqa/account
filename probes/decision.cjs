@@ -486,11 +486,43 @@ for(const quotation of fixture.drafts.slice(0,2)){
          }
          return {height:root.getBoundingClientRect().height,text,errors:[...new Set(errors)]}
        },{part,buy,lang,remaining:quotation.remaining})
-       await p.screenshot({path:key+'.png',animations:'disabled',caret:'hide'})
-       for(let offset=550;offset<result.height;offset+=550){
-         await p.evaluate(()=>window.scrollBy({top:550,behavior:'instant'}))
-         await p.screenshot({path:key+'-'+offset+'.png',animations:'disabled',caret:'hide'})
+       // Require every line of visible text to be reachable between fixed bars, including double text.
+       const pending=new Set()
+       result.windows=[]
+       let count=0
+       for(let pass=0;pass<28;pass++){
+         const sample=await region.evaluate(async(root,position)=>{
+           const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), parts=[]
+           const header=document.querySelector('.app-topbar')
+           const bounds=()=>{
+             const bars=[...document.querySelectorAll('[data-mobile-actions],.mobile-bottom-nav')].filter(el=>el.getClientRects().length&&getComputedStyle(el).position==='fixed')
+             return [Math.max(0,header.getBoundingClientRect().bottom),Math.min(innerHeight,...bars.map(el=>el.getBoundingClientRect().top))]
+           }
+           for(let node;node=walker.nextNode();){
+             const el=node.parentElement
+             if(!node.data.trim()||!el.getClientRects().length||el.closest('.sr-only,script,style')||el.closest('thead')?.offsetWidth===1)continue
+             const range=document.createRange();range.selectNodeContents(node)
+             for(const r of range.getClientRects())if(r.width>1&&r.height>1)parts.push({el,x:r.x+r.width/2,top:r.top+scrollY,bottom:r.bottom+scrollY})
+           }
+           if(!parts.length||!parts[position])throw Error('no text for scroll proof')
+           window.scrollTo({top:parts[position].top-bounds()[0]-10,behavior:'instant'})
+           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+           const [a,b]=bounds(),seen=[]
+           parts.forEach(({el,x,top,bottom},i)=>{
+             const y=(top+bottom)/2-scrollY
+             if(top-scrollY>=a-1&&bottom-scrollY<=b+1&&el.contains(document.elementFromPoint(x,y)))seen.push(i)
+           })
+           return {count:parts.length,seen,top:a,bottom:b,y:scrollY}
+         },pending.size?pending.values().next().value:0)
+         if(!pass){count=sample.count;for(let i=0;i<count;i++)pending.add(i)}
+         const before=pending.size
+         for(const i of sample.seen)pending.delete(i)
+         result.windows.push(sample)
+         await p.screenshot({path:key+'-window-'+pass+'.png',animations:'disabled',caret:'hide'})
+         if(!pending.size||pending.size===before||sample.count!==count)break
        }
+       result.unreachable=[...pending]
+       if(pending.size)result.errors.push('unreachable text rectangles '+[...pending].join(','))
        fs.writeFileSync(key+'.json',JSON.stringify(result))
        if(result.errors.length||p.url()!==originalURL)throw Error(key+' '+JSON.stringify(result.errors))
      }
