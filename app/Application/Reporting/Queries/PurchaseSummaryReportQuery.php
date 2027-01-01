@@ -47,7 +47,7 @@ final class PurchaseSummaryReportQuery
      */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
-        return $this->read($company, $filters, $actor, false);
+        return $this->read($company, $filters, $actor, 'full');
     }
 
     /** Same authorized totals without querying unused document rows or pagination.
@@ -55,11 +55,17 @@ final class PurchaseSummaryReportQuery
      */
     public function executeTotals(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
-        return $this->read($company, $filters, $actor, true);
+        return $this->read($company, $filters, $actor, 'totals');
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function executeHome(Company $company, array $filters): ReportResult
+    {
+        return $this->read($company, $filters, null, 'home');
     }
 
     /** @param ReportFilters|array<string, mixed> $filters */
-    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, string $projection): ReportResult
     {
         $company = $this->guard->company($company, $actor, [
             ReportPermissionCatalog::REPORTS_PURCHASES_VIEW,
@@ -92,6 +98,13 @@ final class PurchaseSummaryReportQuery
         $taxBase = BigDecimal::of((string) ($totalsRow->tax_base ?? '0'));
         $purchaseCount = (int) ($totalsRow->purchase_count ?? 0);
         $netPurchasesBase = $purchasesBase->minus($returnsBase);
+
+        if ($projection === 'home') {
+            return TradeResultPresenter::create(
+                self::REPORT_TYPE, $company, $validatedFilters,
+                ['net_purchases_base' => (string) $netPurchasesBase->toScale(6)], [], null, ['projection' => 'home']
+            );
+        }
 
         $averagePurchaseBase = $purchaseCount > 0
             ? (string) $purchasesBase->dividedBy($purchaseCount, 6, RoundingMode::HALF_UP)
@@ -137,7 +150,7 @@ final class PurchaseSummaryReportQuery
             'currencies' => $currencyTotals,
         ];
 
-        if ($totalsOnly) {
+        if ($projection === 'totals') {
             return TradeResultPresenter::create(
                 reportType: self::REPORT_TYPE,
                 company: $company,

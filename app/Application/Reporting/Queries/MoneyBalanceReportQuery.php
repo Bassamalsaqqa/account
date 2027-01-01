@@ -24,6 +24,18 @@ final class MoneyBalanceReportQuery
     /** @param ReportFilters|array<string,mixed> $filters */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
+        return $this->read($company, $filters, $actor, false);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function executeHome(Company $company, array $filters): ReportResult
+    {
+        return $this->read($company, $filters, null, true);
+    }
+
+    /** @param ReportFilters|array<string, mixed> $filters */
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $home): ReportResult
+    {
         $company = $this->guard->company($company, $actor);
         $permissions = $this->guard->readPermissions($company, $actor, 'reports.money.view');
         $defaultPeriod = ReportPeriod::fromPreset(ReportPeriod::PRESET_TODAY, $company);
@@ -73,23 +85,31 @@ final class MoneyBalanceReportQuery
             ->selectRaw('CASE WHEN m.currency_code=? AND COALESCE(foreign_metadata,0)=0 THEN COALESCE(base_balance,0)
                 WHEN COALESCE(unknown_count,0)=0 THEN COALESCE(native_balance,0) ELSE NULL END AS balance_currency', [$company->base_currency_code]);
         $scope = DB::query()->fromSub($q, 'account_balances');
+        $map = static fn (object $r): array => ['public_id' => (string) $r->public_id, 'money_account_id' => (int) $r->id,
+            'name' => Read::name($r->name_ar, $r->name_en), 'account_type' => (string) $r->account_type, 'currency_code' => (string) $r->currency_code,
+            'balance_base' => Read::decimal((string) $r->balance_base), 'balance_currency' => $r->balance_currency === null ? null : Read::decimal((string) $r->balance_currency),
+            'currency_balance_available' => $r->balance_currency !== null, 'is_active' => (bool) $r->is_active && $r->deleted_at === null,
+            'bank_name' => $r->bank_name === null ? null : (string) $r->bank_name];
+        $scope->orderBy('account_type')->orderBy('id');
+        $meta = ['as_of_date' => $f->period->endDate];
+        if ($home) {
+            return Read::result('money.balances', $company, $f, $scope, [], $map,
+                $meta + ['projection' => 'home'], includePagination: false);
+        }
+
         $currency = [];
         $baseBalance = BigDecimal::zero();
         $accountCount = 0;
-        foreach ((clone $scope)->selectRaw('currency_code,COUNT(*) AS accounts,SUM(balance_base) AS base_total,SUM(balance_currency) AS total,SUM(CASE WHEN balance_currency IS NULL THEN 1 ELSE 0 END) AS unavailable')
+        foreach ((clone $scope)->reorder()->selectRaw('currency_code,COUNT(*) AS accounts,SUM(balance_base) AS base_total,SUM(balance_currency) AS total,SUM(CASE WHEN balance_currency IS NULL THEN 1 ELSE 0 END) AS unavailable')
             ->groupBy('currency_code')->get() as $r) {
             $accountCount += (int) $r->accounts;
             $baseBalance = $baseBalance->plus((string) $r->base_total);
             $currency[(string) $r->currency_code] = (int) $r->unavailable === 0 ? Read::decimal((string) $r->total) : null;
         }
 
-        return Read::result('money.balances', $company, $f, $scope->orderBy('account_type')->orderBy('id'),
+        return Read::result('money.balances', $company, $f, $scope,
             ['total_base_balance' => Read::decimal((string) $baseBalance), 'currency_balances' => $currency, 'accounts_count' => $accountCount],
-            static fn (object $r): array => ['public_id' => (string) $r->public_id, 'money_account_id' => (int) $r->id,
-                'name' => Read::name($r->name_ar, $r->name_en), 'account_type' => (string) $r->account_type, 'currency_code' => (string) $r->currency_code,
-                'balance_base' => Read::decimal((string) $r->balance_base), 'balance_currency' => $r->balance_currency === null ? null : Read::decimal((string) $r->balance_currency),
-                'currency_balance_available' => $r->balance_currency !== null, 'is_active' => (bool) $r->is_active && $r->deleted_at === null,
-                'bank_name' => $r->bank_name === null ? null : (string) $r->bank_name], ['as_of_date' => $f->period->endDate], totalRecords: $accountCount);
+            $map, $meta, totalRecords: $accountCount);
 
     }
 }
