@@ -450,11 +450,11 @@ for(const quotation of fixture.drafts.slice(0,2)){
    await settlement.waitFor()
    const lines=buy?first.locator('.line-net'):p.locator('#sales-command-preview-panel h3').filter({hasText:lang==='ar'?'بنود الفاتورة':'Invoice Lines'}).locator('..')
    await lines.waitFor()
-   for(const width of [320,390])for(const scale of [100,200]){
-     await p.setViewportSize({width,height:900})
+   for(const width of [320,390])for(const height of [568,720])for(const scale of [100,200]){
+     await p.setViewportSize({width,height})
      await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',scale)
      for(const [part,region] of [['settlement',settlement],['lines',lines]]){
-       const key=reviewDir+'/'+name+'-'+lang+'-'+width+'-'+scale+'-'+part
+       const key=reviewDir+'/'+name+'-'+lang+'-'+width+'x'+height+'-'+scale+'-'+part
        const result=await region.evaluate(async (root,{part,buy,lang,remaining})=>{
          await document.fonts.ready
          root.scrollIntoView({block:'start',behavior:'instant'})
@@ -490,7 +490,7 @@ for(const quotation of fixture.drafts.slice(0,2)){
        const pending=new Set()
        result.windows=[]
        let count=0
-       for(let pass=0;pass<28;pass++){
+       for(let pass=0;pass<80;pass++){
          const sample=await region.evaluate(async(root,position)=>{
            const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), parts=[]
            const header=document.querySelector('.app-topbar')
