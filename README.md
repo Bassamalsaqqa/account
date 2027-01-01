@@ -4,7 +4,7 @@ Draft review snapshot. No release approval. The [approved reference and implemen
 
 ## Original design comparison
 
-Independent reviewers inspected 190 distinct image pairs across all 32 screen families at [4d46cff8](https://github.com/Bassamalsaqqa/account/commit/4d46cff8b709cbe8dac3a9ac03c948deb5215f6c). These are sampled visual findings for investigation. Different fixture states, permissions or data can prevent an equivalent comparison. Proposed justifications are subject to validation. The remaining 366 pairs have no new individual verdict here.
+Independent reviewers inspected 556 distinct image pairs across all 32 screen families at [4d46cff8](https://github.com/Bassamalsaqqa/account/commit/4d46cff8b709cbe8dac3a9ac03c948deb5215f6c). The review used visual comparison sheets and targeted native-size inspection. Coverage counts inspected pairs, including mismatches. It does not establish pixel identity, accessibility or interaction success. Different fixture states, permissions or data can prevent an equivalent comparison. Proposed justifications are subject to validation.
 
 - [Sales and purchasing](trade.csv) covers 24 pairs.
 - [Money, payments, expenses and reports](payments.csv) covers 18 pairs.
@@ -14,7 +14,21 @@ The 244 identical, 275 header-only and 37 body differences compare successive ap
 
 The [additional invoice and purchase comparisons](visual-0.csv) cover 48 more viewport pairs. The saved review screens compare partial payment with an excess receipt. The first viewport omits confirmation and cancellation in these captures. Matched payment states and interactive checks are still required.
 
-The [sale workflow comparisons](visual-1.csv) include 80 additional pairs. Five lookup captures show the results overlapping the warehouse row. The proposed fix still needs fresh screenshots.
+Five sale lookup captures show results overlapping the warehouse row. Register screens also emphasize the amount due under a total heading. Both proposed changes need fresh captures.
+
+- [Sale entry and recovery](visual-1.csv)
+- [Sales and purchase registers and details](visual-2.csv)
+- [Customers, suppliers and products](visual-3.csv)
+- [Payments and money](visual-4.csv)
+- [Periods, reports and expenses](visual-5.csv)
+- [Navigation, home and settings](visual-6.csv)
+
+### Outstanding questions
+
+- Match the payment, validation, search and report states before comparing their content. Repeat affected captures after changes.
+- Check whether navigation and sticky controls obscure balances or errors on narrow screens. Verify scrolling and keyboard focus as well as initial visibility.
+- Check the drawer close action and tablet document number wrapping in both languages.
+- Check proposed aggregate figures against permissions, filters and currency rules before displaying them. Never add unlike currencies together.
 
 ## Acceptance matrix
 
@@ -26,8 +40,8 @@ The [sale workflow comparisons](visual-1.csv) include 80 additional pairs. Five 
 | Arabic | Successive corrections and payment changes tested separately | Combined conversation, lost acknowledgements and connectivity |
 | Recovery | Focus repair passed four scoped cases, renewal and currency checks exercised | Integrated refusal, unavailable sharing, retention and recovery |
 | Photos | Generated image and simulated extraction | Actual camera, picker and live extraction unavailable in this evidence |
-| Ink & Jade web | [Review 6581849439](https://github.com/Bassamalsaqqa/account/pull/152#pullrequestreview-6581849439) open | Invoice hierarchy, action wording, cash outcome, enlarged purchase footer and sampled findings |
-| Android | Host tests and generated images only for merchant workflows | Authenticated device, keyboard, rotation, offline, TalkBack and hardware |
+| Ink & Jade web | [Review 6581849439](https://github.com/Bassamalsaqqa/account/pull/152#pullrequestreview-6581849439) open | Invoice hierarchy, action wording, cash outcome, enlarged purchase footer and remaining visual findings |
+| Android | Host-only runs. Of 238 original entries awaiting rerun, 193 are Android states, 31 host workflows, 12 web entries and two other controls | Authenticated device, keyboard, rotation, offline, TalkBack and hardware |
 | Speed | See measured scope below | End-to-end performance and idle overhead across final builds |
 | Integration | Earlier synthetic run passed six reconciliations | Final combined builds and reconciliation |
 
