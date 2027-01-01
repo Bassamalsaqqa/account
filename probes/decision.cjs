@@ -97,7 +97,16 @@ for(const quotation of fixture.drafts.slice(0,2)){
    await delay()
  }
  if(!buy&&!(await p.locator('#invoice-due-date').isVisible()))await p.click('.trade-date-summary')
+ const dueId=buy?'purchase-due_date':'invoice-due-date'
+ const assertDateHint=async iso=>{
+   const expected=new Date(iso+'T00:00:00Z').toLocaleDateString(lang,{day:'numeric',month:'short',timeZone:'UTC'})
+   await p.waitForFunction(({id,expected})=>document.querySelector('label[for="'+id+'"] bdi')?.textContent===expected,{id:dueId,expected},{timeout:3500})
+   console.log('DATE_HINT',name,lang,iso,expected)
+ }
+ await enter('#'+dueId,fixture.dueDate==='2031-03-04'?'2031-04-03':'2031-03-04')
+ await assertDateHint(fixture.dueDate==='2031-03-04'?'2031-04-03':'2031-03-04')
  await enter(buy?'#purchase-due_date':'#invoice-due-date',fixture.dueDate)
+ await assertDateHint(fixture.dueDate)
  if(buy)await enter('#supplier-number','IJ-'+lang.toUpperCase()+'-'+out.slice(-5))
  for(const [i,it] of quotation.items.entries()){
    await choose(prefix+'-product-search',it.code,name+'-item-'+i)
@@ -215,7 +224,14 @@ for(const quotation of fixture.drafts.slice(0,2)){
        await route.fulfill({response})
      }
      const check=async phase=>{
-       const hidden=await p.locator('.line-total bdi,.line-total [data-line-discount],[data-document-total],[data-mobile-total] bdi').evaluateAll(es=>es.length>=8&&es.every(el=>getComputedStyle(el).visibility==='hidden'))
+       // At the high test price the entire 2.00 discount belongs to the first row.
+       const counts=await p.evaluate(()=>['.line-total bdi','.line-total [data-line-discount]','[data-document-total]','[data-mobile-total] bdi'].map(q=>{
+         const elements=[...document.querySelectorAll(q)]
+         return [elements.length,elements.filter(el=>getComputedStyle(el).visibility!=='hidden').length]
+       }))
+       const discounts=['discount-in-flight','failed'].includes(phase)?3:1
+       console.log('PREVIEW',lang,phase,'counts and visible',JSON.stringify(counts))
+       const hidden=counts.every(([total,visible],i)=>total===[3,discounts,1,1][i]&&visible===0)
        console.log('PREVIEW',lang,phase,hidden)
        const balanceHidden=await p.locator(balance).evaluate(el=>getComputedStyle(el).visibility==='hidden')
        if(!balanceHidden)throw Error('stale purchase balance visible '+phase)
@@ -229,6 +245,33 @@ for(const quotation of fixture.drafts.slice(0,2)){
      await p.selectOption('#purchase-discount-type','fixed')
      await enter('#purchase-discount-value',quotation.discount)
      await p.locator('[data-document-total]').filter({hasText:quotation.total}).first().waitFor()
+     const retry=p.locator('[data-retry-purchase-preview]')
+     let attempts=0,clicked=false,unsafeRetry=false
+     const failOnce=async route=>{
+       const req=route.request()
+       if(!req.postData()?.includes('12345.66')&&!req.headers()['x-livewire'])return route.fallback()
+       const components=req.postDataJSON()?.components??[]
+       if(components.some(c=>c.calls?.some(call=>!['$refresh','$commit','recalculate'].includes(call.method))))
+         {unsafeRetry=true;return route.abort('failed')}
+       if(!req.postData()?.includes('12345.66'))return route.fallback()
+       attempts++
+       if(!clicked||attempts!==2)return route.abort('failed')
+       return route.continue()
+     }
+     await p.route('**/*',failOnce)
+     try{
+       await price.fill('12345.66')
+       await price.press('Tab')
+       await retry.waitFor({state:'visible',timeout:12000})
+       await check('failed')
+       if(await price.inputValue()!=='12345.66'||await retry.evaluate(el=>el.type)!=='button')throw Error('unsafe retry or lost price')
+       clicked=true
+       await retry.click()
+       await checkBalance('49,331.14')
+       await retry.waitFor({state:'hidden'})
+       if(unsafeRetry||attempts!==2||(await first.locator('.line-total bdi').innerText()).trim()!=='49,380.64')throw Error('incorrect retry result')
+       console.log('PREVIEW',lang,'manual retry restored net and balance')
+     }finally{await p.unroute('**/*',failOnce)}
      await p.route('**/*',hold)
      try{
        await price.fill('12345.67')
@@ -242,6 +285,51 @@ for(const quotation of fixture.drafts.slice(0,2)){
      await checkBalance('49,331.18')
      if((await first.locator('.line-total bdi').innerText()).trim()!=='49,380.68'||(await first.locator('[data-line-discount] > [dir=ltr]').evaluate(el=>el.firstChild.textContent.trim()))!=='−2.00')throw Error('incorrect refreshed net or deduction')
      console.log('PREVIEW',lang,'refreshed',await first.locator('.line-total').innerText())
+     const stepper=first.locator('[data-touch-stepper]')
+     const qty=stepper.locator('input')
+     const startQty=await qty.inputValue()
+     const latch=()=>{let open;const wait=new Promise(resolve=>open=resolve);return {open,wait}}
+     const batches=[0,1].map(()=>({seen:latch(),release:latch()}))
+     const directions=[]
+     const holdSteps=async route=>{
+       if(!route.request().postData()?.includes('batchStepQuantity'))return route.fallback()
+       const call=route.request().postDataJSON().components.flatMap(c=>c.calls).find(c=>c.method==='batchStepQuantity')
+       const batch=batches[directions.length]
+       directions.push(...call.params[3])
+       if(batch){batch.seen.open();await batch.release.wait}
+       await route.continue()
+     }
+     const pendingBatch=async index=>Promise.race([batches[index].seen.wait,p.waitForTimeout(8000).then(()=>{throw Error('missing step batch '+index)})])
+     const tapStep=async sign=>{
+       const before=await qty.inputValue()
+       await stepper.locator('button').filter({hasText:sign}).click()
+       if(await qty.inputValue()===before)throw Error('no optimistic change '+sign)
+       await check('optimistic '+sign)
+     }
+     await p.route('**/*',holdSteps)
+     try{
+       await tapStep('+')
+       await pendingBatch(0)
+       await tapStep('+')
+       await tapStep('−')
+       await tapStep('−')
+       batches[0].release.open()
+       await pendingBatch(1)
+       await check('intermediate step response')
+       batches[1].release.open()
+       await p.waitForFunction(()=>!document.querySelector('[data-document-row] [data-touch-stepper] input').readOnly)
+       await checkBalance('49,331.18')
+       if(directions.join()!=='up,up,down,down'||await qty.inputValue()!==startQty)throw Error('step reconciliation mismatch')
+       for(const selector of ['[data-document-total]','[data-mobile-total] bdi']){
+         await p.locator(selector).filter({hasText:'49,431.18'}).first().waitFor()
+       }
+       const net=first.locator('.line-total bdi')
+       if(!await net.isVisible()||(await net.innerText()).trim()!=='49,380.68')throw Error('step net not restored')
+       console.log('PREVIEW',lang,'reconciled repeated steps',directions)
+     }finally{
+       batches.forEach(batch=>batch.release.open())
+       await p.unroute('**/*',holdSteps)
+     }
    }else{await price.fill('12345.67');await price.press('Tab');await delay()}
    for(const percent of [100,150,200]){
      await p.evaluate(percent=>document.documentElement.style.fontSize=percent+'%',percent)
@@ -359,6 +447,69 @@ for(const quotation of fixture.drafts.slice(0,2)){
  }
  await p.locator('[data-document-total]').filter({hasText:quotation.total}).first().waitFor()
  await checkBalance()
+ if(process.env.GROUP==='partial'){
+   // Supplement only. save(true) prepares the draft review on both forms.
+   // Only the original timed workflow below may confirm it.
+   const reviewDir=out+'-partial-review-final'
+   fs.mkdirSync(reviewDir,{recursive:true})
+   const form=p.locator('[data-entry-form]')
+   const originalURL=p.url()
+   await form.evaluate(el=>window.Livewire.find(el.getAttribute('wire:id')).save(true))
+   const settlement=p.locator('section[aria-labelledby="'+hook+'settlement-review-heading"]')
+   await settlement.waitFor()
+   const lines=buy?first.locator('.line-net'):p.locator('#sales-command-preview-panel h3').filter({hasText:lang==='ar'?'بنود الفاتورة':'Invoice Lines'}).locator('..')
+   await lines.waitFor()
+   for(const width of [320,390])for(const scale of [100,200]){
+     await p.setViewportSize({width,height:900})
+     await p.evaluate(n=>document.documentElement.style.fontSize=n+'%',scale)
+     for(const [part,region] of [['settlement',settlement],['lines',lines]]){
+       const key=reviewDir+'/'+name+'-'+lang+'-'+width+'-'+scale+'-'+part
+       const result=await region.evaluate(async (root,{part,buy,lang,remaining})=>{
+         await document.fonts.ready
+         root.scrollIntoView({block:'start',behavior:'instant'})
+         window.scrollBy(0,-(document.querySelector('.app-topbar').getBoundingClientRect().bottom+8))
+         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+         const errors=[]
+         if(document.documentElement.scrollWidth>document.documentElement.clientWidth)errors.push('document overflow')
+         const text=root.innerText.replace(/\s+/g,' ')
+         const expected=part==='settlement'?['100.00',remaining]:buy?['75.59','1.21']:['25.00','12.00','18.00','1.16','98.84',lang==='ar'?'بعد الخصم':'After discount',lang==='ar'?'حصة الصنف من الخصم':'Discount share']
+         for(const value of expected)if(!text.includes(value))errors.push('missing '+value)
+         const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
+         const range=document.createRange()
+         for(let node;node=walker.nextNode();){
+           const el=node.parentElement
+           if(!node.data.trim()||!el.getClientRects().length||el.closest('.sr-only,script,style')||el.closest('thead')?.offsetWidth===1)continue
+           for(const match of node.data.matchAll(/\d+\.\d{2}|\p{L}+/gu)){
+             range.setStart(node,match.index)
+             range.setEnd(node,match.index+match[0].length)
+             const rects=[...range.getClientRects()]
+             if((/^\d/.test(match[0])||el.matches('.review-caption'))&&new Set(rects.map(r=>Math.round(r.top))).size>1)errors.push('split '+match[0])
+             for(const r of rects){
+               if(r.left< -1||r.right>innerWidth+1||!r.width||!r.height||getComputedStyle(el).visibility!=='visible')errors.push('unreadable '+match[0])
+               for(let a=el;a&&a!==document.body;a=a.parentElement){
+                 const box=a.getBoundingClientRect(),css=getComputedStyle(a)
+                 if(css.overflowX!=='visible'&&(r.left<box.left-1||r.right>box.right+1))errors.push('clipped '+match[0])
+               }
+             }
+           }
+         }
+         return {height:root.getBoundingClientRect().height,text,errors:[...new Set(errors)]}
+       },{part,buy,lang,remaining:quotation.remaining})
+       await p.screenshot({path:key+'.png',animations:'disabled',caret:'hide'})
+       for(let offset=240;offset<result.height;offset+=240){
+         await p.evaluate(()=>window.scrollBy({top:240,behavior:'instant'}))
+         await p.screenshot({path:key+'-'+offset+'.png',animations:'disabled',caret:'hide'})
+       }
+       fs.writeFileSync(key+'.json',JSON.stringify(result))
+       if(result.errors.length||p.url()!==originalURL)throw Error(key+' '+JSON.stringify(result.errors))
+     }
+   }
+   await p.evaluate(()=>document.documentElement.style.removeProperty('font-size'))
+   await p.setViewportSize({width:1363,height:936})
+   await form.evaluate(el=>window.Livewire.find(el.getAttribute('wire:id')).cancelPreview())
+   await settlement.waitFor({state:'hidden'})
+   await checkBalance()
+ }
  const started=performance.now()
  await p.locator('[data-mobile-confirm]').click()
  await p.waitForURL(u=>u.origin===url && new RegExp('^/'+(buy?'purchases':'invoices')+'/[a-zA-Z0-9-]{12,}$').test(u.pathname),{timeout:21000})

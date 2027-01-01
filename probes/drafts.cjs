@@ -313,7 +313,7 @@ async function localeRun(browser, session, lang, output, flush) {
   const revision = p => p.locator('main button[wire\\:click="post"]').evaluate(button =>
     JSON.parse(button.closest('[wire\\:snapshot]').getAttribute('wire:snapshot')).data.reviewedDraftRevision)
   const editLink = edit => 'main a[href$="' + edit + '"]'
-  const save = '[data-mobile-actions] button:not([data-mobile-confirm])'
+  const save = '[data-mobile-actions] button:not([data-mobile-confirm]):visible'
   const confirm = '[data-mobile-actions] button[data-mobile-confirm]'
   const textOf = async (p, selector) => (await p.locator(selector).innerText()).trim()
   const untouched = before => check(db.snapshot() === before && db.intact(), 'Draft headers, lines, allocations, stock, sequences and posting counts unchanged')
