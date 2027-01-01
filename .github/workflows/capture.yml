@@ -1,12 +1,12 @@
-name: Isolated CSS timing experiment
+name: Synthetic review evidence
 on:
   push:
-    branches: [qa/ink-jade-d32e7d77]
+    branches: [qa/ink-jade-date06-4a62dca8]
 permissions:
   contents: read
 env:
-  CANDIDATE: 1a8d7396a4f35b5e453dcb565a78730a53c5dc5a
-  BASE: 1a8d7396a4f35b5e453dcb565a78730a53c5dc5a
+  CANDIDATE: 4a62dca84f89267923c9908b0faaa584d231d584
+  BASE: 6a5656ecc33d4a7855edc20b84f5c6808099fd7d
 jobs:
   capture:
     runs-on: ubuntu-24.04
@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        group: [timing]
+        group: [partial, decision]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,10 +52,6 @@ jobs:
           composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-plugins
           php artisan package:discover
           npm ci --ignore-scripts --no-audit --no-fund
-          test "$BASE" = "$CANDIDATE"
-          test "$(grep -Fc '.field-actions:has(> input:focus) >' resources/css/app.css)" = 2
-          sed -i 's/\.field-actions:has(> input:focus) > /.field-actions > input:focus ~ /g' resources/css/app.css
-          git diff -- resources/css/app.css
           npm run build
           if [[ -d ../original ]]; then
             cd ../original
@@ -75,7 +71,7 @@ jobs:
         if: always() && matrix.group != 'reversal'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: jade-1a8d7396-${{ matrix.group }}
+          name: jade-4a62dca8-${{ matrix.group }}
           path: out/
           if-no-files-found: error
           retention-days: 5
