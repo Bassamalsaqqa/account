@@ -1,0 +1,45 @@
+{
+  "application": "1951cb1e6a9088700fac3bce4063943250a152c5",
+  "tree": "48f21231c2249a1fd8f9aede02fbb42821f25083",
+  "baseline": "f1b5baf9f1b0ace5b579fc4d56bc96f603b926e4",
+  "baseline_tree": "e49e61aff01b7b263482e6b7ecd90174b52f6994",
+  "test_source": "1951cb1e6a9088700fac3bce4063943250a152c5",
+  "baseline_jar_sha256": "acb122a40988629eba640c649883bae6a23e16fecf21d4057c04312c838f9ab5",
+  "current_jar_sha256": "184abec9b7c094529209c38acc893e641d16f96772d01c139a3d3123264dc5ef",
+  "evidence_parent": "524fc3a36de1c0f905d4e7d28eada3cab8f5f846",
+  "evidence_parent_tree": "7a9092eac4da2abe480e95cec42f658718c2ab2e",
+  "preserved_register_tree": "61fa260bc16d34aa04429b9d35375126115d0d21",
+  "preserved_register_checksums_sha256": "881635e7ee982998d7b13e96fbe73ca7c9924df02076575bb1079268ddd17530",
+  "before_failures": 2,
+  "first_correction": "2ff17cb832a203fedd0a4db3a3117c672060c254",
+  "first_correction_passes": 16,
+  "first_correction_rejected_by_narrow_case": true,
+  "long_test": "1951cb1e6a9088700fac3bce4063943250a152c5",
+  "after_passes": 16,
+  "green_failures_or_skips": 0,
+  "graphics": "Host API 35 mdpi",
+  "captures": 40,
+  "comparison_groups": {
+    "unchanged": 10,
+    "time": 12,
+    "time and running balances": 2,
+    "new long amount": 16
+  },
+  "matched": 24,
+  "markdown_link_occurrences": 88,
+  "files_excluding_manifest_and_checksums": 52,
+  "content_bytes": 1872427,
+  "content_list_sha256": "bb9f5883d1b81608c5e011c70b0abac03ab89e700a9768ba871719822ae5d8a3",
+  "source_delta": [
+    "app/src/main/java/com/example/ui/screens/CustomersScreen.kt",
+    "app/src/test/java/com/example/NativeVisualEvidenceTest.kt"
+  ],
+  "scope": [
+    "A043",
+    "A046",
+    "J23"
+  ],
+  "device_or_physical_acceptance": false,
+  "release_authorized": false,
+  "created": "2027-01-01T10:13:01+00:00"
+}
