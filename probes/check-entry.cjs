@@ -28,7 +28,7 @@ module.exports = async function checkEntry(page, name, lang) {
         for (const button of rows[0].querySelectorAll('[data-touch-stepper] button')) check(button, 'step', false, 44)
         const confirm = bar.querySelector('[data-mobile-confirm]')
         check(confirm, 'confirm', true, 44)
-        check(bar.querySelector('button:not([data-mobile-confirm])'), 'draft', true, 44)
+        check(bar.querySelector('button[data-row-mutation-action]:not([data-mobile-confirm])'), 'draft', true, 44)
         check(bar.querySelector('[data-mobile-total] bdi'), 'total', true)
         if (confirm.innerText.trim() !== expected[Number(lang === 'ar')]) throw Error('Incorrect entry action')
         if (purchase) {
@@ -68,7 +68,7 @@ module.exports.reach = async function reach(page, options) {
         input.blur()
         for (const [el, label, min] of [
             [bar.querySelector('[data-mobile-total] bdi'), 'total', 1],
-            [bar.querySelector('button:not([data-mobile-confirm])'), 'draft', 44],
+            [bar.querySelector('button[data-row-mutation-action]:not([data-mobile-confirm])'), 'draft', 44],
             [confirm, 'confirm', 44],
         ]) {
             if (min === 44) {

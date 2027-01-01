@@ -72,7 +72,8 @@ case "$GROUP" in
   expense)
     (cd app && git apply --check ../expense-fixtures.patch && git apply ../expense-fixtures.patch)
     scripts=(expense);;
-  decision) scripts=(decision);;
+  units) scripts=(units);;
+  decision|partial) scripts=(decision);;
   register) (cd app; APP_ENV=testing php ../fields.php ../rendered); scripts=(register payments controls);;
   dialogs) scripts=(sheets lifecycle deeper interactions);;
   reports) scripts=(business reports);;
