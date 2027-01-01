@@ -1,22 +1,24 @@
 # Ink & Jade web review
 
-[Application revision 4a62dca8](https://github.com/Bassamalsaqqa/account/commit/4a62dca84f89267923c9908b0faaa584d231d584) includes localized calendar hints beside native date controls, a purchase date label and shorter purchase search prompts. Synthetic shops only.
+[Application revision 4d46cff8](https://github.com/Bassamalsaqqa/account/commit/4d46cff8b709cbe8dac3a9ac03c948deb5215f6c) shortens the English purchase search hint and limits check clearance guidance to payments by check. All captures use synthetic shops.
 
 Download this branch as a ZIP, extract it and open index.html locally. Use Tab and Enter to open a screen and size. Follow each image link for the original. Examples include [English sales entry](current/sale__en__1024x768.png), [Arabic purchases](current/purchase__ar__320x720.png) and [Arabic invoice review](current/sale-review__ar__390x844.png).
 
-Each pair uses the original approved reference and the new application capture. The [pixel comparison](comparison.csv) instead compares the new capture with the preceding 579ccb58 application gallery. Bounding boxes use unmasked RGB differences. Header-only differences are limited to the first 55 pixels vertically and include changing synthetic account identifiers. A pixel match does not establish design approval.
+Each pair uses the original approved reference and the new application capture. The [pixel comparison](comparison.csv) instead compares the new capture with the preceding [4a62dca8](https://github.com/Bassamalsaqqa/account/tree/4167a89cf1c663933a853d120536a2d7ce00afed) application gallery. Bounding boxes use unmasked RGB differences. Header-only differences are limited to the first 55 pixels vertically and include changing synthetic account identifiers. A pixel match does not establish design approval.
 
-[Register and zoom](https://github.com/Bassamalsaqqa/account/actions/runs/53084149621) passed. Two invoice jobs from that run used an obsolete draft selector which picked a hidden recovery action. Those invoice captures are excluded. [Both corrected invoice jobs](https://github.com/Bassamalsaqqa/account/actions/runs/53085376559) passed on the same application revision. The supplementary partial-payment probe opens review programmatically. These checks do not establish physical touch, screen reader or final paired acceptance.
+[All four browser jobs](https://github.com/Bassamalsaqqa/account/actions/runs/53087226676) passed on the same application revision. The partial payment probe opens review programmatically. Physical touch, screen reader behavior and final web and Android qualification remain open.
 
 The [prior 69 invoice assessments](prior-invoice-assessment.csv) and [earlier open cases](coverage-disposition.csv) retain their original scope. Neither establishes independent visual approval of this revision. No release approval.
 
 ## Measured coverage
 
-Across 556 pairs, 247 matched the preceding application capture, 213 differed in the top 55 pixels only and 96 differed in the body. Body changes include 18 purchase entries, 10 purchase detail screens and 68 sales or form states. This classifies the location of the changes. It does not approve all 96. The harness sampled 5,760 fields and reported no field problems or page overflow. Each invoice job checked eight changes to the date hint and 24 mobile date layouts at 100% and 200% text.
+Across 556 pairs, 244 matched the previous application capture, 275 changed only in the top 55 pixels and 37 changed in the body. The harness sampled 5,760 fields and reported no field problems or page overflow. Each invoice job checked eight changes to the date hint and 24 mobile date layouts at 100% and 200% text.
+
+The 37 body differences comprise nine English purchase hints, 18 sale reviews with shorter cash guidance and ten purchase detail timestamps. The comparison includes all pixels, including the changing time on synthetic confirmations.
 
 ## Supplemental partial payment captures
 
-The synthetic sale shows 170.00 ILS total, 100.00 received and 70.00 due. The purchase shows 125.30 ILS total, 100.00 paid and 25.30 due. Numbered suffixes identify scroll positions.
+The synthetic sale shows 170.00 ILS total, 100.00 received and 70.00 due. The purchase shows 125.30 ILS total, 100.00 paid and 25.30 due. Numbered suffixes identify scroll positions. [Compare the 58 payment images](payment-comparison.csv) with the previous revision. The Arabic 320 px cash section at 200% shrank from 1,188 to 1,068 pixels after removal of the check message. It no longer needs the 1,100 pixel offset.
 
 - [purchase-ar-320-100-lines](partial/purchase-ar-320-100-lines.png)
 - [purchase-ar-320-100-settlement](partial/purchase-ar-320-100-settlement.png)
@@ -48,7 +50,6 @@ The synthetic sale shows 170.00 ILS total, 100.00 received and 70.00 due. The pu
 - [sale-ar-320-200-lines-1100](partial/sale-ar-320-200-lines-1100.png)
 - [sale-ar-320-200-lines-550](partial/sale-ar-320-200-lines-550.png)
 - [sale-ar-320-200-lines](partial/sale-ar-320-200-lines.png)
-- [sale-ar-320-200-settlement-1100](partial/sale-ar-320-200-settlement-1100.png)
 - [sale-ar-320-200-settlement-550](partial/sale-ar-320-200-settlement-550.png)
 - [sale-ar-320-200-settlement](partial/sale-ar-320-200-settlement.png)
 - [sale-ar-390-100-lines-550](partial/sale-ar-390-100-lines-550.png)
@@ -77,3 +78,121 @@ The synthetic sale shows 170.00 ILS total, 100.00 received and 70.00 due. The pu
 - [sale-en-390-200-settlement-1100](partial/sale-en-390-200-settlement-1100.png)
 - [sale-en-390-200-settlement-550](partial/sale-en-390-200-settlement-550.png)
 - [sale-en-390-200-settlement](partial/sale-en-390-200-settlement.png)
+
+## Overlapping views
+
+[Additional browser pass](https://github.com/Bassamalsaqqa/account/actions/runs/53088121388) with 240 pixel scroll increments to show text between fixed controls. All 32 section measurements and texts matched the main run.
+
+- [purchase-ar-320-100-lines](overlap/purchase-ar-320-100-lines.png)
+- [purchase-ar-320-100-settlement-240](overlap/purchase-ar-320-100-settlement-240.png)
+- [purchase-ar-320-100-settlement-480](overlap/purchase-ar-320-100-settlement-480.png)
+- [purchase-ar-320-100-settlement](overlap/purchase-ar-320-100-settlement.png)
+- [purchase-ar-320-200-lines](overlap/purchase-ar-320-200-lines.png)
+- [purchase-ar-320-200-settlement-1200](overlap/purchase-ar-320-200-settlement-1200.png)
+- [purchase-ar-320-200-settlement-240](overlap/purchase-ar-320-200-settlement-240.png)
+- [purchase-ar-320-200-settlement-480](overlap/purchase-ar-320-200-settlement-480.png)
+- [purchase-ar-320-200-settlement-720](overlap/purchase-ar-320-200-settlement-720.png)
+- [purchase-ar-320-200-settlement-960](overlap/purchase-ar-320-200-settlement-960.png)
+- [purchase-ar-320-200-settlement](overlap/purchase-ar-320-200-settlement.png)
+- [purchase-ar-390-100-lines](overlap/purchase-ar-390-100-lines.png)
+- [purchase-ar-390-100-settlement-240](overlap/purchase-ar-390-100-settlement-240.png)
+- [purchase-ar-390-100-settlement-480](overlap/purchase-ar-390-100-settlement-480.png)
+- [purchase-ar-390-100-settlement](overlap/purchase-ar-390-100-settlement.png)
+- [purchase-ar-390-200-lines](overlap/purchase-ar-390-200-lines.png)
+- [purchase-ar-390-200-settlement-1200](overlap/purchase-ar-390-200-settlement-1200.png)
+- [purchase-ar-390-200-settlement-240](overlap/purchase-ar-390-200-settlement-240.png)
+- [purchase-ar-390-200-settlement-480](overlap/purchase-ar-390-200-settlement-480.png)
+- [purchase-ar-390-200-settlement-720](overlap/purchase-ar-390-200-settlement-720.png)
+- [purchase-ar-390-200-settlement-960](overlap/purchase-ar-390-200-settlement-960.png)
+- [purchase-ar-390-200-settlement](overlap/purchase-ar-390-200-settlement.png)
+- [purchase-en-320-100-lines](overlap/purchase-en-320-100-lines.png)
+- [purchase-en-320-100-settlement-240](overlap/purchase-en-320-100-settlement-240.png)
+- [purchase-en-320-100-settlement-480](overlap/purchase-en-320-100-settlement-480.png)
+- [purchase-en-320-100-settlement](overlap/purchase-en-320-100-settlement.png)
+- [purchase-en-320-200-lines](overlap/purchase-en-320-200-lines.png)
+- [purchase-en-320-200-settlement-1200](overlap/purchase-en-320-200-settlement-1200.png)
+- [purchase-en-320-200-settlement-1440](overlap/purchase-en-320-200-settlement-1440.png)
+- [purchase-en-320-200-settlement-240](overlap/purchase-en-320-200-settlement-240.png)
+- [purchase-en-320-200-settlement-480](overlap/purchase-en-320-200-settlement-480.png)
+- [purchase-en-320-200-settlement-720](overlap/purchase-en-320-200-settlement-720.png)
+- [purchase-en-320-200-settlement-960](overlap/purchase-en-320-200-settlement-960.png)
+- [purchase-en-320-200-settlement](overlap/purchase-en-320-200-settlement.png)
+- [purchase-en-390-100-lines](overlap/purchase-en-390-100-lines.png)
+- [purchase-en-390-100-settlement-240](overlap/purchase-en-390-100-settlement-240.png)
+- [purchase-en-390-100-settlement-480](overlap/purchase-en-390-100-settlement-480.png)
+- [purchase-en-390-100-settlement](overlap/purchase-en-390-100-settlement.png)
+- [purchase-en-390-200-lines](overlap/purchase-en-390-200-lines.png)
+- [purchase-en-390-200-settlement-1200](overlap/purchase-en-390-200-settlement-1200.png)
+- [purchase-en-390-200-settlement-240](overlap/purchase-en-390-200-settlement-240.png)
+- [purchase-en-390-200-settlement-480](overlap/purchase-en-390-200-settlement-480.png)
+- [purchase-en-390-200-settlement-720](overlap/purchase-en-390-200-settlement-720.png)
+- [purchase-en-390-200-settlement-960](overlap/purchase-en-390-200-settlement-960.png)
+- [purchase-en-390-200-settlement](overlap/purchase-en-390-200-settlement.png)
+- [sale-ar-320-100-lines-240](overlap/sale-ar-320-100-lines-240.png)
+- [sale-ar-320-100-lines-480](overlap/sale-ar-320-100-lines-480.png)
+- [sale-ar-320-100-lines](overlap/sale-ar-320-100-lines.png)
+- [sale-ar-320-100-settlement-240](overlap/sale-ar-320-100-settlement-240.png)
+- [sale-ar-320-100-settlement](overlap/sale-ar-320-100-settlement.png)
+- [sale-ar-320-200-lines-1200](overlap/sale-ar-320-200-lines-1200.png)
+- [sale-ar-320-200-lines-1440](overlap/sale-ar-320-200-lines-1440.png)
+- [sale-ar-320-200-lines-240](overlap/sale-ar-320-200-lines-240.png)
+- [sale-ar-320-200-lines-480](overlap/sale-ar-320-200-lines-480.png)
+- [sale-ar-320-200-lines-720](overlap/sale-ar-320-200-lines-720.png)
+- [sale-ar-320-200-lines-960](overlap/sale-ar-320-200-lines-960.png)
+- [sale-ar-320-200-lines](overlap/sale-ar-320-200-lines.png)
+- [sale-ar-320-200-settlement-240](overlap/sale-ar-320-200-settlement-240.png)
+- [sale-ar-320-200-settlement-480](overlap/sale-ar-320-200-settlement-480.png)
+- [sale-ar-320-200-settlement-720](overlap/sale-ar-320-200-settlement-720.png)
+- [sale-ar-320-200-settlement-960](overlap/sale-ar-320-200-settlement-960.png)
+- [sale-ar-320-200-settlement](overlap/sale-ar-320-200-settlement.png)
+- [sale-ar-390-100-lines-240](overlap/sale-ar-390-100-lines-240.png)
+- [sale-ar-390-100-lines-480](overlap/sale-ar-390-100-lines-480.png)
+- [sale-ar-390-100-lines](overlap/sale-ar-390-100-lines.png)
+- [sale-ar-390-100-settlement-240](overlap/sale-ar-390-100-settlement-240.png)
+- [sale-ar-390-100-settlement](overlap/sale-ar-390-100-settlement.png)
+- [sale-ar-390-200-lines-1200](overlap/sale-ar-390-200-lines-1200.png)
+- [sale-ar-390-200-lines-1440](overlap/sale-ar-390-200-lines-1440.png)
+- [sale-ar-390-200-lines-240](overlap/sale-ar-390-200-lines-240.png)
+- [sale-ar-390-200-lines-480](overlap/sale-ar-390-200-lines-480.png)
+- [sale-ar-390-200-lines-720](overlap/sale-ar-390-200-lines-720.png)
+- [sale-ar-390-200-lines-960](overlap/sale-ar-390-200-lines-960.png)
+- [sale-ar-390-200-lines](overlap/sale-ar-390-200-lines.png)
+- [sale-ar-390-200-settlement-240](overlap/sale-ar-390-200-settlement-240.png)
+- [sale-ar-390-200-settlement-480](overlap/sale-ar-390-200-settlement-480.png)
+- [sale-ar-390-200-settlement-720](overlap/sale-ar-390-200-settlement-720.png)
+- [sale-ar-390-200-settlement](overlap/sale-ar-390-200-settlement.png)
+- [sale-en-320-100-lines-240](overlap/sale-en-320-100-lines-240.png)
+- [sale-en-320-100-lines-480](overlap/sale-en-320-100-lines-480.png)
+- [sale-en-320-100-lines](overlap/sale-en-320-100-lines.png)
+- [sale-en-320-100-settlement-240](overlap/sale-en-320-100-settlement-240.png)
+- [sale-en-320-100-settlement](overlap/sale-en-320-100-settlement.png)
+- [sale-en-320-200-lines-1200](overlap/sale-en-320-200-lines-1200.png)
+- [sale-en-320-200-lines-1440](overlap/sale-en-320-200-lines-1440.png)
+- [sale-en-320-200-lines-240](overlap/sale-en-320-200-lines-240.png)
+- [sale-en-320-200-lines-480](overlap/sale-en-320-200-lines-480.png)
+- [sale-en-320-200-lines-720](overlap/sale-en-320-200-lines-720.png)
+- [sale-en-320-200-lines-960](overlap/sale-en-320-200-lines-960.png)
+- [sale-en-320-200-lines](overlap/sale-en-320-200-lines.png)
+- [sale-en-320-200-settlement-1200](overlap/sale-en-320-200-settlement-1200.png)
+- [sale-en-320-200-settlement-240](overlap/sale-en-320-200-settlement-240.png)
+- [sale-en-320-200-settlement-480](overlap/sale-en-320-200-settlement-480.png)
+- [sale-en-320-200-settlement-720](overlap/sale-en-320-200-settlement-720.png)
+- [sale-en-320-200-settlement-960](overlap/sale-en-320-200-settlement-960.png)
+- [sale-en-320-200-settlement](overlap/sale-en-320-200-settlement.png)
+- [sale-en-390-100-lines-240](overlap/sale-en-390-100-lines-240.png)
+- [sale-en-390-100-lines-480](overlap/sale-en-390-100-lines-480.png)
+- [sale-en-390-100-lines](overlap/sale-en-390-100-lines.png)
+- [sale-en-390-100-settlement-240](overlap/sale-en-390-100-settlement-240.png)
+- [sale-en-390-100-settlement](overlap/sale-en-390-100-settlement.png)
+- [sale-en-390-200-lines-1200](overlap/sale-en-390-200-lines-1200.png)
+- [sale-en-390-200-lines-1440](overlap/sale-en-390-200-lines-1440.png)
+- [sale-en-390-200-lines-240](overlap/sale-en-390-200-lines-240.png)
+- [sale-en-390-200-lines-480](overlap/sale-en-390-200-lines-480.png)
+- [sale-en-390-200-lines-720](overlap/sale-en-390-200-lines-720.png)
+- [sale-en-390-200-lines-960](overlap/sale-en-390-200-lines-960.png)
+- [sale-en-390-200-lines](overlap/sale-en-390-200-lines.png)
+- [sale-en-390-200-settlement-240](overlap/sale-en-390-200-settlement-240.png)
+- [sale-en-390-200-settlement-480](overlap/sale-en-390-200-settlement-480.png)
+- [sale-en-390-200-settlement-720](overlap/sale-en-390-200-settlement-720.png)
+- [sale-en-390-200-settlement-960](overlap/sale-en-390-200-settlement-960.png)
+- [sale-en-390-200-settlement](overlap/sale-en-390-200-settlement.png)
