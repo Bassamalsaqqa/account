@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+dbdir=$(dirname "$(sed -n 's/^STATE_DIR: //p' serve.log)")
+schema=$(sed -n 's/^SCHEMA: //p' serve.log)
+[[ "$dbdir" = "$PWD"/db.* || "$dbdir" = "$PWD"/session.* ]]
+[[ "$1" =~ ^(purchase|sale)$ && "$2" =~ ^[A-Za-z0-9-]{12,64}$ && "$schema" =~ ^accounting_p8_tmp_[a-f0-9]+$ ]]
+base=${MARIADB_ROOT:?required}
+export LD_LIBRARY_PATH="$base/lib/x86_64-linux-gnu"
+db=("$base/bin/mariadb" --no-defaults --protocol=SOCKET --socket="$dbdir/socket" -NB)
+[[ $("${db[@]}" -e 'select @@datadir,@@port') == "$(printf '%s/\t3342' "$dbdir/data")" ]]
+if [[ "$1" == sale ]]; then
+  kind=sales_invoice;party=customer;direction=-1
+else
+  kind=purchase;party=vendor;direction=1
+fi
+"${db[@]}" "$schema" -e "SELECT JSON_OBJECT(
+ 'posted',i.status='posted',
+ 'total',CAST(i.grand_total_currency AS CHAR),
+ 'due',CAST(i.grand_total_currency-SUM(a.allocated_amount) AS CHAR),
+ 'allocations',COUNT(*),
+ 'payments',COUNT(DISTINCT p.id),
+ 'allocated',CAST(SUM(a.allocated_amount) AS CHAR),
+ 'paid',CAST(SUM(p.amount) AS CHAR),
+ 'reversed',SUM(p.is_reversed),
+ 'batches',(SELECT COUNT(*) FROM posting_batches b WHERE b.company_id=i.company_id
+    AND ((b.id=i.posting_batch_id AND b.source_type='$kind' AND b.source_id=i.id)
+      OR (b.id=p.posting_batch_id AND b.source_type='${party}_payment' AND b.source_id=p.id))
+    AND (SELECT SUM(l.debit_base)=SUM(l.credit_base) AND SUM(l.debit_base)>0 FROM posting_lines l WHERE l.posting_batch_id=b.id)),
+ 'lines',(SELECT count(*) FROM ${kind}_lines li WHERE li.company_id=i.company_id AND li.${kind}_id=i.id),
+ 'movementMatches',(SELECT count(*) FROM ${kind}_lines li WHERE li.company_id=i.company_id AND li.${kind}_id=i.id AND li.quantity_base>0 AND
+    (SELECT SUM(m.quantity_delta_base) FROM stock_movements m WHERE m.source_type='$kind' AND m.source_id=i.id AND
+       (m.source_line_id=li.id OR (m.source_type='sales_invoice' AND m.source_line_id IS NULL AND
+         (SELECT COUNT(*) FROM ${kind}_lines same_sku WHERE same_sku.company_id=i.company_id AND same_sku.${kind}_id=i.id AND same_sku.product_id=li.product_id)=1))
+       AND m.company_id=i.company_id AND m.warehouse_id=i.warehouse_id AND m.product_id=li.product_id)=$direction*li.quantity_base),
+ 'quantityDelta',CAST((SELECT SUM(m.quantity_delta_base) FROM stock_movements m WHERE m.company_id=i.company_id AND m.source_type='$kind' AND m.source_id=i.id) AS CHAR)
+) FROM ${kind}s i JOIN ${party}_payment_allocations a ON a.${kind}_id=i.id AND a.company_id=i.company_id JOIN ${party}_payments p ON p.id=a.${party}_payment_id AND p.company_id=i.company_id WHERE i.public_id='$2' GROUP BY i.company_id,i.id,i.status,i.grand_total_currency,i.posting_batch_id,i.warehouse_id,p.id,p.posting_batch_id;"
