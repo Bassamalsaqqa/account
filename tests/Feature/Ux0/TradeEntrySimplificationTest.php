@@ -45,6 +45,9 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertSame(0, $xpath->query("//input[@id='invoice-exchange-rate']")->length);
         $this->assertStringNotContainsString('Alt+N', $html);
 
+        $this->assertSame(1, $xpath->query("//label[@for='invoice-issue-date']/bdi[@dir='auto' and @x-text]")->length);
+        $this->assertSame(1, $xpath->query("//label[@for='invoice-due-date']/bdi[@dir='auto' and @x-text]")->length);
+
         // The starter is reserved for selection. Only the authorized top search is shown.
         $this->assertSame(1, $xpath->query("//*[@data-type='product' and @data-combobox-id='invoice-product-search']")->length);
         $this->assertSame(1, $xpath->query("//*[@data-type='product']")->length);
@@ -53,7 +56,9 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertSame(1, $xpath->query("//input[@id='invoice-barcodeSearch']")->length);
         $this->assertStringNotContainsString(__('sales.add_line'), $html);
         $this->assertStringNotContainsString('handleAddLine', $html);
-        $this->assertSame('invoice-product-search', $xpath->evaluate("string((//input[@role='combobox'])[1]/@id)"));
+        // Follow the visual order of the invoice header and its first line in both directions.
+        $this->assertSame('invoice-customer-id', $xpath->evaluate("string((//input[@role='combobox'])[1]/@id)"));
+        $this->assertSame('invoice-product-search', $xpath->evaluate("string((//input[@role='combobox'])[2]/@id)"));
 
         // Optional terms/notes remain bound even with the disclosure closed.
         $this->assertSame(1, $xpath->query("//details[@id='invoice-optional-details' and not(@open)]")->length);
@@ -195,6 +200,9 @@ final class TradeEntrySimplificationTest extends Phase5ETestCase
         $this->assertMatchesRegularExpression('/id="extendedDetailsDrawer"[^>]*class="[^"]*\bhidden\b/', $purchaseCreateHtml);
         $purchaseXpath = $this->xpath($purchaseCreateHtml);
         $this->assertSame(1, $purchaseXpath->query("//button[@aria-controls='extendedDetailsDrawer']/parent::div[contains(concat(' ',normalize-space(@class),' '),' col-span-12 ')]")->length);
+
+        $this->assertSame(1, $purchaseXpath->query("//label[@for='purchase-purchase_date']/bdi[@dir='auto' and @x-text]")->length);
+        $this->assertSame(1, $purchaseXpath->query("//label[@for='purchase-due_date']/bdi[@dir='auto' and @x-text]")->length);
 
         $purchase = app(CreatePurchaseDraftAction::class)->execute($this->company, $this->owner, [
             'vendor_id' => $this->vendor->id,

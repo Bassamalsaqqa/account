@@ -50,7 +50,7 @@ return [
     'line' => 'Line',
     'product' => 'Product',
     'select_product' => 'Select stock product',
-    'search_products' => 'Search products by name, SKU or barcode',
+    'search_products' => 'Name or code',
     'product_search_help' => 'Narrow the product lists below. Products already on the purchase stay selected.',
     'products_searching' => 'Finding products…',
     'no_matching_products' => 'No matching active products. Try a different name or code.',
@@ -246,6 +246,7 @@ return [
 
     // Phase 5E Vendor Payments & AP
     'vendor_payments' => 'Supplier payments',
+    'payment_allocations' => 'Payment allocations by bill',
     'vendor_payment' => 'Vendor Payment',
     'new_vendor_payment' => 'New supplier payment',
     'payment_number' => 'Payment Number',
@@ -396,7 +397,7 @@ return [
     'duplicate_line_public_id' => 'Duplicate line identifier in purchase draft.',
     'invalid_exchange_rate' => 'Exchange rate is invalid.',
     'more_details' => 'More Details',
-    'hide_more_details' => 'Hide Additional Details',
+    'hide_more_details' => 'Hide details',
     'resolved_warehouse' => 'Warehouse',
     'row_options' => 'Row Options',
     'updating_totals' => 'Updating totals…',

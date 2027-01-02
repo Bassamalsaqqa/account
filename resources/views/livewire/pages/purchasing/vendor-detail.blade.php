@@ -1,6 +1,6 @@
 <div class="space-y-5 [overflow-wrap:anywhere]">
     @if($canStatement)
-        <div class="flex justify-end"><x-document-actions route-name="pdf.vendor-statement" :parameters="['publicId' => $vendor->public_id, 'from' => $statementFrom, 'to' => $statementTo]" :permissions="['purchasing.document.pdf']" /></div>
+        <div class="flex flex-wrap justify-end gap-2"><x-document-actions route-name="pdf.vendor-statement" :parameters="['publicId' => $vendor->public_id, 'from' => $statementFrom, 'to' => $statementTo]" :permissions="['purchasing.document.pdf']" /></div>
     @endif
     <!-- Top Action / Info Banner -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
@@ -82,7 +82,7 @@
                     <div>
                         <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                             <span class="text-base font-semibold">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
-                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $curr) }} {{ $curr }}</bdi>
+                            <bdi dir="ltr" class="text-2xl font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $curr) }} {{ $curr }}</bdi>
                         </div>
                         <div class="grid grid-cols-1 gap-2 pt-2 text-sm [overflow-wrap:anywhere] sm:grid-cols-3">
                             <div class="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -297,9 +297,9 @@
             <div class="bg-surface p-4 rounded-card flex flex-wrap gap-4 items-center">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <label for="statement-from" class="font-bold text-text-secondary">{{ __('purchasing.statement_from') }}:</label>
-                    <input id="statement-from" type="date" wire:model.live="statementFrom" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm" />
+                    <input id="statement-from" type="date" wire:model.live="statementFrom" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm" />
                     <label for="statement-to" class="font-bold text-text-secondary">{{ __('purchasing.statement_to') }}:</label>
-                    <input id="statement-to" type="date" wire:model.live="statementTo" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm" />
+                    <input id="statement-to" type="date" wire:model.live="statementTo" class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm" />
                 </div>
             </div>
 
@@ -321,7 +321,7 @@
                     <!-- Entries Table -->
                     <div class="overflow-x-auto">
                         <table class="data-table data-table--responsive merchant-table w-full text-xs">
-                            <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase">
+                            <thead class="bg-surface-soft text-text-muted font-bold text-xs uppercase [overflow-wrap:normal]">
                                 <tr>
                                     <th class="py-2 px-3 text-start">{{ __('purchasing.statement_date') }}</th>
                                     <th class="py-2 px-3 text-start">{{ __('purchasing.statement_type') }}</th>
@@ -392,8 +392,11 @@
                                 <span class="font-mono font-bold text-text-primary mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_61_90']) }}</span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
+                                @php $over90 = $s['aging']['days_90_plus']; @endphp
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.days_90_plus') }}</span>
-                                <span class="font-mono font-bold text-danger mt-1 block" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['days_90_plus']) }}</span>
+                                <span dir="ltr" class="font-mono font-bold mt-1 block {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($over90) ? 'text-danger' : 'text-text-primary' }}">
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($over90) }}
+                                </span>
                             </div>
                             <div class="p-3 rounded-control bg-canvas">
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.unspecified') }}</span>
@@ -412,7 +415,7 @@
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_payable') }}</span>
-                                <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_payable']) }}</span>
+                                <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($s['aging']['net_payable']) }}</span>
                             </div>
                             <div>
                                 <span class="text-text-muted block text-xs uppercase">{{ __('purchasing.net_credit') }}</span>
@@ -608,7 +611,7 @@
                                         </td>
                                         <td class="td-secondary py-3 px-4 text-end font-mono whitespace-nowrap" data-label="{{ __('purchasing.discount') }}" dir="ltr">
                                             @if ($line->discount_type && $line->discount_type !== 'none')
-                                                <span class="text-danger">
+                                                <span class="text-text-primary">
                                                     {{ $line->discount_type === 'percent' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line->discount_value) : \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($line->discount_value) }}
                                                     {{ $line->discount_type === 'percent' ? '%' : $line->currency_code }}
                                                 </span>

@@ -5,6 +5,36 @@ import test from 'node:test';
 
 const script = readFileSync(new URL('../../resources/js/table-navigation.js', import.meta.url), 'utf8');
 
+test('clear search uses the normal input update and returns focus without resetting secondary filters', () => {
+    const template = readFileSync(new URL('../../resources/views/components/list-search.blade.php', import.meta.url), 'utf8');
+    const state = { search: 'INV', customerFilter: 7, statusFilter: 'outstanding' };
+    const query = {
+        value: state.search, focused: false,
+        dispatchEvent(event) {
+            assert.equal(event.type, 'input');
+            assert.equal(event.bubbles, true);
+            runInNewContext(template.match(/@input="([^"]+)"/)[1], scope);
+            state.search = this.value;
+        },
+        focus() { this.focused = true; },
+    };
+    const scope = { $wire: state, $refs: {query}, Event };
+    runInNewContext(template.match(/x-effect="([^"]+)"/)[1], scope);
+    const visible = () => runInNewContext(template.match(/x-show="([^"]+)"/)[1], scope);
+    assert.equal(visible(), true);
+    // A keystroke updates visibility even before the server-bound debounce runs.
+    query.value = '';
+    runInNewContext(template.match(/@input="([^"]+)"/)[1], scope);
+    assert.equal(visible(), false);
+    query.value = 'INV';
+    runInNewContext(template.match(/@input="([^"]+)"/)[1], scope);
+    assert.equal(visible(), true);
+    runInNewContext(template.match(/@click="([^"]+)"/)[1], scope);
+    assert.equal(visible(), false);
+    assert.equal(query.focused, true);
+    assert.deepEqual(state, { search: '', customerFilter: 7, statusFilter: 'outstanding' });
+});
+
 function list({ type = 'back_forward', blocked = false, visible = true, registerPage, from, missing = false, hash = '' } = {}) {
     const listeners = {};
     const addEventListener = (event, listener) => (listeners[event] ??= []).push(listener);

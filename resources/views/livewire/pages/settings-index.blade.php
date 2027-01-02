@@ -53,63 +53,63 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <x-input-label for="company-name-ar">{{ __('settings.identity_name_ar') }} <span class="text-danger">*</span></x-input-label>
-                                <x-text-input id="company-name-ar" type="text" wire:model="name_ar" required class="mt-1 block w-full"
+                                <x-text-input id="company-name-ar" placeholder="{{ __('settings.identity_name_hint') }}" type="text" wire:model="name_ar" required class="mt-1 block w-full"
                                               :aria-invalid="$errors->has('name_ar') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('name_ar') ? 'company-name-ar-error' : '' }}" />
                                 @error('name_ar') <p id="company-name-ar-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-name-en" :value="__('settings.identity_name_en')" />
-                                <x-text-input id="company-name-en" type="text" wire:model="name_en" dir="ltr" class="mt-1 block w-full"
+                                <x-text-input id="company-name-en" placeholder="{{ __('common.optional') }}" type="text" wire:model="name_en" dir="ltr" class="mt-1 block w-full"
                                               :aria-invalid="$errors->has('name_en') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('name_en') ? 'company-name-en-error' : '' }}" />
                                 @error('name_en') <p id="company-name-en-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-legal-name-ar" :value="__('settings.identity_legal_name_ar')" />
-                                <x-text-input id="company-legal-name-ar" type="text" wire:model="legal_name_ar" class="mt-1 block w-full"
+                                <x-text-input id="company-legal-name-ar" placeholder="{{ __('common.optional') }}" type="text" wire:model="legal_name_ar" class="mt-1 block w-full"
                                               :aria-invalid="$errors->has('legal_name_ar') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('legal_name_ar') ? 'company-legal-name-ar-error' : '' }}" />
                                 @error('legal_name_ar') <p id="company-legal-name-ar-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-legal-name-en" :value="__('settings.identity_legal_name_en')" />
-                                <x-text-input id="company-legal-name-en" type="text" wire:model="legal_name_en" dir="ltr" class="mt-1 block w-full"
+                                <x-text-input id="company-legal-name-en" placeholder="{{ __('common.optional') }}" type="text" wire:model="legal_name_en" dir="ltr" class="mt-1 block w-full"
                                               :aria-invalid="$errors->has('legal_name_en') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('legal_name_en') ? 'company-legal-name-en-error' : '' }}" />
                                 @error('legal_name_en') <p id="company-legal-name-en-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-tax-number" :value="__('settings.identity_tax_number')" />
-                                <x-text-input id="company-tax-number" type="text" wire:model="tax_number" dir="ltr" class="mt-1 block w-full font-mono"
+                                <x-text-input id="company-tax-number" placeholder="{{ __('common.optional') }}" type="text" wire:model="tax_number" dir="ltr" class="mt-1 block w-full font-mono"
                                               :aria-invalid="$errors->has('tax_number') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('tax_number') ? 'company-tax-number-error' : '' }}" />
                                 @error('tax_number') <p id="company-tax-number-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-registration-number" :value="__('settings.identity_registration_number')" />
-                                <x-text-input id="company-registration-number" type="text" wire:model="registration_number" dir="ltr" class="mt-1 block w-full font-mono"
+                                <x-text-input id="company-registration-number" placeholder="{{ __('common.optional') }}" type="text" wire:model="registration_number" dir="ltr" class="mt-1 block w-full font-mono"
                                               :aria-invalid="$errors->has('registration_number') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('registration_number') ? 'company-registration-number-error' : '' }}" />
                                 @error('registration_number') <p id="company-registration-number-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-phone" :value="__('settings.identity_phone')" />
-                                <x-text-input id="company-phone" type="text" wire:model="phone" dir="ltr" class="mt-1 block w-full font-mono"
+                                <x-text-input id="company-phone" placeholder="{{ __('common.optional') }}" type="text" wire:model="phone" dir="ltr" class="mt-1 block w-full font-mono"
                                               :aria-invalid="$errors->has('phone') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('phone') ? 'company-phone-error' : '' }}" />
                                 @error('phone') <p id="company-phone-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-whatsapp" :value="__('settings.identity_whatsapp')" />
-                                <x-text-input id="company-whatsapp" type="text" wire:model="whatsapp" dir="ltr" class="mt-1 block w-full font-mono"
+                                <x-text-input id="company-whatsapp" placeholder="{{ __('common.optional') }}" type="text" wire:model="whatsapp" dir="ltr" class="mt-1 block w-full font-mono"
                                               :aria-invalid="$errors->has('whatsapp') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('whatsapp') ? 'company-whatsapp-error' : '' }}" />
                                 @error('whatsapp') <p id="company-whatsapp-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <x-input-label for="company-email" :value="__('settings.identity_email')" />
-                                <x-text-input id="company-email" type="email" wire:model="email" dir="ltr" class="mt-1 block w-full"
+                                <x-text-input id="company-email" placeholder="{{ __('common.optional') }}" type="email" wire:model="email" dir="ltr" class="mt-1 block w-full"
                                               :aria-invalid="$errors->has('email') ? 'true' : 'false'"
                                               aria-describedby="{{ $errors->has('email') ? 'company-email-error' : '' }}" />
                                 @error('email') <p id="company-email-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
@@ -125,16 +125,16 @@
 
                         <div>
                             <x-input-label for="company-address-ar" :value="__('settings.identity_address_ar')" />
-                            <textarea id="company-address-ar" wire:model="address_ar" rows="2"
+                            <textarea id="company-address-ar" placeholder="{{ __('common.optional') }}" wire:model="address_ar" rows="2"
                                       @error('address_ar') aria-invalid="true" aria-describedby="company-address-ar-error" @enderror
-                                      class="mt-1 w-full text-sm rounded-control border border-border-control bg-surface px-3 py-2 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20"></textarea>
+                                      class="mt-1 w-full text-sm rounded-control bg-surface px-3 py-2 text-text-primary"></textarea>
                             @error('address_ar') <p id="company-address-ar-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <x-input-label for="company-address-en" :value="__('settings.identity_address_en')" />
-                            <textarea id="company-address-en" wire:model="address_en" dir="ltr" rows="2"
+                            <textarea id="company-address-en" placeholder="{{ __('common.optional') }}" wire:model="address_en" dir="ltr" rows="2"
                                       @error('address_en') aria-invalid="true" aria-describedby="company-address-en-error" @enderror
-                                      class="mt-1 w-full text-sm rounded-control border border-border-control bg-surface px-3 py-2 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20"></textarea>
+                                      class="mt-1 w-full text-sm rounded-control bg-surface px-3 py-2 text-text-primary"></textarea>
                             @error('address_en') <p id="company-address-en-error" role="alert" class="mt-1 text-xs font-semibold text-danger">{{ $message }}</p> @enderror
                         </div>
                     </x-business-settings-form>
@@ -176,7 +176,7 @@
                             <x-input-label for="localization-default-locale" :value="__('settings.default_company_language')" />
                             <select id="localization-default-locale" wire:model="default_locale"
                                     @error('default_locale') aria-invalid="true" aria-describedby="localization-default-locale-error" @enderror
-                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control px-2 sm:px-3 py-2 bg-surface text-text-primary">
                                 <option value="ar">{{ __('settings.locale_ar_option') }}</option>
                                 @if ($english_enabled)
                                     <option value="en">{{ __('settings.locale_en_option') }}</option>
@@ -189,7 +189,7 @@
                             <x-input-label for="localization-timezone" :value="__('settings.timezone')" />
                             <select id="localization-timezone" wire:model="timezone"
                                     @error('timezone') aria-invalid="true" aria-describedby="localization-timezone-error" @enderror
-                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-2 sm:px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                    class="mt-1 min-w-0 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control px-2 sm:px-3 py-2 bg-surface text-text-primary">
                                 <option value="Asia/Hebron">{{ __('settings.timezone_hebron') }}</option>
                                 <option value="Asia/Jerusalem">{{ __('settings.timezone_jerusalem') }}</option>
                                 <option value="Asia/Amman">{{ __('settings.timezone_amman') }}</option>
@@ -396,7 +396,7 @@
                                                         aria-label="{{ __('settings.user_role') }} — {{ $u->name }}"
                                                         @error('memberRole.'.$m->id) aria-invalid="true" aria-describedby="member-role-error-{{ $m->id }}" @enderror
                                                         wire:change="updateUserRole({{ $m->id }}, $event.target.value)"
-                                                        class="w-full min-h-11 lg:min-h-9.5 text-sm py-1.5 px-2.5 rounded-control border border-border-control bg-surface font-medium text-text-primary">
+                                                        class="w-full min-h-11 lg:min-h-9.5 text-sm py-1.5 px-2.5 rounded-control bg-surface font-medium text-text-primary">
                                                     @unless (isset($teamRoles[$userRole?->name]))
                                                         <option value="" selected disabled>{{ \App\Support\Settings\SettingsLabels::role($userRole?->name) }}</option>
                                                     @endunless
@@ -479,7 +479,7 @@
                                         <x-input-label for="new-user-role">{{ __('settings.user_role') }} <span class="text-danger">*</span></x-input-label>
                                         <select id="new-user-role" wire:model="new_user_role"
                                                 @error('new_user_role') aria-invalid="true" aria-describedby="new-user-role-error" @enderror
-                                                class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                                class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control px-3 py-2 bg-surface text-text-primary">
                                             @foreach ($teamRoles as $roleName => $option)
                                                 <option value="{{ $roleName }}" @selected($new_user_role === $roleName) @disabled($option['disabled'])>{{ $option['label'] }}</option>
                                             @endforeach
@@ -490,7 +490,7 @@
                                         <x-input-label for="new-user-locale" :value="__('settings.user_language')" />
                                         <select id="new-user-locale" wire:model="new_user_locale"
                                                 @error('new_user_locale') aria-invalid="true" aria-describedby="new-user-locale-error" @enderror
-                                                class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control px-3 py-2 bg-surface text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20">
+                                                class="mt-1 w-full min-h-11 lg:min-h-9.5 text-sm rounded-control px-3 py-2 bg-surface text-text-primary">
                                             <option value="ar">{{ __('settings.locale_ar_label') }}</option>
                                             <option value="en">{{ __('settings.locale_en_label') }}</option>
                                         </select>
@@ -600,7 +600,7 @@
                             <select id="audit-group" wire:model="auditGroup"
                                     aria-invalid="{{ $errors->has('auditGroup') ? 'true' : 'false' }}"
                                     @error('auditGroup') aria-describedby="audit-group-error" @enderror
-                                    class="mt-1 min-h-11 w-full rounded-control border border-border-control bg-surface px-2.5 py-1 text-base lg:min-h-9.5 lg:text-sm">
+                                    class="mt-1 min-h-11 w-full rounded-control bg-surface px-2.5 py-1 text-base lg:min-h-9.5 lg:text-sm">
                                 <option value="">{{ __('audit.all') }}</option>
                                 @foreach (trans('audit.groups') as $code => $label)
                                     <option value="{{ $code }}">{{ $label }}</option>
@@ -741,7 +741,7 @@
                                                     {{ __('assistant_v2.current_password') }}
                                                 </label>
                                                 <input id="company-ai-password" x-ref="aiPassword" type="password" x-model="password" autocomplete="current-password"
-                                                       class="mt-1 block w-full max-w-sm min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/20" />
+                                                       class="mt-1 block w-full max-w-sm min-h-11 lg:min-h-9.5 rounded-control bg-surface px-3 py-2 text-sm text-text-primary" />
                                             </div>
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <button type="button" :disabled="busy || !password"

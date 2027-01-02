@@ -15,7 +15,6 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Search\SearchableSelectorService;
 use App\Support\Tenancy\CompanyContext;
-use Brick\Math\BigDecimal;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -83,11 +82,8 @@ class InventoryOverview extends Component
         // Total inventory valuation (gated)
         $totalValuation = SalesMoneyFormatter::displayMoney('0', $company->base_currency_code);
         if ($canViewCost) {
-            $costStates = InventoryCostState::where('company_id', $company->id)->get();
-            $sum = BigDecimal::zero();
-            foreach ($costStates as $cs) {
-                $sum = $sum->plus(BigDecimal::of((string) $cs->inventory_value_base));
-            }
+            // Sum the company-wide DECIMAL values before display rounding, independent of filters.
+            $sum = (string) InventoryCostState::where('company_id', $company->id)->sum('inventory_value_base');
             $totalValuation = SalesMoneyFormatter::displayMoney($sum, $company->base_currency_code);
         }
 

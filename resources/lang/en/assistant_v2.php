@@ -205,6 +205,7 @@ return [
     'preset_this_year' => 'This Year',
     'preset_last_year' => 'Last Year',
     'ask_another' => 'Ask another question',
+    'opens_in_new_tab' => 'Opens in a new tab',
     'view_full_report' => 'View full report',
     'as_of' => 'As of',
     'timezone' => 'Timezone',

@@ -47,6 +47,7 @@ class ReturnForm extends Component
     #[Locked]
     public ?string $originInvoice = null;
 
+    #[Locked]
     public ?int $sales_invoice_id = null;
 
     public string $issue_date = '';
@@ -125,15 +126,10 @@ class ReturnForm extends Component
             $this->draftPublicId = $draft->public_id;
             $this->sales_invoice_id = $draft->sales_invoice_id;
             $quantities = $draft->lines->pluck('quantity', 'sales_invoice_line_id');
-            $this->loadInvoiceLines($quantities->keys()->all());
+            $this->loadInvoiceLines($quantities->all());
             $this->issue_date = $draft->issue_date->format('Y-m-d');
             $this->reason = $draft->reason;
             $this->notes = $draft->notes;
-            foreach ($this->lines as &$line) {
-                $line['return_quantity'] = (string) ($quantities[$line['sales_invoice_line_id']] ?? '0');
-            }
-            unset($line);
-            $this->recalculateTotals();
 
             return;
         }
@@ -145,8 +141,21 @@ class ReturnForm extends Component
         }
     }
 
-    public function updatedSalesInvoiceId(): void
+    public function selectSource(string $source): void
     {
+        abort_if($this->draftPublicId !== null, 403);
+        if ($source !== '' && (! ctype_digit($source) || (int) $source < 1 || (string) (int) $source !== $source)) {
+            $this->addError('sales_invoice_id', __('return_workflow.unavailable'));
+
+            return;
+        }
+
+        $id = $source === '' ? null : (int) $source;
+        if ($this->sales_invoice_id === $id) {
+            return;
+        }
+
+        $this->sales_invoice_id = $id;
         $this->loadInvoiceLines();
     }
 
@@ -157,8 +166,8 @@ class ReturnForm extends Component
         }
     }
 
-    /** @param  list<int>  $draftLineIds */
-    private function loadInvoiceLines(array $draftLineIds = [], bool $rememberOrigin = false): void
+    /** @param  array<int|string, string>  $draftQuantities */
+    private function loadInvoiceLines(array $draftQuantities = [], bool $rememberOrigin = false): void
     {
         $this->resetErrorBag();
         if ($this->sales_invoice_id === null) {
@@ -203,7 +212,7 @@ class ReturnForm extends Component
             $priorQty = BigDecimal::of($alreadyReturned);
             $maxReturnable = $lineQty->minus($priorQty);
 
-            if ($maxReturnable->isPositive() || in_array($line->id, $draftLineIds, true)) {
+            if ($maxReturnable->isPositive() || isset($draftQuantities[$line->id])) {
                 $this->lines[] = [
                     'sales_invoice_line_id' => $line->id,
                     'source_line' => $line->line_number,
@@ -213,7 +222,7 @@ class ReturnForm extends Component
                     'original_quantity' => (string) $lineQty,
                     'already_returned_quantity' => (string) $priorQty,
                     'max_returnable' => (string) $maxReturnable,
-                    'return_quantity' => '0',
+                    'return_quantity' => $draftQuantities[$line->id] ?? '0',
                     'quantity_step' => QuantityStep::forUnit($line->productUnit?->unit, [(string) $lineQty, (string) $maxReturnable]),
                     'unit_price' => (string) $line->unit_price,
                     'unit_name' => app()->getLocale() === 'en' ? ($line->unit_name_en ?: $line->unit_name_ar) : ($line->unit_name_ar ?: $line->unit_name_en),

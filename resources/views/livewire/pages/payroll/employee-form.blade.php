@@ -9,12 +9,12 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="employee-name" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.name') }} *</label>
-                <input aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" @if ($errors->has('name')) aria-describedby="employee-name-error" @endif id="employee-name" type="text" wire:model="name" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <input aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" @if ($errors->has('name')) aria-describedby="employee-name-error" @endif id="employee-name" type="text" wire:model="name" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                 @error('name') <span role="alert" id="employee-name-error" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
             <div>
                 <label for="employee-code" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('payroll.code') }} *</label>
-                <input aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" @if ($errors->has('code')) aria-describedby="employee-code-error" @endif id="employee-code" type="text" wire:model="code" dir="ltr" placeholder="EMP-001" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <input aria-invalid="{{ $errors->has('code') ? 'true' : 'false' }}" @if ($errors->has('code')) aria-describedby="employee-code-error" @endif id="employee-code" type="text" wire:model="code" dir="ltr" placeholder="EMP-001" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                 @error('code') <span role="alert" id="employee-code-error" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>

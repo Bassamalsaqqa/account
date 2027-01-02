@@ -1,10 +1,10 @@
 <div class="space-y-6">
     <!-- Header Card -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums">
+                    <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums min-w-0 wrap-anywhere">
                         @if($document['purchase_number'])
                             <bdi dir="ltr">{{ $document['purchase_number'] }}</bdi>
                         @else
@@ -14,8 +14,8 @@
                     <x-badge :variant="$document['status'] === 'posted' ? 'success' : ($document['status'] === 'void' ? 'danger' : 'draft')">
                         {{ __('purchasing.'.$document['status']) }}
                     </x-badge>
-                    @if($payablePosition && $withCost)
-                        <x-badge :variant="$payablePosition->status === 'settled' ? 'success' : ($payablePosition->status === 'partially_paid' ? 'warn' : ($payablePosition->status === 'credit' ? 'info' : 'neutral'))">
+                    @if($payablePosition && $withCost && $document['status'] === 'posted')
+                        <x-badge :variant="$payablePosition->status">
                             {{ __('purchasing.'.$payablePosition->status) }}
                         </x-badge>
                     @endif
@@ -161,7 +161,20 @@
                     <div><dt class="text-xs text-text-secondary">{{ __('purchasing.quantity') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::formatQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }}</dd></div>
                     @if($withCost)
                         <div><dt class="text-xs text-text-secondary">{{ __('purchasing.unit_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_cost']) }}</bdi></dd></div>
-                        @foreach(['line_discount', 'line_tax', 'line_total'] as $field)<div><dt class="text-xs text-text-secondary">{{ __('purchasing.'.$field) }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line[$field]) }}</bdi></dd></div>@endforeach
+                        @php
+                            $discounted = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['line_discount']);
+                            $lineLabels = [
+                                'line_discount' => $discounted && ($document['discount_scope'] ?? null) === 'document' ? __('documents.discount_share') : __('purchasing.line_discount'),
+                                'line_tax' => __('purchasing.line_tax'),
+                                'line_total' => $discounted ? __('documents.after_discount') : __('purchasing.line_total'),
+                            ];
+                        @endphp
+                        @foreach ($lineLabels as $field => $label)
+                            <div>
+                                <dt class="text-xs text-text-secondary">{{ $label }}</dt>
+                                <dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line[$field]) }}</bdi></dd>
+                            </div>
+                        @endforeach
                         @if(!empty($line['landed_cost_allocated_base']) && \Brick\Math\BigDecimal::of($line['landed_cost_allocated_base'])->isPositive())
                             <div><dt class="text-xs text-text-secondary">{{ __('purchasing.landed_cost') }}</dt><dd><bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['landed_cost_allocated_base']) }} {{ $document['base_currency_code'] }}</bdi></dd></div>
                             @if(!empty($line['inventory_unit_cost_base']))
@@ -179,7 +192,7 @@
     </section>
     @if($withCost)
         <section class="bg-surface rounded-card overflow-hidden">
-            <div class="@container/summary grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
+            <div class="@container/summary grid grid-cols-2 md:grid-cols-4">
                 @foreach(['subtotal_currency' => 'subtotal', 'discount_total_currency' => 'discount', 'tax_total_currency' => 'tax', 'grand_total_currency' => 'total'] as $field => $label)
                     <div class="document-summary-card bg-surface p-3.5 sm:p-4">
                         <span class="text-xs font-medium text-text-secondary block">{{ __('purchasing.'.$label) }}</span>
@@ -255,7 +268,7 @@
                         <div class="grid sm:grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-sm font-medium text-text-secondary mb-1">{{ __('purchasing.select_expense') }}</label>
-                                <select wire:model.live="selectedExpenseId" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control bg-surface px-2.5 py-2 text-text-primary">
+                                <select wire:model.live="selectedExpenseId" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control bg-surface px-2.5 py-2 text-text-primary">
                                     <option value="">-- {{ __('purchasing.select_expense') }} --</option>
                                     @foreach($availableExpenses as $availExp)
                                         <option value="{{ $availExp->id }}">
@@ -266,7 +279,7 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-text-secondary mb-1">{{ __('purchasing.allocation_method') }}</label>
-                                <select wire:model.live="allocationMethod" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control border border-border-control bg-surface px-2.5 py-2 text-text-primary">
+                                <select wire:model.live="allocationMethod" class="w-full min-h-11 lg:min-h-9.5 text-sm rounded-control bg-surface px-2.5 py-2 text-text-primary">
                                     <option value="value">{{ __('purchasing.method_value') }}</option>
                                     <option value="quantity">{{ __('purchasing.method_quantity') }}</option>
                                     <option value="manual">{{ __('purchasing.method_manual') }}</option>
@@ -285,7 +298,7 @@
                                 @foreach($document['lines'] as $line)
                                     <div class="flex items-center justify-between gap-3 text-xs">
                                         <span>{{ $line['item_description'] }} (<bdi dir="ltr" class="tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($line['quantity']) }}</bdi> {{ $line['unit_name'] }})</span>
-                                        <input type="text" inputmode="decimal" dir="ltr" wire:model="manualAllocations.{{ $line['id'] }}" placeholder="0.00" class="w-32 min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface px-2.5 py-1 text-sm text-end tabular-nums text-text-primary">
+                                        <input type="text" inputmode="decimal" dir="ltr" wire:model="manualAllocations.{{ $line['id'] }}" placeholder="0.00" class="w-32 min-h-11 lg:min-h-9.5 rounded-control bg-surface px-2.5 py-1 text-sm text-end tabular-nums text-text-primary">
                                     </div>
                                 @endforeach
                             </div>

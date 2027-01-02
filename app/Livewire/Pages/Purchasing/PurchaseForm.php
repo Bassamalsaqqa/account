@@ -1330,6 +1330,8 @@ class PurchaseForm extends Component
                         $disc, $tax?->rate, $tax?->calculation === TaxRate::CALC_INCLUSIVE, $this->currency_code, $this->exchange_rate, $minor);
                 }
 
+                $this->lines[$index]['preview_discount'] = (string) $result->discount;
+                $this->lines[$index]['preview_tax'] = (string) $result->tax;
                 $this->lines[$index]['preview_total'] = (string) $result->total;
                 $results[] = $result;
             }
@@ -1366,7 +1368,7 @@ class PurchaseForm extends Component
         $this->previewGrandTotal = '0';
         $this->totals = [];
         foreach ($this->lines as &$line) {
-            unset($line['preview_total']);
+            unset($line['preview_discount'], $line['preview_tax'], $line['preview_total']);
         }
     }
 
@@ -1898,8 +1900,7 @@ class PurchaseForm extends Component
 
         if ($this->settlement['mode'] === 'partial' && ! $isCrossCurrency) {
             $this->settlement['purchase_amount'] = $this->settlement['amount'];
-        }
-        if ($this->settlement['mode'] === 'partial') {
+        } elseif ($this->settlement['mode'] === 'partial') {
             $rules['settlement.purchase_amount'] = ['required', 'string', 'regex:/^\d+(\.\d{1,6})?$/'];
         }
 
@@ -1926,7 +1927,7 @@ class PurchaseForm extends Component
         if ($amountStr !== '') {
             $parts = explode('.', $amountStr);
             if (isset($parts[1]) && strlen($parts[1]) > $payMinor) {
-                throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.amount')]);
+                throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.precision_error', ['places' => $payMinor, 'currency' => $paymentCurrency])]);
             }
         }
         if ($isCrossCurrency) {
@@ -1935,14 +1936,14 @@ class PurchaseForm extends Component
             if ($purchaseAmountStr !== '') {
                 $parts = explode('.', $purchaseAmountStr);
                 if (isset($parts[1]) && strlen($parts[1]) > $purchaseMinor) {
-                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.precision_error', ['places' => $purchaseMinor, 'currency' => $this->currency_code])]);
                 }
             }
             $paymentCurrencyAmountStr = (string) ($this->settlement['payment_currency_amount'] ?? '');
             if ($paymentCurrencyAmountStr !== '') {
                 $parts = explode('.', $paymentCurrencyAmountStr);
                 if (isset($parts[1]) && strlen($parts[1]) > $payMinor) {
-                    throw ValidationException::withMessages(['settlement.payment_currency_amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.payment_currency_amount' => __('purchase_settlement.precision_error', ['places' => $payMinor, 'currency' => $paymentCurrency])]);
                 }
             }
         }
@@ -1952,16 +1953,16 @@ class PurchaseForm extends Component
             if (! $isCrossCurrency) {
                 $payAmount = BigDecimal::of($this->settlement['amount'] !== '' ? $this->settlement['amount'] : '0');
                 if ($this->settlement['mode'] === 'full' && ! $payAmount->isEqualTo($grandTotal)) {
-                    throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.full_amount_error')]);
                 } elseif ($this->settlement['mode'] === 'partial' && ($payAmount->isZero() || $payAmount->isGreaterThanOrEqualTo($grandTotal))) {
-                    throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.amount' => __('purchase_settlement.partial_amount_error')]);
                 }
             } else {
                 $purchaseAmount = BigDecimal::of(($this->settlement['purchase_amount'] ?? '') !== '' ? $this->settlement['purchase_amount'] : '0');
                 if ($this->settlement['mode'] === 'full' && ! $purchaseAmount->isEqualTo($grandTotal)) {
-                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.full_amount_error')]);
                 } elseif ($this->settlement['mode'] === 'partial' && ($purchaseAmount->isZero() || $purchaseAmount->isGreaterThanOrEqualTo($grandTotal))) {
-                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.amount')]);
+                    throw ValidationException::withMessages(['settlement.purchase_amount' => __('purchase_settlement.partial_amount_error')]);
                 }
             }
         }
@@ -2043,7 +2044,7 @@ class PurchaseForm extends Component
         if (str_contains($msg, 'reviewed payment and allocation amounts')
             || str_contains($msg, 'payment amount must be strictly positive')
             || (str_contains($msg, 'allocated amount') && str_contains($msg, 'exceeds'))) {
-            $this->addError('settlement.amount', __('purchase_settlement.amount'));
+            $this->addError('settlement.amount', __('purchase_settlement.check_amount'));
         }
         if (str_contains($msg, 'exchange_rate') || str_contains($msg, 'exchange rate')) {
             $this->addError('settlement.exchange_rate', __('purchase_settlement.exchange_rate'));
@@ -2098,7 +2099,7 @@ class PurchaseForm extends Component
 
         $lines = $this->lines;
         foreach ($lines as &$line) {
-            unset($line['preview_total'], $line['row_key']);
+            unset($line['preview_discount'], $line['preview_tax'], $line['preview_total'], $line['row_key']);
             if (isset($line['lots']) && is_array($line['lots'])) {
                 $line['lots'] = $this->stripUiKeysFromLots($line['lots']);
             }

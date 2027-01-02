@@ -2,7 +2,7 @@
 
 @section('breadcrumb')
     <span class="text-border-strong">/</span>
-    <a href="{{ route('platform.bug-reports.index') }}" class="hover:text-primary transition-colors text-text-secondary font-semibold">{{ __('platform.bug_reports') }}</a>
+    <a href="{{ $listUrl }}" class="hover:text-primary transition-colors text-text-secondary font-semibold">{{ __('platform.bug_reports') }}</a>
     <span class="text-border-strong">/</span>
     <span class="text-text-primary font-mono text-xs font-semibold" dir="ltr">{{ $report->public_ref }}</span>
 @endsection
@@ -32,7 +32,7 @@
     @endif
 
     <div>
-        <a href="{{ route('platform.bug-reports.index') }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
+        <a href="{{ $listUrl }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-primary">
             <x-icon name="chevron" class="w-4 h-4 rtl:rotate-180" />
             <span>{{ __('platform.bug_reports') }}</span>
         </a>
@@ -51,27 +51,27 @@
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-text-primary">{{ __('platform.bug_report_server_scope') }}</h2>
                 <dl class="rounded-control bg-surface-soft/60 p-4 space-y-2 text-xs">
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_category') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_category') }}</dt>
                         <dd class="font-semibold text-text-primary">{{ __('diagnostics.categories.'.$report->category) }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_company') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_company') }}</dt>
                         <dd class="font-mono text-text-primary" dir="ltr">{{ $companyPublicId ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_impersonated') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_impersonated') }}</dt>
                         <dd class="text-text-primary">{{ __($report->is_impersonated ? 'platform.yes' : 'platform.no') }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_release') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_release') }}</dt>
                         <dd class="font-mono text-text-primary break-all" dir="ltr">{{ $report->release_version ?? 'null' }} / {{ $report->release_source_sha ?? 'null' }}</dd>
                     </div>
 
 
                     @if($duplicateOfRef)
-                        <div class="flex justify-between gap-2">
-                            <dt class="text-text-muted">{{ __('platform.bug_report_duplicate_of') }}</dt>
+                        <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                            <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_duplicate_of') }}</dt>
                             <dd><a href="{{ route('platform.bug-reports.show', $duplicateOfRef) }}" class="font-mono text-primary underline" dir="ltr">{{ $duplicateOfRef }}</a></dd>
                         </div>
                     @endif
@@ -81,32 +81,32 @@
             <div class="space-y-3">
                 <h2 class="text-sm font-bold text-text-primary">{{ __('platform.bug_report_client_hints') }}</h2>
                 <dl class="rounded-control bg-surface-soft/60 p-4 space-y-2 text-xs">
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_request_id') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_request_id') }}</dt>
                         <dd class="font-mono text-text-primary break-all" dir="ltr">{{ $report->request_id ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_failed_request_id') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_failed_request_id') }}</dt>
                         <dd class="font-mono text-text-primary break-all" dir="ltr">{{ $report->failed_request_id ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_route') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_route') }}</dt>
                         <dd class="font-mono text-text-primary" dir="ltr">{{ $report->route_name ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_screen_path') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_screen_path') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $report->screen_path ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_viewport') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_viewport') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $clientHint['viewport'] ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_observed_status') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_observed_status') }}</dt>
                         <dd class="font-mono text-text-secondary" dir="ltr">{{ $clientHint['failed_status'] ?? '—' }}</dd>
                     </div>
-                    <div class="flex justify-between gap-2">
-                        <dt class="text-text-muted">{{ __('platform.bug_report_diagnostics_included') }}</dt>
+                    <div class="flex flex-col gap-0.5 min-[440px]:flex-row min-[440px]:justify-between min-[440px]:gap-2">
+                        <dt class="shrink-0 text-text-muted">{{ __('platform.bug_report_diagnostics_included') }}</dt>
                         <dd class="text-text-secondary">{{ __($report->include_diagnostics ? 'platform.yes' : 'platform.no') }}</dd>
                     </div>
                 </dl>
@@ -158,44 +158,51 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('platform.bug-reports.triage', $report->public_ref) }}" class="grid gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('platform.bug-reports.triage', ['publicRef' => $report->public_ref] + $listContext) }}" class="grid gap-4 sm:grid-cols-2">
                 @csrf
+                <input type="hidden" name="revision" value="{{ $revision }}">
+                @php
+                    // Laravel converts cleared fields to null. Only absent fields should use saved values.
+                    $submitted = old('revision') === $revision
+                        ? array_map(static fn ($value) => is_string($value) ? $value : '', session()->getOldInput())
+                        : [];
+                @endphp
                 <div>
                     <label for="triage-status" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_status') }}</label>
-                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-sm text-text-primary">
+                    <select id="triage-status" name="status" class="min-h-11 w-full rounded-control bg-surface px-3 text-sm text-text-primary">
                         @foreach($statuses as $statusOption)
-                            <option value="{{ $statusOption }}" @selected(old('status', $report->status) === $statusOption)>{{ __('diagnostics.statuses.'.$statusOption) }}</option>
+                            <option value="{{ $statusOption }}" @selected(($submitted['status'] ?? $report->status) === $statusOption)>{{ __('diagnostics.statuses.'.$statusOption) }}</option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
                     <label for="triage-dup" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_duplicate_of') }}</label>
-                    <input id="triage-dup" name="duplicate_of_ref" value="{{ old('duplicate_of_ref', $duplicateOfRef ?? '') }}" maxlength="26" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
+                    <input id="triage-dup" name="duplicate_of_ref" value="{{ $submitted['duplicate_of_ref'] ?? $duplicateOfRef ?? '' }}" maxlength="26" dir="ltr"
+                           class="min-h-11 w-full rounded-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div class="sm:col-span-2">
                     <label for="triage-sha" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_fixed_sha') }}</label>
-                    <input id="triage-sha" name="fixed_release_sha" value="{{ old('fixed_release_sha', $report->fixed_release_sha ?? '') }}" maxlength="40" dir="ltr"
-                           class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 font-mono text-sm text-text-primary">
+                    <input id="triage-sha" name="fixed_release_sha" value="{{ $submitted['fixed_release_sha'] ?? $report->fixed_release_sha ?? '' }}" maxlength="40" dir="ltr"
+                           class="min-h-11 w-full rounded-control bg-surface px-3 font-mono text-sm text-text-primary">
                 </div>
 
                 <div>
                     <label for="triage-note" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_triage_note') }}</label>
                     <textarea id="triage-note" name="triage_note" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('triage_note', $report->triage_note ?? '') }}</textarea>
+                              class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ $submitted['triage_note'] ?? $report->triage_note ?? '' }}</textarea>
                 </div>
 
                 <div>
                     <label for="triage-evidence" class="block text-sm font-semibold text-text-primary mb-1.5">{{ __('platform.bug_report_resolution_evidence') }}</label>
                     <textarea id="triage-evidence" name="resolution_evidence" rows="3" maxlength="1000"
-                              class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary">{{ old('resolution_evidence', $report->resolution_evidence ?? '') }}</textarea>
+                              class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ $submitted['resolution_evidence'] ?? $report->resolution_evidence ?? '' }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="inline-flex items-center gap-2.5 min-h-11 cursor-pointer">
-                        <input type="checkbox" name="verified" value="1" @checked(old('verified', $report->verified_at !== null)) class="h-4 w-4 rounded border-border-strong text-primary">
+                        <input type="checkbox" name="verified" value="1" class="h-4 w-4 rounded border-border-strong text-primary">
                         <span class="text-sm font-semibold text-text-primary">{{ __('platform.bug_report_verified_confirm') }}</span>
                     </label>
                 </div>

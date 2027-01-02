@@ -6,6 +6,7 @@ namespace App\Livewire\Pages\Inventory;
 
 use App\Actions\Company\UpdateExpiryWarningDaysAction;
 use App\Actions\Inventory\DisposeExpiredStockAction;
+use App\Application\Inventory\AvailableLotQuery;
 use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
 use App\Livewire\Concerns\HasTablePageSize;
@@ -272,26 +273,26 @@ class ExpiryCenter extends Component
         } elseif ($this->timeframeFilter === 'warning') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
-                ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays($savedWarningDays)->toDateString());
+                ->where('inventory_lots.expiry_date', '<=', $expiryReferenceDate->copy()->addDays($savedWarningDays)->toDateString());
         } elseif ($this->timeframeFilter === 'expired') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '<', $today);
         } elseif ($this->timeframeFilter === '7') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
-                ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays(7)->toDateString());
+                ->where('inventory_lots.expiry_date', '<=', $expiryReferenceDate->copy()->addDays(7)->toDateString());
         } elseif ($this->timeframeFilter === '30') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
-                ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays(30)->toDateString());
+                ->where('inventory_lots.expiry_date', '<=', $expiryReferenceDate->copy()->addDays(30)->toDateString());
         } elseif ($this->timeframeFilter === '60') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
-                ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays(60)->toDateString());
+                ->where('inventory_lots.expiry_date', '<=', $expiryReferenceDate->copy()->addDays(60)->toDateString());
         } elseif ($this->timeframeFilter === '90') {
             $query->whereNotNull('inventory_lots.expiry_date')
                 ->where('inventory_lots.expiry_date', '>=', $today)
-                ->where('inventory_lots.expiry_date', '<=', now($company->timezone)->addDays(90)->toDateString());
+                ->where('inventory_lots.expiry_date', '<=', $expiryReferenceDate->copy()->addDays(90)->toDateString());
         } elseif ($this->timeframeFilter === 'custom') {
             if ($this->customFromDate !== '') {
                 $query->where('inventory_lots.expiry_date', '>=', $this->customFromDate);
@@ -301,7 +302,7 @@ class ExpiryCenter extends Component
             }
         }
 
-        $lotBalances = $query->orderBy('inventory_lots.expiry_date', 'asc')->orderBy('inventory_lot_balances.id')->paginate($this->tablePageSize());
+        $lotBalances = AvailableLotQuery::inExpiryOrder($query)->paginate($this->tablePageSize());
 
         // Exact decimal valuation computation in PHP service layer (strictly gated, no Blade float math)
         $lotValuations = [];

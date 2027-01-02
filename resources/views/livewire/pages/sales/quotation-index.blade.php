@@ -8,29 +8,30 @@
         @endif
     </x-page-heading>
 
-    <x-refinement-filters :active-count="(int) filled($customerFilter)">
+    <x-refinement-filters filter-targets="statusFilter,customerFilter" :active-count="(int) filled($customerFilter)">
         <x-slot:search>
-            <input id="quotations-search" aria-label="{{ __('quotation.find') }}" placeholder="{{ __('quotation.find') }}"
-                   type="search" wire:model.live.debounce.300ms="search"
-                   class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" />
+            <x-list-search id="quotations-search" :label="__('quotation.find')" />
         </x-slot:search>
         <x-slot:statuses>
             <label for="quotations-status" class="text-sm font-semibold">{{ __('sales.status') }}</label>
             <select id="quotations-status" wire:model.live="statusFilter"
-                    class="min-h-11 lg:min-h-9.5 min-w-0 flex-1 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary">
+                    class="min-h-11 lg:min-h-9.5 min-w-0 flex-1 rounded-control bg-surface px-3 text-base lg:text-sm">
                 <option value="all">{{ __('quotation.all_statuses') }}</option>
                 @foreach (['draft', 'sent', 'accepted', 'converted', 'rejected', 'expired'] as $status)
                     <option value="{{ $status }}">{{ __('sales.status_'.$status) }}</option>
                 @endforeach
             </select>
         </x-slot:statuses>
-        <select id="quotations-customer" aria-label="{{ __('quotation.customer') }}" wire:model.live="customerFilter"
-                class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control border border-border-control bg-surface px-3 focus:border-primary focus:ring-primary">
-            <option value="">{{ __('quotation.all_customers') }}</option>
-            @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>
-            @endforeach
-        </select>
+        <div class="grid min-w-0 gap-1">
+            <label for="quotations-customer" class="text-sm font-semibold">{{ __('quotation.customer') }}</label>
+            <select id="quotations-customer" aria-label="{{ __('quotation.customer') }}" wire:model.live="customerFilter"
+                    class="min-h-11 lg:min-h-9.5 min-w-0 rounded-control bg-surface px-3">
+                <option value="">{{ __('quotation.all_customers') }}</option>
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>
+                @endforeach
+            </select>
+        </div>
     </x-refinement-filters>
 
     <div class="overflow-hidden rounded-card bg-surface">

@@ -99,10 +99,18 @@ final class StandaloneReversalReview
                 }
             }
         }
-        if (in_array($kind, ['customer', 'vendor'])) {
-            $rows[] = ['record' => __('standalone.credit'), 'amount' => $record->unallocated_amount, 'currency_code' => $record->currency_code];
+        $reversed = in_array($kind, ['customer', 'vendor', 'transfer'], true)
+            ? (bool) $record->getAttribute('is_reversed')
+            : $record->getAttribute('status') === 'reversed';
+        if (in_array($kind, ['customer', 'vendor'], true)) {
+            if ($reversed) {
+                // Current balances are zero after reversal, not a history of the amount released.
+                unset($rows[0]['allocated_amount']);
+            } else {
+                $rows[] = ['record' => __('standalone.credit'), 'amount' => $record->unallocated_amount, 'currency_code' => $record->currency_code];
+            }
         }
-        $blocked = $record->check_id !== null;
+        $blocked = $reversed || $record->check_id !== null;
         if (in_array($kind, ['customer', 'vendor'])) {
             $events = ($kind === 'customer' ? CustomerPaymentApplicationEvent::class : VendorPaymentApplicationEvent::class)::where('company_id', $companyId)->where($kind === 'customer' ? 'customer_payment_id' : 'vendor_payment_id', $record->id)->orderBy('id')->limit(201)->when($lock, fn ($q) => $q->lockForUpdate())->get();
             abort_if($events->count() > 200, 422, __('standalone.too_many'));
@@ -119,17 +127,24 @@ final class StandaloneReversalReview
                 $digest[] = $item->getAttributes();
                 $rows[] = $this->row($item);
                 $allocationRow = array_key_last($rows);
-                foreach (['salesInvoice', 'purchase', 'salaryEntry', 'salaryPayment', 'employeeAdvance', 'applicationEvent'] as $link) {
-                    if (! method_exists($item, $link)) {
+                foreach (['salesInvoice', 'purchase', 'openingTradeItem', 'salaryEntry', 'salaryPayment', 'employeeAdvance', 'applicationEvent'] as $link) {
+                    if (! method_exists($item, $link) || ($link === 'openingTradeItem' && $item->getAttribute('opening_trade_item_id') === null)) {
                         continue;
                     }
                     $linked = $item->$link()->when($lock, fn ($q) => $q->lockForUpdate())->first();
                     if ($linked) {
                         abort_unless((int) $linked->company_id === $companyId, 403);
                         $digest[] = $linked->getAttributes();
-                        if (in_array($link, ['salesInvoice', 'purchase'])) {
+                        if (in_array($link, ['salesInvoice', 'purchase', 'openingTradeItem'], true)) {
                             $rows[$allocationRow]['document_currency_code'] = (string) $linked->currency_code;
                             $rows[$allocationRow]['payment_currency_code'] = (string) $record->currency_code;
+                        }
+                        if ($link === 'openingTradeItem') {
+                            abort_unless($linked->side === $kind && (int) $linked->party_id === (int) $record->getAttribute($kind.'_id'), 403);
+                            // Match payment detail without exposing the original balance or statement data.
+                            $rows[$allocationRow]['opening_reference'] = (string) $linked->public_id;
+
+                            continue;
                         }
                         // Document values are exposed only with their own read permission.
                         $read = match ($link) {
@@ -137,8 +152,19 @@ final class StandaloneReversalReview
                             'salaryEntry', 'salaryPayment' => 'payroll.salary.view',
                             default => $permission,
                         };
-                        if (auth()->user()->hasPermissionTo($read)) {
-                            $rows[] = $this->row($linked);
+                        // Allocation back-references belong in the stale check, but the first row already shows the source.
+                        if (! $linked->is($record) && auth()->user()->hasPermissionTo($read)) {
+                            if (in_array($link, ['salaryEntry', 'salaryPayment', 'employeeAdvance'], true)) {
+                                // Keep each allocation beside its authorized document and distinguish both statuses.
+                                $allocation = $rows[$allocationRow];
+                                $rows[$allocationRow] = $this->row($linked) + array_filter([
+                                    'allocated_amount' => $allocation['allocated_amount'],
+                                    'allocation_status' => $allocation['status'],
+                                    'allocation_reversed_at' => $allocation['reversed_at'] ?? null,
+                                ], static fn (?string $value): bool => $value !== null);
+                            } else {
+                                $rows[] = $this->row($linked);
+                            }
                         }
                     }
                 }
@@ -148,14 +174,14 @@ final class StandaloneReversalReview
             }
         }
 
-        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'recovery' => $recovery];
+        return ['actor' => auth()->id(), 'kind' => $kind, 'id' => (int) $record->id, 'digest' => hash('sha256', serialize($digest)), 'rows' => $rows, 'blocked' => $blocked, 'reversed' => $reversed, 'recovery' => $recovery];
     }
 
     /** @return array<string, string> */
     private function row(Model $record): array
     {
-        $fields = ['invoice_number', 'purchase_number', 'application_date', 'reversed_at', 'applied_at', 'payment_number', 'expense_number', 'transfer_number', 'advance_number', 'salary_number', 'status', 'is_reversed', 'currency_code', 'amount', 'net_payable', 'from_currency_code', 'from_amount', 'to_currency_code', 'to_amount', 'sales_invoice_id', 'purchase_id', 'salary_entry_id', 'salary_payment_id', 'employee_advance_id', 'application_event_id', 'allocated_amount', 'payment_currency_amount', 'allocated_base'];
-        $result = ['record' => __('standalone.fields.record').' #'.$record->getKey()];
+        $fields = ['invoice_number', 'purchase_number', 'application_date', 'reversed_at', 'applied_at', 'payment_number', 'expense_number', 'transfer_number', 'advance_number', 'salary_number', 'status', 'is_reversed', 'currency_code', 'amount', 'net_payable', 'from_currency_code', 'from_amount', 'to_currency_code', 'to_amount', 'allocated_amount', 'payment_currency_amount', 'allocated_base'];
+        $result = [];
         foreach ($fields as $field) {
             $value = $record->getAttribute($field);
             if ($value !== null) {

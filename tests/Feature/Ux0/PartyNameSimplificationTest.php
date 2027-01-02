@@ -222,8 +222,9 @@ final class PartyNameSimplificationTest extends Phase5ETestCase
                 ->call('openQuickCustomerModal');
 
             $xpath = $this->xpath($form->html(false));
-            $this->assertSame(1, $xpath->query("//*[@x-ref='firstInput']")->length);
-            $this->assertSame(1, $xpath->query("//input[@id='quick-customer-name-{$primarySuffix}' and @x-ref='firstInput' and not(ancestor::details)]")->length);
+            $dialog = "//*[@role='dialog' and not(ancestor::template) and @aria-labelledby='quick-customer-modal-title']";
+            $this->assertSame(1, $xpath->query("{$dialog}//*[@x-ref='firstInput']")->length);
+            $this->assertSame(1, $xpath->query("{$dialog}//input[@id='quick-customer-name-{$primarySuffix}' and @x-ref='firstInput' and not(ancestor::details)]")->length);
             $this->assertSame(1, $xpath->query("//details[@id='quick-customer-name-translation' and not(@open)]//input[@id='quick-customer-name-{$secondarySuffix}']")->length);
             $this->assertSame(1, $xpath->query("//input[@id='quick-customer-name-ar' and @dir='rtl']")->length);
             $this->assertSame(1, $xpath->query("//input[@id='quick-customer-name-en' and @dir='ltr']")->length);
@@ -260,8 +261,9 @@ final class PartyNameSimplificationTest extends Phase5ETestCase
             ->call('openQuickVendorModal');
 
         $vendXpath = $this->xpath($purchaseForm->html(false));
-        $this->assertSame(1, $vendXpath->query("//*[@x-ref='firstInput']")->length);
-        $this->assertSame(1, $vendXpath->query("//input[@id='quick-vendor-name-{$primarySuffix}' and @x-ref='firstInput' and not(ancestor::details)]")->length);
+        $dialog = "//*[@role='dialog' and not(ancestor::template) and @aria-labelledby='quick-vendor-modal-title']";
+        $this->assertSame(1, $vendXpath->query("{$dialog}//*[@x-ref='firstInput']")->length);
+        $this->assertSame(1, $vendXpath->query("{$dialog}//input[@id='quick-vendor-name-{$primarySuffix}' and @x-ref='firstInput' and not(ancestor::details)]")->length);
         $this->assertSame(1, $vendXpath->query("//details[@id='quick-vendor-name-translation' and not(@open)]//input[@id='quick-vendor-name-{$secondarySuffix}']")->length);
         $this->assertSame(1, $vendXpath->query("//input[@id='quick-vendor-name-ar' and @dir='rtl']")->length);
         $this->assertSame(1, $vendXpath->query("//input[@id='quick-vendor-name-en' and @dir='ltr']")->length);

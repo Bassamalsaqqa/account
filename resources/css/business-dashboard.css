@@ -25,9 +25,17 @@
 }
 .merchant-home a:active { filter: brightness(.94); }
 .merchant-home .home-range bdi { overflow-wrap: anywhere; }
-.merchant-home .home-range[aria-expanded="true"] { border-color: var(--color-primary); }
+#app-main .home-range {
+    min-height: 3rem;
+    background: var(--ij-field);
+    color: var(--ij-field-ink);
+    & svg { color: inherit; }
+    &:hover { background: var(--ij-field-hover); }
+    &:is(:focus, [aria-expanded="true"]) { background: var(--ij-field-focus); color: var(--ij-on-field-focus); }
+    @media (forced-colors: none) { &:focus { outline: 0; } }
+}
 .merchant-home .home-totals {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 12px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--ij-gap);
 }
 
 /* Each group shares one surface. Its links keep separate focus targets. */
@@ -39,7 +47,7 @@
 .merchant-home .home-total {
     display: flex; flex-direction: column; justify-content: space-between;
     background: var(--color-surface);
-    border-radius: var(--radius-card); padding: 14px 16px; min-width: 0;
+    border-radius: var(--radius-card); padding: 1.25rem; min-width: 0; min-height: 10.5rem;
     transition: background-color 120ms ease;
     overflow-wrap: anywhere;
 }
@@ -53,7 +61,7 @@
 }
 
 .merchant-home .home-total-value {
-    margin-block-start: 8px; font-size: clamp(20px, 2vw, 26px);
+    margin-block-start: 8px; font-size: clamp(1.65rem, 2.4vw, 2.1rem);
     font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3;
     letter-spacing: -0.02em; color: var(--color-text-primary);
 }
@@ -116,8 +124,8 @@
     .merchant-home .home-action, .app-quick-add-trigger { min-height: 44px; }
 }
 @media (max-width: 639px) {
-    .merchant-home .workspace-heading .home-action { flex: 1; padding-inline: 8px; }
-    .merchant-home .home-total { padding: 12px; }
+    .merchant-home .home-total { padding: 1rem; min-height: 8rem; }
+
     .merchant-home .home-wallet { flex-direction: row; align-items: center; gap: 4px 12px; flex-wrap: wrap; }
     .merchant-home .home-wallet-value { margin-block-start: 0; }
 }
@@ -141,4 +149,93 @@
 .merchant-home .home-shortcut > span { color: var(--color-text-primary); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 @media (width < 64rem), (pointer: coarse) {
     .merchant-home .home-shortcut, .merchant-home + .ai-product .ai-launcher { min-height: 44px; }
+}
+
+.merchant-home .home-totals { background: transparent; padding: 0; gap: var(--ij-gap); }
+.merchant-home .home-total-sales {
+    background: var(--ij-sales);
+    color: var(--ij-on-sales);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.merchant-home .home-total-sales::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 48%;
+    z-index: -1;
+    background: url('../images/shop.svg') left bottom / contain no-repeat;
+    mask-image: linear-gradient(to right, black 22%, transparent 95%);
+}
+.merchant-home .home-total-sales:dir(ltr)::before { transform: scaleX(-1); }
+.merchant-home .home-total-purchases { background: var(--ij-purchases); color: var(--ij-on-purchases); }
+.merchant-home .home-total :is(.home-total-label, .home-total-value, .home-currency) { color: inherit; }
+.merchant-home .home-total-sales:hover { background: var(--ij-sales-edge); }
+.merchant-home .home-total-purchases:hover { background: var(--ij-selection); }
+.merchant-home .home-total-sales:focus-visible { outline-color: var(--ij-focus-inverse); }
+
+.merchant-home .home-ledger {
+    display: grid;
+    gap: var(--ij-gap);
+    align-items: start;
+    & > :is(section, nav) {
+        min-width: 0;
+        border-radius: var(--ij-radius-panel);
+        background: var(--ij-paper);
+        box-shadow: var(--ij-shadow);
+    }
+    & > section[aria-labelledby="home-balances"] > div:first-child {
+        background: var(--ij-balance-header);
+        padding: 1rem;
+        border-radius: var(--ij-radius-panel) var(--ij-radius-panel) 0 0;
+    }
+    & h2:is(#recent-invoices, #home-shortcuts) { padding: 1rem 1rem 0; }
+    & .home-wallets { grid-template-columns: 1fr; }
+    & .home-shortcut { background: var(--ij-shortcut); color: var(--ij-on-selection); min-height: 4.25rem; flex-direction: column; }
+    & .home-shortcut:hover { background: var(--ij-selection); }
+    & nav > div { padding: .75rem; gap: .625rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    & li:nth-child(even) { background: var(--ij-row-alt); }
+    & li a { min-height: 4.125rem; }
+}
+@media (width > 856px) {
+    .merchant-home .home-ledger:has([data-home-recent]):has(> :nth-child(2)) {
+        grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+        & [data-home-recent] { grid-area: 1 / 1 / span 2; }
+    }
+}
+
+.merchant-home { gap: var(--ij-gap); }
+.merchant-home .home-report-links {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .375rem;
+    padding: .5rem;
+    background: var(--ij-paper);
+    border-radius: var(--ij-radius-panel);
+}
+.merchant-home .home-actions .home-action { min-height: 3rem; font-size: 1rem; }
+.merchant-home .home-action-secondary { background: var(--ij-paper); border: none; }
+@media (width <= 720px) {
+    .merchant-home .home-totals { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
+    .merchant-home .home-total-sales, .merchant-home .home-report-links:nth-child(2):not(.home-total-purchases + .home-report-links) { grid-column: 1 / -1; }
+    .merchant-home .home-total-purchases {
+        min-height: auto;
+        justify-content: center;
+        gap: .25rem;
+        & .home-total-label { font-size: .9rem; }
+        & .home-total-value { font-size: 1.2rem; }
+    }
+    .merchant-home .home-actions { align-items: stretch; }
+    .merchant-home .home-actions .home-action { flex: 1; padding-inline: .45rem; }
+    .merchant-home .home-report-links .touch-action { padding: .25rem; font-size: .875rem; }
+    .merchant-home .home-range { gap: .3rem; font-size: .875rem; font-family: var(--ij-font); }
+    .merchant-home .home-range bdi { font-family: inherit; }
+    .app-topbar :is(.app-quick-add-trigger, .mobile-search-trigger) {
+        background: var(--ij-nav-hover);
+        color: var(--ij-nav-text);
+        border: none;
+    }
 }

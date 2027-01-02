@@ -31,14 +31,14 @@
 <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface p-3 md:static">
     <button type="button"
             @if ($sales) @click="run('save', [false], true)" @else @click="run('saveDraft', [], true)" @endif
-            :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"
+            :disabled="saving || operationBlocked" wire:loading.attr="disabled"
             class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control border px-4 text-sm font-bold disabled:opacity-50 lg:min-h-9.5 {{ $mayConfirm ? 'border-border-control text-primary hover:bg-surface-soft' : 'border-primary bg-primary text-white hover:bg-primary-hover' }}">
         {{ __($sales ? 'sales.save_draft' : 'purchasing.save_draft') }}
     </button>
     @if ($mayConfirm)
         <button type="button" data-mobile-confirm
                 @if ($sales) @click="run('save', [true], true)" @else @click="run('saveAndConfirm', [], true)" @endif
-                :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"
+                :disabled="saving || operationBlocked" wire:loading.attr="disabled"
                 class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-control bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover disabled:opacity-50 lg:min-h-9.5">
             {{ __('return_workflow.confirm') }}
         </button>

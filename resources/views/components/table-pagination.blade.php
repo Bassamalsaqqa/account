@@ -15,7 +15,7 @@
         <div class="flex min-w-0 flex-wrap items-center gap-2">
     @endif
         <label for="{{ $pageSizeId }}" class="text-sm font-medium text-text-secondary">{{ __('pagination.rows_per_page') }}</label>
-        <select id="{{ $pageSizeId }}" @if($livewire) wire:model.live="perPage" wire:loading.attr="disabled" @else name="per_page" onchange="this.form.requestSubmit()" @endif class="min-h-11 rounded-control border border-border-control bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:ring-primary">
+        <select id="{{ $pageSizeId }}" @if($livewire) wire:model.live="perPage" wire:loading.attr="disabled" @else name="per_page" onchange="this.form.requestSubmit()" @endif class="min-h-11 rounded-control bg-surface px-3 py-2 text-sm text-text-primary">
             @foreach (\App\Support\TablePageSize::OPTIONS as $size)
                 <option value="{{ $size }}" @selected($selectedSize === $size)>{{ $size }}</option>
             @endforeach

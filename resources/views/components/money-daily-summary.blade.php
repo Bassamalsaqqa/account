@@ -8,7 +8,7 @@
         <div class="flex flex-wrap items-end gap-2">
             <label for="daily-summary-date" class="text-sm text-text-secondary">
                 <span class="block mb-1">{{ __('money.selected_date') }}</span>
-                <input id="daily-summary-date" type="date" dir="ltr" @error('date') aria-invalid="true" aria-describedby="daily-summary-error" @enderror value="{{ $selectedDate }}" wire:model.live="date" class="min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:ring-2 focus:ring-primary">
+                <input id="daily-summary-date" type="date" dir="ltr" @error('date') aria-invalid="true" aria-describedby="daily-summary-error" @enderror value="{{ $selectedDate }}" wire:model.live="date" class="min-h-11 lg:min-h-9.5 rounded-control bg-surface px-3 text-base lg:text-sm">
             </label>
             <button type="button" wire:click="$set('date', '{{ $today }}')" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 px-3 border border-border-control rounded-control text-sm font-semibold hover:bg-surface-soft focus:ring-2 focus:ring-primary disabled:opacity-50">{{ __('money.today') }}</button>
             <button type="button" wire:click="$set('date', '{{ \Carbon\CarbonImmutable::parse($today)->subDay()->format('Y-m-d') }}')" wire:loading.attr="disabled" class="min-h-11 lg:min-h-9.5 px-3 border border-border-control rounded-control text-sm font-semibold hover:bg-surface-soft focus:ring-2 focus:ring-primary disabled:opacity-50">{{ __('money.yesterday') }}</button>

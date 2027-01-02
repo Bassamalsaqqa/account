@@ -369,7 +369,7 @@
                     <th style="width: 48%;">{{ $transDoc('product') }}</th>
                     <th style="width: 16%;" class="number">{{ $transDoc('quantity') }}</th>
                     <th style="width: 18%;" class="number">{{ $transDoc('unit_price') }}</th>
-                    <th style="width: 18%;" class="number">{{ $transDoc('total') }}</th>
+                    <th style="width: 18%;" class="number">{{ $transDoc(\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data->document['discount_total'] ?? null) ? 'after_discount' : 'total') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -380,6 +380,12 @@
                                 <img src="{{ $line['image'] }}" alt="" width="50" height="50" style="vertical-align: middle; margin-inline-end: 6px;">
                             @endif
                             <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
+                            {{-- The issued snapshot contains each line's share of the total, not the original discount inputs. --}}
+                            @include('partials.line-adjustments', [
+                                'discountKey' => 'discount_share',
+                                'discount' => $line['discount'] ?? null,
+                                'tax' => $line['tax'] ?? null,
+                            ])
                             @if(!empty($line['sku']))
                                 <br><span class="code" dir="ltr" style="font-size: 8.5pt; color: #64748b;">{{ $line['sku'] }}</span>
                             @endif

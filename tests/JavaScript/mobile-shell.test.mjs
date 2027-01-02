@@ -63,7 +63,7 @@ test('the drawer follows the CSS breakpoint when the default browser font change
     };
     const browser = {
         innerWidth: 1024, innerHeight: 768,
-        matchMedia(query) { assert.equal(query, '(width < 64rem)'); return media; },
+        matchMedia(query) { assert.ok(['(width < 68.1875rem)', '(width < 64rem)'].includes(query)); return media; },
         addEventListener() {}, removeEventListener() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     };
     const page = {
@@ -192,7 +192,10 @@ test('mobileShell: closes mobile drawer on livewire:navigating and cleans up lis
 test('quickAddMenu: opens, closes with focus return, dismisses on escape and navigation, and cleans up listeners', () => {
     let navigatingListener = null;
     let popstateListener = null;
+    const insideMenu = {};
     const fakeDoc = {
+        body: {},
+        activeElement: insideMenu,
         addEventListener: (event, handler) => {
             if (event === 'livewire:navigating') navigatingListener = handler;
         },
@@ -201,6 +204,7 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
         },
     };
     const fakeBrowser = {
+        matchMedia: () => ({ matches: true }),
         addEventListener: (event, handler) => {
             if (event === 'popstate') popstateListener = handler;
         },
@@ -213,6 +217,7 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     const triggerEl = { focus: () => { focused = true; } };
     let hasOpenAttr = true;
     const detailsEl = {
+        contains: element => element === insideMenu,
         hasAttribute: (attr) => attr === 'open' && hasOpenAttr,
         removeAttribute: (attr) => { if (attr === 'open') hasOpenAttr = false; },
         setAttribute: (attr) => { if (attr === 'open') hasOpenAttr = true; },
@@ -221,6 +226,8 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     const menu = quickAddMenu(fakeBrowser, fakeDoc);
     menu.$el = detailsEl;
     menu.$refs = { trigger: triggerEl };
+    let releaseTrap;
+    menu.$nextTick = callback => { releaseTrap = callback; };
 
     let cleanupCallback = null;
     menu.$cleanup = (fn) => { cleanupCallback = fn; };
@@ -230,14 +237,33 @@ test('quickAddMenu: opens, closes with focus return, dismisses on escape and nav
     assert.equal(typeof popstateListener, 'function');
     assert.equal(menu.isOpen(), true);
 
+    menu.syncSheet();
+    assert.equal(menu.sheet, true);
+
     // Escape closes and returns focus
     let prevented = false;
     let stopped = false;
     menu.handleKeydown({ key: 'Escape', preventDefault: () => { prevented = true; }, stopPropagation: () => { stopped = true; } });
     assert.equal(menu.isOpen(), false);
+    assert.equal(menu.sheet, false);
+    assert.equal(focused, false);
+    releaseTrap();
+    menu.syncSheet();
+    assert.equal(menu.sheet, false);
     assert.equal(prevented, true);
     assert.equal(stopped, true);
     assert.equal(focused, true);
+
+    // Wait for the trap to release, then respect focus if the user has already moved elsewhere.
+    for (const target of [fakeDoc.body, {}]) {
+        hasOpenAttr = true;
+        focused = false;
+        menu.syncSheet();
+        menu.close();
+        fakeDoc.activeElement = target;
+        releaseTrap();
+        assert.equal(focused, target === fakeDoc.body);
+    }
 
     // Reopen and test navigation dismissal (does not steal focus)
     hasOpenAttr = true;
@@ -353,4 +379,57 @@ test('dropdownMenu: toggles, closes with focus return, dismisses on escape and n
     dropdown.destroy();
     assert.equal(navigatingListener, null);
     assert.equal(popstateListener, null);
+});
+
+test('quick add keeps Escape reachable when the mobile close control disappears', () => {
+    const body = {};
+    const page = { body, activeElement: body };
+    const menu = quickAddMenu({matchMedia: () => ({matches: false})}, page);
+    let open = true;
+    const trigger = {focus() { page.activeElement = this; }};
+    menu.$el = {hasAttribute: () => open, removeAttribute: () => { open = false; }};
+    menu.$refs = {trigger};
+    menu.$nextTick = fn => fn();
+    menu.sheet = true;
+    menu.syncSheet();
+    assert.equal(page.activeElement, trigger);
+    menu.handleKeydown({key: 'Escape', preventDefault() {}, stopPropagation() {}});
+    assert.equal(open, false);
+
+    const action = {};
+    page.activeElement = action;
+    menu.sheet = open = true;
+    menu.syncSheet();
+    assert.equal(page.activeElement, action);
+});
+
+test('drawer returns to the actual opener after the trap is removed, without stealing focus', () => {
+    const body = {};
+    const page = {body, activeElement: body};
+    const shell = mobileShell({innerWidth: 390}, page);
+    let settle;
+    shell.$nextTick = fn => { settle = fn; };
+    const opener = { isConnected: true, getClientRects: () => [{}], focus() { page.activeElement = this; } };
+    shell.toggleMobileMenu(opener);
+    assert.ok(shell.mobileMenuOpen);
+    shell.closeMobileMenu();
+    assert.equal(shell.mobileMenuOpen, false);
+    settle();
+    assert.equal(page.activeElement, opener);
+    shell.toggleMobileMenu(opener);
+    shell.closeMobileMenu();
+    const other = {};
+    page.activeElement = other;
+    settle();
+    assert.equal(page.activeElement, other);
+
+    const header = {focus() { page.activeElement = this; }};
+    page.querySelector = selector => selector === 'header [aria-controls="app-sidebar"]' ? header : null;
+    page.activeElement = body;
+    shell.toggleMobileMenu(opener);
+    // The bottom bar disappears at 1024px, before the persistent sidebar appears.
+    opener.getClientRects = () => [];
+    shell.closeMobileMenu();
+    settle();
+    assert.equal(page.activeElement, header);
 });

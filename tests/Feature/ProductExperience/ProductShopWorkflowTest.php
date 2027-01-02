@@ -92,6 +92,7 @@ final class ProductShopWorkflowTest extends Phase5ETestCase
             ->assertSeeHtml('aria-describedby="product-name-'.$locale.'-error"')
             ->assertSeeHtml('aria-describedby="product-minimum-stock-error"')
             ->assertSet('suggested_sale_price', '25.125');
+        $this->assertSame(1, substr_count($form->html(false), e(__('products.sku_taken'))));
         $this->assertMatchesRegularExpression('/<details id="product-tracking"[^>]*\sopen[\s>]/', $form->html(false));
 
         $form->set('name_'.$locale, $name)

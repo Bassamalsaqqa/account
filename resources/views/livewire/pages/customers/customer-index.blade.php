@@ -7,9 +7,7 @@
                           :status-options="['all' => __('sales.all'), 'active' => __('sales.active'), 'inactive' => __('sales.inactive')]"
                           :active-count="(int) ($statusFilter !== 'all')">
         <x-slot:search>
-            <input id="customers-search" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
-                   wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
+            <x-list-search id="customers-search" :label="__('parties.search')" />
         </x-slot:search>
 
     </x-refinement-filters>
@@ -56,7 +54,7 @@
                                     @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
                                     <div class="text-sm">
                                         <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
-                                        <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                                        <bdi dir="ltr" class="font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                                     </div>
                                 @endforeach
                             </td>
@@ -135,7 +133,7 @@
                             @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
                             <div class="text-sm">
                                 <span class="block text-text-secondary">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
-                                <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                                <bdi dir="ltr" class="font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                             </div>
                         @endforeach
                     </x-slot:trailing>

@@ -19,6 +19,8 @@
 ])
 
 @php
+    // Match the entry controls' responsive baseline. The shared field CSS sets the 3rem design minimum.
+    $inputClasses = 'w-full min-h-[44px] rounded-control px-3 text-base lg:text-sm touch-manipulation [&:not(:focus)]:text-ellipsis';
     $id = $id ?? 'combobox-' . \Illuminate\Support\Str::random(8);
     $rowKey = is_string($rowKey) && $rowKey !== '' ? $rowKey : null;
     $placeholder = $placeholder ?? __('search.search_placeholder');
@@ -74,7 +76,7 @@
     @endif
 
     {{-- Anchor control space to the field direction. The input follows its text independently. --}}
-    <div class="relative flex items-center"
+    <div class="field-actions relative flex items-center"
          :class="{
              '[&:dir(ltr)>input]:pr-7 [&:dir(rtl)>input]:pl-7': pendingDebounce || searching || syncing,
              '[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11 lg:[&:dir(ltr)>input]:pr-8 lg:[&:dir(rtl)>input]:pl-8': isSelected && !pendingDebounce && !searching && !syncing
@@ -95,6 +97,7 @@
             :aria-invalid="hasError ? 'true' : null"
             :aria-describedby="hasError ? '{{ $id }}-error' : null"
             x-model="query"
+            :title="isSelected ? selectedLabel : null"
             @input="handleInput($event)"
             @focus="handleFocus()"
             @click="handleTriggerClick()"
@@ -105,8 +108,7 @@
             :disabled="disabled || (typeof saving !== 'undefined' && saving) || (typeof documentBusy !== 'undefined' && documentBusy)"
             autocomplete="off"
             spellcheck="false"
-            :class="hasError ? 'border-danger' : 'border-border-control'"
-            class="w-full rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-surface px-3 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden transition-colors touch-manipulation {{ $compact ? 'min-h-[44px] lg:min-h-8 lg:h-8 py-1' : 'min-h-[44px] lg:min-h-9.5 lg:h-9.5 py-1.5' }}"
+            class="{{ $inputClasses }}"
             dir="auto"
         />
 
@@ -144,18 +146,18 @@
             @click.self="overlayMode === 'sheet' ? handleOutsideClick() : null"
             class="fixed z-[70] text-text-primary focus:outline-none"
             :class="overlayMode === 'sheet'
-                ? 'flex items-center justify-center bg-black/30 p-2'
-                : 'bg-surface border border-border-control rounded-control overflow-hidden'"
+                ? 'flex items-end justify-center bg-[var(--ij-scrim)]'
+                : 'bg-surface shadow-lg rounded-control overflow-hidden'"
         >
             <div
                 class="flex flex-col w-full min-h-0"
                 :class="overlayMode === 'sheet'
-                    ? 'bg-surface w-full max-w-lg max-h-[min(65dvh,22rem,var(--combobox-fallback-max-h))] rounded-card overflow-hidden'
+                    ? 'bg-surface w-full max-w-lg max-h-[min(92dvh,var(--combobox-fallback-max-h))] rounded-t-[1.15rem] overflow-hidden'
                     : ''"
             >
                 <div
                     x-show="overlayMode === 'sheet'"
-                    class="shrink-0 border-b border-border bg-surface-soft px-3 py-2.5 flex flex-col gap-2"
+                    class="shrink-0 bg-surface-soft px-3 py-2.5 flex flex-col gap-2"
                 >
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-sm font-bold text-text-primary truncate" x-text="ariaLabel || placeholder || @js(__('search.quick_search'))"></span>
@@ -170,7 +172,7 @@
                         </button>
                     </div>
 
-                    <div class="relative flex items-center"
+                    <div class="field-actions relative flex items-center"
                          :class="{ '[&:dir(ltr)>input]:pr-11 [&:dir(rtl)>input]:pl-11': query && query.length > 0 && !pendingDebounce && !searching && !syncing }">
                         <input
                             x-ref="sheetInput"
@@ -190,8 +192,7 @@
                             autocomplete="off"
                             spellcheck="false"
                             dir="auto"
-                            :class="hasError ? 'border-danger' : 'border-border-control'"
-                            class="w-full min-h-[44px] rounded-control border {{ $hasError ? 'border-danger' : 'border-border-control' }} bg-surface px-3 py-2 text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden touch-manipulation"
+                            class="{{ $inputClasses }}"
                         />
                         <button
                             type="button"

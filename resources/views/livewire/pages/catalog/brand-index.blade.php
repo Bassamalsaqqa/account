@@ -11,13 +11,11 @@
         <x-catalog-feedback :success-message="$successMessage" :error-message="$errorMessage" />
     @endunless
 
-    <div class="relative max-w-md">
-        <x-text-input id="brands-search" type="search" dir="auto" class="w-full px-10!"
-                      wire:model.live.debounce.300ms="search"
-                      :aria-label="__('inventory.search_brands_placeholder')"
-                      :placeholder="__('inventory.search_brands_placeholder')" />
-        <x-icon name="search" aria-hidden="true" class="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-text-muted" />
-    </div>
+    <x-refinement-filters class="max-w-md">
+        <x-slot:search>
+            <x-list-search id="brands-search" :label="__('inventory.search_brands_placeholder')" />
+        </x-slot:search>
+    </x-refinement-filters>
 
     <!-- Brands Table -->
     <x-card padding="p-0">
@@ -135,7 +133,7 @@
                     <input id="brand-name-ar" type="text" wire:model="name_ar" dir="rtl"
                            aria-invalid="{{ $errors->has('name_ar') ? 'true' : 'false' }}"
                            @if ($errors->has('name_ar')) aria-describedby="brand-name-ar-error" @endif
-                           class="min-h-11 lg:min-h-9.5 w-full px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:outline-none focus:border-primary @error('name_ar') border-danger @enderror" />
+                           class="min-h-11 lg:min-h-9.5 w-full px-3 rounded-control bg-canvas text-base lg:text-sm @error('name_ar') border-danger @enderror" />
                     @error('name_ar')
                         <span role="alert" id="brand-name-ar-error" class="text-danger text-xs">{{ $message }}</span>
                     @enderror
@@ -147,7 +145,7 @@
                     <input id="brand-name-en" type="text" wire:model="name_en" dir="ltr"
                            aria-invalid="{{ $errors->has('name_en') ? 'true' : 'false' }}"
                            @if ($errors->has('name_en')) aria-describedby="brand-name-en-error" @endif
-                           class="min-h-11 lg:min-h-9.5 w-full px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:outline-none focus:border-primary @error('name_en') border-danger @enderror" />
+                           class="min-h-11 lg:min-h-9.5 w-full px-3 rounded-control bg-canvas text-base lg:text-sm @error('name_en') border-danger @enderror" />
                     @error('name_en')
                         <span role="alert" id="brand-name-en-error" class="text-danger text-xs">{{ $message }}</span>
                     @enderror

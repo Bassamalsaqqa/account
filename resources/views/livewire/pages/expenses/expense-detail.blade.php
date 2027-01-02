@@ -28,24 +28,25 @@
             </div>
         </div>
         <dl class="grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-                <dt class="text-text-secondary">{{ __('expenses.payee') }}</dt>
-                <dd class="font-semibold">
-                    @if ($expense->vendor_snapshot)
+            @if ($expense->vendor_snapshot)
+                <div>
+                    <dt class="text-text-secondary">{{ __('purchasing.vendor') }}</dt>
+                    <dd class="font-semibold">
                         @php($vendorName = app()->getLocale() === 'en' ? ($expense->vendor_snapshot['name_en'] ?: $expense->vendor_snapshot['name_ar']) : ($expense->vendor_snapshot['name_ar'] ?: $expense->vendor_snapshot['name_en']))
                         @if ($canViewVendor && $detail['vendor'] && ! $detail['vendor']->trashed())
                             <a href="{{ route('vendors.show', $detail['vendor']->public_id) }}" class="touch-action text-primary hover:underline"><bdi>{{ $vendorName }}</bdi></a>
                         @else
                             <bdi>{{ $vendorName }}</bdi>
                         @endif
-                    @endif
-                    @if (filled($expense->payee_name))
-                        <bdi>{{ $expense->payee_name }}</bdi>
-                    @elseif (! $expense->vendor_snapshot)
-                        —
-                    @endif
-                </dd>
-            </div>
+                    </dd>
+                </div>
+            @endif
+            @if (filled($expense->payee_name) || ! $expense->vendor_snapshot)
+                <div>
+                    <dt class="text-text-secondary">{{ __('expenses.payee') }}</dt>
+                    <dd class="font-semibold"><bdi>{{ filled($expense->payee_name) ? $expense->payee_name : '—' }}</bdi></dd>
+                </div>
+            @endif
             <div>
                 <dt class="text-text-secondary">{{ $expense->payment_method === 'check' ? __('expenses.check') : __('expenses.pay_from') }}</dt>
                 <dd class="font-semibold">

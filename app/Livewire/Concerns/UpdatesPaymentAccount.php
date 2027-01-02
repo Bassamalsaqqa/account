@@ -396,14 +396,16 @@ trait UpdatesPaymentAccount
         $allocations = [];
         $total = BigDecimal::zero();
         $mixed = false;
-        foreach ($rows as $row) {
+        foreach ($rows as $index => $row) {
             [$amount, $paid] = $this->allocationAmounts($row);
             if (! $amount->isPositive()) {
                 continue;
             }
             if ($amount->isGreaterThan($row['outstanding'])) {
                 $key = $field === 'purchase_id' ? 'purchasing.application_exceeds_available' : 'money.allocation_above_due';
-                throw ValidationException::withMessages(['allocations' => __($key)]);
+                // A closed document invalidates the split. An open one can be corrected in its row.
+                $target = BigDecimal::of($row['outstanding'])->isPositive() ? "allocations.$index.allocated_amount" : 'allocations';
+                throw ValidationException::withMessages([$target => __($key)]);
             }
             if ($issue = $this->laterDocumentIssue($row)) {
                 throw ValidationException::withMessages(['payment_date' => $issue]);

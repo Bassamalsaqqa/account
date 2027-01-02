@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'category_name_hint' => 'مثال: كهرباء',
+    'category_code_hint' => 'مثال: ELEC',
     'upload_failed_choice' => 'لم يتم إرفاق الإيصال. اختر ملفاً بديلاً أو تابع دون إيصال.',
     'continue_without_receipt' => 'المتابعة دون إيصال',
     'title' => 'المصروفات',

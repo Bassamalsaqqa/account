@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'reverse_action' => 'إلغاء',
+    'reverse_action' => 'عكس',
     'title' => 'الموارد البشرية والرواتب',
     'employees' => 'سجل الموظفين',
     'employee' => 'موظف',
@@ -41,9 +41,9 @@ return [
     'remaining_base' => 'المتبقي (عملة الأساس)',
     'consumed' => 'مستهلكة بالكامل',
     'available' => 'متاح منها',
-    'cannot_reverse_advance_consumed' => 'لا يمكن إلغاء سلفة تم تسويتها في مسير رواتب قائم.',
-    'reverse_advance' => 'إلغاء السلفة',
-    'reverse_advance_confirm' => 'هل أنت متأكد من إلغاء هذه السلفة؟',
+    'cannot_reverse_advance_consumed' => 'لا يمكن عكس سلفة تم تسويتها في مسير رواتب قائم.',
+    'reverse_advance' => 'عكس السلفة',
+    'reverse_advance_confirm' => 'هل أنت متأكد من عكس هذه السلفة؟',
 
     // Salary Entries
     'salary_entries' => 'مسير الرواتب',
@@ -63,9 +63,9 @@ return [
     'allocate_advance' => 'خصم من السلفة',
     'advance_allocation_hint' => 'حدد المبلغ المستقطع من كل سلفة (يجب ألا يتجاوز إجمالي المستحق)',
     'no_available_advances' => 'لا توجد سلف قائمة لهذا الموظف بهذه العملة.',
-    'reverse_salary_entry' => 'إلغاء قيد الراتب',
-    'reverse_salary_entry_confirm' => 'هل أنت متأكد من إلغاء قيد الراتب؟ سيتم إلغاء تسوية السلف المرتبطة.',
-    'cannot_reverse_entry_has_payments' => 'لا يمكن إلغاء قيد راتب عليه سندات صرف رواتب قائمة، يجب إلغاء سندات الصرف أولاً.',
+    'reverse_salary_entry' => 'عكس قيد الراتب',
+    'reverse_salary_entry_confirm' => 'هل أنت متأكد من عكس قيد الراتب؟ ستُفكّ تسوية السلف المرتبطة.',
+    'cannot_reverse_entry_has_payments' => 'لا يمكن عكس قيد راتب عليه سندات صرف رواتب قائمة، اعكس سندات الصرف أولاً.',
 
     // Salary Payments
     'salary_payments' => 'صرف الرواتب',
@@ -78,8 +78,8 @@ return [
     'allocate_payment' => 'ادفع الآن',
     'payment_allocation_hint' => 'يجب أن يساوي مجموع المبالغ المسددة إجمالي مبلغ سند الصرف',
     'no_unpaid_entries' => 'لا توجد قيود رواتب مستحقة غير مدفوعة لهذا الموظف بهذه العملة.',
-    'reverse_payment' => 'إلغاء سند الصرف',
-    'reverse_payment_confirm' => 'هل أنت متأكد من إلغاء سند صرف الراتب؟',
+    'reverse_payment' => 'عكس سند الصرف',
+    'reverse_payment_confirm' => 'هل أنت متأكد من عكس سند صرف الراتب؟',
 
     // Statement
     'statement' => 'كشف حساب الموظف',
@@ -103,9 +103,9 @@ return [
     'entry_success' => 'تم تسجيل الراتب المستحق.',
     'advance_check_success' => 'تم صرف سلفة الموظف بشيك بنجاح.',
     'advance_success' => 'تم صرف سلفة الموظف بنجاح.',
-    'advance_reversed' => 'تم إلغاء السلفة بنجاح.',
-    'entry_reversed' => 'تم إلغاء قيد الراتب بنجاح.',
-    'payment_reversed' => 'تم إلغاء صرف الراتب بنجاح.',
+    'advance_reversed' => 'تم عكس السلفة بنجاح.',
+    'entry_reversed' => 'تم عكس قيد الراتب بنجاح.',
+    'payment_reversed' => 'تم عكس صرف الراتب بنجاح.',
     'period' => 'الفترة',
     'remaining_payable' => 'المتبقي من الراتب',
     'identity' => 'البيانات',
@@ -136,7 +136,7 @@ return [
     'review_payment' => 'راجع تاريخ الدفع والمبلغ المتبقي من كل راتب.',
     'review_salary' => 'راجع فترة الراتب والخصومات والسلف.',
     'review_employee' => 'راجع بيانات الموظف وأدخل رقمًا وظيفيًا غير مستخدم.',
-    'review_reversal' => 'راجع تاريخ الإلغاء والدفعات المرتبطة.',
+    'review_reversal' => 'راجع تاريخ العكس والدفعات المرتبطة.',
     'reduce_deductions' => 'الخصومات والسلف تتجاوز الراتب المستحق.',
     'review_before_submit' => 'لم يتم الحفظ. راجع المبالغ المحدّثة ثم أعد الحفظ.',
     'wait_for_request' => 'لا يزال الطلب السابق قيد التنفيذ. انتظر نتيجته قبل الحفظ.',

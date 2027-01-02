@@ -1,6 +1,6 @@
 <div data-entry-form class="mx-auto space-y-4 pb-4"
      x-data="{
-         saving: false, documentBusy: false, operationFailed: false,
+         saving: false, documentBusy: false, operationBlocked: window.isDocumentBlocked($wire), operationFailed: false,
          edited: false, lastField: null, stopListening: null,
          init() {
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
@@ -47,7 +47,10 @@
      @focusin="if (!$event.target.closest('[role=dialog]')) lastField = $event.target.closest('[data-document-row]') ? $event.target : null"
      @pageshow.window="if ($event.persisted && document.activeElement === document.body && lastField?.isConnected) lastField.focus({ preventScroll: true })"
      @beforeunload.window="if (edited || $wire.showQuickProductModal || $wire.showQuickCustomerModal) { $event.preventDefault(); $event.returnValue = true; }"
-     @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy"
+     @document-operation-state.window="if ($event.detail.id === $wire.$id) {
+         documentBusy = $event.detail.busy || $event.detail.recovering;
+         operationBlocked = $event.detail.blocked;
+     }"
      @keydown.window.prevent.ctrl.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.meta.s="if (!$event.repeat) handleSaveDraft()"
      @keydown.window.prevent.alt.n="if (!$event.repeat && canEdit()) document.getElementById('quotation-product-search')?.focus()">
@@ -65,7 +68,8 @@
     </header>
 
     <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('camera.network_error') }}</p>
-    <x-form-attention />
+    <x-form-attention :summarize-fields="['lines.*.quantity']" :quick-create-open="$showQuickCustomerModal || $showQuickProductModal"
+                      :inline-fields="['issue_date', 'expiry_date']" />
     @if ($hideStarter || !$lines)
         <x-draft-operation-feedback />
     @endif
@@ -104,7 +108,7 @@
                         <label for="quotation-{{ $field }}" class="block text-sm font-semibold text-text-primary mb-1">{{ __('sales.'.$field) }}</label>
                         <textarea id="quotation-{{ $field }}" wire:model="{{ $field }}" rows="{{ $rows }}"
                                   @error($field) aria-invalid="true" aria-describedby="quotation-{{ $field }}-error" @enderror
-                                  class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving"></textarea>
+                                  class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving"></textarea>
                         @error($field) <span id="quotation-{{ $field }}-error" role="alert" class="mt-1 block text-sm text-danger">{{ $message }}</span> @enderror
                     </div>
                 @endforeach

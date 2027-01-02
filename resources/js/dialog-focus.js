@@ -54,7 +54,33 @@ export function restoreDialogReturnTarget(saved, doc = document, frame = request
     }));
 }
 
+// Accept platform close requests (for example Android Back) without adding
+// history entries to a merchant's draft. A blocked save must keep its guard.
+export function watchDialogClose(dialog, dismiss, Watcher = globalThis.CloseWatcher) {
+    if (!Watcher) return;
+    let watcher, stopped = false;
+    function listen() {
+        watcher = new Watcher();
+        watcher.addEventListener('close', () => {
+            if (stopped || !dialog.isConnected) return;
+            // A Livewire close can fail or leave the dialog mounted. Keep
+            // Back inside the dialog until its actual teardown.
+            try {
+                dismiss();
+            } finally {
+                if (!stopped && dialog.isConnected) listen();
+            }
+        }, {once: true});
+    }
+    listen();
+    return () => {
+        stopped = true;
+        watcher.destroy();
+    };
+}
+
 if (typeof window !== 'undefined') {
+    window.watchDialogClose = watchDialogClose;
     window.captureDialogReturnTarget = captureDialogReturnTarget;
     window.restoreDialogReturnTarget = restoreDialogReturnTarget;
     document.addEventListener('click', event => {

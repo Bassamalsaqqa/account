@@ -1,4 +1,4 @@
-import { isMobileLayout, mobileActionFocus, mobileLayoutQuery } from './mobile-action-focus.js';
+import { mobileActionFocus } from './mobile-action-focus.js';
 
 // Viewport geometry affects presentation only; transaction values stay on Livewire.
 export function mobileShell(browser = window, page = document) {
@@ -6,10 +6,12 @@ export function mobileShell(browser = window, page = document) {
     let focusChanged;
     let navigating;
     let actionFocus;
-    const layout = browser.matchMedia?.(mobileLayoutQuery);
+    let menuOpener;
+    const layout = browser.matchMedia?.('(width < 68.1875rem)');
+    const isMobileLayout = () => layout?.matches ?? browser.innerWidth < 1091;
     return {
         mobileMenuOpen: false,
-        mobileLayout: isMobileLayout(browser),
+        mobileLayout: isMobileLayout(),
         sidebarCollapsed: (() => {
             try {
                 return browser.localStorage?.getItem('accounting.sidebar.collapsed') === 'true';
@@ -17,6 +19,26 @@ export function mobileShell(browser = window, page = document) {
                 return false;
             }
         })(),
+        toggleMobileMenu(trigger) {
+            if (this.mobileMenuOpen) return this.closeMobileMenu();
+            menuOpener = trigger;
+            this.mobileMenuOpen = true;
+        },
+        closeMobileMenu() {
+            if (!this.mobileMenuOpen) return;
+            this.mobileMenuOpen = false;
+            const trigger = menuOpener;
+            menuOpener = null;
+            this.$nextTick(() => {
+                if (this.mobileMenuOpen || !this.mobileLayout) return;
+                if (page.activeElement === page.body || page.activeElement?.closest?.('#app-sidebar')) {
+                    const opener = trigger?.isConnected && trigger.getClientRects().length
+                        ? trigger
+                        : page.querySelector('header [aria-controls="app-sidebar"]');
+                    opener?.focus({preventScroll: true});
+                }
+            });
+        },
         toggleSidebarCollapse() {
             this.sidebarCollapsed = !this.sidebarCollapsed;
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
@@ -28,7 +50,7 @@ export function mobileShell(browser = window, page = document) {
             page.documentElement.setAttribute?.('data-sidebar-collapsed', String(this.sidebarCollapsed));
             actionFocus = mobileActionFocus(browser, page);
             viewportChanged = () => {
-                this.mobileLayout = isMobileLayout(browser);
+                this.mobileLayout = isMobileLayout();
                 const editing = page.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
                 const viewport = browser.visualViewport;
                 const keyboard = this.mobileLayout && editing && viewport && browser.innerHeight - viewport.height > 150;
@@ -107,6 +129,20 @@ export function sidebarNavigation(browser = window) {
 export function quickAddMenu(browser = window, page = document) {
     let onNav;
     return {
+        sheet: false,
+        syncSheet() {
+            const wasSheet = this.sheet;
+            this.sheet = this.isOpen() && browser.matchMedia('(max-width: 720px)').matches;
+            if (wasSheet && !this.sheet && this.isOpen()) {
+                // Desktop hides the sheet close button. Keep Escape reachable
+                // when that change drops focus back onto the page.
+                this.$nextTick(() => {
+                    if (!this.sheet && this.isOpen() && page.activeElement === page.body) {
+                        this.$refs.trigger?.focus({preventScroll: true});
+                    }
+                });
+            }
+        },
         init() {
             onNav = () => this.close(false);
             page.addEventListener('livewire:navigating', onNav);
@@ -125,12 +161,21 @@ export function quickAddMenu(browser = window, page = document) {
             return this.$el ? this.$el.hasAttribute('open') : false;
         },
         close(returnFocus = true) {
-            if (this.isOpen()) {
-                this.$el.removeAttribute('open');
-                if (returnFocus) {
-                    this.$refs.trigger?.focus?.();
-                }
+            if (!this.isOpen()) return;
+            const wasSheet = this.sheet;
+            this.sheet = false;
+            this.$el.removeAttribute('open');
+            if (!returnFocus) return;
+            if (!wasSheet) {
+                this.$refs.trigger?.focus();
+                return;
             }
+            // Alpine must release the sheet's focus trap before the trigger can receive focus.
+            this.$nextTick(() => {
+                if (!this.isOpen() && (page.activeElement === page.body || this.$el.contains(page.activeElement))) {
+                    this.$refs.trigger?.focus({preventScroll: true});
+                }
+            });
         },
         handleKeydown(event) {
             if (event.key === 'Escape' && this.isOpen()) {

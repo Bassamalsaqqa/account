@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'return_change' => 'Give back to the customer', 'customer_credit' => 'Customer credit',
     'title' => 'Payment with this invoice',
     'help' => 'Record a payment now, or leave unpaid to collect it later.',
     'mode' => 'Payment choice', 'mode_unpaid' => 'Unpaid', 'mode_full' => 'Pay in full', 'mode_partial' => 'Pay part',
@@ -17,7 +18,8 @@ return [
     'saved_draft' => 'The invoice is still a draft.',
     'review' => 'Review invoice payment', 'received_amount' => 'Total received', 'outstanding_invoice_amount' => 'Invoice balance after posting',
     'unallocated_payment_amount' => 'Unapplied receipt credit', 'check_control' => 'Checks in hand',
-    'atomic_help' => 'Final confirmation posts the invoice, receipt and allocation together. A check remains received, not cleared.',
+    'atomic_help' => 'Final confirmation posts the invoice, receipt and allocation together.',
+    'check_receipt_help' => 'A check remains received, not cleared.',
     'posted_with_payment' => 'Invoice and receipt posted together. Receipt details and the remaining balance are available on this invoice.',
     'full_payment_short' => 'The amount is below the invoice total. Correct it or choose partial payment.',
     'invalid_amount' => 'Enter a valid positive payment amount.',

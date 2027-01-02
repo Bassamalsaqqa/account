@@ -7,9 +7,7 @@
                           :status-options="['all' => __('purchasing.all_vendors'), 'active' => __('purchasing.active_vendors'), 'inactive' => __('purchasing.inactive_vendors')]"
                           :active-count="(int) ($statusFilter !== 'all')">
         <x-slot:search>
-            <input id="vendorSearch" type="search" dir="auto" aria-label="{{ __('parties.search') }}"
-                   wire:model.live.debounce.300ms="search" placeholder="{{ __('parties.search') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" />
+            <x-list-search id="vendorSearch" :label="__('parties.search')" />
         </x-slot:search>
     </x-refinement-filters>
     <section class="bg-surface rounded-card overflow-hidden">
@@ -41,7 +39,7 @@
                                         @php $position = \Brick\Math\BigDecimal::of($balance['balance']); @endphp
                                         <div class="text-sm">
                                             <span class="block text-text-secondary">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
-                                            <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                                            <bdi dir="ltr" class="font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                                         </div>
                                     @empty
                                         <span class="text-sm text-text-secondary">{{ __('parties.vendor_balance.0') }}</span>
@@ -95,7 +93,7 @@
                                 @php $position = \Brick\Math\BigDecimal::of($balance['balance']); @endphp
                                 <div class="text-sm">
                                     <span class="block text-text-secondary">{{ __('parties.vendor_balance.'.$position->getSign()) }}</span>
-                                    <bdi dir="ltr" class="font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                                    <bdi dir="ltr" class="font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                                 </div>
                             @empty
                                 <span class="text-sm text-text-secondary">{{ __('parties.vendor_balance.0') }}</span>

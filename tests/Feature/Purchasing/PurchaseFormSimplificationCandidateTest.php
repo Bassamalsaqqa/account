@@ -39,6 +39,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\Constraints\SeeInOrder;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -199,8 +200,14 @@ final class PurchaseFormSimplificationCandidateTest extends TestCase
             ->set('warehouse_id', $this->warehouse->id)
             ->call('selectProduct', 0, $this->product->id)
             ->set('lines.0.quantity', '2')
-            ->set('lines.0.unit_cost', '25.00')
-            ->call('saveDraft');
+            ->set('lines.0.unit_cost', '25.00');
+
+        $this->assertThat([
+            'trade-summary-body', 'id="purchase-confirm-hint"', __('purchase_entry.confirm_hint'),
+            '</section>', 'data-mobile-actions', 'data-mobile-confirm', '</footer>',
+        ], new SeeInOrder($test->html()));
+
+        $test->call('saveDraft');
 
         $test->assertHasNoErrors();
         $this->assertNotNull($test->get('savedDraftPublicId'));
@@ -848,10 +855,18 @@ final class PurchaseFormSimplificationCandidateTest extends TestCase
         $this->assertSame('40.00', $test->get('settlement.amount'));
         $test->assertViewHas('settlementBalance', ['remaining' => '50.00', 'credit' => null]);
 
+        // Same-currency settlement has one editable amount, even when the value is missing.
+        $test->set('settlement.amount', '')->call('saveAndConfirm')
+            ->assertHasErrors(['settlement.amount' => 'required'])
+            ->assertHasNoErrors(['settlement.purchase_amount']);
+        $this->assertSame(1, substr_count($test->html(false), 'id="purchase-settlement-amount-error"'));
+
         // Step 4: Defend against overage/advance on confirmation (e.g. attempting to pay 95 on total 90 in partial mode)
         $test->set('settlement.amount', '95.00');
         $test->call('saveAndConfirm');
         $test->assertHasErrors(['settlement.amount']);
+        $this->assertSame(1, substr_count($test->html(false), 'id="purchase-settlement-amount-error"'));
+        $this->assertSame(1, substr_count($test->html(false), $test->errors()->first('settlement.amount')));
     }
 
     public function test_confirmation_digest_binds_header_discount_intent_with_legacy_replay_compatibility(): void

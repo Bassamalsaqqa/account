@@ -19,7 +19,7 @@
     };
 @endphp
 
-<div {{ $attributes->merge(['class' => "@container/summary grid {$gridColsClass} gap-px bg-border border border-border rounded-card overflow-hidden"]) }}>
+<div {{ $attributes->merge(['class' => "@container/summary grid {$gridColsClass} bg-surface rounded-card overflow-hidden"]) }}>
     @if ($cards !== null)
         @foreach ($cards as $card)
             @php
@@ -79,7 +79,7 @@
         <!-- Remaining -->
         <div class="document-summary-card bg-surface p-3.5 sm:p-4 flex flex-col justify-between gap-1.5">
             <span class="text-xs font-medium text-text-secondary block">{{ __('sales.outstanding_amount') }}</span>
-            <div class="text-lg font-bold tabular-nums num {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($remaining) ? 'text-danger' : 'text-text-primary' }}">
+            <div class="text-lg font-bold tabular-nums num text-text-primary">
                 <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($remaining) }}</bdi>
                 @if($currency)
                     <span class="text-xs font-medium text-text-secondary">{{ $currency }}</span>

@@ -28,15 +28,17 @@
                     </div>
                 @endif
 
+                <x-native-submit-status />
                 <form method="POST" action="{{ url('/share/' . $token) }}" class="space-y-3">
                     @csrf
-                    <input type="password" id="share-password" autocomplete="current-password"
-                           @if (!empty($result['error'])) aria-invalid="true" aria-describedby="share-password-error" @endif
-                           name="password"
-                           required
-                           autofocus
-                           placeholder="••••••••"
-                           class="w-full min-h-11 px-3 rounded-control border border-border-control text-base text-center tracking-widest focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" />
+                    <x-text-input type="password" id="share-password" autocomplete="current-password"
+                                  :aria-invalid="! empty($result['error']) ? 'true' : null"
+                                  :aria-describedby="! empty($result['error']) ? 'share-password-error' : null"
+                                  name="password"
+                                  required
+                                  autofocus
+                                  placeholder="••••••••"
+                                  class="w-full text-center tracking-widest" />
                     <button type="submit"
                             class="w-full min-h-11 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors">
                         {{ __('sales.submit_password') }}
@@ -129,9 +131,9 @@
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.product') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.quantity') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.unit_price') }}</th>
-                                <th class="py-2.5 px-3 text-start">{{ __('sales.discount') }}</th>
+                                <th class="py-2.5 px-3 text-start">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($doc['discount_total'] ?? null) ? __('documents.discount_share') : __('sales.discount') }}</th>
                                 <th class="py-2.5 px-3 text-start">{{ __('sales.tax') }}</th>
-                                <th class="py-2.5 px-3 text-end">{{ __('sales.total') }}</th>
+                                <th class="py-2.5 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($doc['discount_total'] ?? null) ? __('documents.after_discount') : __('sales.total') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -150,7 +152,7 @@
                                     <td class="py-2.5 px-3 whitespace-nowrap font-mono" dir="ltr">
                                         {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['unit_price']) }}
                                     </td>
-                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono text-danger" dir="ltr">
+                                    <td class="py-2.5 px-3 whitespace-nowrap font-mono text-text-primary" dir="ltr">
                                         @php
                                             $disc = $line['discount'] ?? ($line['discount_amount'] ?? '0');
                                         @endphp
@@ -180,7 +182,7 @@
                         </div>
                         <div class="flex flex-wrap gap-x-2 justify-between py-1 border-b border-slate-100">
                             <span class="text-text-secondary">{{ __('sales.discount') }}:</span>
-                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono text-danger font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['discount_total']) }} {{ $doc['currency_code'] }}</span>
+                            <span class="max-w-full overflow-x-auto whitespace-nowrap font-mono text-text-primary font-bold" dir="ltr">-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($doc['discount_total']) }} {{ $doc['currency_code'] }}</span>
                         </div>
                         <div class="flex flex-wrap gap-x-2 justify-between py-1 border-b border-slate-100">
                             <span class="text-text-secondary">{{ __('sales.tax') }}:</span>

@@ -236,7 +236,7 @@ final class PlatformBugReportTriageTest extends TestCase
         $this->assertSame('new', $report->fresh()->status);
         $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'bug_report.status_updated']);
 
-        $this->post($triage, $input)->assertRedirect($show)->assertSessionHas('platform_success');
+        $this->post($triage, $input + ['revision' => $this->revisionFor($report->public_ref)])->assertRedirect($show)->assertSessionHas('platform_success');
         $this->assertSame('triaged', $report->fresh()->status);
         $this->assertSame('new', $other->fresh()->status);
         $this->assertSame(1, PlatformAuditEvent::where('event_key', 'bug_report.status_updated')->count());
@@ -269,6 +269,120 @@ final class PlatformBugReportTriageTest extends TestCase
         $this->assertDatabaseMissing('platform_audit_events', ['event_key' => 'bug_report.status_updated']);
     }
 
+    public function test_report_return_keeps_only_validated_list_state_separate_from_triage(): void
+    {
+        $manager = $this->grantOperator(['support.bug_reports.view', 'support.bug_reports.manage']);
+        $this->post('/login', ['email' => $manager->email, 'password' => 'password'])->assertRedirect();
+        $ref = $this->createBugReport()->public_ref;
+        $query = ['q' => $ref, 'per_page' => 100];
+        $list = route('platform.bug-reports.index', $query);
+        $listing = $this->get($list)->assertOk();
+        foreach (['table', 'card'] as $layout) {
+            $context = ['publicRef' => $ref, 'list' => $query + ['layout' => $layout]];
+            $detail = route('platform.bug-reports.show', $context);
+            $listing->assertSee($detail)->assertSee('id="report-'.$layout.'-'.$ref.'"', false);
+            $this->get($detail)->assertOk()->assertSee($list.'#report-'.$layout.'-'.$ref)
+                ->assertSee(route('platform.bug-reports.triage', $context));
+        }
+
+        $page = ['status' => 'new', 'page' => 2, 'per_page' => 100];
+        $context = ['publicRef' => $ref, 'list' => $page + ['layout' => 'card']];
+        $detail = route('platform.bug-reports.show', $context);
+        $this->post(route('platform.bug-reports.triage', $context), ['status' => 'triaged', 'revision' => $this->revisionFor($ref)])->assertRedirect($detail);
+        $this->get($detail)->assertOk()->assertSee(route('platform.bug-reports.index', $page).'#report-card-'.$ref);
+        $this->assertDatabaseHas('bug_reports', ['public_ref' => $ref, 'status' => 'triaged']);
+        $clamped = route('platform.bug-reports.index', ['status' => 'new', 'per_page' => 100]);
+        $this->get(route('platform.bug-reports.index', $page))->assertRedirect($clamped);
+        $this->get($clamped)->assertOk()->assertDontSee($ref)->assertSee('id="report-list-heading"', false);
+        $this->travel(61)->minutes();
+        $this->post(route('platform.bug-reports.triage', $context), ['status' => 'new'])
+            ->assertRedirect(route('password.confirm'))->assertSessionHas('url.intended', $detail);
+
+        $invalid = ['publicRef' => $ref, 'list' => ['layout' => 'card', 'q' => ['invalid'], 'next' => '//invalid.test']];
+        $this->get(route('platform.bug-reports.show', $invalid))->assertOk()
+            ->assertSee('href="'.route('platform.bug-reports.index').'"', false)
+            ->assertDontSee('invalid.test')->assertDontSee('#report-card-');
+    }
+
+    private function revisionFor(string $ref): string
+    {
+        $response = $this->get(route('platform.bug-reports.show', $ref))->assertOk();
+        $page = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertNull($page->querySelector('#triage input[name="verified"][checked]'));
+        $revision = $page->querySelector('#triage input[type="hidden"][name="revision"]')?->getAttribute('value');
+        $this->assertNotEmpty($revision);
+
+        return $revision;
+    }
+
+    public function test_triage_rejects_stale_forms_and_never_reuses_verification(): void
+    {
+        $manager = $this->grantOperator(PlatformAccess::DIAGNOSTIC_PERMISSIONS);
+        $this->post('/login', ['email' => $manager->email, 'password' => 'password'])->assertRedirect();
+        $report = $this->createBugReport();
+        $ref = $report->public_ref;
+        $url = route('platform.bug-reports.triage', $ref);
+        $show = route('platform.bug-reports.show', $ref);
+        $this->freezeTime();
+        $first = $this->revisionFor($ref);
+        $input = ['status' => 'fixed', 'fixed_release_sha' => str_repeat('a', 40),
+            'resolution_evidence' => 'Reproduced and verified in the approved build.'];
+        $this->from($show)->post($url, $input + ['verified' => '1'])->assertSessionHasErrors('revision');
+        $this->post($url, $input + ['verified' => '1', 'revision' => $first])->assertRedirect($show);
+        $second = $this->revisionFor($ref);
+        $this->assertNotSame($first, $second);
+        $input['fixed_release_sha'] = str_repeat('b', 40);
+        $this->post($url, $input + ['revision' => $second])->assertSessionHasErrors('verified');
+        $this->post($url, $input + ['revision' => $second, 'verified' => '1'])->assertSessionHas('platform_success');
+        $this->post($url, ['status' => 'new', 'revision' => $second, 'triage_note' => 'Old tab'])
+            ->assertSessionHasErrors('revision');
+        $this->get($show)->assertOk()->assertDontSee('Old tab')->assertSee($input['fixed_release_sha']);
+        $this->assertSame('fixed', $report->fresh()->status);
+        $this->assertSame(2, PlatformAuditEvent::where('event_key', 'bug_report.status_updated')->count());
+        $this->post($url, ['status' => 'closed', 'revision' => $this->revisionFor($ref),
+            'resolution_evidence' => 'Closed for a different reason.'])->assertSessionHas('platform_success');
+        $this->assertNull($report->fresh()->verified_by_user_id);
+        $this->assertNull($report->fresh()->verified_at);
+    }
+
+    public function test_invalid_triage_retry_preserves_cleared_fields_for_the_same_revision(): void
+    {
+        $manager = $this->grantOperator(PlatformAccess::DIAGNOSTIC_PERMISSIONS);
+        $this->post('/login', ['email' => $manager->email, 'password' => 'password'])->assertRedirect();
+        $report = $this->createBugReport();
+        $ref = $report->public_ref;
+        $url = route('platform.bug-reports.triage', $ref);
+        $show = route('platform.bug-reports.show', $ref);
+        $previous = [
+            'status' => 'fixed', 'fixed_release_sha' => str_repeat('a', 40),
+            'triage_note' => 'Original review', 'resolution_evidence' => 'Verified only for the previous release.',
+            'verified' => '1', 'revision' => $this->revisionFor($ref),
+        ];
+        $this->from($show)->post($url, $previous)->assertSessionHas('platform_success');
+        $retry = [
+            'status' => 'fixed', 'fixed_release_sha' => str_repeat('b', 40),
+            'triage_note' => '', 'resolution_evidence' => '  ',
+            'verified' => '1', 'revision' => $this->revisionFor($ref),
+        ];
+        $this->post($url, $retry)->assertSessionHasErrors('resolution_evidence');
+        $page = HTMLDocument::createFromString($this->get($show)->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertSame($retry['fixed_release_sha'], $page->querySelector('#triage-sha')?->getAttribute('value'));
+        $this->assertSame('', $page->querySelector('#triage-evidence')?->textContent);
+        $this->assertSame('', $page->querySelector('#triage-note')?->textContent);
+        $this->assertNull($page->querySelector('#triage input[name="verified"][checked]'));
+        $this->assertSame($previous['resolution_evidence'], $report->refresh()->resolution_evidence);
+        $this->assertSame($previous['fixed_release_sha'], $report->fixed_release_sha);
+
+        $target = $this->createBugReport();
+        $duplicate = ['status' => 'duplicate', 'duplicate_of_ref' => $target->public_ref, 'revision' => $retry['revision']];
+        $this->post($url, $duplicate)->assertSessionHas('platform_success');
+        $this->post($url, ['status' => 'duplicate', 'duplicate_of_ref' => '', 'revision' => $this->revisionFor($ref)])
+            ->assertSessionHasErrors('duplicate_of_ref');
+        $page = HTMLDocument::createFromString($this->get($show)->assertOk()->getContent(), LIBXML_NOERROR, 'UTF-8');
+        $this->assertSame('', $page->querySelector('#triage-dup')?->getAttribute('value'));
+        $this->assertSame($target->id, $report->refresh()->duplicate_of_id);
+    }
+
     public function test_triage_requires_deployed_sha_verification_cycle_guard_and_atomic_audit(): void
     {
         $manager = $this->grantOperator(['support.bug_reports.view', 'support.bug_reports.manage']);
@@ -280,6 +394,7 @@ final class PlatformBugReportTriageTest extends TestCase
         // Fixed without 40-hex SHA or verification checkbox or evidence fails 302 validation
         $this->from(route('platform.bug-reports.show', $reportA->public_ref))
             ->post(route('platform.bug-reports.triage', $reportA->public_ref), [
+                'revision' => $this->revisionFor($reportA->public_ref),
                 'status' => 'fixed',
                 'fixed_release_sha' => 'short-sha',
                 'resolution_evidence' => 'too short',
@@ -289,6 +404,7 @@ final class PlatformBugReportTriageTest extends TestCase
         // Fixed with 40-hex SHA + evidence + explicit verification succeeds
         $sha = str_repeat('d', 40);
         $this->post(route('platform.bug-reports.triage', $reportA->public_ref), [
+            'revision' => $this->revisionFor($reportA->public_ref),
             'status' => 'fixed',
             'fixed_release_sha' => $sha,
             'resolution_evidence' => 'Verified fix against deployed build SHA and regression suite.',
@@ -304,17 +420,20 @@ final class PlatformBugReportTriageTest extends TestCase
 
         // Duplicate cycle guard: B -> B rejected, A -> B then B -> A rejected
         $this->post(route('platform.bug-reports.triage', $reportB->public_ref), [
+            'revision' => $this->revisionFor($reportB->public_ref),
             'status' => 'duplicate',
             'duplicate_of_ref' => $reportB->public_ref,
         ])->assertSessionHasErrors('duplicate_of_ref');
 
         $this->post(route('platform.bug-reports.triage', $reportB->public_ref), [
+            'revision' => $this->revisionFor($reportB->public_ref),
             'status' => 'duplicate',
             'duplicate_of_ref' => $reportA->public_ref,
         ])->assertRedirect();
         $this->assertSame('duplicate', $reportB->fresh()->status);
 
         $this->post(route('platform.bug-reports.triage', $reportA->public_ref), [
+            'revision' => $this->revisionFor($reportA->public_ref),
             'status' => 'duplicate',
             'duplicate_of_ref' => $reportB->public_ref,
         ])->assertSessionHasErrors('duplicate_of_ref');
@@ -327,6 +446,7 @@ final class PlatformBugReportTriageTest extends TestCase
             }
         });
         $this->post(route('platform.bug-reports.triage', $reportB->public_ref), [
+            'revision' => $this->revisionFor($reportB->public_ref),
             'status' => 'closed',
             'resolution_evidence' => 'Should rollback on audit failure',
         ])->assertStatus(500);

@@ -6,6 +6,7 @@ return [
     'title' => 'Global Search',
     'open_search' => 'Open quick search',
     'close_search' => 'Close search',
+    'search_hint' => 'Name, invoice or code',
     'search_placeholder' => 'Search customers, suppliers, products, invoices, checks...',
     'clear_search' => 'Clear search',
     'quick_search' => 'Quick search',

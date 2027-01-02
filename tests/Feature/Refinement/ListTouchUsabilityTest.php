@@ -79,7 +79,10 @@ class ListTouchUsabilityTest extends Phase5ETestCase
                 PaymentIndex::class, VendorPaymentIndex::class, ExpenseIndex::class, ExpenseCategoryIndex::class,
                 EmployeeIndex::class, StockMovementIndex::class, ExpiryCenter::class, InventoryOverview::class,
                 CheckIndex::class, TransferIndex::class] as $page) {
-                Livewire::test($page)->assertSuccessful();
+                $list = Livewire::test($page)->assertSuccessful();
+                if (in_array($page, [InvoiceIndex::class, PurchaseIndex::class], true)) {
+                    $list->assertSee(__('refinement_lists.total_and_balance'));
+                }
             }
         }
 
@@ -94,7 +97,8 @@ class ListTouchUsabilityTest extends Phase5ETestCase
 
         $restricted = $this->customActor(['purchasing.purchase.view', 'money.vendor_payment.create']);
         $this->activate($restricted);
-        Livewire::test(PurchaseIndex::class)->assertDontSeeHtml('href="'.$url.'"');
+        Livewire::test(PurchaseIndex::class)->assertDontSeeHtml('href="'.$url.'"')
+            ->assertDontSee(__('refinement_lists.total_and_balance'))->assertSee(__('purchasing.currency'));
 
         $this->activate($this->owner);
         $this->createAndPostReturn($purchase, ['lines' => [['quantity' => '10']]]);

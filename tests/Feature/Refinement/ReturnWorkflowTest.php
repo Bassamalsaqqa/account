@@ -171,9 +171,13 @@ final class ReturnWorkflowTest extends Phase5ETestCase
     #[DataProvider('returnKinds')]
     public function test_confirming_the_same_saved_partial_return_twice_recovers_the_original_posting(bool $sale): void
     {
-        $this->partialReturnForm($sale)->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
+        $this->partialReturnForm($sale)->assertSeeHtml('id="document-back"')
+            ->assertSee(__('workflow.discard_draft_impact'))
+            ->call(...($sale ? ['save', false] : ['saveDraft']))->assertHasNoErrors();
         $return = $sale ? SalesReturn::sole() : PurchaseReturn::sole();
         $edit = Livewire::test($sale ? ReturnForm::class : PurchaseReturnForm::class, ['publicId' => $return->public_id]);
+        $edit->assertSeeHtml('id="document-back"')->assertSeeHtml('data-discard-edits')
+            ->assertSee(__('workflow.discard_changes_impact'));
         $snapshot = $edit->snapshot;
         $confirm = $sale ? ['save', true] : ['saveAndConfirm'];
         $edit->call(...$confirm)->assertHasNoErrors();
@@ -202,6 +206,47 @@ final class ReturnWorkflowTest extends Phase5ETestCase
             ->mapWithKeys(fn (string $table): array => [$table => DB::table($table)->orderBy('id')->get()->toJson()])->all();
     }
 
+    public function test_sales_draft_reopens_with_saved_totals_and_one_prior_return_sum(): void
+    {
+        $this->partialReturnForm(true)->call('save', false)->assertHasNoErrors();
+        $draft = SalesReturn::sole();
+
+        DB::enableQueryLog();
+        try {
+            $offset = count(DB::getQueryLog());
+            $form = Livewire::test(ReturnForm::class, ['publicId' => $draft->public_id]);
+            $queries = array_slice(DB::getQueryLog(), $offset);
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $form->assertHasNoErrors()
+            ->assertSet('lines.0.return_quantity', '1.000000')
+            ->assertSet('returnTotal', '20.000000')
+            ->assertSet('postReturnTotal', '80.000000');
+        $this->assertCount(1, array_filter($queries, static fn (array $query): bool => str_contains(strtolower(str_replace('`', '', $query['query'])), 'sum(grand_total_currency) as aggregate from sales_returns')
+        ));
+    }
+
+    public function test_sales_return_source_changes_only_on_a_deliberate_selection(): void
+    {
+        $invoice = $this->invoice();
+        $form = Livewire::test(ReturnForm::class)
+            ->assertDontSeeHtml('wire:model.live="sales_invoice_id"')
+            ->call('selectSource', (string) $invoice->id)->assertHasNoErrors()
+            ->assertSet('sales_invoice_id', $invoice->id)
+            ->set('lines.0.return_quantity', '2')
+            ->call('$refresh')
+            ->assertSet('lines.0.return_quantity', '2')
+            ->call('selectSource', (string) $invoice->id)
+            ->assertSet('lines.0.return_quantity', '2')
+            ->call('selectSource', '')
+            ->assertSet('sales_invoice_id', null)->assertSet('lines', []);
+        $form->call('selectSource', '0')->assertHasErrors('sales_invoice_id')
+            ->assertSet('lines', []);
+        $this->assertSame(0, SalesReturn::count());
+    }
+
     public function test_stale_sale_keeps_input_refreshes_limits_and_retries_on_the_same_invoice(): void
     {
         $invoice = $this->invoice();
@@ -228,6 +273,10 @@ final class ReturnWorkflowTest extends Phase5ETestCase
         $draft = SalesReturn::where('sales_invoice_id', $invoice->id)->where('status', 'draft')->sole();
         $this->assertSame('2.000000', $draft->lines()->sole()->quantity);
         Livewire::test(ReturnForm::class, ['publicId' => $draft->public_id])
+            ->assertDontSeeHtml('<select id="sales-return-invoice"')
+            ->assertSeeHtml('id="sales-return-invoice"')
+            ->assertSee($invoice->invoice_number)->assertSee('2026-11-01')
+            ->assertSee(__('sales.invoice_total'))->assertSee('100.00 ILS')
             ->assertSeeHtml('href="'.route('returns.show', $draft->public_id).'"');
     }
 
@@ -300,8 +349,9 @@ final class ReturnWorkflowTest extends Phase5ETestCase
             ->assertSet('lines.0.remaining_quantity', '6.000000')
             ->assertSet('lines.0.prior_returned_quantity', '4.000000')
             ->assertSet('returnTotal', null)
-            ->assertSeeHtml('aria-describedby="purchase-return-quantity-0-error"')
-            ->call('returnFullRemaining', 0)->assertHasNoErrors()
+            ->assertSeeHtml('aria-describedby="purchase-return-quantity-0-error"');
+        $this->assertSame(1, substr_count($form->html(false), e(__('purchasing.return_quantity_exceeds_remaining'))));
+        $form->call('returnFullRemaining', 0)->assertHasNoErrors()
             ->call('saveDraft')->assertHasNoErrors();
         $draft = PurchaseReturn::where('purchase_id', $purchase->id)->where('status', 'draft')->sole();
         $this->assertSame('6.000000', $draft->lines()->sole()->quantity);

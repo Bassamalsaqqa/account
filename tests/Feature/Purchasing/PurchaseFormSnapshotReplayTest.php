@@ -311,7 +311,8 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertSame(__('purchase_entry.update_waiting'), $html->querySelector($waiting.' [x-show="!sentAction"]')?->textContent);
         $form->assertDontSee(__('mobile.operation_waiting'));
         $cart = $html->querySelector('#line-unit_cost-0')?->closest('fieldset');
-        $summary = $html->querySelector('#purchase-vendor')?->closest('fieldset');
+        $summary = $html->querySelector('#purchase-settlement-mode-unpaid')?->closest('section > fieldset');
+        $this->assertSame('purchase-vendor', $cart?->querySelector('input[role="combobox"]')?->getAttribute('id'));
         $this->assertSame('!!sentAction', $cart?->getAttribute(':disabled'));
         $this->assertSame('!!sentAction', $summary?->getAttribute(':disabled'));
         $this->assertNotNull($cart?->querySelector('#purchase-product-search'));
@@ -430,7 +431,11 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
 
         $form->call('saveAndConfirm')->assertSet('previewError', $message)->assertSee($message)
             ->assertDontSee($reason)->assertDontSee(__('commands.code_customer_inactive'))
-            ->assertDontSee(__('purchasing.vendor_unavailable'));
+            ->assertDontSee(__('purchasing.vendor_unavailable'))
+            ->assertSet('savedDraftPublicId', Purchase::sole()->public_id)
+            ->assertSeeHtml('id="document-back" href="'.route('purchases.show', Purchase::sole()->public_id).'"')
+            ->assertSee(__('workflow.discard_changes_impact'))
+            ->assertDontSee(__('workflow.discard_draft_title'));
         $this->assertSame('draft', Purchase::sole()->status);
         $this->assertDatabaseCount('vendor_payments', 0);
         $this->assertDatabaseCount('stock_movements', 0);
@@ -451,6 +456,23 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
             ->assertSee(__('purchasing.post_integrity_failed'))->assertDontSee(__('commands.code_warehouse_inactive'))
             ->assertDontSee(__('purchasing.vendor_unavailable'));
         $this->assertDatabaseCount('posting_batches', 0);
+    }
+
+    #[DataProvider('locales')]
+    public function test_partial_payment_shows_the_purchase_balance_after_the_amount(string $locale): void
+    {
+        $this->useLocale($locale);
+        $this->form(false, true)
+            ->set('settlement.mode', 'partial')
+            ->set('settlement.amount', '40')
+            ->assertHasNoErrors()
+            ->assertSeeHtmlInOrder([
+                'id="purchase-settlement-payment_date"',
+                'id="settlement-date-help"',
+                'id="purchase-settlement-amount"',
+                __('purchase_settlement.outstanding_purchase_amount'),
+                '10.25 ILS',
+            ]);
     }
 
     public function test_unpaid_direct_preview_reports_the_reviewed_amount_without_assuming_a_payment(): void

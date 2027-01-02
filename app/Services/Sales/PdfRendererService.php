@@ -14,6 +14,7 @@ use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 
 class PdfRendererService
@@ -100,6 +101,31 @@ class PdfRendererService
         return $this->renderStatement($statementData);
     }
 
+    protected function createPdf(string $tempDir, int $horizontalMargin, int $verticalMargin): Mpdf
+    {
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'default_font' => 'dejavusans',
+            'margin_left' => $horizontalMargin,
+            'margin_right' => $horizontalMargin,
+            'margin_top' => $verticalMargin,
+            'margin_bottom' => $verticalMargin,
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+            'tempDir' => $tempDir,
+        ]);
+
+        // PHP 8.4 JIT 1235 can turn mPDF kerning into enormous glyph offsets.
+        // Apply this to both header blocks and table cells. Keep Arabic shaping enabled.
+        $mpdf->WriteHTML(
+            'body, div, p, h1, h2, h3, h4, td, th, span, strong, b, li, a, small, em { font-feature-settings: "kern" 0; }',
+            HTMLParserMode::HEADER_CSS,
+        );
+
+        return $mpdf;
+    }
+
     /**
      * Internal method to build mPDF instance and render PDF binary.
      */
@@ -116,18 +142,7 @@ class PdfRendererService
         File::makeDirectory($tempDir, 0755, true);
 
         try {
-            $mpdf = new Mpdf([
-                'mode' => 'utf-8',
-                'format' => 'A4',
-                'default_font' => 'dejavusans',
-                'margin_left' => 12,
-                'margin_right' => 12,
-                'margin_top' => 20,
-                'margin_bottom' => 20,
-                'autoScriptToLang' => true,
-                'autoLangToFont' => true,
-                'tempDir' => $tempDir,
-            ]);
+            $mpdf = $this->createPdf($tempDir, horizontalMargin: 12, verticalMargin: 20);
 
             $safeTitle = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $direction = $isRtl ? 'rtl' : 'ltr';

@@ -84,7 +84,7 @@
                 @php $position = \Brick\Math\BigDecimal::of($balance['outstanding']); @endphp
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span class="text-base font-semibold">{{ __('parties.customer_balance.'.$position->getSign()) }}</span>
-                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums {{ $position->isPositive() ? 'text-danger' : 'text-text-primary' }}">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
+                    <bdi dir="ltr" class="text-2xl font-bold tabular-nums text-text-primary">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayMoney($position, $currency) }} {{ $currency }}</bdi>
                 </div>
             @endforeach
         </div>
@@ -193,7 +193,10 @@
                                         </span>
                                     </div>
                                     <div class="lg:hidden font-sans font-normal text-xs text-text-secondary mt-0.5">
-                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi> &middot; {{ __('sales.' . $settlementKey) }}
+                                        <bdi dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</bdi>
+                                        @if ($inv->isPosted())
+                                            <x-badge :variant="$settlementKey">{{ __('sales.' . $settlementKey) }}</x-badge>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.date') }}" dir="ltr">{{ $inv->issue_date ? (is_string($inv->issue_date) ? $inv->issue_date : $inv->issue_date->toDateString()) : '—' }}</td>
@@ -203,9 +206,11 @@
                                     </span>
                                 </td>
                                 <td class="td-secondary py-2.5 px-3" data-label="{{ __('sales.payment_status') }}">
-                                    <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-soft text-text-secondary">
-                                        {{ __('sales.' . $settlementKey) }}
-                                    </span>
+                                    @if ($inv->isPosted())
+                                        <x-badge :variant="$settlementKey">{{ __('sales.' . $settlementKey) }}</x-badge>
+                                    @else
+                                        —
+                                    @endif
                                 </td>
                                 <td class="td-end py-2.5 px-3 font-bold">
                                     <div class="inline-flex items-center gap-2">
@@ -213,7 +218,7 @@
                                         <x-row-details-toggle labelled />
                                     </div>
                                 </td>
-                                <td class="td-secondary py-2.5 px-3 font-bold text-danger" data-label="{{ __('sales.outstanding_amount') }}" dir="ltr">
+                                <td class="td-secondary py-2.5 px-3 font-bold text-text-primary" data-label="{{ __('sales.outstanding_amount') }}" dir="ltr">
                                     {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($invSummary['outstanding']) }} {{ $inv->currency_code }}
                                 </td>
                                 <td class="table-actions py-2.5 px-3 text-end">
@@ -432,13 +437,13 @@
                         <label for="statement-from" class="font-bold text-text-primary">{{ __('sales.from_date') }}:</label>
                         <input type="date" id="statement-from" wire:model.live="statementFrom"
                                @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-surface text-base lg:text-sm" />
                     </div>
                     <div class="flex items-center gap-2">
                         <label for="statement-to" class="font-bold text-text-primary">{{ __('sales.to_date') }}:</label>
                         <input type="date" id="statement-to" wire:model.live="statementTo"
                                @error('statementDates') aria-invalid="true" aria-describedby="statement-dates-error" @enderror
-                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control bg-surface text-base lg:text-sm" />
+                               class="min-h-11 lg:min-h-9.5 px-2.5 rounded-control bg-surface text-base lg:text-sm" />
                     </div>
                     @error('statementDates')
                         <p class="text-danger" id="statement-dates-error" role="alert">{{ $message }}</p>
@@ -452,6 +457,9 @@
                 </div>
 
                 <!-- Per Currency Statements -->
+                @if (!empty($statementData['currencies']) && $statementData['to_date'] === null)
+                    <p class="text-sm text-text-secondary">{{ __('sales.aging_through_today') }}</p>
+                @endif
                 @foreach (($statementData['currencies'] ?? []) as $curr => $currencyStatement)
                     <div class="space-y-4 border border-border rounded-control p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
@@ -461,13 +469,13 @@
                             <div class="flex min-w-0 flex-wrap items-baseline gap-1 text-xs [overflow-wrap:anywhere]">
                                 @php $closing = \Brick\Math\BigDecimal::of($currencyStatement['closing_balance']); @endphp
                                 <span class="text-text-secondary">{{ __('sales.closing_balance') }} · {{ __('parties.customer_balance.'.$closing->getSign()) }}</span>
-                                <bdi dir="ltr" class="tabular-nums font-bold text-sm {{ $closing->isPositive() ? 'text-danger' : 'text-text-primary' }}">
+                                <bdi dir="ltr" class="tabular-nums font-bold text-sm text-text-primary">
                                     {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($closing) }} {{ $curr }}
                                 </bdi>
                             </div>
                         </div>
 
-                        <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
+                        <x-customer-aging :statement="$currencyStatement" :to-date="$statementData['to_date']" />
 
                         <!-- Statement Entries Table -->
                         <div class="overflow-x-auto">

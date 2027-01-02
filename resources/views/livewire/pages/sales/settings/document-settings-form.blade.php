@@ -118,19 +118,19 @@
                     <div class="space-y-3 text-sm">
                         <div>
                             <label for="invoice_footer_ar" class="block font-bold text-text-secondary mb-1 text-sm sm:text-sm">{{ __('documents.invoice_footer_ar') }}</label>
-                            <textarea id="invoice_footer_ar" rows="2" wire:model.live.debounce.300ms="invoice_footer_ar" class="w-full rounded-control border border-border-control p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" dir="rtl"></textarea>
+                            <textarea id="invoice_footer_ar" rows="2" wire:model.live.debounce.300ms="invoice_footer_ar" class="w-full rounded-control p-2.5 text-sm" dir="rtl"></textarea>
                         </div>
                         <div>
                             <label for="invoice_footer_en" class="block font-bold text-text-secondary mb-1 text-sm sm:text-sm">{{ __('documents.invoice_footer_en') }}</label>
-                            <textarea id="invoice_footer_en" rows="2" wire:model.live.debounce.300ms="invoice_footer_en" class="w-full rounded-control border border-border-control p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" dir="ltr"></textarea>
+                            <textarea id="invoice_footer_en" rows="2" wire:model.live.debounce.300ms="invoice_footer_en" class="w-full rounded-control p-2.5 text-sm" dir="ltr"></textarea>
                         </div>
                         <div>
                             <label for="quotation_terms_ar" class="block font-bold text-text-secondary mb-1 text-sm sm:text-sm">{{ __('documents.quotation_terms_ar') }}</label>
-                            <textarea id="quotation_terms_ar" rows="2" wire:model.live.debounce.300ms="quotation_terms_ar" class="w-full rounded-control border border-border-control p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" dir="rtl"></textarea>
+                            <textarea id="quotation_terms_ar" rows="2" wire:model.live.debounce.300ms="quotation_terms_ar" class="w-full rounded-control p-2.5 text-sm" dir="rtl"></textarea>
                         </div>
                         <div>
                             <label for="quotation_terms_en" class="block font-bold text-text-secondary mb-1 text-sm sm:text-sm">{{ __('documents.quotation_terms_en') }}</label>
-                            <textarea id="quotation_terms_en" rows="2" wire:model.live.debounce.300ms="quotation_terms_en" class="w-full rounded-control border border-border-control p-2.5 text-sm focus:border-primary focus:ring-1 focus:ring-primary" dir="ltr"></textarea>
+                            <textarea id="quotation_terms_en" rows="2" wire:model.live.debounce.300ms="quotation_terms_en" class="w-full rounded-control p-2.5 text-sm" dir="ltr"></textarea>
                         </div>
                     </div>
                 </section>

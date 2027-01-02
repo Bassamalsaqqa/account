@@ -84,8 +84,12 @@ final class VendorPaymentCorrection04RegressionTest extends Phase5ETestCase
             @$document->loadHTML($page->html(false));
             $inputs = (new \DOMXPath($document))->query('//input[@*[name()="wire:model.live.blur"]="amount"]');
             $this->assertSame(1, $inputs->length);
-            $this->assertSame($minimum, $inputs->item(0)->getAttribute('min'));
-            $this->assertSame('any', $inputs->item(0)->getAttribute('step'));
+            $input = $inputs->item(0);
+            $this->assertInstanceOf(\DOMElement::class, $input);
+            $this->assertSame($minimum, $input->getAttribute('data-minimum'));
+            $this->assertSame('text', $input->getAttribute('type'));
+            $this->assertSame('decimal', $input->getAttribute('inputmode'));
+            $this->assertTrue($input->hasAttribute('data-localized-decimal'));
         }
     }
 

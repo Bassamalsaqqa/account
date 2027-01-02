@@ -8,9 +8,9 @@
 
     <!-- Header Card -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0 wrap-anywhere">
+                <div class="flex flex-wrap items-center gap-3">
                     <h1 class="text-2xl font-mono font-bold tracking-tight text-text-primary wrap-anywhere" dir="ltr">
                         {{ $payment->payment_number }}
                     </h1>
@@ -44,8 +44,8 @@
                 @endif
                 @if ($canReverse)
                     <button type="button"
-                            wire:click="openReversalReview"
-                            class="px-3.5 py-1.5 rounded-control bg-danger-bg text-danger border border-danger/30 text-sm font-bold hover:bg-danger hover:text-white transition-colors cursor-pointer">
+                            wire:click="openReversalReview" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openReversalReview"
+                            class="touch-action px-3.5 py-1.5 rounded-control bg-danger-bg text-danger border border-danger/30 text-sm font-bold hover:bg-danger hover:text-white transition-colors cursor-pointer">
                         ✕ {{ __('purchasing.reverse_payment') }}
                     </button>
                 @endif
@@ -62,7 +62,7 @@
                     <x-document-actions route-name="pdf.vendor-payment" :parameters="['publicId' => $payment->public_id]" :permissions="['purchasing.document.pdf']" />
                 @endif
 
-                <a href="{{ route('vendor-payments.index') }}"
+                <a href="{{ $registerBack }}"
                    class="touch-action px-3 py-1.5 rounded-control bg-surface-soft text-text-secondary hover:text-text-primary text-sm font-bold transition-colors">
                     {{ __('purchasing.back') }}
                 </a>
@@ -95,10 +95,11 @@
 
         <!-- Shared Summary Cards -->
         @php
+            $amountLabel = __($payment->is_reversed ? 'money.original_amount' : 'purchasing.paid_amount');
             $unallocated = $payment->unallocated_amount;
             $vendorPaymentCards = [
                 [
-                    'label' => __($payment->is_reversed ? 'money.original_amount' : 'purchasing.paid_amount'),
+                    'label' => $amountLabel,
                     'value' => $payment->amount,
                     'currency' => $payment->currency_code,
                     'variant' => 'primary',
@@ -151,7 +152,7 @@
                        type="date"
                        wire:model="applicationDate"
                        @error('applicationDate') aria-invalid="true" aria-describedby="vendor-payment-application-date-error" @enderror
-                       class="w-full min-h-11 px-3 rounded-control border border-border-control bg-surface text-sm"
+                       class="w-full min-h-11 px-3 rounded-control bg-surface text-sm"
                        required />
                 @error('applicationDate') <span id="vendor-payment-application-date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </div>
@@ -169,7 +170,7 @@
                         </div>
                         <div>
                             <span class="text-text-muted block text-sm uppercase">{{ __('purchasing.outstanding_balance') }}</span>
-                            <span class="font-mono font-bold text-danger" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase['outstanding']) }} {{ $purchase['currency'] }}</span>
+                            <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($purchase['outstanding']) }} {{ $purchase['currency'] }}</span>
                         </div>
                         <div class="space-y-1">
                             <label for="vendor-credit-amount-{{ $purchase['id'] }}" class="block text-sm text-text-muted uppercase">{{ __('purchasing.allocated') }}</label>
@@ -180,7 +181,7 @@
                                        wire:model="creditAmounts.{{ $purchase['id'] }}"
                                        @error('creditAmounts.' . $purchase['id']) aria-invalid="true" aria-describedby="vendor-credit-amount-{{ $purchase['id'] }}-error" @enderror
                                        placeholder="0.00"
-                                       class="w-full min-h-11 px-2 rounded-control border border-border-control bg-surface text-sm font-mono font-bold text-end"
+                                       class="w-full min-h-11 px-2 rounded-control bg-surface text-sm font-mono font-bold text-end"
                                        dir="ltr" />
                                 <span class="text-sm shrink-0" dir="ltr">{{ $purchase['currency'] }}</span>
                             </div>
@@ -193,7 +194,7 @@
                                        inputmode="decimal"
                                        wire:model="creditPaymentAmounts.{{ $purchase['id'] }}"
                                        @error('creditPaymentAmounts.' . $purchase['id']) aria-invalid="true" aria-describedby="vendor-credit-payment-amount-{{ $purchase['id'] }}-error" @enderror
-                                       class="w-full min-h-11 border border-border-control bg-surface rounded-control p-2 font-mono text-sm"
+                                       class="w-full min-h-11 bg-surface rounded-control p-2 font-mono text-sm"
                                        dir="ltr" />
                             @endif
                             @error('creditAmounts.' . $purchase['id']) <span id="vendor-credit-amount-{{ $purchase['id'] }}-error" role="alert" class="text-danger text-sm block mt-1">{{ $message }}</span> @enderror
@@ -221,7 +222,7 @@
     <!-- Allocations Table -->
     <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
-            {{ __('purchasing.purchase_lines') }} ({{ __('purchasing.allocated') }})
+            {{ __('purchasing.payment_allocations') }}
         </div>
         <div class="overflow-x-auto">
             <table class="data-table data-table--responsive merchant-table w-full text-start text-sm border-collapse">
@@ -263,8 +264,8 @@
                                 <div class="inline-flex items-center gap-2">
                                     <div class="text-end">
                                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->allocated_amount) }} {{ $allocationCurrency }}</bdi>
-                                        <span class="hidden lg:block text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
-                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted" dir="ltr">{{ __('money.payment_consumed') }}: {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</span>
+                                        <span class="hidden lg:block text-sm text-text-muted">{{ __('money.payment_consumed') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</bdi></span>
+                                        <span x-show="expanded" x-cloak class="lg:hidden text-sm text-text-muted">{{ __('money.payment_consumed') }}: <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($alloc->payment_currency_amount) }} {{ $payment->currency_code }}</bdi></span>
                                     </div>
                                     <x-row-details-toggle labelled />
                                 </div>
@@ -331,8 +332,8 @@
             </div>
 
             <div class="w-full md:w-64 space-y-2">
-                <div class="flex justify-between py-1">
-                    <span class="text-text-muted">{{ __($payment->is_reversed ? 'money.original_amount' : 'purchasing.total') }}:</span>
+                <div class="flex flex-wrap justify-between gap-x-3 gap-y-1 py-1">
+                    <span class="text-text-muted">{{ $amountLabel }}:</span>
                     <span class="font-mono font-bold text-text-primary" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($payment->amount) }} {{ $payment->currency_code }}</span>
                 </div>
             </div>

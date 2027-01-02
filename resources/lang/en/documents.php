@@ -70,6 +70,8 @@ return [
     'quantity' => 'Quantity',
     'unit' => 'Unit',
     'unit_price' => 'Unit Price',
+    'after_discount' => 'After discount',
+    'discount_share' => 'Discount share',
     'discount' => 'Discount',
     'tax' => 'Tax',
     'total' => 'Total',
@@ -79,8 +81,8 @@ return [
 
     // Receipt Specific
     'invoice' => 'Invoice',
-    'invoice_principal' => 'Invoice Principal',
-    'payment_applied' => 'Payment Applied',
+    'invoice_principal' => 'Applied to balance',
+    'payment_applied' => 'From payment',
     'settlement_base_value' => 'Settlement Value (Base)',
     'later_applications_private' => 'Later Applications (Private Record)',
 

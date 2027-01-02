@@ -6,8 +6,9 @@
                 {{ __('sales.'.$label) }} @if ($field === 'issue_date') <span class="text-danger">*</span> @endif
             </label>
             <input id="{{ $id }}" type="date" dir="ltr" wire:model="{{ $field }}" @required($field === 'issue_date')
+                   @if ($errors->hasAny(['issue_date', 'expiry_date'])) wire:change="$refresh" @endif
                    @error($field) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
-                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving" />
+                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-1.5 rounded-control bg-canvas text-base lg:text-sm tabular-nums" :disabled="documentBusy || saving" />
             @error($field) <span id="{{ $id }}-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
         </div>
     @endforeach
@@ -15,7 +16,7 @@
         <label for="quotation-currency-code" class="block text-sm font-semibold mb-1">{{ __('sales.currency') }} <span class="text-danger">*</span></label>
         <select id="quotation-currency-code" wire:model.live="currency_code" dir="ltr" required
                 @error('currency_code') aria-invalid="true" aria-describedby="quotation-currency-code-error" @enderror
-                class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving">
+                class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
             @foreach ($currencies as $curr)
                 <option value="{{ $curr->currency_code }}">{{ $curr->currency_code }}</option>
             @endforeach
@@ -26,7 +27,7 @@
         <label for="quotation-document-locale" class="block text-sm font-semibold mb-1">{{ __('sales.preferred_locale') }}</label>
         <select id="quotation-document-locale" wire:model="document_locale"
                 @error('document_locale') aria-invalid="true" aria-describedby="quotation-document-locale-error" @enderror
-                class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving">
+                class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving">
             <option value="ar">{{ __('sales.language_ar') }}</option>
             <option value="en">{{ __('sales.language_en') }}</option>
         </select>
@@ -40,7 +41,7 @@
             <input id="quotation-exchange-rate" type="number" inputmode="decimal" step="0.0000000001" dir="ltr" required
                    wire:model.lazy="exchange_rate"
                    @error('exchange_rate') aria-invalid="true" aria-describedby="quotation-exchange-rate-error" @enderror
-                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary" :disabled="documentBusy || saving" />
+                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums" :disabled="documentBusy || saving" />
             @error('exchange_rate') <span id="quotation-exchange-rate-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
         </div>
     @endif

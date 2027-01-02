@@ -17,7 +17,7 @@
                           :status-options="['' => __('expenses.all_statuses'), 'posted' => __('expenses.posted'), 'reversed' => __('expenses.reversed')]"
                           :active-count="(int) filled($categoryId) + (int) filled($classification) + (int) filled($paymentMethod) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
-            <x-text-input aria-label="{{ __('expenses.search') }}" id="expense-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('expenses.search') }}" class="w-full min-w-0 text-base lg:text-sm" />
+            <x-list-search id="expense-search" :label="__('expenses.search')" />
         </x-slot:search>
         <x-select-input aria-label="{{ __('expenses.all_categories') }}" id="expense-category-filter" wire:model.live="categoryId" class="w-full min-w-0 text-base lg:text-sm">
             <option value="">{{ __('expenses.all_categories') }}</option>
@@ -38,8 +38,8 @@
             <option value="bank">{{ __('expenses.bank') }}</option>
             <option value="check">{{ __('expenses.check') }}</option>
         </x-select-input>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" dir="ltr" wire:model.live="fromDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
-        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" dir="ltr" wire:model.live="toDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 text-base lg:text-sm focus:border-primary focus:ring-primary"></label>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_from') }}<input aria-label="{{ __('inventory.date_from') }}" id="expense-from-date" type="date" dir="ltr" wire:model.live="fromDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm"></label>
+        <label class="grid gap-1 text-sm text-text-secondary">{{ __('inventory.date_to') }}<input aria-label="{{ __('inventory.date_to') }}" id="expense-to-date" type="date" dir="ltr" wire:model.live="toDate" class="min-h-11 lg:min-h-9.5 w-full min-w-0 rounded-control bg-surface px-3 text-base lg:text-sm"></label>
     </x-refinement-filters>
 
     <!-- Table -->

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Sales;
 
 use App\Domain\Sales\Formatters\SalesMoneyFormatter;
+use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\Lang;
 
 final class StatementPresentation
@@ -29,6 +30,31 @@ final class StatementPresentation
         'opening_balance' => 'accounting.opening_balance',
         'currency_allocation' => 'documents.currency_allocation',
     ];
+
+    /**
+     * @param  array{aging: array{total: string}, closing_balance: string}  $statement  One currency from CustomerStatementQuery.
+     * @return array<string, BigDecimal>
+     */
+    public static function customerAgingSummary(array $statement, ?string $toDate): array
+    {
+        $open = BigDecimal::of($statement['aging']['total']);
+        $summary = ['total' => $open];
+
+        // Without a cutoff the ledger can include future entries while aging stops today.
+        if ($toDate === null) {
+            return $summary;
+        }
+
+        // As in VendorStatementQuery, this includes unused receipts and excess return credit.
+        $closing = BigDecimal::of($statement['closing_balance']);
+        $credit = $open->minus($closing);
+        if (! $credit->isNegative()) {
+            $summary['unapplied_credit'] = $credit;
+            $summary[$closing->isNegative() ? 'net_credit' : 'net_due'] = $closing->abs();
+        }
+
+        return $summary;
+    }
 
     /** @param  array{type?: string, description?: string}  $entry */
     public static function entryLabel(array $entry, bool $vendor): string

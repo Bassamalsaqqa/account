@@ -82,9 +82,9 @@ final class OperationalReportRead
     /** @param array<string,mixed> $totals @param callable(object):array<string,mixed> $map
      * @param  array<string,mixed>  $meta
      */
-    public static function result(string $type, Company $company, ReportFilters $f, Builder $query, array $totals, callable $map, array $meta = [], ?int $totalRecords = null): ReportResult
+    public static function result(string $type, Company $company, ReportFilters $f, Builder $query, array $totals, callable $map, array $meta = [], ?int $totalRecords = null, bool $includePagination = true): ReportResult
     {
-        $count = $totalRecords ?? (clone $query)->reorder()->count();
+        $count = $includePagination ? ($totalRecords ?? (clone $query)->reorder()->count()) : null;
         $rows = [];
         foreach ((clone $query)->forPage($f->page, $f->perPage)->get() as $row) {
             $rows[] = $map($row);
@@ -92,7 +92,7 @@ final class OperationalReportRead
 
         return new ReportResult($type, $f->toArray(), $totals, $rows,
             ['base_currency_code' => $company->base_currency_code],
-            ['current_page' => $f->page, 'per_page' => $f->perPage, 'total' => $count,
+            $count === null ? null : ['current_page' => $f->page, 'per_page' => $f->perPage, 'total' => $count,
                 'last_page' => max(1, intdiv(max(0, $count - 1), $f->perPage) + 1)],
             Carbon::now($company->timezone)->toIso8601String(), $meta);
     }

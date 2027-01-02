@@ -62,7 +62,7 @@
                 @include('livewire.pages.money.check-transfer-input', ['field' => 'date', 'label' => __('money.date'), 'type' => 'date'])
                 @include('livewire.pages.money.check-transfer-input', ['field' => 'notes', 'label' => __('money.notes'), 'limit' => 2000, 'required' => false])
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+            <div data-mobile-actions class="mobile-form-actions sticky z-20 flex flex-wrap items-center justify-end gap-3 border-t border-border bg-surface py-3 lg:static">
                 <span wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</span>
                 <x-primary-button type="submit" wire:loading.attr="disabled" class="w-full sm:w-auto">{{ __('check_transfer.record_transfer') }}</x-primary-button>
             </div>

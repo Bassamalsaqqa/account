@@ -52,7 +52,7 @@
     <!-- Top Navigation / Language Switcher -->
     <div class="flex flex-wrap items-center justify-between gap-3 max-w-md w-full mx-auto pt-2">
         <div class="flex min-w-0 max-w-full items-center gap-2">
-            <div class="w-8 h-8 shrink-0 rounded-control bg-primary text-white grid place-items-center">
+            <div class="w-8 h-8 shrink-0 rounded-control bg-[var(--ij-nav)] text-[var(--ij-brand-mark)] grid place-items-center">
                 <x-icon name="store" class="w-4.5 h-4.5" />
             </div>
             <span class="min-w-0 font-extrabold text-sm text-text-primary">{{ __('app.app_name') }}</span>
@@ -71,7 +71,7 @@
 
     <!-- Centered Form Container -->
     <div class="w-full max-w-md mx-auto my-auto py-6">
-        <div class="bg-surface rounded-card p-4 sm:p-8">
+        <div class="bg-surface rounded-card shadow-panel p-4 sm:p-8">
             {{ $slot }}
         </div>
     </div>

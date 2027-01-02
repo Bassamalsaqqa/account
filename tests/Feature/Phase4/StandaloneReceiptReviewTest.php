@@ -22,17 +22,65 @@ class StandaloneReceiptReviewTest extends TestCase
         $this->salesFixtures();
     }
 
+    public function test_bilingual_review_shows_business_references_and_can_be_cancelled(): void
+    {
+        $invoice = $this->invoice('30');
+        $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
+        foreach (['ar', 'en'] as $locale) {
+            app()->setLocale($locale);
+            $page = Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+                ->assertSeeHtmlInOrder([__('sales.allocated_amount'), '30.00', __('sales.received_amount').':', '100.00'])
+                ->call('openReversalReview')->assertHasNoErrors()
+                ->assertSeeHtml('x-ref="firstInput"')
+                ->assertSeeHtml('x-on:click="dismiss()"')
+                ->assertSeeHtmlInOrder([__('standalone.effect_customer'), __('standalone.receipt'), $payment->payment_number,
+                    __('standalone.credit'), __('standalone.fields.allocated_amount'), $invoice->invoice_number,
+                    __('standalone.status.posted'), __('workflow.cancel'), 'bg-danger text-white', __('standalone.confirm')]);
+            $page->call('closeReversalReview')->assertSet('reversalReview', [])
+                ->assertDontSee(__('standalone.effect_customer'));
+        }
+        $this->assertFalse($payment->fresh()->is_reversed);
+    }
+
+    public function test_reversed_receipt_does_not_describe_zero_active_credit_as_the_historical_release(): void
+    {
+        $invoice = $this->invoice('30');
+        $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
+        $open = fn () => Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
+            ->call('openReversalReview')->assertSee(__('standalone.credit'))->assertSee('70.00');
+        $otherTab = $open();
+        $open()->set('reversalReason', 'Correct receipt')->call('confirmReversalReview')->assertHasNoErrors();
+        $otherTab->call('$refresh')->assertSet('reversalReview.blocked', true)
+            ->assertSee(__('standalone.already_reversed'))->assertDontSee(__('standalone.credit'))
+            ->assertSee($invoice->invoice_number)->assertDontSeeHtml('wire:submit="confirmReversalReview"');
+        $this->assertArrayNotHasKey('allocated_amount', $otherTab->get('reversalReview.rows.0'));
+    }
+
     public function test_open_review_redacts_document_rows_after_view_permission_revocation(): void
     {
         $invoice = $this->invoice('30');
         $payment = $this->receipt('100', '3.50', [['sales_invoice_id' => $invoice->id, 'allocated_amount' => '30']]);
         $page = Livewire::test(PaymentDetail::class, ['publicId' => $payment->public_id])
             ->call('openReversalReview')->assertSee($invoice->invoice_number);
+        $this->assertNoReviewIdentifiers($page->get('reversalReview')['rows']);
         $this->owner->roles()->firstOrFail()->revokePermissionTo('sales.invoice.view');
         $page->call('$refresh');
         $rows = $page->get('reversalReview')['rows'];
+        $this->assertNoReviewIdentifiers($rows);
         $this->assertSame([], array_values(array_filter($rows, fn ($row) => isset($row['invoice_number']))));
         $this->assertFalse($payment->fresh()->is_reversed);
+    }
+
+    /** @param list<array<string, string>> $rows */
+    private function assertNoReviewIdentifiers(array $rows): void
+    {
+        $this->assertNotEmpty($rows);
+        foreach ($rows as $row) {
+            $this->assertDoesNotMatchRegularExpression('/#\d+/', $row['record'] ?? '');
+            foreach (array_keys($row) as $field) {
+                $this->assertStringEndsNotWith('_id', $field);
+            }
+        }
     }
 
     public function test_required_reason_matches_validation_in_both_languages(): void

@@ -6,6 +6,7 @@ return [
     'title' => 'البحث العام',
     'open_search' => 'فتح البحث السريع',
     'close_search' => 'إغلاق البحث',
+    'search_hint' => 'اسم، رقم فاتورة أو رمز صنف',
     'search_placeholder' => 'ابحث عن زبون، مورد، صنف، فاتورة، شيك...',
     'clear_search' => 'مسح البحث',
     'quick_search' => 'بحث سريع',

@@ -40,6 +40,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Sales\ImmediateSettlementPreview;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
 use App\Services\Search\ProductCodeMatch;
@@ -265,6 +266,9 @@ class InvoiceForm extends Component
     public ?string $previewError = null;
 
     #[Locked]
+    public bool $needsFreshReview = false;
+
+    #[Locked]
     public bool $draftConflict = false;
 
     public function mount(CompanyContext $context, ?string $publicId = null, ?int $customer_id = null): void
@@ -335,8 +339,8 @@ class InvoiceForm extends Component
                     'product_id' => $line->product_id,
                     'product_unit_id' => $line->product_unit_id,
                     'item_description' => $line->item_description,
-                    'quantity' => (string) $line->quantity,
-                    'unit_price' => (string) $line->unit_price,
+                    'quantity' => SalesMoneyFormatter::formatQuantity($line->quantity),
+                    'unit_price' => SalesMoneyFormatter::formatMoneyInput($line->unit_price),
                     'discount_type' => $discountType,
                     'discount_value' => (string) ($line->discount_value ?? '0'),
                     'tax_rate_id' => $line->tax_rate_id,
@@ -593,66 +597,9 @@ class InvoiceForm extends Component
             return;
         }
 
-        $selectedUnitId = (int) $selected['product_unit_id'];
-        $selectedPrice = (string) $selected['unit_price'];
-        $selectedDescription = (string) $selected['item_description'];
-
-        // Preserve lot/line data; safest append or fill truly empty row, do not silently merge differing unit/lot/cost/price/discount/tax/description lines.
-        $existingIndex = null;
-        foreach ($this->lines as $idx => $line) {
-            $linePid = ! empty($line['product_id']) ? (int) $line['product_id'] : null;
-            $lineUnitId = ! empty($line['product_unit_id']) ? (int) $line['product_unit_id'] : null;
-            $linePrice = (string) ($line['unit_price']);
-            $lineDesc = (string) ($line['item_description']);
-            $discountType = $line['discount_type'];
-            $taxRateId = $line['tax_rate_id'] ?? null;
-
-            if ($linePid === (int) $product->id
-                && $lineUnitId === $selectedUnitId
-                && $linePrice === $selectedPrice
-                && $lineDesc === $selectedDescription
-                && $discountType === 'none'
-                && empty($taxRateId)
-            ) {
-                $existingIndex = $idx;
-                break;
-            }
-        }
-
-        if ($existingIndex !== null) {
-            if (! is_string($this->lines[$existingIndex]['quantity']) || preg_match('/^\d+(?:\.\d{1,6})?$/D', $this->lines[$existingIndex]['quantity']) !== 1) {
-                $this->addError("lines.{$existingIndex}.quantity", __('commands.exact_string_required'));
-
-                return;
-            }
-            $curQty = BigDecimal::of((string) ($this->lines[$existingIndex]['quantity'] ?: '0'));
-            $this->lines[$existingIndex]['quantity'] = (string) $curQty->plus(1);
-        } else {
-            $isTrulyEmptyFirstRow = count($this->lines) === 1
-                && $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price') === 0;
-
-            $newLine = [
-                'row_key' => $isTrulyEmptyFirstRow ? $this->lineRowKey(0) : $this->newUiIdentityKey(),
-                'product_id' => (int) $product->id,
-                'product_unit_id' => $selectedUnitId,
-                'item_description' => $selectedDescription,
-                'quantity' => '1',
-                'unit_price' => $selectedPrice,
-                'discount_type' => 'none',
-                'discount_value' => '0',
-                'tax_rate_id' => null,
-                'available_quantity' => $selected['available_quantity'] ?? null,
-                'subtotal' => '0.00',
-                'discount_amount' => '0.00',
-                'tax_amount' => '0.00',
-                'line_total' => '0.00',
-            ];
-
-            if ($isTrulyEmptyFirstRow) {
-                $this->lines[0] = $newLine;
-            } else {
-                $this->lines[] = $newLine;
-            }
+        $starter = count($this->lines) === 1 ? $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price') : null;
+        if (! $this->addInvoiceSelection($selected, $starter)) {
+            return;
         }
 
         $this->barcodeSearch = '';
@@ -721,21 +668,77 @@ class InvoiceForm extends Component
         }
 
         $emptyIndex = $this->firstTrulyEmptyLineIndex($this->lines, 'unit_price');
+        if (! $this->addInvoiceSelection($selected, $emptyIndex)) {
+            return false;
+        }
+
+        $this->resetErrorBag('quickProduct');
+        $this->recalculate();
+
+        return true;
+    }
+
+    /**
+     * Searching twice and scanning twice use the same exact match. Picking a
+     * product in an explicit row still preserves the user's separate line.
+     *
+     * @param  array{product_id: int, product_unit_id: int, item_description: string, unit_price: string, available_quantity: ?string}  $selected
+     */
+    private function addInvoiceSelection(array $selected, ?int $emptyIndex): bool
+    {
+        foreach ($this->lines as $index => $line) {
+            if ((int) ($line['product_id'] ?? 0) !== $selected['product_id']
+                || (int) ($line['product_unit_id'] ?? 0) !== $selected['product_unit_id']
+                || ! is_string($line['unit_price'])
+                || preg_match('/^\d+(?:\.\d{1,6})?$/D', $line['unit_price']) !== 1
+                || ! BigDecimal::of($line['unit_price'])->isEqualTo($selected['unit_price'])
+                || $line['item_description'] !== $selected['item_description']
+                || $line['discount_type'] !== 'none'
+                || ! empty($line['tax_rate_id'])) {
+                continue;
+            }
+
+            $quantity = $line['quantity'];
+            if (! is_string($quantity) || preg_match('/^\d+(?:\.\d{1,6})?$/D', $quantity) !== 1) {
+                $this->addError("lines.{$index}.quantity", __('commands.exact_string_required'));
+
+                return false;
+            }
+
+            $next = (string) BigDecimal::of($quantity)->plus(1);
+            try {
+                // Validate both the chosen unit and its conversion to the base unit.
+                $selection = app(SalesProductSelection::class)->restoreDraftUnit(
+                    $selected['product_id'], $selected['product_unit_id'], $next, $this->warehouse_id
+                );
+            } catch (\InvalidArgumentException|ModelNotFoundException|InvalidUnitConversionException|InvalidQuantityException|MathException) {
+                $this->addError("lines.{$index}.quantity", __('sales.draft_unit_quantity_mismatch'));
+
+                return false;
+            }
+
+            $this->resetErrorBag("lines.{$index}.quantity");
+            $this->lines[$index]['quantity'] = $next;
+            $this->lines[$index]['available_quantity'] = $selection['available_quantity'];
+
+            return true;
+        }
+
         $rowKey = $emptyIndex !== null
             ? $this->lineRowKey($emptyIndex)
             : $this->newUiIdentityKey();
 
         $newLine = [
             'row_key' => $rowKey,
-            'product_id' => (int) $product->id,
-            'product_unit_id' => (int) $selected['product_unit_id'],
-            'item_description' => (string) $selected['item_description'],
+            'product_id' => $selected['product_id'],
+            'product_unit_id' => $selected['product_unit_id'],
+            'item_description' => $selected['item_description'],
             'quantity' => '1',
-            'unit_price' => (string) $selected['unit_price'],
+            'unit_price' => $selected['unit_price'],
             'discount_type' => 'none',
             'discount_value' => '0',
             'tax_rate_id' => null,
-            'available_quantity' => $selected['available_quantity'] ?? null,
+            'available_quantity' => $selected['available_quantity'],
             'subtotal' => '0.00',
             'discount_amount' => '0.00',
             'tax_amount' => '0.00',
@@ -747,9 +750,6 @@ class InvoiceForm extends Component
         } else {
             $this->lines[] = $newLine;
         }
-
-        $this->resetErrorBag('quickProduct');
-        $this->recalculate();
 
         return true;
     }
@@ -1084,11 +1084,27 @@ class InvoiceForm extends Component
         $this->recalculateSettlementPreview();
     }
 
-    public function saveAndConfirm(SalesInvoiceCommands $commands): mixed
+    public function requiresPaymentReview(): bool
+    {
+        $mode = $this->settlement['mode'] ?? 'unpaid';
+        if ($mode !== 'full' || $this->cashExcess !== '') {
+            return $mode === 'partial' || $this->cashExcess !== '';
+        }
+
+        $received = $this->settlement['amount'] ?? '';
+        $applied = ($this->settlement['payment_currency_amount'] ?? '') ?: $this->previewGrandTotal;
+
+        return is_string($received) && is_string($applied)
+            && preg_match('/^\d+(?:\.\d{1,6})?$/D', $received) && preg_match('/^\d+(?:\.\d{1,6})?$/D', $applied)
+            && BigDecimal::of($received)->isGreaterThan($applied);
+    }
+
+    public function saveAndConfirm(SalesInvoiceCommands $commands, bool $reviewFirst = false): mixed
     {
         if ($this->showQuickCustomerModal || $this->showQuickProductModal) {
             return null;
         }
+        $reviewFirst = $reviewFirst || $this->needsFreshReview;
         $this->cancelPreview();
         $this->resetValidation();
         $response = $this->save(true, $commands);
@@ -1118,7 +1134,11 @@ class InvoiceForm extends Component
 
             return null;
         }
-        if ($this->showPreview && $this->cashExcess !== 'credit' && InvoiceConfirmation::canConfirmDirectly($this->previewData ?? [])) {
+        $payment = $this->previewData['settlement'] ?? [];
+        if (! $reviewFirst && $this->showPreview && $this->cashExcess === ''
+            && ($payment['mode'] ?? null) !== 'partial'
+            && ! SalesMoneyFormatter::isPositive($payment['unallocated_payment_amount'] ?? null)
+            && InvoiceConfirmation::canConfirmDirectly($this->previewData ?? [])) {
             return $this->confirmPost($commands);
         }
 
@@ -1144,25 +1164,9 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
-        // Strict exact-string validation for economic values to reject raw floats/scientific notation
-        foreach ($this->lines as $idx => $line) {
-            if (! is_string($line['quantity'])) {
-                $this->addError("lines.{$idx}.quantity", __('commands.exact_string_required'));
-
-                return null;
-            }
-            if (! is_string($line['unit_price'])) {
-                $this->addError("lines.{$idx}.unit_price", __('commands.exact_string_required'));
-
-                return null;
-            }
-            if (! is_string($line['discount_value'])) {
-                $this->addError("lines.{$idx}.discount_value", __('commands.exact_string_required'));
-
-                return null;
-            }
+        if (! $this->draftConflict) {
+            $this->previewError = null;
         }
-
         if (! $this->salesLineAmountsAreExact()) {
             $this->invalidatePreviewTotals();
 
@@ -1345,7 +1349,6 @@ class InvoiceForm extends Component
         }
 
         // A review authorizes no posting until its token and revision are rechecked.
-        $this->previewError = null;
         try {
             $preview = $createdPreview ?? $this->postingReview($this->invoice, $user, $commands);
             if (($preview['draft_revision'] ?? null) !== $this->draftRevision) {
@@ -1360,6 +1363,9 @@ class InvoiceForm extends Component
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+            if (empty($preview['blockers']) && $this->confirmationToken) {
+                $this->needsFreshReview = false;
+            }
         } catch (ValidationException $error) {
             throw $error;
         } catch (\Throwable $e) {
@@ -1377,9 +1383,24 @@ class InvoiceForm extends Component
         $choice = $this->settlementChoice((string) $invoice->grand_total_currency, $invoice->currency_code);
         $this->settlementPreview = $choice['mode'] !== 'unpaid';
 
-        return $this->settlementPreview
+        $preview = $this->settlementPreview
             ? app(ImmediateSaleCommands::class)->preview($invoice, $user, $choice)
             : $commands->preview($invoice, $user);
+
+        // Display only. The canonical receipt excludes cash handed back.
+        $preview['base_currency'] = app(CompanyContext::class)->company()->base_currency_code;
+        if ($this->cashExcess === 'change' && isset($preview['settlement'])) {
+            $change = app(ImmediateSettlementPreview::class)->cashExcess(
+                (string) $invoice->grand_total_currency, $invoice->currency_code,
+                $this->settlement, $preview['settlement']['payment_currency']
+            );
+            if ($change !== null) {
+                $preview['cash_change'] = $change;
+                $preview['cash_tendered'] = $this->settlement['amount'];
+            }
+        }
+
+        return $preview;
     }
 
     public function confirmPost(SalesInvoiceCommands $commands): mixed
@@ -1389,6 +1410,8 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
+        // Dismissing a failed confirmation must never turn retry into one-step posting.
+        $this->needsFreshReview = true;
         if (! $this->showPreview || ! $this->confirmationToken || ! $this->invoice) {
             $this->previewError = __('commands.preview_expired');
 

@@ -54,12 +54,13 @@ export function computeOverlayGeometry({
     viewportOffsetLeft = 0,
     safeTop = 8,
     safeBottom = null,
+    bottomObstacles = [],
     dir = 'ltr',
     minPopupWidth = 280,
     desiredMaxHeight = 256,
     minPopupHeight = 96,
     margin = 8,
-    gap = 4,
+    gap = 6,
     isMobileSheetPreferred = false,
 } = {}) {
     const vpWidth = Math.max(240, Number(viewportWidth) || 1280);
@@ -68,7 +69,7 @@ export function computeOverlayGeometry({
     const rawBottomBound = safeBottom !== null && safeBottom !== undefined
         ? Number(safeBottom)
         : (vpHeight - margin);
-    const bottomBound = Math.min(viewportOffsetTop + vpHeight - margin, Math.max(topBound + 80, rawBottomBound + viewportOffsetTop));
+    let bottomBound = Math.min(viewportOffsetTop + vpHeight - margin, Math.max(topBound + 80, rawBottomBound + viewportOffsetTop));
 
     if (!triggerRect) {
         return {
@@ -86,6 +87,20 @@ export function computeOverlayGeometry({
     const rectLeft = Number(triggerRect.left) || 0;
     const rectRight = Number(triggerRect.right) || rectLeft;
     const rectWidth = Math.max(120, Number(triggerRect.width) || 240);
+
+    const maxAllowedWidth = Math.max(180, vpWidth - (margin * 2));
+    const targetWidth = Math.min(Math.max(rectWidth, minPopupWidth), maxAllowedWidth);
+
+    let left = dir === 'rtl' ? (rectRight - targetWidth) : rectLeft;
+    const minLeft = viewportOffsetLeft + margin;
+    const maxLeft = Math.max(minLeft, viewportOffsetLeft + vpWidth - targetWidth - margin);
+    left = Math.min(Math.max(left, minLeft), maxLeft);
+
+    // A desktop payment column beside the popup doesn't obstruct its results.
+    for (const rect of bottomObstacles) {
+        if (rect.right <= left || rect.left >= left + targetWidth) continue;
+        bottomBound = Math.min(bottomBound, rect.top - 4);
+    }
 
     const belowAnchor = Math.max(topBound, rectBottom + gap);
     const aboveAnchor = Math.min(bottomBound, rectTop - gap);
@@ -105,14 +120,6 @@ export function computeOverlayGeometry({
             maxHeight: vpHeight,
         };
     }
-
-    const maxAllowedWidth = Math.max(180, vpWidth - (margin * 2));
-    const targetWidth = Math.min(Math.max(rectWidth, minPopupWidth), maxAllowedWidth);
-
-    let left = dir === 'rtl' ? (rectRight - targetWidth) : rectLeft;
-    const minLeft = viewportOffsetLeft + margin;
-    const maxLeft = Math.max(minLeft, viewportOffsetLeft + vpWidth - targetWidth - margin);
-    left = Math.min(Math.max(left, minLeft), maxLeft);
 
     const openBelow = spaceBelow >= Math.min(desiredMaxHeight, 210) || spaceBelow >= spaceAbove;
     const placement = openBelow ? 'bottom' : 'top';
@@ -138,7 +145,7 @@ function measureFixedObstacles(vpHeight) {
     }
 
     let safeTop = 8;
-    let safeBottom = vpHeight - 8;
+    const bottomObstacles = [];
 
     const headerCandidates = document.querySelectorAll('.mobile-top-bar, header.sticky, [data-sticky-top]');
     headerCandidates.forEach(el => {
@@ -156,11 +163,11 @@ function measureFixedObstacles(vpHeight) {
         if (style && (style.display === 'none' || style.visibility === 'hidden')) return;
         const rect = el.getBoundingClientRect();
         if (rect.height > 0 && rect.width > 0 && rect.top > vpHeight * 0.35 && rect.top < vpHeight) {
-            safeBottom = Math.min(safeBottom, rect.top - 4);
+            bottomObstacles.push(rect);
         }
     });
 
-    return { safeTop, safeBottom };
+    return { safeTop, bottomObstacles };
 }
 
 export function searchableCombobox(config) {
@@ -515,7 +522,7 @@ export function searchableCombobox(config) {
                 ? ((typeof window.getComputedStyle === 'function' ? window.getComputedStyle(document.documentElement).direction : null) || document.documentElement.dir || 'ltr')
                 : 'ltr';
 
-            const { safeTop, safeBottom } = measureFixedObstacles(viewportHeight);
+            const obstacles = measureFixedObstacles(viewportHeight);
 
             const geom = computeOverlayGeometry({
                 triggerRect,
@@ -523,8 +530,7 @@ export function searchableCombobox(config) {
                 viewportHeight,
                 viewportOffsetTop,
                 viewportOffsetLeft,
-                safeTop,
-                safeBottom,
+                ...obstacles,
                 dir,
             });
 
@@ -799,11 +805,7 @@ export function searchableCombobox(config) {
         },
 
         closeOverlay({ restoreFocus = false, preserveQuery = false } = {}) {
-            ++generation;
-            if (debounceTimer) { clearTimeout(debounceTimer); debounceTimer = null; }
-            this.pendingDebounce = false;
-            this.searching = false;
-            this.loadingMore = false;
+            this.invalidateIntent();
             const wasSheet = this.overlayMode === 'sheet';
             this.open = false;
             if (!preserveQuery) {
@@ -901,9 +903,44 @@ export function searchableCombobox(config) {
                 const needsSelectedBrowse = displayingSelected && (this.lastSearchedQuery !== '' || this.items.length <= 1);
                 const queryChangedSinceLastSearch = this.lastSearchedQuery !== undefined && this.lastSearchedQuery !== effectiveBrowseQuery;
                 if (!this.items.length || needsSelectedBrowse || queryChangedSinceLastSearch || (this.query && this.query !== this.selectedLabel)) {
-                    this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
+                    if (this.onSelect === 'quickAddProduct' && !effectiveBrowseQuery
+                        && !this.items.length && this.lastSearchedQuery === undefined) {
+                        this.deferInitialBrowse();
+                    } else {
+                        this.performSearch(undefined, effectiveBrowseQuery, this.inputVersion);
+                    }
                 }
             }
+        },
+
+        // Focus and input can arrive together. Wait briefly only for a fresh
+        // browse. Reopening after a search must discard old matches immediately.
+        deferInitialBrowse() {
+            const intent = this.invalidateIntent();
+            this.pendingDebounce = true;
+            const browse = () => {
+                if (!this.open || intent !== generation) return;
+                const wire = this.$wire;
+                const root = wire?.$el;
+                if (root?.dataset?.rowMutationBusy === 'true') {
+                    deferredSearch = new AbortController();
+                    root.addEventListener('document-row-mutation-settled', browse,
+                        { once: true, signal: deferredSearch.signal });
+                } else if (typeof window !== 'undefined' && window.isDocumentBusy?.(wire)) {
+                    // The row can unlock before the document queue finishes draining.
+                    const waiting = deferredSearch = new AbortController();
+                    window.addEventListener('document-operation-state', ({ detail }) => {
+                        if (detail.id !== wire.$id || detail.busy) return;
+                        waiting.abort();
+                        browse();
+                    }, { signal: waiting.signal });
+                } else {
+                    this.pendingDebounce = false;
+                    if (this.isBlocked()) this.closeOverlay();
+                    else this.performSearch(intent, '');
+                }
+            };
+            debounceTimer = setTimeout(browse, 32);
         },
 
         retrySearch() {

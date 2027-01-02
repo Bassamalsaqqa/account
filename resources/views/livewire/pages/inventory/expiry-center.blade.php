@@ -15,7 +15,7 @@
                 <label for="expiry-warning-days" class="block text-sm font-bold text-text-primary">{{ __('inventory.warning_window') }}</label>
                 <p id="expiry-warning-hint" class="mt-1 text-sm text-text-secondary">{{ __('inventory.warning_hint') }}</p>
                 <div class="mt-3 flex items-center gap-2">
-                    <input inputmode="numeric" id="expiry-warning-days" type="number" min="1" max="365" required wire:model="warningDays" aria-describedby="expiry-warning-hint @if ($errors->has('warningDays')) expiry-warning-error @endif" aria-invalid="{{ $errors->has('warningDays') ? 'true' : 'false' }}" dir="ltr" class="min-h-11 lg:min-h-9.5 w-24 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus-visible:outline-2 focus-visible:outline-primary" />
+                    <input inputmode="numeric" id="expiry-warning-days" type="number" min="1" max="365" required wire:model="warningDays" aria-describedby="expiry-warning-hint @if ($errors->has('warningDays')) expiry-warning-error @endif" aria-invalid="{{ $errors->has('warningDays') ? 'true' : 'false' }}" dir="ltr" class="min-h-11 lg:min-h-9.5 w-24 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus-visible:outline-2 focus-visible:outline-primary" />
                     <span class="text-sm text-text-secondary">{{ __('inventory.days') }}</span>
                 </div>
                 @error('warningDays') <p role="alert" id="expiry-warning-error" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
@@ -41,9 +41,7 @@
 
     <x-refinement-filters :active-count="(int) ($timeframeFilter !== 'all') + (int) filled($productFilter) + (int) filled($warehouseFilter)">
         <x-slot:search>
-            <x-text-input id="expiry-search" type="search" dir="auto" wire:model.live.debounce.300ms="search"
-                          aria-label="{{ __('stock_workflow.search_lots') }}" placeholder="{{ __('stock_workflow.search_lots') }}"
-                          class="min-w-0 w-full text-base lg:text-sm" />
+            <x-list-search id="expiry-search" :label="__('stock_workflow.search_lots')" />
         </x-slot:search>
         <x-select-input aria-label="{{ __('inventory.filter_timeframe') }}" id="expiry-timeframe" wire:model.live="timeframeFilter" class="min-w-0 w-full">
             <option value="all">{{ __('inventory.filter_all_lots') }}</option>
@@ -84,7 +82,7 @@
     <!-- Lots Table -->
     <x-card padding="p-0">
         <div class="hidden md:block overflow-x-auto">
-            <table class="data-table w-full text-start text-sm">
+            <table class="data-table expiry-table w-full text-start text-sm">
                 <thead class="bg-surface-soft border-b border-border text-text-secondary font-bold select-none">
                     <tr>
                         <th class="p-3.5 text-start">{{ __('inventory.product') }}</th>
@@ -112,7 +110,7 @@
                                     {{ $lb->product?->name() }}
                                 </a>
                                 @if ($lb->product?->sku)
-                                    <bdi dir="ltr" class="block text-xs font-mono text-text-muted">{{ $lb->product?->sku }}</bdi>
+                                    <bdi dir="ltr" class="flex text-xs font-mono text-text-muted">{{ $lb->product?->sku }}</bdi>
                                 @endif
                             </td>
                             <td class="p-3.5 font-mono font-bold text-text-primary" dir="ltr">
@@ -179,7 +177,7 @@
                         <bdi dir="ltr" class="font-mono">{{ $lb->lot?->lot_number ?? __('inventory.lot_prefix') . $lb->lot_id }}</bdi>
                         &middot; {{ $whLabel }}
                         @if ($lb->lot?->expiry_date)
-                            &middot; <bdi dir="ltr" class="font-mono">{{ $lb->lot->expiry_date->toDateString() }}</bdi>
+                            &middot; <bdi dir="ltr" class="font-mono whitespace-nowrap">{{ $lb->lot->expiry_date->toDateString() }}</bdi>
                         @endif
                     </x-slot:subtitle>
 
@@ -250,19 +248,19 @@
 
                 <div>
                     <label for="expiry-disposal-quantity" class="block font-bold text-text-secondary mb-1">{{ __('inventory.disposal_quantity') }} · {{ $disposingLotBalance->product?->baseUnit?->name() }} *</label>
-                    <input required aria-invalid="{{ $errors->has('disposalQuantity') ? 'true' : 'false' }}" @if ($errors->has('disposalQuantity')) aria-describedby="expiry-disposal-quantity-error" @endif id="expiry-disposal-quantity" type="text" inputmode="decimal" wire:model="disposalQuantity" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm font-mono tabular-nums" />
+                    <input required aria-invalid="{{ $errors->has('disposalQuantity') ? 'true' : 'false' }}" @if ($errors->has('disposalQuantity')) aria-describedby="expiry-disposal-quantity-error" @endif id="expiry-disposal-quantity" type="text" inputmode="decimal" wire:model="disposalQuantity" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm font-mono tabular-nums" />
                     @error('disposalQuantity') <span role="alert" id="expiry-disposal-quantity-error" class="text-danger text-xs">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
                     <label for="expiry-disposal-date" class="block font-bold text-text-secondary mb-1">{{ __('inventory.disposal_date') }} *</label>
-                    <input required aria-invalid="{{ $errors->has('disposalDate') ? 'true' : 'false' }}" @if ($errors->has('disposalDate')) aria-describedby="expiry-disposal-date-error" @endif id="expiry-disposal-date" type="date" wire:model="disposalDate" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control border border-border-control text-base lg:text-sm font-mono tabular-nums" />
+                    <input required aria-invalid="{{ $errors->has('disposalDate') ? 'true' : 'false' }}" @if ($errors->has('disposalDate')) aria-describedby="expiry-disposal-date-error" @endif id="expiry-disposal-date" type="date" wire:model="disposalDate" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-2.5 rounded-control text-base lg:text-sm font-mono tabular-nums" />
                     @error('disposalDate') <span role="alert" id="expiry-disposal-date-error" class="text-danger text-xs">{{ $message }}</span> @enderror
                 </div>
 
                 <div>
                     <label for="expiry-disposal-reason" class="block font-bold text-text-secondary mb-1">{{ __('inventory.disposal_reason') }} *</label>
-                    <textarea required aria-invalid="{{ $errors->has('disposalReason') ? 'true' : 'false' }}" @if ($errors->has('disposalReason')) aria-describedby="expiry-disposal-reason-error" @endif id="expiry-disposal-reason" wire:model="disposalReason" rows="2" class="w-full p-2.5 rounded-control border border-border-control text-base lg:text-sm focus:outline-none focus:border-primary @error('disposalReason') border-danger @enderror"></textarea>
+                    <textarea required aria-invalid="{{ $errors->has('disposalReason') ? 'true' : 'false' }}" @if ($errors->has('disposalReason')) aria-describedby="expiry-disposal-reason-error" @endif id="expiry-disposal-reason" wire:model="disposalReason" rows="2" class="w-full p-2.5 rounded-control text-base lg:text-sm @error('disposalReason') border-danger @enderror"></textarea>
                     @error('disposalReason') <span role="alert" id="expiry-disposal-reason-error" class="text-danger text-xs">{{ $message }}</span> @enderror
                 </div>
             </div>

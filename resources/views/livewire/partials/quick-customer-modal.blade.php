@@ -14,13 +14,17 @@
             <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
                 <div>
                     <label for="quick-customer-phone" class="block text-sm font-bold text-text-primary mb-1">{{ __('workflow.phone') }}</label>
-                    <input id="quick-customer-phone" type="tel" wire:model="quick_customer_phone" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
-                    @error('quick_customer_phone') <span class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
+                    <input id="quick-customer-phone" type="tel" wire:model="quick_customer_phone"
+                           @error('quick_customer_phone') aria-invalid="true" aria-describedby="quick-customer-phone-error" @enderror
+                           maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
+                    @error('quick_customer_phone') <span id="quick-customer-phone-error" class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
                 </div>
                 <div>
                     <label for="quick-customer-code" class="block text-sm font-bold text-text-primary mb-1">{{ __('workflow.code') }}</label>
-                    <input id="quick-customer-code" type="text" wire:model="quick_customer_code" maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
-                    @error('quick_customer_code') <span class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
+                    <input id="quick-customer-code" type="text" wire:model="quick_customer_code"
+                           @error('quick_customer_code') aria-invalid="true" aria-describedby="quick-customer-code-error" @enderror
+                           maxlength="64" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" :disabled="isSaving || (typeof documentBusy !== 'undefined' && documentBusy) || (typeof saving !== 'undefined' && saving)" />
+                    @error('quick_customer_code') <span id="quick-customer-code-error" class="text-danger text-xs block mt-1" role="alert">{{ $message }}</span> @enderror
                 </div>
             </div>
         </div>

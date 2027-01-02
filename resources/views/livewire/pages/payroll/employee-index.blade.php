@@ -10,7 +10,7 @@
     <x-refinement-filters :status="$status" status-property="status"
                           :status-options="['' => __('expenses.all_statuses'), 'active' => __('payroll.active'), 'inactive' => __('payroll.inactive')]">
         <x-slot:search>
-            <x-text-input aria-label="{{ __('payroll.search_employees') }}" id="employee-search" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('payroll.search_employees') }}" class="w-full min-w-0 text-base lg:text-sm" />
+            <x-list-search id="employee-search" :label="__('payroll.search_employees')" />
         </x-slot:search>
     </x-refinement-filters>
 

@@ -1,17 +1,32 @@
 :root { --mobile-action-clearance: 0px; --mobile-viewport-inset: 0px; --mobile-nav-height: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 [x-cloak] { display: none !important; }
-.mobile-bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 46; height: var(--mobile-nav-height); padding: 4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--color-surface); border-top: 1px solid var(--color-border); }
-.mobile-bottom-nav > :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; border-radius: 10px; color: var(--color-text-secondary); font-size: .75rem; line-height: 1.35; overflow-wrap: anywhere; font-weight: 700; text-align: center; }
-.mobile-bottom-nav > :is(a, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
-.mobile-bottom-nav > [aria-current="page"] { color: var(--color-primary); background: var(--color-primary-50); }
-.mobile-bottom-nav > .mobile-scan-button { color: var(--color-primary); }
+.mobile-bottom-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 46; height: var(--mobile-nav-height); padding: 4px max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--ij-nav); }
+.mobile-bottom-nav > :is(a, button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; border-radius: 10px; color: var(--ij-phone-nav-text); font-size: .75rem; line-height: 1.35; overflow-wrap: anywhere; font-weight: 700; text-align: center; }
+.mobile-bottom-nav > :is(a, button):focus-visible { outline: 2px solid var(--ij-focus-inverse); outline-offset: -2px; }
+.mobile-bottom-nav > [aria-current="page"] { color: var(--ij-phone-selected); background: var(--ij-nav-hover); }
+.mobile-bottom-nav > .mobile-scan-button { color: var(--ij-phone-selected); }
 .mobile-bottom-nav svg { height: 22px; width: 22px; }
 .mobile-scan-choices { position: fixed; inset: 0; z-index: 80; background: rgb(23 32 51 / 40%); display: flex; align-items: flex-end; }
 .mobile-scan-choice-sheet { background: var(--color-surface); width: 100%; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; max-height: 85dvh; overflow-y: auto; }
 .mobile-scan-choice-sheet > a { display: flex; align-items: center; justify-content: space-between; padding: 12px; min-height: 48px; border-bottom: 1px solid var(--color-border); font-size: 14px; font-weight: 600; }
 /* Match the shell's lg utilities even when the browser uses a larger default font. */
 @media (width < 64rem) {
-    .mobile-bottom-nav { display: grid; }
+    .mobile-bottom-nav { display: grid; container: phone-nav / size; }
+    /* Enlarged text can fit two rows in the existing bar. Keep the same tab order. */
+    @container phone-nav (height >= 100px) and (width < 22rem) {
+        .mobile-bottom-nav > :is(a, button) {
+            grid-row: 2;
+            grid-column: span 3;
+            min-height: 44px;
+        }
+        .mobile-bottom-nav > :is(a, button):nth-child(-n+2) { grid-row: 1; }
+        .mobile-bottom-nav > :nth-last-child(2 of a, button) { grid-column: 1 / span 3; }
+        .mobile-bottom-nav > :nth-last-child(1 of a, button) { grid-column: 4 / span 3; }
+        .mobile-bottom-nav:has(> :is(a, button):nth-child(5)) > :is(a, button):nth-child(-n+3) {
+            grid-row: 1;
+            grid-column: span 2;
+        }
+    }
     /* Keep one lower bar while editing. The top menu still provides navigation. */
     :root:has(.business-app #app-main [data-mobile-actions]) { --mobile-nav-height: 0px; }
     .business-app:has(#app-main [data-mobile-actions]) .mobile-bottom-nav { display: none; }
@@ -25,6 +40,33 @@
     .mobile-document-actions { position: fixed; }
     :is(.mobile-form-actions, .mobile-document-actions) { bottom: calc(var(--mobile-nav-height) + var(--mobile-viewport-inset)); }
     /* An exceptionally short viewport must still leave room to edit a field. */
+    #invoice-actions > [role="alert"] + [data-mobile-actions],
     .mobile-actions-inline [data-mobile-actions] { position: static !important; }
 }
 @media (width >= 64rem) { :root { --mobile-nav-height: 0px; } }
+@media (width < 64rem) {
+    .mobile-document-actions {
+        background: var(--ij-total);
+        border: none;
+        color: var(--ij-paper);
+        & :is([role="status"], .text-text-secondary) { color: var(--ij-total-caption); }
+        & [data-mobile-total] { flex: 1 1 max-content; max-width: 100%; }
+        & bdi { color: var(--ij-paper); text-align: match-parent; white-space: normal; overflow-wrap: normal; overflow-x: auto; overflow-y: hidden; }
+        & button.bg-primary { background: var(--ij-phone-action); color: var(--ij-on-phone-action); border: 0; }
+        & button:focus-visible { outline-color: var(--ij-focus-inverse); }
+    }
+}
+
+/* A two-column workspace already keeps the summary available beside the lines. */
+@media (857px <= width < 64rem) {
+    .document-workspace .mobile-document-actions {
+        position: static;
+        padding-inline: 0;
+        background: var(--ij-paper);
+        color: var(--ij-ink);
+        & [role="status"] { color: var(--color-text-secondary); }
+        & [data-mobile-total] { display: none; }
+        & button.bg-primary { background: var(--ij-primary); color: var(--ij-paper); }
+        & button:focus-visible { outline-color: var(--ij-focus); }
+    }
+}

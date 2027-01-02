@@ -96,9 +96,14 @@ final class PurchaseEntryReceivingTest extends TestCase
             $this->assertSame(1, $cart->querySelectorAll('#purchase-discount-value')->length);
             $this->assertSame(1, $cart->querySelectorAll('[data-mobile-actions]')->length);
             $this->assertSame(1, $cart->querySelectorAll('[data-mobile-confirm]')->length);
-            $form->assertSeeInOrder(['purchase-discount-type', 'data-document-total', 'purchase-settlement-mode-unpaid', 'data-mobile-confirm'])
+            $this->assertSame(1, $cart->querySelectorAll('#purchase-confirm-hint')->length);
+            $this->assertNotNull($cart->querySelector('.trade-summary-body > #purchase-confirm-hint'));
+            $this->assertNull($cart->querySelector('[data-mobile-actions] #purchase-confirm-hint'));
+            $this->assertStringContainsString('purchase-confirm-hint', $cart->querySelector('[data-mobile-confirm]')->getAttribute('x-bind:aria-describedby'));
+            $form->assertSeeInOrder(['purchase-discount-type', 'data-document-total', 'purchase-settlement-mode-unpaid', 'purchase-confirm-hint', 'data-mobile-confirm'])
                 ->call('removeLine', $key)
                 ->assertSet('documentTotalsValid', false)
+                ->assertDontSeeHtml('id="purchase-confirm-hint"')
                 ->assertDontSeeHtml('data-document-total');
         }
         $this->assertDatabaseCount('purchases', 0);
@@ -122,7 +127,16 @@ final class PurchaseEntryReceivingTest extends TestCase
             ->assertDontSeeHtml('data-mobile-confirm')
             ->assertDontSeeHtml('id="purchase-settlement-mode-unpaid"');
         $html = HTMLDocument::createFromString($draft->html(false), LIBXML_NOERROR);
-        $this->assertSame(1, $html->querySelectorAll('[data-mobile-actions] button')->length);
+        $actions = $html->querySelectorAll('[data-mobile-actions] button:not([x-cloak])');
+        $this->assertSame(1, $actions->length);
+        $this->assertSame('handleSaveDraft()', $actions->item(0)?->getAttribute('x-on:click'));
+
+        $recovery = $html->querySelectorAll('[data-mobile-actions] button[x-cloak]');
+        $this->assertSame(2, $recovery->length);
+        $this->assertSame('resetFailedUnits(true)', $recovery->item(0)?->getAttribute('x-on:click'));
+        $this->assertSame('retryPurchasePreview()', $recovery->item(1)?->getAttribute('x-on:click'));
+        $this->assertSame(2, $html->querySelectorAll('[data-mobile-actions] button[x-cloak][x-show]')->length);
+
         $draft->call('saveDraft')->assertHasNoErrors();
         $this->assertTrue(Purchase::sole()->isDraft());
         $this->assertDatabaseCount('stock_movements', 0);

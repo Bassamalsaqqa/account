@@ -1,5 +1,12 @@
 <div x-data="{ scanOpen: false }" @mobile-camera-open.window="scanOpen = true">
-    <label for="{{ $prefix }}-product-search" class="block text-sm font-bold text-text-primary mb-1">{{ $searchLabel }}</label>
+    @isset($entryCount)
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2 mb-1">
+            <label for="{{ $prefix }}-product-search" class="text-sm font-bold text-text-primary">{{ $searchLabel }}</label>
+            <span data-entry-count class="text-sm font-semibold text-text-secondary">{{ __('mobile.entry_lines') }} <bdi dir="ltr" class="tabular-nums">{{ $entryCount }}</bdi></span>
+        </div>
+    @else
+        <label for="{{ $prefix }}-product-search" class="block text-sm font-bold text-text-primary mb-1">{{ $searchLabel }}</label>
+    @endisset
     <div class="product-picker">
         <div>
             <x-searchable-combobox

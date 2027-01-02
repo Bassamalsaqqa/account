@@ -26,11 +26,20 @@ export function restoreRowFocus(saved, root, doc = document) {
     }
 }
 
-const bindingFor = field => [...field.attributes].find(attr => attr.name.startsWith('wire:model'))?.value;
+function bindingFor(field) {
+    for (const attribute of field.attributes) {
+        if (attribute.name.startsWith('wire:model')) return attribute.value;
+    }
+}
 export function captureRowBindings(root) {
-    return [...root.querySelectorAll('[data-document-row] input, [data-document-row] select, [data-document-row] textarea')]
-        .filter(field => bindingFor(field))
-        .map(field => ({field, row: field.closest('[data-document-row]'), rowKey: field.closest('[data-document-row]').dataset?.documentRow, revision: revisionFor(field), binding: bindingFor(field)}));
+    const saved = [];
+    for (const field of root.querySelectorAll('[data-document-row] input, [data-document-row] select, [data-document-row] textarea')) {
+        const binding = bindingFor(field);
+        if (!binding) continue;
+        const row = field.closest('[data-document-row]');
+        saved.push({field, row, rowKey: row.dataset?.documentRow, revision: revisionFor(field), binding});
+    }
+    return saved;
 }
 export function syncReindexedRowBindings(saved, root) {
     for (const {field, row, rowKey, revision, binding} of saved) {

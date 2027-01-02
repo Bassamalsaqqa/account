@@ -116,7 +116,7 @@
 
     <div role="tablist" aria-label="{{ __('inventory.product_details') }}"
          @keydown="window.handleTablistKeydown?.($event, $el)"
-         class="flex flex-wrap items-center gap-1 text-sm font-semibold">
+         class="flex flex-wrap items-center gap-1 text-sm font-semibold max-sm:[&>button]:px-2">
         @foreach ($tabs as $tab => $label)
             <button type="button" role="tab" id="tab-{{ $tab }}" aria-controls="panel-product"
                     aria-selected="{{ $activeTab === $tab ? 'true' : 'false' }}" tabindex="{{ $activeTab === $tab ? '0' : '-1' }}"
@@ -238,8 +238,8 @@
                     <tbody class="divide-y border-border">
                         @forelse ($lots as $lb)
                             @php
-                                $days = $lb->lot ? $lb->lot->daysUntilExpiry() : null;
-                                $isExpired = $lb->lot && $lb->lot->isExpired();
+                                $days = $lb->lot ? $lb->lot->daysUntilExpiry($expiryReferenceDate->copy()) : null;
+                                $isExpired = $lb->lot && $lb->lot->isExpired($expiryReferenceDate->copy());
                                 $whTitle = app()->getLocale() === 'en' ? ($lb->warehouse?->name_en ?: $lb->warehouse?->name_ar) : $lb->warehouse?->name_ar;
                             @endphp
                             <tr wire:key="pdet-lot-{{ $lb->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'">
@@ -247,12 +247,11 @@
                                     <div class="flex min-w-0 flex-wrap items-center gap-2">
                                         <bdi dir="ltr" class="wrap-anywhere">{{ $lb->lot?->lot_number ?? __('inventory.lot_prefix') . $lb->lot_id }}</bdi>
                                         <span class="lg:hidden font-sans shrink-0">
-                                            @if ($isExpired)<x-badge variant="danger">{{ __('inventory.expired') }}</x-badge>
-                                            @elseif ($days !== null && $days <= 30)<x-badge variant="warn">{{ $days }} {{ __('inventory.days') }}</x-badge>@endif
+                                            @include('livewire.pages.inventory.partials.expiry-status')
                                         </span>
                                     </div>
                                     <div class="mt-0.5 wrap-anywhere font-sans text-xs font-normal text-text-secondary lg:hidden">
-                                        {{ $whTitle }} &middot; <bdi dir="ltr" class="font-mono">{{ $lb->lot?->expiry_date?->toDateString() ?? '—' }}</bdi>
+                                        {{ $whTitle }} &middot; <bdi dir="ltr" class="font-mono whitespace-nowrap">{{ $lb->lot?->expiry_date?->toDateString() ?? '—' }}</bdi>
                                     </div>
                                 </td>
                                 <td class="td-secondary p-3.5 text-text-secondary" data-label="{{ __('inventory.warehouse') }}">
@@ -262,15 +261,7 @@
                                     {{ $lb->lot?->expiry_date?->toDateString() ?? '—' }}
                                 </td>
                                 <td class="td-secondary p-3.5 text-center" data-label="{{ __('inventory.days_remaining') }}">
-                                    @if ($isExpired)
-                                        <x-badge variant="danger">{{ __('inventory.expired') }}</x-badge>
-                                    @elseif ($days !== null && $days <= 30)
-                                        <x-badge variant="warn">{{ $days }} {{ __('inventory.days') }}</x-badge>
-                                    @elseif ($days !== null)
-                                        <span class="font-mono text-text-secondary">{{ $days }} {{ __('inventory.days') }}</span>
-                                    @else
-                                        <span class="text-text-muted">—</span>
-                                    @endif
+                                    @include('livewire.pages.inventory.partials.expiry-status')
                                 </td>
                                 <td class="td-end p-3.5 text-center font-mono font-bold tabular-nums text-text-primary">
                                     <div class="inline-flex items-center gap-2">

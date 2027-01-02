@@ -1,5 +1,6 @@
 <p wire:loading role="status" class="text-sm font-semibold text-primary">{{ __('refinement.working') }}</p>
-<div class="flex flex-wrap items-center justify-end gap-2 bg-surface">
+<div @unless ($isModal) data-mobile-actions @endunless
+     class="flex flex-wrap items-center justify-end gap-2 bg-surface {{ $isModal ? 'payment-dialog-actions' : 'mobile-form-actions sticky z-20 py-3 lg:static' }}">
     @if (! $invalidPaymentSource && $money_account_id && $sourceOpen && ! $errors->hasAny(['amount', 'allocations', 'allocations.*', 'exchange_rate']))
         <div role="status" aria-atomic="true"
              @if ($fromDocument) x-cloak x-show="previewCurrent"
@@ -21,7 +22,7 @@
             {{ $cancelLabel }}
         </a>
     @endif
-    <button type="submit" :disabled="saving || window.isDocumentBlocked($wire)"
+    <button type="submit" :disabled="saving || operationBlocked"
             class="min-h-11 lg:min-h-9.5 grow sm:grow-0 inline-flex items-center justify-center gap-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 px-4 rounded-control bg-primary text-white text-base lg:text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer" wire:loading.attr="disabled" wire:target="save">
         {{ $submitLabel }}
     </button>

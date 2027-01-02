@@ -1,48 +1,6 @@
-<div data-entry-form class="max-w-4xl mx-auto space-y-4 pb-28 md:pb-6" x-data="{
-        saving: false, documentBusy: false, operationFailed: false,
-        async changeSource(select) {
-            const source = select.value;
-            select.value = $wire.returnSource;
-            if (this.saving || window.isDocumentBusy($wire) || window.isDocumentBlocked($wire)) return;
-            this.saving = true;
-            this.operationFailed = false;
-            try {
-                await $wire.selectSource(source);
-            } catch {
-                this.operationFailed = true;
-            } finally {
-                this.saving = false;
-            }
-        },
-        run(method, args = [], terminal = false) {
-            if (this.saving || window.isDocumentBlocked($wire)) return;
-            if (terminal &amp;&amp; [...document.querySelectorAll('[role=dialog]')].some(el => el.getClientRects().length > 0)) return;
-            if (terminal) this.saving = true;
-            this.operationFailed = false;
-            window.enqueueDocumentOperation($wire, method, args)
-                .catch(() => { this.operationFailed = true; })
-                .finally(() => { if (terminal) this.saving = false; });
-        }
-    }" x-init="$nextTick(() => {
-        if (matchMedia('(min-width: 1024px) and (pointer: fine)').matches && !location.hash && !$el.querySelector('[aria-invalid=true]')) {
-            const target = $el.querySelector('[data-touch-stepper] input:not([disabled])') || $el.querySelector('select:not([disabled])');
-            target?.focus({ preventScroll: true });
-        }
-    })" @document-operation-state.window="if ($event.detail.id === $wire.$id) documentBusy = $event.detail.busy">
-    <x-draft-operation-feedback />
-    <p x-cloak x-show="operationFailed" role="alert" class="text-sm text-danger">{{ __('return_workflow.unknown_result') }}</p>
-    <x-form-attention :focus="false" />
-    <header class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-                {{ $mode === 'create' ? __('purchasing.create_purchase_return') : __('purchasing.edit_purchase_return') }}
-            </h1>
-        </div>
-        <a href="{{ $mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId) }}" class="min-h-11 lg:min-h-9.5 inline-flex items-center justify-center gap-2 px-3 active:bg-surface-soft focus-visible:ring-2 focus-visible:ring-primary rounded-control border border-border-control bg-surface text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-            {{ __('purchasing.back') }}
-        </a>
-    </header>
-
+<x-return-editor :editing="$mode === 'edit'"
+                 :title="$mode === 'create' ? __('purchasing.create_purchase_return') : __('purchasing.edit_purchase_return')"
+                 :back-url="$mode === 'create' ? route('purchases.show', $purchasePublicId) : route('purchase-returns.show', $returnPublicId)">
     <form novalidate :aria-busy="saving || documentBusy" @submit.prevent="run('saveDraft', [], true)" class="space-y-4">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 wrap-anywhere border-b border-border pb-3 text-sm">
         <strong class="text-base"><bdi>{{ $vendorName }}</bdi></strong>
@@ -63,8 +21,8 @@
             <div>
                 <label for="return-source" class="block text-sm font-semibold mb-1.5">{{ __('staged_return.source') }}</label>
                 <x-select-input id="return-source" class="w-full" required
-                    :disabled="! $sourceOptions" x-bind:disabled="documentBusy || saving || window.isDocumentBlocked($wire) || $el.options.length === 1"
-                    x-on:change="changeSource($event.target)"
+                    :disabled="! $sourceOptions" x-bind:disabled="!canEdit() || $el.options.length === 1"
+                    x-on:change="changeSource($event.target, $wire.returnSource)"
                     x-bind:value="$wire.returnSource"
                     aria-describedby="return-source-help return-source-error"
                     :aria-invalid="$errors->has('return_source') ? 'true' : 'false'">
@@ -85,14 +43,14 @@
                 <label for="return_date" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_date') }} <span class="text-danger">*</span>
                 </label>
-                <input type="date" id="return_date" wire:model="return_date" min="{{ $receiptDate ?? $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                <input type="date" id="return_date" wire:model="return_date" min="{{ $receiptDate ?? $purchaseDate }}" @error('return_date') aria-invalid="true" aria-describedby="return_date-error" @enderror required class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"/>
                 @error('return_date') <p id="return_date-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
                 <label for="reason" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.return_reason') }}
                 </label>
-                <input type="text" id="reason" wire:model="reason" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"/>
+                <input type="text" id="reason" wire:model="reason" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror placeholder="{{ __('purchasing.return_reason') }}" class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"/>
                 @error('reason') <p id="reason-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -103,10 +61,10 @@
                  @if ($optionalDetailsOpen) open @endif>
             <summary>{{ __('purchasing.notes') }} ({{ __('purchasing.optional') }})</summary>
             <div class="pt-3">
-                <label for="notes" class="block text-sm font-semibold text-text-primary mb-1.5">
+                <label for="notes" class="sr-only">
                     {{ __('purchasing.notes') }}
                 </label>
-                <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control border border-border-control bg-canvas text-base lg:text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-hidden" :disabled="documentBusy || saving"></textarea>
+                <textarea id="notes" wire:model="notes" rows="2" @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror class="w-full p-2.5 rounded-control bg-canvas text-base lg:text-sm" :disabled="documentBusy || saving"></textarea>
                 @error('notes') <p id="notes-error" role="alert" class="text-danger text-xs mt-1">{{ $message }}</p> @enderror
             </div>
         </details>
@@ -153,7 +111,7 @@
                                                @endif
                                                @error("lines.{$idx}.allocations.{$aIdx}.quantity") aria-invalid="true" aria-describedby="alloc_qty_{{ $idx }}_{{ $aIdx }}-error" @enderror
                                                placeholder="0"
-                                               class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
+                                               class="w-full min-h-11 lg:min-h-9.5 px-2 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums text-end"
                                                dir="ltr"
                                                inputmode="decimal"
                                                :disabled="documentBusy || saving || ($wire.staged && !$wire.sourceReady)"/>
@@ -173,4 +131,4 @@
     @include('livewire.partials.return-summary', ['sales' => false, 'mayConfirm' => !$needsTransfer])
     @endif
     </form>
-</div>
+</x-return-editor>

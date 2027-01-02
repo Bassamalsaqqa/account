@@ -41,7 +41,7 @@
                            wire:model.live="fromDate"
                            aria-invalid="{{ $errors->has('fromDate') ? 'true' : 'false' }}"
                            @error('fromDate') aria-describedby="{{ $statementScope }}-from-error" @enderror
-                           class="min-h-11 lg:min-h-9.5 w-full min-w-0 sm:w-auto px-2.5 rounded-control border border-border-control bg-surface text-base md:text-sm tabular-nums text-text-primary aria-invalid:border-danger" />
+                           class="min-h-11 lg:min-h-9.5 w-full min-w-0 sm:w-auto px-2.5 rounded-control bg-surface text-base md:text-sm tabular-nums text-text-primary" />
                     @error('fromDate')<p id="{{ $statementScope }}-from-error" class="text-xs font-semibold text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
             </div>
@@ -54,7 +54,7 @@
                            wire:model.live="toDate"
                            aria-invalid="{{ $errors->has('toDate') ? 'true' : 'false' }}"
                            @error('toDate') aria-describedby="{{ $statementScope }}-to-error" @enderror
-                           class="min-h-11 lg:min-h-9.5 w-full min-w-0 sm:w-auto px-2.5 rounded-control border border-border-control bg-surface text-base md:text-sm tabular-nums text-text-primary aria-invalid:border-danger" />
+                           class="min-h-11 lg:min-h-9.5 w-full min-w-0 sm:w-auto px-2.5 rounded-control bg-surface text-base md:text-sm tabular-nums text-text-primary" />
                     @error('toDate')<p id="{{ $statementScope }}-to-error" class="text-xs font-semibold text-danger" role="alert">{{ $message }}</p>@enderror
                 </div>
             </div>
@@ -83,7 +83,7 @@
                 @endforeach
             </dl>
 
-            <x-customer-aging :aging="$currencyStatement['aging']" :currency="$curr" />
+            <x-customer-aging :statement="$currencyStatement" :to-date="$toDate" />
 
             <!-- Ledger Entries Table -->
             <div class="overflow-x-auto border border-border rounded-control">

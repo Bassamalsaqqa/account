@@ -1,6 +1,6 @@
 @props(['area', 'allocation', 'number', 'currency', 'unallocated', 'paymentCurrency', 'valid', 'settlementOnly' => false])
 
-<section aria-label="{{ __('refinement.payment_summary') }}" class="rounded-control bg-surface-soft p-2 sm:p-4 space-y-2">
+<section aria-label="{{ __('refinement.payment_summary') }}" class="@container rounded-control bg-surface-soft p-2 sm:p-4 space-y-2">
     @if ($allocation !== null)
     @php
         $due = \Brick\Math\BigDecimal::of((string) ($allocation['outstanding'] ?? '0'));
@@ -11,11 +11,11 @@
     @if (filled($number))
         <p class="text-sm font-semibold text-text-primary"><bdi dir="ltr" class="tabular-nums">{{ $number }}</bdi></p>
     @endif
-    <dl class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3 text-sm wrap-anywhere">
+    <dl class="grid gap-1 @[26rem]:grid-cols-3 @[26rem]:gap-3 text-sm wrap-anywhere">
         @foreach (['due_now' => $due, 'paying_now' => $applied, 'remaining_after' => $remaining] as $label => $value)
-            <div class="grid row-span-2 grid-rows-subgrid">
+            <div class="flex flex-wrap justify-between gap-x-2 @[26rem]:grid @[26rem]:row-span-2 @[26rem]:grid-rows-subgrid">
                 <dt class="text-text-secondary">{{ __('refinement.'.$label) }}</dt>
-                <dd class="mt-1 font-semibold text-text-primary">
+                <dd class="min-w-0 @[26rem]:mt-1 font-semibold text-text-primary">
                     <span x-cloak x-show="!previewCurrent">{{ $label === 'remaining_after' ? __('refinement.updating_balance') : '—' }}</span>
                     <span x-cloak x-show="previewCurrent">
                         @if ($value === null)

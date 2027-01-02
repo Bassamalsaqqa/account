@@ -68,7 +68,7 @@
                     <input id="report-search" x-ref="query" type="search" @input="filter()"
                            placeholder="{{ __('dashboard.find_report_example') }}" aria-label="{{ __('dashboard.find_report') }}"
                            aria-controls="report-list"
-                           class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-surface ps-10 pe-3 text-base lg:text-sm" />
+                           class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-surface ps-10 pe-3 text-base lg:text-sm" />
                 </div>
                 <div class="flex min-w-0 items-center gap-3">
                     <x-select-input id="report-group" x-ref="group" @change="filter()" aria-controls="report-list"

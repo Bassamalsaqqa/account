@@ -60,7 +60,7 @@ final class CompactSaleTest extends Phase5ETestCase
         $html = $form->html(false);
         $this->assertSame(1, substr_count($html, 'data-mobile-actions'));
         $this->assertSame(1, substr_count($html, 'data-row-mutation-action @click="handleSaveDraft()"'));
-        $this->assertSame(1, substr_count($html, "enqueueDocumentOperation(\$wire, 'saveAndConfirm')"));
+        $this->assertSame(1, substr_count($html, "enqueueDocumentOperation(\$wire, 'saveAndConfirm', [true])"));
         $this->assertSame(1, substr_count($html, 'id="invoice-line-'.$key.'-quantity"'));
         $this->assertSame(1, substr_count($html, 'id="settlement-amount"'));
         $this->assertSame(1, substr_count($html, 'id="settlement-mode-partial"'));
@@ -85,6 +85,7 @@ final class CompactSaleTest extends Phase5ETestCase
             ->set('cashExcess', 'credit')
             ->call('save', true)->assertHasNoErrors()
             ->assertSet('showPreview', true)
+            ->assertSetStrict('previewData.stock_availability.products.0.product_name', $this->product->displayName())
             ->assertSetStrict('previewData.settlement.unallocated_payment_amount', '15.000000')
             ->assertSetStrict('previewData.settlement.outstanding_invoice_amount', '0.000000')
             ->assertDontSeeHtml('id="invoice-actions"')
@@ -94,11 +95,16 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSeeHtml('id="invoice-actions"');
 
         $draft = SalesInvoice::sole();
+        $form->assertSeeHtml('id="document-back" href="'.route('invoices.show', $draft->public_id).'"')
+            ->assertSee(__('workflow.discard_changes_impact'))
+            ->assertDontSee(__('workflow.discard_draft_title'));
         $this->assertTrue($draft->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
         Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id])
             ->assertCount('lines', 1)
             ->assertSet('lines.0.product_unit_id', $this->unit->id)
+            ->assertSetStrict('lines.0.unit_price', '42.50')
+            ->assertSetStrict('lines.0.quantity', '2')
             ->assertSetStrict('previewGrandTotal', '85.00')
             ->assertSeeHtml('data-touch-stepper')
             ->set('settlement.mode', 'partial')
@@ -106,7 +112,58 @@ final class CompactSaleTest extends Phase5ETestCase
             ->assertSeeHtml('id="settlement-prospective-summary"')
             ->assertSee('65.00 ILS')
             ->assertDontSee(__('sales.invoice_excess_credit'))
-            ->assertDontSee(__('sales.give_change'));
+            ->assertDontSee(__('sales.give_change'))
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertCount('lines', 1)
+            ->assertSetStrict('previewGrandTotal', '127.50');
+
+        // The repeat is an edit in the browser. The stored draft is unchanged.
+        $this->assertSame('2.000000', (string) $draft->lines()->sole()->quantity);
+    }
+
+    public function test_repeating_a_selection_increments_only_a_matching_invoice_line(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $cart = Livewire::test(InvoiceForm::class);
+        $key = $cart->get('lines.0.row_key');
+        $cart->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertCount('lines', 1)
+            ->assertSetStrict('lines.0.quantity', '2')->assertSet('lines.0.row_key', $key)
+            ->assertSetStrict('previewGrandTotal', '85.00')
+            ->set('lines.0.unit_price', '39.25')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertCount('lines', 2)->assertSetStrict('lines.0.unit_price', '39.25')
+            ->assertSetStrict('lines.1.unit_price', '42.50')
+            ->set('lines.1.item_description', 'Separate packing')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertCount('lines', 3)->assertSetStrict('lines.1.quantity', '1')
+            ->set('lines.2.quantity', '1e2')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(false)->assertHasErrors('lines.2.quantity')
+            ->assertCount('lines', 3)->assertSetStrict('lines.2.quantity', '1e2');
+        $this->assertDatabaseCount('sales_invoices', 0);
+    }
+
+    public function test_repeating_a_selection_respects_unit_precision_and_decimal_price_equivalence(): void
+    {
+        $this->unit->update(['default_sale_price_base' => '42.50']);
+        $this->unit->unit->update(['allows_fraction' => false, 'decimal_places' => 0]);
+        $cart = Livewire::test(InvoiceForm::class)
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->set('lines.0.unit_price', '42.500000')
+            ->set('lines.0.quantity', '1.5')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(false)->assertHasErrors('lines.0.quantity')
+            ->assertCount('lines', 1)->assertSetStrict('lines.0.quantity', '1.5');
+
+        $this->unit->unit->update(['allows_fraction' => true, 'decimal_places' => 3]);
+        $cart->set('lines.0.quantity', '1.125')
+            ->call('quickAddProduct', $this->product->id, $this->unit->id)
+            ->assertReturned(true)->assertHasNoErrors('lines.0.quantity')
+            ->assertCount('lines', 1)->assertSetStrict('lines.0.quantity', '2.125')
+            ->assertSetStrict('lines.0.unit_price', '42.500000');
+        $this->assertDatabaseCount('sales_invoices', 0);
     }
 
     public function test_exact_scan_and_quick_create_return_to_the_same_cart_with_distinct_row_keys(): void

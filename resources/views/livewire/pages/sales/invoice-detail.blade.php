@@ -8,7 +8,7 @@
 
     <!-- Header Card -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="min-w-0 space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2.5">
                     <h1 class="text-2xl font-bold tracking-tight text-text-primary tabular-nums min-w-0 wrap-anywhere">
@@ -21,9 +21,9 @@
                     <x-badge :variant="$invoice->status === 'posted' ? 'success' : ($invoice->status === 'void' ? 'danger' : 'draft')">
                         {{ __('sales.' . $invoice->status) }}
                     </x-badge>
-                    <x-badge :variant="$paymentStatus === 'paid' ? 'success' : ($paymentStatus === 'partially_paid' ? 'warn' : ($paymentStatus === 'credit' ? 'info' : 'neutral'))">
-                        {{ __('sales.' . $paymentStatus) }}
-                    </x-badge>
+                    @if ($invoice->isPosted())
+                        <x-badge :variant="$paymentStatus">{{ __('sales.' . $paymentStatus) }}</x-badge>
+                    @endif
                 </div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
                     <span class="inline-flex items-center gap-1.5">
@@ -160,6 +160,10 @@
         <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$invoice->currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="invoice-detail-post-button" />
     @endif
 
+    @php
+        $discounted = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($invoice->discount_total_currency);
+        $discountLabel = $discounted && $invoice->discount_scope === 'document' ? __('documents.discount_share') : __('sales.discount');
+    @endphp
     <!-- Lines Table -->
     <div class="bg-surface rounded-card overflow-hidden">
         <div class="p-4 border-b border-border font-bold text-sm text-text-primary">
@@ -173,9 +177,9 @@
                         <th class="py-2.5 px-4 text-start">{{ __('sales.product') }}</th>
                         <th class="py-2.5 px-4 text-start">{{ __('sales.quantity') }}</th>
                         <th class="py-2.5 px-4 text-start">{{ __('sales.unit_price') }}</th>
-                        <th class="py-2.5 px-4 text-start">{{ __('sales.discount') }}</th>
+                        <th class="py-2.5 px-4 text-start">{{ $discountLabel }}</th>
                         <th class="py-2.5 px-4 text-start">{{ __('sales.tax') }}</th>
-                        <th class="py-2.5 px-4 text-end">{{ __('sales.total') }}</th>
+                        <th class="py-2.5 px-4 text-end">{{ $discounted ? __('documents.after_discount') : __('sales.total') }}</th>
                         @if ($canViewCost)
                             <th class="py-2.5 px-4 text-end">{{ __('sales.cogs') }} (<bdi dir="ltr">{{ $invoice->company->base_currency_code }}</bdi>)</th>
                         @endif
@@ -186,14 +190,17 @@
                         <tr wire:key="inv-detail-line-{{ $line->id }}" x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/40">
                             <td class="td-secondary py-2.5 px-4 text-text-muted" data-label="#">{{ $line->line_number }}</td>
                             <x-sales-line-cells :line="$line" :currency="$invoice->currency_code" :sku="$line->product_sku" />
-                            <td class="td-secondary py-2.5 px-4 tabular-nums text-danger" data-label="{{ __('sales.discount') }}" dir="ltr">
+                            <td class="td-secondary py-2.5 px-4 tabular-nums text-text-primary" data-label="{{ $discountLabel }}" dir="ltr">
                                 {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->line_discount) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_discount) : '—' }}
                             </td>
                             <td class="td-secondary py-2.5 px-4 tabular-nums" data-label="{{ __('sales.tax') }}" dir="ltr">
                                 {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->line_tax) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_tax) : '—' }}
                             </td>
                             <td class="td-end py-2.5 px-4 tabular-nums font-bold text-end text-text-primary">
-                                <div class="inline-flex items-center gap-2">
+                                <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                                    @if (\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line->line_discount))
+                                        <span class="lg:hidden text-xs font-medium text-text-secondary">{{ __('documents.after_discount') }}</span>
+                                    @endif
                                     <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line->line_total) }}<span class="lg:hidden"> {{ $invoice->currency_code }}</span></bdi>
                                     <x-row-details-toggle labelled />
                                 </div>
@@ -383,7 +390,7 @@
             <div class="space-y-3 text-xs">
                 <div>
                     <label for="invoice-void-reason" class="block font-bold text-text-primary mb-1">{{ __('sales.void_reason') }} <span class="text-danger">*</span></label>
-                    <textarea id="invoice-void-reason" wire:model="voidReason" rows="3" required class="w-full p-2.5 rounded-control border border-border-control bg-surface text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                    <textarea id="invoice-void-reason" wire:model="voidReason" rows="3" required class="w-full p-2.5 rounded-control bg-surface text-sm text-text-primary"></textarea>
                     @error('voidReason') <span role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
             </div>

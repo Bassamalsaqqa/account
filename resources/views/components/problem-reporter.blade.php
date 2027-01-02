@@ -62,7 +62,7 @@
                     </label>
                     <select id="pr-category"
                             data-pr-category
-                            class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3 text-base sm:text-sm text-text-primary focus:border-primary">
+                            class="min-h-11 w-full rounded-control bg-surface px-3 text-base sm:text-sm text-text-primary">
                         @foreach(\App\Models\BugReport::CATEGORIES as $cat)
                             <option value="{{ $cat }}" @selected($cat === 'other')>{{ __('diagnostics.categories.'.$cat) }}</option>
                         @endforeach
@@ -84,7 +84,7 @@
                               maxlength="1000"
                               aria-describedby="pr-note-help"
                               placeholder="{{ __('diagnostics.note_placeholder') }}"
-                              class="w-full rounded-control border border-border-control bg-surface p-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted focus:border-primary"></textarea>
+                              class="w-full rounded-control bg-surface p-3 text-base sm:text-sm text-text-primary placeholder:text-text-muted"></textarea>
                     <p id="pr-note-help" class="mt-1 text-xs text-text-muted">{{ __('diagnostics.note_help') }}</p>
                 </div>
 

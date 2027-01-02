@@ -14,6 +14,7 @@ return [
     'transfer' => 'تحويل',
     'record_transfer' => 'تسجيل التحويل',
     'recorded' => 'تم تسجيل التحويل.',
+    'reversal_reason' => 'سبب عكس التحويل',
     'reversal_date' => 'تاريخ عكس التحويل',
     'need_accounts' => 'تحتاج إلى حسابين نشطين لتحويل الأموال.',
     'reselect_account' => 'اختر حسابًا متاحًا وتحقّق من عملته.',

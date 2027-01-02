@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ProductExperience;
 
+use App\Actions\Accounting\PostOpeningBalancesAction;
 use App\Actions\Purchasing\CreatePurchaseDraftAction;
 use App\Actions\Purchasing\PostPurchaseAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
@@ -51,6 +52,25 @@ final class DashboardReviewTest extends Phase8TestCase
         $registry = app(ReportRegistry::class);
         $filters = ['period' => ReportPeriod::fromPreset('this_month', $this->company)->toArray(), 'per_page' => 1];
         $before = PostingLine::where('company_id', $this->company->id)->orderBy('id')->get()->toJson();
+        DB::enableQueryLog();
+        try {
+            DB::flushQueryLog();
+            $dashboard = app(DashboardReports::class)->readHome($this->company, 'this_month');
+            $sql = strtolower(implode("\n", array_column(DB::getQueryLog(), 'query')));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $this->assertSame('27.25', $dashboard['activity']['sales.summary']['display']);
+        $this->assertSame('25.00', $dashboard['activity']['purchases.summary']['display']);
+        $this->assertNotEmpty($dashboard['accounts']);
+        $this->assertSame(1, substr_count($sql, 'sum(gross_sales_base)'));
+        $this->assertSame(1, substr_count($sql, 'sum(commercial_purchases_base)'));
+        $this->assertSame(1, substr_count($sql, 'as `account_balances`'));
+        foreach (['sum(gross_sales_currency)', 'sum(commercial_purchases_currency)', 'sum(balance_currency)'] as $discarded) {
+            $this->assertStringNotContainsString($discarded, $sql);
+        }
+
         foreach (['sales.summary' => 'sales.invoice.view', 'purchases.summary' => 'purchasing.cost.view'] as $key => $permission) {
             DB::enableQueryLog();
             try {
@@ -60,6 +80,9 @@ final class DashboardReviewTest extends Phase8TestCase
                 DB::flushQueryLog();
                 $totals = $registry->executeTotals($this->company, $key, $filters);
                 $totalsCount = count(DB::getQueryLog());
+                DB::flushQueryLog();
+                $home = $registry->executeHome($this->company, $key, $filters);
+                $homeCount = count(DB::getQueryLog());
             } finally {
                 DB::disableQueryLog();
                 DB::flushQueryLog();
@@ -71,6 +94,10 @@ final class DashboardReviewTest extends Phase8TestCase
             $this->assertSame([], $totals->rows);
             $this->assertNull($totals->pagination);
             $this->assertLessThan($fullCount, $totalsCount);
+            $field = $key === 'sales.summary' ? 'commercial_net_sales_base' : 'net_purchases_base';
+            $this->assertSame([$field => $full->totals[$field]], $home->totals);
+            $this->assertSame($full->filters, $home->filters);
+            $this->assertSame($totalsCount - 1, $homeCount);
             Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo($permission);
             try {
                 $registry->executeTotals($this->company, $key, $filters);
@@ -78,8 +105,83 @@ final class DashboardReviewTest extends Phase8TestCase
             } catch (AuthorizationException) {
                 $this->assertTrue(true);
             }
+            try {
+                $registry->executeHome($this->company, $key, $filters);
+                $this->fail('A home read must not retain revoked source access.');
+            } catch (AuthorizationException) {
+                $this->assertTrue(true);
+            }
         }
         $this->assertSame($before, PostingLine::where('company_id', $this->company->id)->orderBy('id')->get()->toJson());
+    }
+
+    public function test_home_balances_keep_the_same_page_without_aggregating_the_ledger_twice(): void
+    {
+        $registry = app(ReportRegistry::class);
+        $filters = ['period' => ReportPeriod::fromPreset('today', $this->company)->toArray(), 'per_page' => 1];
+        $ids = [];
+        $lastPage = 1;
+        for ($page = 1; $page <= $lastPage + 1; $page++) {
+            $filters['page'] = $page;
+            DB::enableQueryLog();
+            try {
+                DB::flushQueryLog();
+                $full = $registry->execute($this->company, 'money.balances', $filters);
+                $fullCount = count(DB::getQueryLog());
+                DB::flushQueryLog();
+                $home = $registry->executeHome($this->company, 'money.balances', $filters);
+                $this->assertSame($fullCount - 1, count(DB::getQueryLog()));
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+            if ($page === 1) {
+                $lastPage = $full->pagination['last_page'];
+                $this->assertGreaterThan(1, $lastPage);
+            }
+            $this->assertSame($full->rows, $home->rows);
+            $this->assertSame($full->filters, $home->filters);
+            $this->assertSame([], $home->totals);
+            $this->assertNull($home->pagination);
+            if ($page <= $lastPage) {
+                $this->assertCount(1, $home->rows);
+                $ids[] = $home->rows[0]['money_account_id'];
+            } else {
+                $this->assertSame([], $home->rows);
+            }
+        }
+        $this->assertCount($lastPage, array_unique($ids));
+        Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail()->revokePermissionTo('reports.money.view');
+        $this->expectException(AuthorizationException::class);
+        $registry->executeHome($this->company, 'money.balances', $filters);
+    }
+
+    public function test_home_keeps_unavailable_foreign_balances_and_filters_cash_and_bank_independently(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 10:00:00', 'Asia/Hebron'));
+        app(PostOpeningBalancesAction::class)->execute($this->company, now(), [
+            ['account_id' => $this->usdCashAccount->ledger_account_id, 'amount' => '350'],
+        ], postedBy: $this->owner);
+        $dashboard = app(DashboardReports::class);
+        $both = $dashboard->readHome($this->company, 'today')['accounts'];
+        $cash = array_values(array_filter($both, static fn (array $row) => $row['type'] === 'cash'));
+        $bank = array_values(array_filter($both, static fn (array $row) => $row['type'] === 'bank'));
+        $this->assertNotEmpty($bank);
+        $usd = collect($cash)->firstWhere('currency', 'USD');
+        $this->assertIsArray($usd);
+        $this->assertArrayHasKey('display', $usd);
+        $this->assertNull($usd['display']);
+
+        $role = Role::where('company_id', $this->company->id)->where('name', 'Owner')->firstOrFail();
+        $role->revokePermissionTo('money.bank.view');
+        $this->assertSame($cash, $dashboard->readHome($this->company, 'today')['accounts']);
+        $role->givePermissionTo('money.bank.view');
+        $role->revokePermissionTo('money.cash.view');
+        $this->assertSame($bank, $dashboard->readHome($this->company, 'today')['accounts']);
+        $role->revokePermissionTo('money.bank.view');
+        $restricted = $dashboard->readHome($this->company, 'today');
+        $this->assertSame([], $restricted['accounts']);
+        $this->assertNull($restricted['accounts_url']);
     }
 
     public function test_home_check_totals_match_the_register_without_fetching_rows_and_respect_revocation(): void
@@ -125,8 +227,9 @@ final class DashboardReviewTest extends Phase8TestCase
                 ->assertSet('editingDates', false)
                 ->assertSeeHtml('id="home-preset"')->assertSeeHtml('aria-controls="home-dates"')
                 ->assertSeeHtmlInOrder([
-                    __('dashboard.new_sale'), __('dashboard.new_purchase'), __('dashboard.shop_activity'),
-                    '2026-09-04 – 2026-09-12', __('dashboard.activity_scope'), __('dashboard.sales_total'),
+                    __('dashboard.shop_activity'), '<span class="whitespace-nowrap">2026-09-04</span>',
+                    '<wbr> – <span class="whitespace-nowrap">2026-09-12</span>', __('dashboard.activity_scope'),
+                    __('dashboard.new_sale'), __('dashboard.new_purchase'), __('dashboard.sales_total'),
                     __('dashboard.purchases_total'), __('dashboard.money_now'), '2026-10-15',
                     __('dashboard.no_checks'), __('dashboard.quick_navigation'),
                 ])

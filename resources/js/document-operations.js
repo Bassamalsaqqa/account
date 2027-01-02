@@ -1,5 +1,5 @@
 const queues = new Map();
-const allowed = new Set(['scanCameraBarcode', 'incrementQuantity', 'decrementQuantity', 'stepQuantity', 'addLine', 'saveDraft', 'saveAndConfirm', 'save', 'stepInventoryQuantity', 'stepReturnQuantity', 'returnFullRemaining', 'payRemaining', 'useFullBalance']);
+const allowed = new Set(['scanCameraBarcode', 'incrementQuantity', 'decrementQuantity', 'stepQuantity', 'addLine', 'saveDraft', 'saveAndConfirm', 'save', 'stepInventoryQuantity', 'stepReturnQuantity', 'selectSource', 'returnFullRemaining', 'payRemaining', 'useFullBalance']);
 const identityFields = ['row_key', 'id', 'product_id', 'product_unit_id', 'item_description', 'unit_price', 'unit_cost', 'discount_type', 'discount_value', 'tax_rate_id', 'tax_inclusive', 'lot_id', 'lots', 'lot_allocations', 'warehouse_id', 'purchase_line_id', 'sales_invoice_line_id'];
 const keyFor = wire => wire.$id || wire.id || wire;
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -34,8 +34,8 @@ function failedTargets(state) {
             field: job.field ?? 'quantity',
         }));
 }
-function announce(state) {
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
+function announce(state, quantityStep = false) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, quantityStep, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
 }
 export function isDocumentBusy(wire) {
     const state = queues.get(keyFor(wire));
@@ -63,11 +63,22 @@ function focusSubmissionError(wire) {
     // Livewire morphing and the caller's saving=false must finish before focus.
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         const root = wire.$el;
-        if (!root?.querySelector('[data-form-attention]')) return;
+        if (!root?.isConnected) return;
         const field = [...root.querySelectorAll('[aria-invalid=true]')].find(el => el.getClientRects().length && !el.disabled);
-        const target = field ?? root.querySelector('[data-form-attention]');
-        target?.focus();
-        target?.scrollIntoView({block: 'center', behavior: 'instant'});
+        const target = field ?? root.querySelector('[data-form-attention], [data-payment-error]');
+        if (target) {
+            target.focus();
+            target.scrollIntoView({block: 'center', behavior: 'instant'});
+            return;
+        }
+        // A rejected one-step sale moves the sticky footer back into the form.
+        const actions = root.querySelector('#invoice-review-error')?.closest('#invoice-actions');
+        if (!actions) return;
+        const review = actions.querySelector('[data-mobile-confirm]');
+        const {activeElement, body} = root.ownerDocument;
+        if (activeElement !== body && activeElement !== review) return;
+        (review && !review.disabled ? review : actions).focus();
+        actions.scrollIntoView({block: 'center', behavior: 'instant'});
     }));
 }
 function quarantine(state, job, failure) {
@@ -228,7 +239,7 @@ export function enqueueQuantityStep(wire, index, direction, options = {}) {
     const delay = Math.min(150, Math.max(0, options.debounceMs ?? 100), Math.max(0, 300 - (Date.now() - job.created)));
     if (job.directions.length === 100) seal(state);
     else job.timer = setTimeout(() => { if (state.open === job) seal(state); void drain(state); }, delay);
-    announce(state);
+    announce(state, true);
     void drain(state);
     return promise;
 }
@@ -425,8 +436,8 @@ export function touchQuantityStepper(wire, config = {}) {
             if (detail.blocked) {
                 const targets = Array.isArray(detail.failedTargets) ? detail.failedTargets : [];
                 const method = queues.get(keyFor(wire))?.failed[0]?.method;
-                // Keep the stepper locked, but leave a save-only failure to the form's review control.
-                if (!targets.length && ['saveDraft', 'saveAndConfirm'].includes(method)
+                // A failed form action locks the stepper without claiming that quantity taps were lost.
+                if (!targets.length && ['save', 'saveDraft', 'saveAndConfirm', 'selectSource', 'returnFullRemaining'].includes(method)
                     && wire.$el?.hasAttribute?.('data-document-save-review')) {
                     this.recovering = true;
                     return;

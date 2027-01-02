@@ -5,7 +5,7 @@
 @endphp
 
 @error('allocations')
-    <p id="{{ $prefix }}-allocations-error" role="alert" class="text-danger text-sm font-semibold">{{ $message }}</p>
+    <p id="{{ $prefix }}-allocations-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm font-semibold">{{ $message }}</p>
 @enderror
 
 @if (! $simplePayment && $partyId && $money_account_id)
@@ -55,20 +55,20 @@
                         @endphp
                         <div class="min-w-0">
                             <label for="{{ $id }}" class="mb-1 block text-sm font-semibold text-text-primary">{{ $label }} (<bdi dir="ltr">{{ $unit }}</bdi>)</label>
-                            <input id="{{ $id }}" type="text" inputmode="decimal" dir="ltr"
+                            <input id="{{ $id }}" type="text" inputmode="decimal" dir="ltr" data-localized-decimal
                                    @if ($fromDocument)
                                        wire:model="{{ $model }}" wire:change="$refresh"
                                    @else
                                        wire:model.blur="{{ $model }}" wire:change="recalculateAllocations"
                                    @endif
                                    @error($model) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
-                                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm font-mono tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
+                                   class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm font-mono tabular-nums"
                                    :disabled="documentBusy || saving" />
                             @error($model) <p id="{{ $id }}-error" role="alert" class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                         </div>
                     @endforeach
                     @if ($code === $currency_code)
-                        <button type="button" @click="run('payRemaining', [{{ $idx }}])" :disabled="saving || window.isDocumentBlocked($wire)" wire:loading.attr="disabled"
+                        <button type="button" @click="run('payRemaining', [{{ $idx }}])" :disabled="saving || operationBlocked" wire:loading.attr="disabled"
                                 class="min-h-11 lg:min-h-9.5 justify-self-start rounded-control border border-border-control px-3 text-sm font-semibold text-primary hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-primary">
                             {{ __('refinement.pay_remaining') }}
                         </button>

@@ -78,7 +78,7 @@ class StockAvailabilityQuery
                 // Non-stock or service item
                 $productsList[] = [
                     'product_id' => $product->id,
-                    'product_name' => $product->name_en ?? $product->name_ar,
+                    'product_name' => $product->displayName(),
                     'product_sku' => $product->sku,
                     'track_stock' => false,
                     'track_expiry' => false,
@@ -100,7 +100,7 @@ class StockAvailabilityQuery
                 ];
                 $productsList[] = [
                     'product_id' => $product->id,
-                    'product_name' => $product->name_en ?? $product->name_ar,
+                    'product_name' => $product->displayName(),
                     'product_sku' => $product->sku,
                     'track_stock' => true,
                     'track_expiry' => (bool) $product->track_expiry,
@@ -121,7 +121,7 @@ class StockAvailabilityQuery
                 ];
                 $productsList[] = [
                     'product_id' => $product->id,
-                    'product_name' => $product->name_en ?? $product->name_ar,
+                    'product_name' => $product->displayName(),
                     'product_sku' => $product->sku,
                     'track_stock' => true,
                     'track_expiry' => (bool) $product->track_expiry,
@@ -187,7 +187,7 @@ class StockAvailabilityQuery
 
             $productsList[] = [
                 'product_id' => $product->id,
-                'product_name' => $product->name_en ?? $product->name_ar,
+                'product_name' => $product->displayName(),
                 'product_sku' => $product->sku,
                 'track_stock' => true,
                 'track_expiry' => (bool) $product->track_expiry,

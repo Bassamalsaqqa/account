@@ -193,6 +193,7 @@ class VendorPaymentUiTest extends Phase5ETestCase
             ->assertOk()
             ->assertSee($payment->payment_number)
             ->assertSee('100.00')
+            ->assertSeeHtmlInOrder([__('purchasing.paid_amount').':', '100.00 ILS'])
 
             ->set('reversalReason', 'Wrong vendor invoice selected')
             ->call('openReversalReview')->call('confirmReversalReview')

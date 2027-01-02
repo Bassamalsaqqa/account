@@ -38,7 +38,19 @@ tbody tr:has(a[href]):hover,
     .row-action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .row-action:is(:hover, :focus-visible) .row-action-tooltip { opacity: 1; visibility: visible; }
     :is(.business-app #app-main, .platform-admin #platform-main) .data-table td:not(.table-actions) .touch-action {
-        display: inline; min-height: 0; min-width: 0; padding: 0; border: 0; background: transparent;
+        min-height: 36px;
+        min-width: 36px;
+    }
+    /* Keep the full link focusable without centering names or losing text-overflow on long labels. */
+    .data-table td:not(.table-actions) a.touch-action {
+        display: inline-block;
+        max-width: 100%;
+        padding: 0;
+        vertical-align: middle;
+        align-content: center;
+    }
+    .data-table td:not(.table-actions) a.touch-action:not(.truncate, .whitespace-nowrap) {
+        white-space: normal;
     }
 }
 .data-table {
@@ -285,6 +297,16 @@ tbody tr:has(a[href]):hover,
     }
 }
 
+/* Wrap names and actions before a pinned expiry action can obscure a valuation. */
+.data-table.expiry-table tbody :is(td:first-child, td:nth-child(3)) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.data-table.expiry-table .table-actions { min-width: 9rem; white-space: normal; }
+.data-table.expiry-table .table-actions > :is(a, button) { white-space: normal; overflow-wrap: normal; }
+.data-table.expiry-table td:first-child { min-width: 9rem; }
+.data-table.expiry-table td:nth-child(3) { min-width: 6rem; }
+
 /* The catalog keeps one set of cells and actions across its table and card layouts. */
 .table-products .product-row-name,
 .table-products .product-row-name a,
@@ -300,6 +322,8 @@ tbody tr:has(a[href]):hover,
 
 @media (width >= 64rem) {
     .table-products .product-row-name { min-width: 15rem; }
+    .table-products .product-row-name .table-cell-secondary { column-gap: 0.75rem; }
+    .table-products .product-row-name .table-cell-secondary > bdi + bdi { order: 1; flex-basis: 100%; }
     .table-products .product-row-unit {
         max-width: 10rem;
         white-space: normal;
@@ -530,4 +554,50 @@ tbody tr:has(a[href]):hover,
 @container merchant-list (width < 20rem) {
     .data-table.trade-register tbody td.td-end { text-align: start; }
     .data-table.trade-register tbody td.table-actions--inline { grid-column: 1 / -1; }
+}
+
+:is(#app-main, #platform-main) thead :is(th, td) { background: var(--ij-ledger-head); color: var(--ij-on-ledger-head); }
+[data-entry-form] thead th { background: var(--ij-row-header); color: var(--ij-on-row-header); }
+:is(#app-main, #platform-main) tbody tr:nth-child(even):not([aria-selected="true"], [class*="bg-"]) { background: var(--ij-row-alt); }
+:is(#app-main, #platform-main) tbody tr:has(a[href]):hover { background: var(--ij-row-over); }
+.data-table .rounded-full:not(button, a) { border-radius: .6rem; }
+
+/* The confirmation panel can be narrow even on desktop. Keep one table
+   with visible, translated captions beside each value on small screens. */
+.review-lines { container-type: inline-size; }
+.review-lines .review-caption { display: none; }
+@container (width < 40rem) {
+    .review-lines table, .review-lines tbody { display: block; }
+    .review-lines thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .review-lines tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: .25rem .5rem;
+        padding-block: .625rem;
+    }
+    .review-lines tbody td { padding: 0; word-break: normal; overflow-wrap: anywhere; }
+    .review-lines tbody td:is([colspan], :nth-child(n+3)) {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        column-gap: .5rem;
+    }
+    .review-lines .review-caption {
+        display: block;
+        font-family: var(--font-sans);
+        color: var(--color-text-secondary);
+        text-align: start;
+    }
+}
+/* Pair unit with quantity and unit price with net when both columns fit. */
+@container (18rem <= width < 36rem) {
+    .review-lines tbody tr {
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+        padding-inline: .5rem;
+    }
+    .review-lines tbody tr:nth-child(odd) { background: var(--color-surface-soft); }
+    .review-lines tbody td:nth-child(2) { grid-column: 2 / -1; }
+    .review-lines tbody td:is(:nth-child(3), :nth-child(5)) { grid-column: 1 / 3; }
+    .review-lines tbody td:is(:nth-child(4), :nth-child(6)) { grid-column: 3; }
 }

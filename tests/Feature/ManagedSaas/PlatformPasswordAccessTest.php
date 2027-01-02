@@ -28,6 +28,16 @@ final class PlatformPasswordAccessTest extends TestCase
         return [$user, $grant];
     }
 
+    public function test_provision_only_reconfirmation_returns_to_the_authorized_create_form(): void
+    {
+        [$user, $grant] = $this->operator();
+        $grant->forceFill(['permissions' => ['company.provision']])->save();
+        $this->actingAs($user)->post(route('platform.companies.store'))->assertRedirect(route('password.confirm'))
+            ->assertSessionHas('url.intended', route('platform.companies.create'));
+        $this->get(route('platform.companies.create'))->assertOk();
+        $this->get(route('platform.index'))->assertForbidden()->assertDontSeeText(__('platform.operator_badge'));
+    }
+
     public function test_actual_password_login_without_mfa_can_enter_both_locales(): void
     {
         [$user] = $this->operator();

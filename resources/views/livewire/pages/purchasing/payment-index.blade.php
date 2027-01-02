@@ -1,28 +1,32 @@
-<div class="space-y-4 wrap-anywhere">
+<div class="space-y-4 wrap-anywhere" data-trade-page="{{ $payments->currentPage() }}">
     <x-page-heading :title="__('purchasing.vendor_payments')" :count="$payments->total()"
                     :create-href="$canCreate ? route('vendor-payments.create') : null"
                     :create-label="__('purchasing.new_vendor_payment')" />
 
     <x-refinement-filters :active-count="(int) filled($vendorFilter) + (int) filled($accountFilter)">
         <x-slot:search>
-            <input aria-label="{{ __('refinement_lists.find_supplier_payment') }}" type="search" dir="auto"
-                   wire:model.live.debounce.300ms="search"
-                   placeholder="{{ __('refinement_lists.find_supplier_payment') }}"
-                   class="min-h-11 w-full min-w-0 rounded-control border border-border-control bg-surface px-3 py-2 text-sm focus:border-primary focus:ring-primary" />
+            <x-list-search id="supplier-payments-search" :label="__('refinement_lists.find_supplier_payment')"
+                           :placeholder="__('refinement_lists.find_supplier_payment')" :aria-label="__('refinement_lists.find_supplier_payment')" />
         </x-slot:search>
 
-        <select aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
+        <div class="grid min-w-0 gap-1">
+            <label for="supplier-payments-vendor" class="text-sm font-semibold">{{ __('purchasing.vendor') }}</label>
+            <select id="supplier-payments-vendor" aria-label="{{ __('purchasing.select_vendor') }}" wire:model.live="vendorFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_vendor') }}</option>
                 @foreach ($vendors as $v)
                     <option value="{{ $v->id }}">{{ $v->displayName() }}</option>
                 @endforeach
             </select>
-        <select aria-label="{{ __('purchasing.select_money_account') }}" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-surface text-sm text-text-primary">
+        </div>
+        <div class="grid min-w-0 gap-1">
+            <label for="supplier-payments-account" class="text-sm font-semibold">{{ __('purchasing.money_account') }}</label>
+            <select id="supplier-payments-account" wire:model.live="accountFilter" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-surface text-sm text-text-primary">
                 <option value="">{{ __('purchasing.select_money_account') }}</option>
                 @foreach ($accounts as $acc)
                     <option value="{{ $acc->id }}">{{ $acc->displayName() }} ({{ $acc->currency_code }})</option>
                 @endforeach
             </select>
+        </div>
     </x-refinement-filters>
 
     <!-- Payments Table -->
@@ -38,7 +42,7 @@
                         <th class="py-3 px-4 text-start">{{ __('purchasing.payment_date') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.payment_amount') }}</th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.allocated') }}</th>
-                        <th class="py-3 px-4 text-start">{{ __('purchasing.unallocated') }}</th>
+                        <th class="py-3 px-2 text-start"><span class="wrap-normal">{{ __('purchasing.unallocated') }}</span></th>
                         <th class="py-3 px-4 text-start">{{ __('purchasing.status') }}</th>
                         <th class="py-3 px-4 text-end">{{ __('sales.actions') }}</th>
                     </tr>
@@ -54,7 +58,7 @@
                         <tr wire:key="vendor-payment-row-{{ $pmt->id }}" data-row-surface x-data="{ expanded: false }" :data-expanded="expanded ? 'true' : 'false'" class="hover:bg-surface-soft/60 transition-colors">
                             <td class="td-primary py-3 px-4 font-mono font-bold">
                                 <div class="flex items-center gap-2 min-w-0">
-                                    <a href="{{ route('vendor-payments.show', $pmt->public_id) }}" data-row-link class="touch-action text-primary hover:underline truncate" dir="ltr">
+                                    <a id="return-trade-{{ $pmt->public_id }}" data-restore-focus href="{{ route('vendor-payments.show', $pmt->public_id) }}" data-row-link class="touch-action text-primary hover:underline truncate" dir="ltr">
                                         {{ $pmt->payment_number }}
                                     </a>
                                     @if ($pmt->is_reversed)

@@ -33,7 +33,7 @@
         <div class="grid gap-3 sm:grid-cols-2">
             <div>
                 <label for="expense-category" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.category') }} *</label>
-                <select aria-invalid="{{ $errors->has('categoryId') ? 'true' : 'false' }}" @if ($errors->has('categoryId')) aria-describedby="expense-category-error" @endif id="expense-category" wire:model="categoryId" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <select aria-invalid="{{ $errors->has('categoryId') ? 'true' : 'false' }}" @if ($errors->has('categoryId')) aria-describedby="expense-category-error" @endif id="expense-category" wire:model="categoryId" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                     <option value="">{{ __('expenses.select_category') }}</option>
                     @foreach($categories as $cat)
                         <option value="{{ $cat->id }}">{{ app()->getLocale() === 'en' ? ($cat->name_en ?: $cat->name_ar) : $cat->name_ar }}</option>
@@ -44,14 +44,14 @@
 
             <div>
                 <label for="expense-date" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.expense_date') }} *</label>
-                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" dir="ltr" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+                <input aria-invalid="{{ $errors->has('expenseDate') ? 'true' : 'false' }}" @if ($errors->has('expenseDate')) aria-describedby="expense-date-error" @endif id="expense-date" type="date" dir="ltr" wire:model="expenseDate" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
                 @error('expenseDate') <span role="alert" id="expense-date-error" class="text-xs text-danger">{{ $message }}</span> @enderror
             </div>
         </div>
 
         <div>
             <label for="expense-description" class="block text-sm font-semibold text-text-secondary mb-1">{{ __('expenses.description') }} *</label>
-            <input aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" @if ($errors->has('description')) aria-describedby="expense-description-error" @endif id="expense-description" type="text" wire:model="description" placeholder="{{ __('expenses.description') }}" class="w-full min-h-11 lg:min-h-9.5 rounded-control border border-border-control bg-canvas px-3 text-base lg:text-sm focus:border-primary focus:ring-primary" required>
+            <input aria-invalid="{{ $errors->has('description') ? 'true' : 'false' }}" @if ($errors->has('description')) aria-describedby="expense-description-error" @endif id="expense-description" type="text" wire:model="description" placeholder="{{ __('expenses.description') }}" class="w-full min-h-11 lg:min-h-9.5 rounded-control bg-canvas px-3 text-base lg:text-sm" required>
             @error('description') <span role="alert" id="expense-description-error" class="text-xs text-danger">{{ $message }}</span> @enderror
         </div>
 
@@ -118,7 +118,7 @@
                         <progress max="100" x-bind:value="uploadProgress" aria-label="{{ __('documents.uploading') }}" class="block w-full"></progress>
                     </div>
                     <div x-cloak x-show="uploadFailed" class="mt-2 space-y-2">
-                        <p role="alert" class="text-sm text-danger">{{ __('expenses.upload_failed_choice') }}</p>
+                        <p :role="uploadFailed ? 'alert' : null" class="text-sm text-danger">{{ __('expenses.upload_failed_choice') }}</p>
                         <button type="button" x-bind:disabled="discardingUpload"
                                 x-on:click="discardingUpload = true; try { if (await $wire.discardAttachment() === true) { $refs.expenseAttachment.value = ''; uploadFailed = false; } } catch { uploadFailed = true; } finally { discardingUpload = false; }"
                                 class="min-h-11 inline-flex items-center rounded-control border border-border-control px-3 text-sm font-semibold text-text-secondary">
@@ -139,7 +139,9 @@
             </div>
         </details>
 
-        <div class="flex justify-end border-t border-border pt-3">
+        <div class="expense-actions flex flex-wrap items-center justify-end gap-3 bg-surface pt-3">
+            <a href="{{ $canViewExpenses ? route('expenses.index') : route('dashboard') }}"
+               class="inline-flex min-h-11 items-center rounded-control bg-surface-soft px-4 font-semibold">{{ __('workflow.cancel') }}</a>
             <x-primary-button x-bind:disabled="calculation !== 'ready' || uploading || uploadFailed || discardingUpload" wire:loading.attr="disabled" wire:target="save" class="min-h-11 w-full sm:w-auto">
                 <span wire:loading.remove wire:target="save">{{ __('expenses.record_expense') }}</span>
                 <span wire:loading wire:target="save" role="status">{{ __('expenses.saving') }}</span>

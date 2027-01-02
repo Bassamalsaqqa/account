@@ -5,6 +5,28 @@ import {flushQuantityBatch, enqueueDocumentOperation, enqueueQuantityStep, isDoc
 import {barcodeEntry} from '../../resources/js/barcode-entry.js';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+test('an inline-only error receives focus after saving without a duplicate alert summary', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    const frames = [];
+    globalThis.window = {requestAnimationFrame: fn => frames.push(fn), dispatchEvent() {}};
+    const calls = [];
+    const expiry = {
+        getClientRects: () => [{}],
+        focus: () => calls.push('focus'),
+        scrollIntoView: options => calls.push(options.block),
+    };
+    const wire = {
+        $id: 'inline-expiry',
+        $el: {isConnected: true, querySelector: () => null, querySelectorAll: () => [expiry]},
+        async saveDraft() {},
+    };
+    await enqueueDocumentOperation(wire, 'saveDraft');
+    assert.deepEqual(calls, []);
+    while (frames.length) frames.shift()();
+    assert.deepEqual(calls, ['focus', 'center']);
+});
+
 test('failed secondary helper stops queued Save and requires explicit review without replay', async () => {
     const calls = [];
     const wire = {$id: 'secondary-failure',
@@ -191,6 +213,30 @@ test('an unresolved save shows guidance without releasing the queue or triggerin
         recovery(false);
     }
 });
+test('payment recovery focuses only a visible action for a still-blocked operation', () => {
+    const template = readFileSync(new URL('../../resources/views/components/draft-operation-feedback.blade.php', import.meta.url), 'utf8');
+    const mount = new Function('$wire', 'window', 'return (' + template.match(/x-data="([^"]+)"/)[1] + ')');
+    const frames = [];
+    const panel = mount({$id: 'payment'}, {
+        isDocumentBusy: () => false, isDocumentBlocked: () => false,
+        requestAnimationFrame: fn => frames.push(fn),
+    });
+    let focused = 0;
+    panel.$nextTick = fn => fn();
+    panel.$refs = {review: {isConnected: true, disabled: false, getClientRects: () => [{}], focus: () => focused++}};
+    const state = blocked => panel.queueState({id: 'payment', blocked, busy: false, recovering: false});
+    state(true);
+    state(false);
+    frames.shift()();
+    assert.equal(focused, 0);
+    state(true);
+    frames.shift()();
+    assert.equal(focused, 1);
+    panel.$refs.review.isConnected = false;
+    state(true);
+    frames.shift()();
+    assert.equal(focused, 1);
+});
 test('unresolved request times out truthfully; recovery waits for its late response and never replays',async()=>{
     const {wire,calls}=fixture('never-settles');let finish;let requests=0;
     const {controller} = createStepperController(wire);
@@ -320,26 +366,30 @@ test('stepExactString performs exact arithmetic with no floating point errors', 
     assert.equal(stepExactString(undefined, 'up', '1'), '1');
 });
 
-test('actual mobile Confirm handler flushes pending quantity edits and suppresses double clicks', async () => {
-    const {readFileSync} = await import('node:fs');
-    const template = readFileSync(new URL('../../resources/views/components/document-mobile-actions.blade.php', import.meta.url), 'utf8');
-    const handler = template.match(/data-mobile-confirm @click="([^"]+)"/)[1];
-    const {wire, calls} = fixture('mobile-confirm', 10);
-    wire.saveAndConfirm = async () => calls.push({method: 'confirm', quantity: wire.lines[0].quantity});
-    const state = {saving: false, operationFailed: false};
-    const click = new Function('window', '$wire', 'document', `with (this) { ${handler} }`);
-    const browser = {enqueueDocumentOperation, isDocumentBlocked};
-    const document = {querySelectorAll: () => []};
-    const pending = enqueueQuantityStep(wire, 0, 'up', {debounceMs: 50});
-    click.call(state, browser, wire, document);
-    click.call(state, browser, wire, document);
-    assert.equal(state.saving, true);
-    await pending;
-    await wait(25);
-    assert.deepEqual(calls.map(call => call.method), ['quantity', 'confirm']);
-    assert.equal(calls[1].quantity, '2');
-    assert.equal(state.saving, false);
-});
+for (const reviewFirst of [false, true]) {
+    test(`actual mobile ${reviewFirst ? 'Review' : 'Confirm'} handler flushes pending quantity edits and suppresses double clicks`, async () => {
+        const {readFileSync} = await import('node:fs');
+        const template = readFileSync(new URL('../../resources/views/components/document-mobile-actions.blade.php', import.meta.url), 'utf8');
+        const source = template.match(/data-mobile-confirm @click="([^"]+)"/)[1];
+        const handler = source.replace("{{ $reviewFirst ? '[true]' : '[]' }}", reviewFirst ? '[true]' : '[]');
+        const {wire, calls} = fixture('mobile-confirm-' + reviewFirst, 10);
+        wire.saveAndConfirm = async (...args) => calls.push({method: 'confirm', args, quantity: wire.lines[0].quantity});
+        const state = {saving: false, operationFailed: false};
+        const click = new Function('window', '$wire', 'document', `with (this) { ${handler} }`);
+        const browser = {enqueueDocumentOperation, isDocumentBlocked};
+        const document = {querySelectorAll: () => []};
+        const pending = enqueueQuantityStep(wire, 0, 'up', {debounceMs: 50});
+        click.call(state, browser, wire, document);
+        click.call(state, browser, wire, document);
+        assert.equal(state.saving, true);
+        await pending;
+        await wait(25);
+        assert.deepEqual(calls.map(call => call.method), ['quantity', 'confirm']);
+        assert.equal(calls[1].quantity, '2');
+        assert.deepEqual(calls[1].args, reviewFirst ? [true] : []);
+        assert.equal(state.saving, false);
+    });
+}
 
 function createStepperController(wire, config = {}, initialValue = '1') {
     const qtyInput = { value: initialValue };
@@ -743,4 +793,53 @@ test('two quarantined rows elect one recovery card and share recovery admission'
         if (previous === undefined) delete globalThis.window;
         else globalThis.window = previous;
     }
+});
+
+test('switching return source with rows uses form recovery, never a quantity alert or automatic replay', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    let attempts = 0;
+    const wire = {
+        $id: 'return-change-with-items',
+        $el: {hasAttribute: name => name === 'data-document-save-review'},
+        lines: [{return_quantity: '3'}],
+        async selectSource() { attempts++; throw Error('body interrupted'); },
+        async $refresh() {},
+    };
+    const row = touchQuantityStepper(wire, {index: 0, field: 'return_quantity'});
+    row.$refs = {qtyInput: {value: '3'}};
+    globalThis.window = {dispatchEvent(event) { row.onOperationState(event.detail); }};
+    await assert.rejects(enqueueDocumentOperation(wire, 'selectSource', ['7']), /interrupted/);
+    assert.equal(row.recovering, true);
+    assert.equal(row.failed, false);
+    assert.equal(row.shouldShowRecoveryCard(), false);
+    await resyncDocumentQueue(wire, true);
+    assert.equal(row.recovering, false);
+    assert.equal(attempts, 1);
+    assert.equal(row.$refs.qtyInput.value, '3');
+});
+
+test('direct confirmation refusal centers the inline explanation and retry without stealing editing focus', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    const frames = [];
+    globalThis.window = {requestAnimationFrame: fn => frames.push(fn), dispatchEvent() {}};
+    const calls = [];
+    const review = {focus: () => calls.push('review')};
+    const actions = {querySelector: () => review, scrollIntoView: options => calls.push(options.block)};
+    const ownerDocument = {body: {}};
+    const wire = {
+        $id: 'direct-refusal',
+        $el: {
+            isConnected: true, ownerDocument, querySelectorAll: () => [],
+            querySelector: selector => selector === '#invoice-review-error' ? {closest: () => actions} : null,
+        },
+        async saveAndConfirm() {},
+    };
+    for (const active of [ownerDocument.body, review, {tagName: 'INPUT'}]) {
+        ownerDocument.activeElement = active;
+        await enqueueDocumentOperation(wire, 'saveAndConfirm');
+        while (frames.length) frames.shift()();
+    }
+    assert.deepEqual(calls, ['review', 'center', 'review', 'center']);
 });

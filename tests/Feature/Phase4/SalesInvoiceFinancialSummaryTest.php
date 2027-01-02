@@ -173,7 +173,20 @@ final class SalesInvoiceFinancialSummaryTest extends TestCase
             ->assertSeeHtmlInOrder([__('refinement_lists.due'), '25.00 ILS', __('sales.total'), '125.00 ILS'])
             ->assertDontSeeHtml('correction=delete');
 
+        $filters = ['status' => 'partial', 'customer' => $this->customer->id, 'date' => now()->toDateString()];
+        $partialList = Livewire::withQueryParams($filters)->test(InvoiceIndex::class)
+            ->assertSeeHtml('wire:model.live.change="dateFilter"')
+            ->assertSet('dateFilter', $filters['date'])->assertSet('statusFilter', 'partial');
+        $this->assertSame([$partial->id], $partialList->viewData('invoices')->pluck('id')->all());
+        $partialList->set('dateFilter', now()->subDay()->toDateString());
+        $this->assertSame(0, $partialList->viewData('invoices')->total());
+        $partialList->set('dateFilter', '2026-02-31')->assertSeeHtml('id="invoice-date-error"');
+        $this->assertSame(0, $partialList->viewData('invoices')->total());
+        $partialList->set('dateFilter', '');
+
         app(ReverseCustomerPaymentAction::class)->execute($payment, $this->user, 'Reversal test');
+        $partialList->call('$refresh');
+        $this->assertSame(0, $partialList->viewData('invoices')->total());
         $list->call('$refresh');
         $this->assertSame([$paid->id, $partial->id], $list->viewData('invoices')->pluck('id')->all());
         $list->set('search', $paid->invoice_number)->set('customerFilter', $this->customer->id);

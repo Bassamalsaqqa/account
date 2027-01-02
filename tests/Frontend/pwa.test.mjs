@@ -676,6 +676,20 @@ test('interrupted body reads reject both save and status check without replay', 
     await resyncDocumentQueue(wire, true);
     assert.equal(saves, 1);
     assert.equal(hasUnresolvedDocumentOperations(), false);
+
+    let selections = 0;
+    wire.selectSource = async source => {
+        selections++;
+        assert.equal(source, 'transit');
+        return interrupted();
+    };
+    await assert.rejects(enqueueDocumentOperation(wire, 'selectSource', ['transit']), /cancelled/);
+    assert.equal(isDocumentBusy(wire), false);
+    assert.equal(hasUnresolvedDocumentOperations(), true);
+    await assert.rejects(enqueueDocumentOperation(wire, 'selectSource', ['transit']), /blocked/);
+    await resyncDocumentQueue(wire, true);
+    assert.equal(hasUnresolvedDocumentOperations(), false);
+    assert.equal(selections, 1);
 });
 
 test('lost payment reply keeps the child reachable until a successful status check', async () => {
@@ -729,6 +743,9 @@ test('lost payment reply keeps the child reachable until a successful status che
     await Promise.all([resyncDocumentQueue(child, true), resyncDocumentQueue(child, true)]);
     assert.equal(checks, 2);
     assert.equal(writes, 1);
+    modal.$refs = { dismissButton: { disabled: true } };
+    assert.equal(close(), undefined);
+    modal.$refs.dismissButton.disabled = false;
     assert.equal(close(), true);
     bar.children[1].click();
     assert.deepEqual(sent, [{ type: 'SKIP_WAITING' }]);

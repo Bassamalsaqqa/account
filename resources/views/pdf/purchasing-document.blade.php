@@ -265,13 +265,16 @@
             <thead>
                 <tr>
                     <th style="width: 5%;">{{ __('purchasing_documents.line_number') }}</th>
-                    <th style="width: {{ $withCost ? '35%' : '60%' }};">{{ __('purchasing_documents.product') }}</th>
+                    <th style="width: {{ $withCost ? '31%' : '60%' }};">{{ __('purchasing_documents.product') }}</th>
                     <th style="width: {{ $withCost ? '15%' : '20%' }};">{{ __('purchasing_documents.sku') }}</th>
-                    <th style="width: {{ $withCost ? '15%' : '15%' }};" class="number">{{ __('purchasing_documents.quantity') }}</th>
+                    <th style="width: 15%;" class="number">{{ __('purchasing_documents.quantity') }}</th>
                     @if($withCost)
                         <th style="width: 10%;" class="number">{{ __('purchasing_documents.unit_cost') }}</th>
-                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.discount') }}</th>
-                        <th style="width: 10%;" class="number">{{ __('purchasing_documents.total') }}</th>
+                        <th style="width: 12%;" class="number">
+                            {{ ($data['document']['discount_scope'] ?? null) === 'document' && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data['document']['discount_total'] ?? null)
+                                ? __('documents.discount_share') : __('purchasing_documents.discount') }}
+                        </th>
+                        <th style="width: 12%;" class="number">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($data['document']['discount_total'] ?? null) ? __('documents.after_discount') : __('purchasing_documents.total') }}</th>
                     @endif
                 </tr>
             </thead>
@@ -281,28 +284,26 @@
                         <td dir="ltr">{{ $line['line_number'] ?? $loop->iteration }}</td>
                         <td>
                             <strong dir="auto">{!! nl2br(e($line['item_description'])) !!}</strong>
-                            @if(!empty($line['lots']))
-                                <ul class="lots-list">
-                                    @foreach($line['lots'] as $lot)
-                                        <li>
-                                            {{ __('purchasing_documents.lot_number') }}: <span class="code" dir="ltr">{{ $lot['lot_number'] }}</span>
-                                            @if(!empty($lot['expiry_date'])) | {{ __('purchasing_documents.expiry_date') }}: <span class="date" dir="ltr">{{ $lot['expiry_date'] }}</span>@endif
-                                            | {{ __('purchasing_documents.quantity') }}: <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($lot['quantity']) }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
+                            @if($withCost)
+                                @include('partials.line-adjustments', ['discount' => null, 'tax' => $line['tax'] ?? null])
                             @endif
-                            @if(!empty($line['allocations']))
-                                <ul class="lots-list">
-                                    @foreach($line['allocations'] as $alloc)
-                                        <li>
-                                            {{ __('purchasing_documents.lot_number') }}: <span class="code" dir="ltr">{{ $alloc['lot_number'] }}</span>
-                                            @if(!empty($alloc['expiry_date'])) | {{ __('purchasing_documents.expiry_date') }}: <span class="date" dir="ltr">{{ $alloc['expiry_date'] }}</span>@endif
-                                            | {{ __('purchasing_documents.quantity') }}: <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($alloc['quantity']) }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
+                            @foreach([$line['lots'] ?? [], $line['allocations'] ?? []] as $lots)
+                                @if(!empty($lots))
+                                    <ul class="lots-list">
+                                        @foreach($lots as $lot)
+                                            <li>
+                                                @if(filled($lot['lot_number']))
+                                                    {{ __('purchasing_documents.lot_number') }}: <span class="code" dir="ltr">{{ $lot['lot_number'] }}</span> |
+                                                @endif
+                                                @if(filled($lot['expiry_date']))
+                                                    {{ __('purchasing_documents.expiry_date') }}: <span class="date" dir="ltr">{{ $lot['expiry_date'] }}</span> |
+                                                @endif
+                                                {{ __('purchasing_documents.quantity') }}: <span class="number" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($lot['quantity']) }}</span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            @endforeach
                         </td>
                         <td class="code" dir="ltr">{{ $line['sku'] }}</td>
                         <td class="number" dir="ltr">

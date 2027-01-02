@@ -22,11 +22,10 @@
             @endif
         </div>
     </div>
-    <x-refinement-filters :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
+    <x-refinement-filters reset-focus="inventory-stock-search" filter-targets="search,selectedWarehouseId,stockFilter"
+                          :active-count="(int) filled($selectedWarehouseId) + (int) ($stockFilter !== 'all')">
         <x-slot:search>
-            <x-text-input type="search" id="inventory-stock-search" dir="auto" wire:model.live.debounce.300ms="search"
-                          aria-label="{{ __('inventory.search_products_placeholder') }}" placeholder="{{ __('inventory.search_products_placeholder') }}"
-                          class="min-w-0 w-full text-base lg:text-sm" />
+            <x-list-search id="inventory-stock-search" :label="__('inventory.search_products_placeholder')" />
         </x-slot:search>
         <x-select-input wire:model.live="selectedWarehouseId" id="inventory-stock-warehouse" aria-label="{{ __('inventory.warehouse') }}" class="min-w-0 w-full">
             <option value="">{{ __('inventory.all_warehouses') }}</option>
@@ -40,7 +39,6 @@
             <option value="low_stock">{{ __('inventory.low_stock_metric') }}</option>
             <option value="out_of_stock">{{ __('inventory.out_of_stock') }}</option>
         </x-select-input>
-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
     </x-refinement-filters>
 
     <x-card padding="p-0">

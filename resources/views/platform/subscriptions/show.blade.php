@@ -137,6 +137,7 @@
         <details name="subscription-task" @if($subscription === null || $submittedOperation === 'configure') open @endif
              x-data="{ review: false, saving: false, summary: {} }"
              x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.plan).focus()))"
+             @native-submit-restored="saving = false"
              @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
             <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                 {{ $subscription === null ? __('subscriptions.configure_title') : __('subscriptions.edit_terms') }}
@@ -163,7 +164,7 @@
                                    name="plan"
                                    type="text"
                                    value="{{ $oldFor('configure', 'plan', $subscription->plan ?? '') }}"
-                                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
+                                   class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary"
                                    maxlength="100"
                                    required>
                         </div>
@@ -184,7 +185,7 @@
                                    dir="ltr"
                                    value="{{ $oldFor('configure', 'fee', SalesMoneyFormatter::formatMoneyInput($subscription->fee ?? null)) }}"
                                    pattern="^\d{1,14}(\.\d{1,6})?$"
-                                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                   class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                    required>
                         </div>
 
@@ -199,7 +200,7 @@
                                     id="term_currency"
                                    @if($errors->has('currency') && $submittedOperation === 'configure') aria-invalid="true" aria-describedby="term_currency-error" @endif
                                     name="currency"
-                                    class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
+                                    class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary"
                                     required>
                                 @foreach(['ILS', 'USD', 'JOD'] as $cur)
                                     <option value="{{ $cur }}" @selected($oldFor('configure', 'currency', $subscription->currency ?? $company->base_currency_code) === $cur)>
@@ -229,7 +230,7 @@
                                        type="date"
                                        dir="ltr"
                                        value="{{ $oldFor('configure', 'starts_on', now()->setTimezone($company->timezone)->toDateString()) }}"
-                                       class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                       class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                        required>
                             @endif
                         </div>
@@ -254,7 +255,7 @@
                                        type="date"
                                        dir="ltr"
                                        value="{{ $oldFor('configure', 'renews_on', now()->setTimezone($company->timezone)->addMonth()->toDateString()) }}"
-                                       class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                       class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                        required>
                             @endif
                         </div>
@@ -274,7 +275,7 @@
                                    min="0"
                                    max="365"
                                    value="{{ $oldFor('configure', 'grace_days', $subscription->grace_days ?? config('subscriptions.grace_days', 7)) }}"
-                                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
+                                   class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary"
                                    required>
                         </div>
 
@@ -293,7 +294,7 @@
                                    dir="ltr"
                                    value="{{ $oldFor('configure', 'reminder_days', is_array($reminderDays) ? implode(', ', $reminderDays) : '14, 7, 1') }}"
                                    placeholder="14, 7, 1"
-                                   class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                   class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                    required>
                             <p class="text-xs text-text-muted mt-1">{{ __('subscriptions.reminder_days_help') }}</p>
                         </div>
@@ -310,7 +311,7 @@
                                    aria-describedby="term-enforcement-help @if($errors->has('enforcement_enabled') && $submittedOperation === 'configure') term_enforcement-error @endif"
                                     @if($errors->has('enforcement_enabled') && $submittedOperation === 'configure') aria-invalid="true" @endif
                                     name="enforcement_enabled"
-                                    class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20">
+                                    class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary">
                                 <option value="0" @selected((string) $oldFor('configure', 'enforcement_enabled', $subscription->enforcement_enabled ?? 0) === '0')>
                                     {{ __('platform.off') }}
                                 </option>
@@ -339,7 +340,7 @@
                                       name="notes"
                                       rows="2"
                                       maxlength="2000"
-                                      class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary focus:border-primary focus:ring-primary/20">{{ $oldFor('configure', 'notes', $subscription->notes ?? '') }}</textarea>
+                                      class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ $oldFor('configure', 'notes', $subscription->notes ?? '') }}</textarea>
                         </div>
                     </div>
 
@@ -411,6 +412,7 @@
             <details name="subscription-task" @if($submittedOperation === 'renew') open @endif
                  x-data="{ review: false, saving: false, newDate: @js($oldFor('renew', 'renews_on', now()->parse($subscription->renews_on)->addMonthNoOverflow()->toDateString())) }"
                  x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.newDateInput).focus()))"
+                 @native-submit-restored="saving = false"
                  @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
                 <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                     {{ __('subscriptions.renew_title') }}
@@ -446,7 +448,7 @@
                                        dir="ltr"
                                        x-model="newDate"
                                        min="{{ now()->parse($subscription->renews_on)->addDay()->toDateString() }}"
-                                       class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                       class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                        required>
                             </div>
 
@@ -463,7 +465,7 @@
                                           rows="2"
                                           maxlength="2000"
                                           placeholder="{{ app()->getLocale() === 'ar' ? 'ملاحظة التجديد (اختياري)...' : 'Renewal notes (optional)...' }}"
-                                          class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary focus:border-primary focus:ring-primary/20">{{ $oldFor('renew', 'notes') }}</textarea>
+                                          class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ $oldFor('renew', 'notes') }}</textarea>
                             </div>
                         </div>
 
@@ -546,6 +548,7 @@
                         }
                      }"
                      x-init="$watch('review', shown => $nextTick(() => (shown ? $refs.reviewPanel : $refs.charge).focus()))"
+                     @native-submit-restored="saving = false"
                      @submit="if (!review || saving) { $event.preventDefault(); } else { saving = true; }">
                     <summary class="cursor-pointer px-4 py-3 font-bold hover:bg-surface-soft">
                         {{ __('subscriptions.payment_title') }}
@@ -586,7 +589,7 @@
                                                 name="charge_id"
                                                 x-model="selectedChargeId"
                                                 @change="updateCharge($event.target.value)"
-                                                class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20"
+                                                class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary"
                                                 required>
                                             @if($selectedChargeId === '')
                                                 <option value="" disabled selected>{{ __('subscriptions.select_charge') }}</option>
@@ -614,7 +617,7 @@
                                                dir="ltr"
                                                x-model="amount"
                                                pattern="^\d{1,14}(\.\d{1,6})?$"
-                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                               class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                                required>
                                     </div>
 
@@ -632,7 +635,7 @@
                                                dir="ltr"
                                                max="{{ now()->setTimezone($company->timezone)->toDateString() }}"
                                                value="{{ $oldFor('payment', 'received_on', now()->setTimezone($company->timezone)->toDateString()) }}"
-                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm font-mono text-text-primary focus:border-primary focus:ring-primary/20"
+                                               class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm font-mono text-text-primary"
                                                required>
                                     </div>
 
@@ -650,7 +653,7 @@
                                                maxlength="255"
                                                placeholder="{{ app()->getLocale() === 'ar' ? 'رقم الإيصال أو الحوالة البنكية...' : 'Bank reference, receipt #...' }}"
                                                value="{{ $oldFor('payment', 'reference') }}"
-                                               class="min-h-11 w-full rounded-control border border-border-control bg-surface px-3.5 text-sm text-text-primary focus:border-primary focus:ring-primary/20">
+                                               class="min-h-11 w-full rounded-control bg-surface px-3.5 text-sm text-text-primary">
                                     </div>
 
                                     <div class="min-w-0 sm:col-span-2">
@@ -666,7 +669,7 @@
                                                   rows="1"
                                                   maxlength="2000"
                                                   placeholder="{{ app()->getLocale() === 'ar' ? 'ملاحظة إضافية (اختياري)...' : 'Internal receipt note (optional)...' }}"
-                                                  class="w-full rounded-control border border-border-control bg-surface p-3 text-sm text-text-primary focus:border-primary focus:ring-primary/20">{{ $oldFor('payment', 'notes') }}</textarea>
+                                                  class="w-full rounded-control bg-surface p-3 text-sm text-text-primary">{{ $oldFor('payment', 'notes') }}</textarea>
                                     </div>
                                 </div>
 

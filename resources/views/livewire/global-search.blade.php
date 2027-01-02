@@ -9,7 +9,7 @@
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
             title="{{ __('search.open_search') }} ({{ __('search.shortcut') }})"
-            class="lg:hidden min-w-[44px] min-h-[44px] rounded-control bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="mobile-search-trigger lg:hidden min-w-[44px] min-h-[44px] rounded-control bg-surface text-text-secondary hover:bg-surface-soft hover:text-text-primary flex items-center justify-center transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <x-icon name="search" class="w-5 h-5" />
     </button>
 
@@ -17,7 +17,7 @@
     <button type="button"
             @click="openModal()"
             aria-label="{{ __('search.open_search') }}"
-            class="hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] h-10 px-3 rounded-control border border-border-control bg-surface hover:bg-surface-soft text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
+            class="global-search-trigger hidden lg:flex items-center justify-between w-64 xl:w-72 max-w-[min(18rem,100%)] min-h-12 px-3 rounded-control bg-[var(--ij-field)] hover:bg-[var(--ij-field-hover)] text-text-muted hover:text-text-secondary transition-colors cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-primary/40">
         <div class="flex items-center gap-2 min-w-0">
             <x-icon name="search" class="w-4 h-4 text-text-muted shrink-0" />
             <span class="text-xs truncate font-medium">{{ __('search.search_placeholder') }}</span>
@@ -48,7 +48,7 @@
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
                  @click="closeModal()"
-                 class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+                 class="fixed inset-0 bg-(--ij-scrim) transition-opacity"
                  aria-hidden="true"></div>
 
             <!-- Dialog Box -->
@@ -59,13 +59,18 @@
                  x-transition:leave="transition-colors ease-in duration-150"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative mx-auto max-w-2xl w-full bg-surface rounded-card overflow-hidden flex flex-col max-h-[85dvh] mt-4 sm:mt-10">
+                 class="search-sheet relative mx-auto max-w-2xl w-full bg-surface rounded-card overflow-hidden flex flex-col max-h-[85dvh] mt-4 sm:mt-10">
 
-                <h2 id="global-search-title" class="sr-only">{{ __('search.title') }}</h2>
+                <div class="search-sheet-heading">
+                    <h2 id="global-search-title">{{ __('search.title') }}</h2>
+                    <button type="button" @click="closeModal()" aria-label="{{ __('search.close_search') }}">
+                        <x-icon name="close" class="size-5" aria-hidden="true" />
+                    </button>
+                </div>
 
                 <!-- Search Input Header -->
-                <div class="relative flex items-center border-b border-border px-2 min-[24rem]:px-4 py-3 bg-surface-soft/40">
-                    <x-icon name="search" class="hidden min-[24rem]:block w-5 h-5 text-text-muted shrink-0 me-3" />
+                <div class="scanner-field relative flex items-center px-2 min-[24rem]:px-4 py-3 bg-surface-soft/40">
+                    <x-icon name="search" class="w-5 h-5 text-text-muted shrink-0 me-3" />
 
                     <input type="text"
                            x-ref="searchInput"
@@ -74,7 +79,7 @@
                            @keydown.arrow-down.prevent="navigate(1)"
                            @keydown.arrow-up.prevent="navigate(-1)"
                            @keydown.enter.prevent="selectCurrent()"
-                           placeholder="{{ __('search.search_placeholder') }}"
+                           placeholder="{{ __('search.search_hint') }}"
                            autocomplete="off"
                            spellcheck="false"
                            aria-autocomplete="list"
@@ -83,7 +88,7 @@
                            :aria-expanded="isModalVisible() && !dirty && !searching"
                            aria-controls="global-search-results-list"
                            :aria-activedescendant="activeId"
-                           class="w-full min-w-0 bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted focus:outline-hidden border-0 p-0 font-medium" />
+                           class="w-full min-w-0 bg-transparent text-sm md:text-base text-text-primary placeholder:text-text-muted border-0 p-0 font-medium" />
 
                     <!-- Action / Loading indicator -->
                     <div class="flex items-center gap-2 shrink-0 {{ $isRtl ? 'mr-2' : 'ml-2' }}">
@@ -103,11 +108,7 @@
                             </button>
                         @endif
 
-                        <button type="button"
-                                @click="closeModal()"
-                                class="px-2 py-1 rounded-control text-sm font-semibold border border-border bg-surface text-text-muted hover:text-text-primary hover:bg-surface-soft transition-colors cursor-pointer">
-                            {{ __('search.hints.close') }}
-                        </button>
+
                     </div>
                 </div>
 
@@ -251,7 +252,7 @@
                 </div>
 
                 <!-- Footer Key Hints -->
-                <div class="px-4 py-2 border-t border-border bg-surface-soft/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+                <div class="search-key-hints px-4 py-2 border-t border-border bg-surface-soft/60 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
                     <div class="flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center gap-1">
                             <kbd class="px-1.5 py-0.5 text-xs bg-surface border border-border rounded-xs">↑</kbd>

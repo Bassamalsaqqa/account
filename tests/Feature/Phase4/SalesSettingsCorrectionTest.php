@@ -33,6 +33,7 @@ use Brick\Math\BigDecimal;
 use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -286,7 +287,7 @@ class SalesSettingsCorrectionTest extends TestCase
             $this->assertSame(1, substr_count($row->textContent, $bank->displayName()));
             $this->assertStringContainsString(__('sales.money_type_bank'), $row->textContent);
             $this->assertNull($row->querySelector('details[open]'));
-            $this->assertSame(explode('-', $code)[0].'…', trim($row->querySelector('summary bdi')->textContent));
+            $this->assertSame(Str::beforeLast($code, '-').'…'.substr($code, -6), trim($row->querySelector('summary bdi[dir="ltr"]')->textContent));
             $this->assertSame($code, $row->querySelector('details > bdi[dir="ltr"]')->textContent);
             $this->assertSame(1, substr_count($row->textContent, $code));
         }

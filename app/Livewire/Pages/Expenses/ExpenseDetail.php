@@ -10,7 +10,6 @@ use App\Livewire\Pages\Money\Concerns\AuthorizesMoneyPages;
 use App\Models\Expense;
 use App\Services\Expenses\ExpenseReadService;
 use App\Support\Tenancy\CompanyContext;
-use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Locked;
@@ -38,8 +37,6 @@ class ExpenseDetail extends Component
             ->where('public_id', $this->publicId)
             ->firstOrFail();
 
-        $company = app(CompanyContext::class)->company();
-        $this->reversalDate = Carbon::now($company->timezone)->toDateString();
     }
 
     protected function applyReviewedReversal(string $kind, int $id): void

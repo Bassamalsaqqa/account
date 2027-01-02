@@ -16,7 +16,7 @@
 
     <!-- Open Graph & Social Cards -->
     <meta property="og:title" content="{{ __('platform.title') }} — {{ __('platform.scope') }}">
-    <meta property="og:description" content="{{ __('platform.operator_console') }}">
+    <meta property="og:description" content="{{ __('platform.title') }}">
     <meta property="og:type" content="website">
     <meta property="og:image" content="{{ asset('og-image.png') }}">
     <meta property="og:image:width" content="1200">
@@ -29,15 +29,17 @@
     @livewireStyles
 </head>
 <body class="platform-admin bg-canvas text-text-primary antialiased font-arabic selection:bg-primary-100 selection:text-primary min-h-screen flex flex-col">
+    <x-native-submit-status />
     <a href="#platform-main" class="app-skip-link">{{ __('platform.skip_to_main') }}</a>
 
     @php
         $platformPermissions = request()->attributes->get('platform_permissions', []);
+        $inSupport = session()->has(\App\Application\Platform\SupportViewSession::KEY);
         $hasCompanyNavigation = in_array('company.read', $platformPermissions, true) || in_array('company.provision', $platformPermissions, true);
     @endphp
 
-    <!-- Fixed Desktop Sidebar (width 264px, matching the tenant workspace) -->
-    <aside id="platform-sidebar" class="hidden lg:flex lg:flex-col lg:w-[264px] lg:fixed lg:inset-y-0 lg:start-0 lg:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
+    <!-- Fixed Desktop Sidebar (fluid width, matching the tenant workspace) -->
+    <aside id="platform-sidebar" class="hidden shell:flex shell:flex-col shell:w-[var(--ij-rail)] shell:fixed shell:inset-y-0 shell:start-0 shell:z-30 overflow-y-auto bg-surface border-e border-border" aria-label="{{ __('platform.title') }}">
         <!-- Control Plane Identity -->
         <div class="min-h-16 flex items-center gap-3 px-4 border-b border-border/70 shrink-0">
             <div class="grid place-items-center text-primary shrink-0">
@@ -45,7 +47,7 @@
             </div>
             <div class="min-w-0">
                 <span class="text-[15px] font-extrabold text-text-primary truncate block leading-tight">{{ __('platform.title') }}</span>
-                <span class="text-xs font-medium text-text-muted truncate block leading-tight mt-0.5">{{ __('platform.operator_console') }}</span>
+                <span class="text-xs font-medium text-text-muted truncate block leading-tight mt-0.5">{{ $platformPermissions ? __('platform.operator_console') : __('platform.scope') }}</span>
             </div>
         </div>
 
@@ -105,11 +107,13 @@
                 <x-icon name="dashboard" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('platform.tenant_portal') }}</span>
             </a>
-            <a href="{{ route('profile') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-                <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
-                <span>{{ __('platform.profile') }}</span>
-            </a>
-            @include('platform.logout')
+            @unless($inSupport)
+                <a href="{{ route('profile') }}" class="flex min-h-9.5 items-center gap-2.5 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+                    <x-icon name="settings" class="w-4 h-4 shrink-0 text-text-muted" />
+                    <span>{{ __('platform.profile') }}</span>
+                </a>
+                @include('platform.logout')
+            @endunless
             <button type="button" data-report-problem-trigger class="w-full flex items-center gap-2.5 min-h-11 px-2.5 py-2 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                 <x-icon name="help" class="w-4 h-4 shrink-0 text-text-muted" />
                 <span>{{ __('diagnostics.report_problem') }}</span>
@@ -121,7 +125,9 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-text-primary truncate leading-tight">{{ auth()->user()->name }}</p>
-                        <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                        @if($platformPermissions)
+                            <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -130,7 +136,8 @@
 
     <!-- Mobile Navigation Drawer (<dialog> Modal Sheet) -->
     <dialog aria-label="{{ __('platform.title') }}" id="platform-mobile-drawer" style="display: none;" class="fixed inset-0 z-50 p-0 m-0 h-full max-h-none w-full max-w-none bg-black/40 backdrop-blur-xs backdrop:bg-black/40 border-0 outline-none">
-        <div id="platform-drawer-content" class="w-[264px] max-w-[85vw] h-full max-h-dvh overflow-y-auto bg-surface flex flex-col outline-none ms-0 me-auto">
+        <div id="platform-drawer-content" class="w-[min(320px,88vw)] max-w-[88vw] h-full max-h-dvh overflow-y-auto bg-surface flex flex-col outline-none ms-0 me-auto">
+            <span data-submit-announcement aria-live="polite" aria-atomic="true" class="sr-only"></span>
             <!-- Drawer Header -->
             <div class="h-16 flex items-center justify-between px-4 border-b border-border/70 shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -201,11 +208,13 @@
                     <x-icon name="dashboard" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('platform.tenant_portal') }}</span>
                 </a>
-                <a href="{{ route('profile') }}" class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
-                    <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
-                    <span>{{ __('platform.profile') }}</span>
-                </a>
-                @include('platform.logout')
+                @unless($inSupport)
+                    <a href="{{ route('profile') }}" class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors">
+                        <x-icon name="settings" class="w-5 h-5 shrink-0 text-text-muted" />
+                        <span>{{ __('platform.profile') }}</span>
+                    </a>
+                    @include('platform.logout')
+                @endunless
                 <button type="button" data-report-problem-trigger onclick="document.getElementById('platform-drawer-close')?.click()" class="w-full flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-semibold text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer text-start">
                     <x-icon name="help" class="w-5 h-5 shrink-0 text-text-muted" />
                     <span>{{ __('diagnostics.report_problem') }}</span>
@@ -217,7 +226,9 @@
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-bold text-text-primary truncate leading-tight">{{ auth()->user()->name }}</p>
-                            <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                            @if($platformPermissions)
+                                <p class="text-xs font-medium text-text-muted truncate leading-tight">{{ __('platform.operator_badge') }}</p>
+                            @endif
                         </div>
                     </div>
                 @endif
@@ -226,16 +237,16 @@
     </dialog>
 
     <!-- Main Outer Wrapper (Offset on desktop for fixed sidebar) -->
-    <div class="lg:ps-[264px] flex-1 flex flex-col min-w-0">
+    <div class="shell:ps-[var(--ij-rail)] flex-1 flex flex-col min-w-0">
         <!-- Compact Context Header (Top Bar) -->
-        <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-xs border-b border-border h-[64px] flex items-center justify-between px-4 sm:px-6">
+        <header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-xs border-b border-border h-[var(--app-header)] flex items-center justify-between px-4 sm:px-6">
             <div class="flex items-center gap-3 min-w-0">
                 <!-- Mobile Drawer Toggle Trigger -->
                 <button type="button"
                         id="platform-drawer-open"
                         aria-controls="platform-mobile-drawer" aria-expanded="false"
                         aria-label="{{ __('platform.open_menu') }}"
-                        class="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer">
+                        class="shell:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-control text-text-secondary hover:bg-surface-soft hover:text-text-primary transition-colors cursor-pointer">
                     <x-icon name="menu" class="w-5 h-5" />
                 </button>
 
@@ -246,7 +257,7 @@
                     @else
                         <span class="font-semibold text-text-secondary shrink-0">{{ __('platform.breadcrumb_platform') }}</span>
                     @endif
-                    <div class="flex items-center gap-1.5 min-w-0 overflow-hidden truncate">
+                    <div class="hidden lg:flex items-center gap-1.5 min-w-0 overflow-hidden truncate">
                         @yield('breadcrumb')
                     </div>
                 </nav>
@@ -255,7 +266,7 @@
             <!-- Topbar End Controls -->
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <!-- Language Switcher Form -->
-                <form method="POST" action="{{ route('locale.switch') }}" class="inline">
+                <form method="POST" action="{{ route($inSupport ? 'platform.support.locale' : 'locale.switch') }}" class="inline">
                     @csrf
                     <input type="hidden" name="locale" value="{{ app()->getLocale() === 'ar' ? 'en' : 'ar' }}">
                     <button type="submit"
@@ -267,7 +278,7 @@
                 </form>
 
                 <!-- Operator Account Pill (Desktop) -->
-                @if(auth()->check())
+                @if(auth()->check() && ! $inSupport)
                     <a href="{{ route('profile') }}" class="hidden sm:flex items-center gap-2 py-1 px-2.5 rounded-control hover:bg-surface-soft text-text-secondary text-sm font-semibold min-h-11 transition-colors">
                         <div class="w-9 h-9 rounded-full bg-surface-soft text-text-secondary font-bold text-xs grid place-items-center shrink-0">
                             {{ mb_substr(auth()->user()->name ?? 'OP', 0, 2) }}
@@ -279,7 +290,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <main id="platform-main" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto outline-none">
+        <main id="platform-main" tabindex="-1" class="flex-1 p-4 sm:p-6 shell:p-8 max-w-[1536px] w-full mx-auto outline-none">
             @if(session('platform_success'))
                 <div role="status" class="mb-6 flex items-start gap-3 rounded-card border border-success/20 bg-success-bg/90 p-4 text-sm text-success">
                     <x-icon name="check-circle" class="w-5 h-5 text-success shrink-0 mt-0.5" />
@@ -291,7 +302,7 @@
         </main>
 
         <!-- Platform Footer -->
-        <footer class="mt-auto border-t border-border bg-surface py-4 px-4 sm:px-6 lg:px-8 text-xs text-text-muted">
+        <footer class="mt-auto border-t border-border bg-surface py-4 px-4 sm:px-6 shell:px-8 text-xs text-text-muted">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
                 <p>{{ __('platform.permission_help') }}</p>
                 <p>{{ __('app.app_name') }} &copy; {{ date('Y') }}</p>
@@ -345,7 +356,7 @@
             });
 
             function closeOnDesktop() {
-                if (window.innerWidth >= 1024 && drawer.open) {
+                if (window.matchMedia('(width >= 68.1875rem)').matches && drawer.open) {
                     closeDrawer();
                 }
             }

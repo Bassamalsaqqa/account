@@ -39,19 +39,18 @@
 
     <x-refinement-filters :status="$statusFilter"
                           :status-options="['all' => __('inventory.filter_all_status'), 'active' => __('inventory.active'), 'inactive' => __('inventory.inactive')]"
-                          :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly"
-                          class="max-[25rem]:[&>div:first-child]:flex max-[25rem]:[&>div:first-child]:flex-wrap max-[25rem]:[&>div:first-child>div:first-child]:basis-full max-[25rem]:[&>div:first-child>div:last-child]:flex-wrap">
+                          :active-count="(int) filled($categoryFilter) + (int) filled($brandFilter) + (int) $lowStockOnly + (int) $expiryOnly">
         <x-slot:search>
-            <div data-entry-start="first" class="flex min-w-0 items-center rounded-control border border-border-control bg-surface">
-                <input id="products-search" aria-label="{{ __('inventory.search_products_placeholder') }}" type="search"
-                       wire:model.live.debounce.300ms="search" placeholder="{{ __('products.search') }}"
-                       class="min-h-11 w-full min-w-0 rounded-control border-0 bg-transparent px-3 text-base text-text-primary outline-hidden focus:ring-0 lg:min-h-9.5 lg:text-sm" />
-                <x-camera-scanner :compact="true" button-class="min-h-11 min-w-11 lg:min-h-9.5 lg:min-w-9.5 inline-flex items-center justify-center rounded-control text-primary hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+            <div data-entry-start="first">
+                <x-list-search id="products-search" :label="__('inventory.search_products_placeholder')" :placeholder="__('products.search')">
+                    <x-camera-scanner :compact="true" button-class="inline-flex size-11 shrink-0 items-center justify-center rounded-control" />
+                </x-list-search>
             </div>
         </x-slot:search>
         @if (filled($search) || $categoryFilter || $brandFilter || $lowStockOnly || $expiryOnly || $statusFilter !== 'all')
             <x-slot:reset>
                 <button type="button" wire:click="resetFilters" wire:loading.attr="disabled"
+                        wire:target="resetFilters,search,categoryFilter,brandFilter,statusFilter,lowStockOnly,expiryOnly"
                         @click="document.getElementById('products-search')?.focus()"
                         class="touch-action text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
             </x-slot:reset>
@@ -127,7 +126,8 @@
                                              alt="" class="size-10 shrink-0 rounded-control object-cover" />
                                     @endif
                                     <div class="min-w-0 flex-1">
-                                        <a href="{{ route('products.show', $product->public_id) }}" data-row-link
+                                        <a id="product-link-{{ $product->public_id }}" data-restore-focus
+                                           href="{{ route('products.show', $product->public_id) }}" data-row-link
                                            title="{{ $product->name() }}" class="touch-action min-w-0 font-bold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
                                             <bdi>{{ $product->name() }}</bdi>
                                         </a>

@@ -9,6 +9,24 @@
     $dateIssue = $errors->first('payment_date') ?: $paymentDateIssue;
 @endphp
 
+{{-- The save queue focuses the first invalid field after the controls are enabled again. --}}
+@if ($errors->any())
+    @php
+        $inlineFields = [$partyField, 'amount', 'money_account_id', 'payment_method', 'payment_date', 'document_locale', 'reference_number', 'notes'];
+        if ($foreign) $inlineFields[] = 'exchange_rate';
+        if ($area === 'purchasing' || $canAllocate) {
+            $inlineFields[] = 'allocations';
+            if (! $simplePayment && $partyId && $money_account_id) {
+                foreach ($allocations as $index => $row) {
+                    $inlineFields[] = "allocations.$index.allocated_amount";
+                    if ($row['document_currency_code'] !== $currency_code) $inlineFields[] = "allocations.$index.payment_currency_amount";
+                }
+            }
+        }
+    @endphp
+    <x-form-attention :focus="false" :inline-fields="$inlineFields" />
+@endif
+
 {{-- A previous response can clear wire:dirty while a newer edit is still pending. --}}
 <div class="space-y-2 sm:space-y-3"
      @if ($fromDocument)
@@ -20,7 +38,7 @@
                 <p data-payment-party class="text-base text-text-primary wrap-anywhere">
                     <span class="font-semibold">{{ $partyLabel }}:</span> <bdi>{{ filled($partyName) ? $partyName : '—' }}</bdi>
                 </p>
-                @error($partyField) <span role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error($partyField) <span data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </section>
         @else
             <div>
@@ -59,9 +77,8 @@
             <div class="flex flex-wrap items-stretch gap-2">
                 <input id="{{ $prefix }}-amount" data-payment-amount
                        wire:key="{{ $prefix }}-amount-{{ $simplePayment ? 'automatic' : 'manual' }}"
-                       type="number"
-                       step="any"
                        @if ($simplePayment)
+                           type="text" data-localized-decimal
                            wire:model="amount"
                            x-data="{ previewPending: false }"
                            @input="previewPending = true"
@@ -71,20 +88,20 @@
                                $wire.$commit();
                            }"
                        @else
+                           type="text" data-localized-decimal data-minimum="{{ $amountMinimum }}"
                            wire:model.live.blur="amount"
                        @endif
                        @error('amount') aria-invalid="true" aria-describedby="{{ $prefix }}-amount-error" @enderror
                        required
-                       min="{{ $amountMinimum }}"
                        dir="ltr"
-                       class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden text-start"
+                       class="min-w-0 grow basis-32 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-xl font-mono tabular-nums font-bold text-text-primary text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
                 @if (($area !== 'sales' || $canAllocate) && $selectedParty?->status === 'active' && ! $selectedParty->deleted_at && $money_account_id && ($simplePayment || $sourceAllocation === null))
                     {{-- A delayed amount preview must not blur the next Tab stop. --}}
                     <button type="button"
                             @click="if (!documentBusy &amp;&amp; !$el.hasAttribute('aria-disabled')) run('useFullBalance')"
-                            :disabled="saving || window.isDocumentBlocked($wire)"
+                            :disabled="saving || operationBlocked"
                             wire:loading.attr="{{ $simplePayment ? 'aria-disabled' : 'disabled' }}"
                             class="min-h-11 lg:min-h-9.5 px-2 inline-flex items-center justify-center rounded-control bg-surface-soft hover:bg-primary-50 text-sm font-bold text-primary border border-border-control disabled:opacity-50 transition-colors cursor-pointer">
                         {{ __('payment_entry.'.($fromDocument ? 'full_invoice' : 'open_total')) }}
@@ -92,7 +109,11 @@
                 @endif
             </div>
             <x-payment-currency-notice :cleared="$amountClearedForCurrency && $amount === ''" :currency="$currency_code" />
-            @error('amount') <span id="{{ $prefix }}-amount-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+            @error('amount')
+                <span id="{{ $prefix }}-amount-error" role="alert" x-bind:role="saving ? null : 'alert'" class="text-danger text-sm mt-1 block">
+                    <span aria-hidden="true">⚠</span> {{ $message }}
+                </span>
+            @enderror
         </div>
 
         <div>
@@ -103,7 +124,7 @@
                 <p id="{{ $prefix }}-payment_method" class="mt-1 text-sm text-text-secondary">
                     {{ __($area.'.payment_method') }}: {{ $money_account_id === null ? '—' : ($methods[$payment_method] ?? '—') }}
                 </p>
-                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             @endif
         </div>
     </div>
@@ -163,7 +184,7 @@
                        @error('exchange_rate') aria-invalid="true" aria-describedby="{{ $prefix }}-exchange_rate-error" @enderror
                        dir="ltr"
                        required
-                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden font-mono tabular-nums text-start"
+                       class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary font-mono tabular-nums text-start"
                        inputmode="decimal"
                        :disabled="documentBusy || saving"/>
                 @error('exchange_rate') <span id="{{ $prefix }}-exchange_rate-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
@@ -180,7 +201,7 @@
                    @if ($dateIssue) aria-invalid="true" aria-describedby="{{ $prefix }}-payment_date-error" @endif
                    required
                    dir="ltr"
-                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                   class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary tabular-nums"
                    :disabled="documentBusy || saving"/>
             @if ($dateIssue)
                 <span id="{{ $prefix }}-payment_date-error" role="alert" class="text-danger text-sm mt-1 block">{{ $dateIssue }}</span>
@@ -192,7 +213,7 @@
             <select id="{{ $prefix }}-document_locale"
                     wire:model="document_locale"
                     @error('document_locale') aria-invalid="true" aria-describedby="{{ $prefix }}-document_locale-error" @enderror
-                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                    class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                     :disabled="documentBusy || saving">
                 @foreach ($company->languages()->where('enabled', true)->get() as $language)
                     <option value="{{ $language->locale }}" @selected($document_locale === $language->locale)>{{ __($area.'.language_'.$language->locale) }}</option>
@@ -210,13 +231,13 @@
                         wire:model.live="payment_method"
                         @error('payment_method') aria-invalid="true" aria-describedby="{{ $prefix }}-payment_method-error" @enderror
                         required
-                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control border border-border-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary outline-hidden"
+                        class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary"
                         :disabled="documentBusy || saving">
                     @foreach ($methods as $method => $methodLabel)
                         <option value="{{ $method }}" @selected($payment_method === $method)>{{ $methodLabel }}</option>
                     @endforeach
                 </select>
-                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
+                @error('payment_method') <span id="{{ $prefix }}-payment_method-error" data-payment-error tabindex="-1" role="alert" class="text-danger text-sm mt-1 block">{{ $message }}</span> @enderror
             </div>
         @endunless
     </div>

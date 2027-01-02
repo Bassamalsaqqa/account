@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="min-w-0 text-xl font-bold">
             {{ __('check_transfer.transfer') }}
-            <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->transfer_number }}</bdi>
+            <bdi dir="ltr" class="tabular-nums">{{ $transfer->transfer_number }}</bdi>
         </h1>
         @include('livewire.pages.money.check-transfer-back', ['register' => 'transfers', 'canView' => true])
     </div>
@@ -20,13 +20,19 @@
                 {{ __('check_transfer.reversal_date') }}
                 <bdi dir="ltr" class="font-mono tabular-nums">{{ $transfer->reversal_date?->toDateString() }}</bdi>
             </p>
+            @if ($canReverse && filled($transfer->reversal_reason))
+                <div class="text-sm">
+                    <p class="font-semibold">{{ __('check_transfer.reversal_reason') }}</p>
+                    <p dir="auto" class="whitespace-pre-line">{{ $transfer->reversal_reason }}</p>
+                </div>
+            @endif
         @endif
         <div class="grid gap-4 border-y border-border py-4 sm:grid-cols-2">
             @foreach (['from', 'to'] as $side)
                 @php($code = $transfer->{$side.'_currency_code'})
                 <section class="min-w-0 space-y-1">
                     <h2 class="text-lg font-semibold">
-                        {{ __('money.'.$side.'_account') }}
+                        <span class="block text-sm font-medium text-text-secondary">{{ __('money.'.$side.'_account') }}</span>
                         @include('livewire.pages.money.check-transfer-account-name', ['snapshot' => $transfer->{$side.'_account_snapshot'}])
                     </h2>
                     <p class="text-sm text-text-secondary">{{ __('money.'.$side.'_amount') }}</p>

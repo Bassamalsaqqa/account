@@ -8,11 +8,16 @@
     </div>
     <p class="text-sm text-text-secondary">{{ __('stock_workflow.movement_hint') }}</p>
 
-    <x-refinement-filters :active-count="(int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
+    <x-refinement-filters reset-focus="stock-movement-product-filter" filter-targets="productFilter,warehouseFilter,typeFilter,fromDate,toDate"
+                          :active-count="(int) filled($productFilter) + (int) filled($warehouseFilter) + (int) filled($typeFilter) + (int) filled($fromDate) + (int) filled($toDate)">
         <x-slot:search>
             @php
                 $selectedProduct = $productFilter ? $products->firstWhere('id', (int) $productFilter) : null;
             @endphp
+            <label for="stock-movement-product-filter" class="mb-1.5 flex items-center gap-2 font-semibold text-text-primary">
+                <x-icon name="search" class="size-5 shrink-0" aria-hidden="true" />
+                {{ __('inventory.product') }}
+            </label>
             <x-searchable-combobox
                 id="stock-movement-product-filter"
                 type="product"
@@ -22,7 +27,7 @@
                 :selected-label="$selectedProduct?->name() ?? ''"
                 :options="$products->map(fn ($p) => ['id' => (string) $p->id, 'label' => $p->name(), 'sublabel' => $p->sku])->values()->all()"
                 :placeholder="__('inventory.search_products_placeholder')"
-                :aria-label="__('inventory.all_products')"
+                :aria-label="__('inventory.product')"
             />
         </x-slot:search>
 
@@ -41,14 +46,17 @@
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 md:col-span-2">
             <label for="stock-movements-from-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
                 {{ __('inventory.date_from') }}
-                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+                <x-text-input id="stock-movements-from-date" type="date" wire:model.live="fromDate" dir="ltr" class="min-w-0 w-full tabular-nums"
+                              :aria-invalid="$dateErrors->has('fromDate') ? 'true' : null"
+                              :aria-describedby="$dateErrors->has('fromDate') ? 'movement-date-error' : null" />
             </label>
             <label for="stock-movements-to-date" class="grid min-w-0 gap-1 text-sm text-text-secondary">
                 {{ __('inventory.date_to') }}
-                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums" />
+                <x-text-input id="stock-movements-to-date" type="date" wire:model.live="toDate" dir="ltr" class="min-w-0 w-full tabular-nums"
+                              :aria-invalid="$dateErrors->has('toDate') ? 'true' : null"
+                              :aria-describedby="$dateErrors->has('toDate') ? 'movement-date-error' : null" />
             </label>
         </div>
-        <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" class="touch-action self-end justify-self-start text-sm font-semibold text-primary hover:underline">{{ __('stock_workflow.reset') }}</button>
     </x-refinement-filters>
 
     <x-card padding="p-0">
@@ -151,10 +159,14 @@
                     </details>
                 </li>
             @empty
-                <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
+                @if ($dateErrors->isNotEmpty())
+                    <li class="p-4 text-sm font-semibold text-danger"><p id="movement-date-error" role="alert">{{ __('stock_workflow.movement_dates') }}</p></li>
+                @else
+                    <li class="p-6 text-center text-sm text-text-secondary">{{ __('stock_workflow.no_movements') }}</li>
+                @endif
             @endforelse
         </ul>
-        @if ($movements->count() > 0 || $movements->currentPage() > 1)
+        @if ($dateErrors->isEmpty() && ($movements->count() > 0 || $movements->currentPage() > 1))
             <div class="border-t border-border p-3">
                 <x-table-pagination :paginator="$movements" />
             </div>

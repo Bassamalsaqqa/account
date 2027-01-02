@@ -36,7 +36,7 @@
                     <input wire:key="pf-lot-num-{{ $line['row_key'] }}-{{ $lot['lot_key'] }}" id="lot-{{ $index }}-{{ $lotIndex }}-lot_number"
                            @error('lines.'.$index.'.lots.'.$lotIndex.'.lot_number') aria-invalid="true" aria-describedby="lot-{{ $index }}-{{ $lotIndex }}-lot_number-error" @enderror
                            type="text" maxlength="128" wire:model="lines.{{ $index }}.lots.{{ $lotIndex }}.lot_number" dir="ltr" :disabled="documentBusy || saving"
-                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
+                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
                     @error('lines.'.$index.'.lots.'.$lotIndex.'.lot_number') <span id="lot-{{ $index }}-{{ $lotIndex }}-lot_number-error" role="alert" class="text-danger text-sm block mt-1">{{ $message }}</span> @enderror
                 </div>
                 <div>
@@ -44,7 +44,7 @@
                     <input wire:key="pf-lot-exp-{{ $line['row_key'] }}-{{ $lot['lot_key'] }}" id="lot-{{ $index }}-{{ $lotIndex }}-expiry_date"
                            @error('lines.'.$index.'.lots.'.$lotIndex.'.expiry_date') aria-invalid="true" aria-describedby="lot-{{ $index }}-{{ $lotIndex }}-expiry_date-error" @enderror
                            type="date" wire:model.live.change="lines.{{ $index }}.lots.{{ $lotIndex }}.expiry_date" dir="ltr" :disabled="documentBusy || saving"
-                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
+                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
                     @error('lines.'.$index.'.lots.'.$lotIndex.'.expiry_date')
                         <span id="lot-{{ $index }}-{{ $lotIndex }}-expiry_date-error" role="alert" class="text-danger text-sm block mt-1">{{ $message }}</span>
                     @else
@@ -65,7 +65,7 @@
                            @enderror
                            type="text" inputmode="{{ $lineAllowsFraction ? 'decimal' : 'numeric' }}" wire:model="lines.{{ $index }}.lots.{{ $lotIndex }}.quantity"
                            data-purchase-preview-input dir="ltr" :disabled="documentBusy || saving"
-                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 border border-border-control bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
+                           class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-surface rounded-control text-base lg:text-sm tabular-nums"/>
                     @error('lines.'.$index.'.lots.'.$lotIndex.'.quantity') <span id="lot-{{ $index }}-{{ $lotIndex }}-quantity-error" role="alert" class="text-danger text-sm block mt-1">{{ $message }}</span> @enderror
                 </div>
                 <button type="button" wire:click="removeLot('{{ $line['row_key'] }}', '{{ $lot['lot_key'] }}')"

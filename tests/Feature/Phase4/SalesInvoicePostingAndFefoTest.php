@@ -190,8 +190,9 @@ class SalesInvoicePostingAndFefoTest extends TestCase
             'warehouse_id' => $this->warehouse->id,
             'currency_code' => 'ILS',
             'exchange_rate' => '1.0000000000',
-            'issue_date' => Carbon::now()->toDateString(),
-            'due_date' => Carbon::now()->addDays(15)->toDateString(),
+            // Sell after opening stock and before the dated lots expire.
+            'issue_date' => '2026-10-15',
+            'due_date' => '2026-10-30',
             'lines' => [
                 [
                     'product_id' => $this->product->id,
@@ -215,7 +216,7 @@ class SalesInvoicePostingAndFefoTest extends TestCase
         $this->assertNotNull($postedInvoice->posting_batch_id);
 
         // FEFO Allocation: 10 units from Lot 1 (cost 20) + 5 units from Lot 2 (cost 25)
-        // Total COGS: (10 * 20) + (5 * 25) = 200 + 125 = 325.000000
+        // FEFO determines physical quantities. Both lots use the weighted average cost.
         $lotAllocs = SalesInvoiceLotAllocation::where('sales_invoice_id', $postedInvoice->id)->get();
         $this->assertCount(2, $lotAllocs);
 
@@ -315,8 +316,9 @@ class SalesInvoicePostingAndFefoTest extends TestCase
             'warehouse_id' => $this->warehouse->id,
             'currency_code' => 'ILS',
             'exchange_rate' => '1.0000000000',
-            'issue_date' => Carbon::now()->toDateString(),
-            'due_date' => Carbon::now()->addDays(15)->toDateString(),
+            // Sell after opening stock and before the dated lots expire.
+            'issue_date' => '2026-10-15',
+            'due_date' => '2026-10-30',
             'lines' => [
                 [
                     'product_id' => $this->product->id,

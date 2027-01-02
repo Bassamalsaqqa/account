@@ -50,7 +50,7 @@ return [
     'line' => 'البند',
     'product' => 'الصنف',
     'select_product' => 'اختر صنفاً مخزونياً',
-    'search_products' => 'البحث باسم الصنف أو رمزه أو الباركود',
+    'search_products' => 'اسم، رمز، باركود',
     'product_search_help' => 'صفِّ قوائم الأصناف أدناه. الأصناف المضافة للمشتريات تبقى محددة.',
     'products_searching' => 'جارٍ البحث عن الأصناف…',
     'no_matching_products' => 'لا توجد أصناف نشطة مطابقة. جرّب اسماً أو رمزاً آخر.',
@@ -245,7 +245,8 @@ return [
     'draft_save_failed' => 'تعذر حفظ مسودة مردود المشتريات. يرجى التحقق من البيانات والمحاولة مجددًا.',
 
     // Phase 5E Vendor Payments & AP
-    'vendor_payments' => 'دفعات الموردين',
+    'vendor_payments' => 'سندات صرف الموردين',
+    'payment_allocations' => 'توزيع الدفعة على فواتير المورد',
     'vendor_payment' => 'سند صرف مورد',
     'new_vendor_payment' => 'سند صرف جديد',
     'payment_number' => 'رقم السند',

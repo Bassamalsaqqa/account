@@ -14,13 +14,13 @@
                     <input @if ($field === 'name_ar') x-ref="firstInput" @endif id="quick-product-{{ $field }}" type="text" wire:model="quick_product_{{ $field }}" maxlength="{{ $field === 'sku' ? 64 : 255 }}"
                            @if ($field === 'sku') required @endif @if ($field !== 'name_ar') dir="ltr" @endif
                            @error('quick_product_'.$field) aria-invalid="true" aria-describedby="quick-product-{{ $field }}-error" @enderror
-                           class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control rounded-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary" />
+                           class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary" />
                     @error('quick_product_'.$field)<p id="quick-product-{{ $field }}-error" class="mt-1 text-sm text-danger">{{ $message }}</p>@enderror
                 </div>
             @endforeach
             <div>
                 <label for="quick-product-base-unit" class="block text-sm font-bold text-text-primary mb-1">{{ __('inventory.base_unit') }} *</label>
-                <select id="quick-product-base-unit" wire:model="quick_product_base_unit_id" required @error('quick_product_base_unit_id') aria-invalid="true" aria-describedby="quick-product-unit-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-3 border border-border-control rounded-control bg-canvas text-base lg:text-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary">
+                <select id="quick-product-base-unit" wire:model="quick_product_base_unit_id" required @error('quick_product_base_unit_id') aria-invalid="true" aria-describedby="quick-product-unit-error" @enderror class="w-full min-h-11 lg:min-h-9.5 px-3 rounded-control bg-canvas text-base lg:text-sm text-text-primary">
                     <option value="">{{ __('inventory.select_base_unit') }}</option>
                     @foreach ($this->quickProductUnits as $unit)
                         <option value="{{ $unit->id }}">{{ app()->getLocale() === 'en' && $unit->name_en ? $unit->name_en : $unit->name_ar }}</option>

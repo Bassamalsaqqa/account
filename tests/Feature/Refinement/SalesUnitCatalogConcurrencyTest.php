@@ -775,6 +775,26 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
         $this->assertAllSixReconciliationsPass();
     }
 
+    public function test_recovering_a_missing_unit_preserves_a_negotiated_subcent_price(): void
+    {
+        [$product, $baseUnit, $carton] = $this->createStockProductWithCarton('PRECISE-UNIT', '100', '20.000000');
+        $draft = $this->createDraftInvoice($product, $baseUnit, '2', '17.351234');
+        DB::table('sales_invoice_lines')->where('sales_invoice_id', $draft->id)->update(['product_unit_id' => null]);
+
+        $editor = Livewire::test(InvoiceForm::class, ['publicId' => $draft->public_id])
+            ->assertSetStrict('lines.0.unit_price', '17.351234');
+        $editor->call('changeUnit', $editor->get('lines.0.row_key'), $carton->id)
+            ->assertHasNoErrors()
+            ->assertSetStrict('lines.0.unit_price', '17.351234')
+            ->call('saveDraft')
+            ->assertHasNoErrors()
+            ->assertRedirect(route('invoices.show', $draft->public_id));
+
+        $line = $draft->lines()->sole();
+        $this->assertSame($carton->id, $line->product_unit_id);
+        $this->assertSame('17.351234', $line->unit_price);
+    }
+
     public function test_unpreviewed_draft_with_null_product_unit_id_fails_closed_on_preview_and_post(): void
     {
         [$product, $basePu, $cartonPu] = $this->createStockProductWithCarton('LEGACY-UNIT-01', '100', '20.000000');
@@ -873,7 +893,7 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
         $catalogEditor->call('changeUnit', $catalogEditor->get('lines.0.row_key'), $basePu->id)
             ->assertHasNoErrors()
             ->assertSet('lines.0.product_unit_id', $basePu->id)
-            ->assertSet('lines.0.unit_price', '20.000000')
+            ->assertSetStrict('lines.0.unit_price', '20.00')
             ->call('saveDraft')
             ->assertHasNoErrors()
             ->assertRedirect(route('invoices.show', $catalogDraft->public_id));
@@ -887,7 +907,7 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
         $sellerEditor->call('changeUnit', $sellerEditor->get('lines.0.row_key'), $basePu->id)
             ->assertHasNoErrors()
             ->assertSet('lines.0.product_unit_id', $basePu->id)
-            ->assertSet('lines.0.unit_price', '17.350000')
+            ->assertSetStrict('lines.0.unit_price', '17.35')
             ->call('saveDraft')
             ->assertForbidden();
 
@@ -934,7 +954,7 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
             ->call('changeUnit', $rowKey, $cartonPu->id)
             ->assertHasNoErrors()
             ->assertSet('lines.0.product_unit_id', $cartonPu->id)
-            ->assertSet('lines.0.unit_price', '17.350000')
+            ->assertSetStrict('lines.0.unit_price', '17.35')
             ->assertSet('lines.0.item_description', 'Negotiated order description')
             ->assertSet('lines.0.discount_value', $line->discount_value)
             ->assertSet('lines.0.tax_rate_id', $tax->id)
@@ -947,6 +967,7 @@ final class SalesUnitCatalogConcurrencyTest extends TestCase
         $this->assertSame(SalesInvoice::STATUS_DRAFT, $saved->status);
         $this->assertSame($cartonPu->id, $savedLine->product_unit_id);
         $this->assertSame('24.000000', $savedLine->quantity_base);
+        $this->assertSame('17.350000', $savedLine->unit_price);
         $this->assertSame($line->unit_price, $savedLine->unit_price);
         $this->assertSame($line->item_description, $savedLine->item_description);
         $this->assertSame($line->tax_rate_snapshot, $savedLine->tax_rate_snapshot);
