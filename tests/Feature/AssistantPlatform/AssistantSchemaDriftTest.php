@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AssistantPlatform;
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\EnforcesDisposableDatabaseOwnership;
 use Tests\TestCase;
@@ -14,6 +15,7 @@ final class AssistantSchemaDriftTest extends TestCase
 
     public function test_each_independent_gap_blocks_reopening_until_repaired(): void
     {
+        $primary = DB::getDefaultConnection();
         $this->enterIsolatedDisposableSchema();
         try {
             $this->requireIsolatedDisposableSchema();
@@ -34,6 +36,16 @@ final class AssistantSchemaDriftTest extends TestCase
                 $this->artisan('assistant:check-schema')->assertSuccessful();
             }
 
+            // The same table name must resolve independently in both databases, regardless of sort order.
+            DB::statement('ALTER TABLE assistant_platform ENGINE=MyISAM');
+            self::assertSame(1, Artisan::call('assistant:check-schema'), 'Expected MyISAM rejection in the isolated database.');
+            self::assertStringContainsString('assistant_platform', Artisan::output());
+            DB::usingConnection($primary, function (): void {
+                $this->artisan('assistant:check-schema')->assertSuccessful();
+            });
+            DB::statement('ALTER TABLE assistant_platform ENGINE=InnoDB');
+            $this->artisan('assistant:check-schema')->assertSuccessful();
+
             foreach ([
                 ['assistant_customer_aliases', 'DROP COLUMN memory_revision', 'ADD memory_revision CHAR(36) NOT NULL'],
                 ['assistant_customer_aliases', 'DROP PRIMARY KEY', 'ADD PRIMARY KEY (revision)'],
@@ -48,7 +60,6 @@ final class AssistantSchemaDriftTest extends TestCase
                     'DROP FOREIGN KEY wrong_action, ADD CONSTRAINT assistant_customer_aliases_actor_id_foreign FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE RESTRICT'],
                 ['assistant_statement_consents', 'DROP INDEX assistant_statement_consents_sender_index, ADD INDEX truncated_sender (sender(8))',
                     'DROP INDEX truncated_sender, ADD INDEX assistant_statement_consents_sender_index (sender)'],
-                ['assistant_platform', 'ENGINE=MyISAM', 'ENGINE=InnoDB'],
                 ['assistant_statement_reviews', "ALTER approval_key SET DEFAULT '10000000-0000-4000-8000-000000000000'", 'ALTER approval_key DROP DEFAULT'],
                 ['assistant_platform', 'ALTER enabled SET DEFAULT 1', 'ALTER enabled SET DEFAULT 0'],
                 ['assistant_statement_consents', 'MODIFY withdrawn_at DATETIME NOT NULL', 'MODIFY withdrawn_at DATETIME NULL'],
@@ -56,7 +67,10 @@ final class AssistantSchemaDriftTest extends TestCase
                 ['assistant_message_inbox', 'DROP COLUMN fingerprint', 'ADD fingerprint CHAR(64) NOT NULL'],
             ] as [$table, $break, $repair]) {
                 DB::statement("ALTER TABLE {$table} {$break}");
-                $this->artisan('assistant:check-schema')->expectsOutputToContain($table)->assertFailed();
+                $status = Artisan::call('assistant:check-schema');
+                $context = "{$table} {$break} on ".DB::scalar('SELECT VERSION()');
+                self::assertSame(1, $status, $context);
+                self::assertStringContainsString($table, Artisan::output(), $context);
                 DB::statement("ALTER TABLE {$table} {$repair}");
                 $this->artisan('assistant:check-schema')->assertSuccessful();
             }

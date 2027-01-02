@@ -50,7 +50,7 @@ final class CheckAssistantSchema extends Command
             }
         }
 
-        $tables = array_column(Schema::getTables(), 'engine', 'name');
+        $tables = array_column(Schema::getTables(DB::getDatabaseName()), 'engine', 'name');
         // Laravel's index listing omits prefix lengths. A prefix cannot prove full-key identity.
         $indexes = DB::table('information_schema.statistics')
             ->where('table_schema', DB::getDatabaseName())
