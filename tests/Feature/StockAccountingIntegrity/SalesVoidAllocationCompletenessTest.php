@@ -30,6 +30,7 @@ use App\Services\Inventory\InventoryReconciliationService;
 use App\Services\Inventory\ProductCatalogService;
 use App\Services\Sales\SalesReconciliationService;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -459,6 +460,9 @@ final class SalesVoidAllocationCompletenessTest extends TestCase
      */
     protected function buildDocumentFixture(string $documentKind, string $fixtureProfile): array
     {
+        // Void after the October returns while the original lots are still usable.
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 12:00:00', 'UTC'));
+
         $env = $this->setupCanonicalCompany();
         /** @var Company $company */
         $company = $env['company'];

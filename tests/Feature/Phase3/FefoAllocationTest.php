@@ -20,7 +20,7 @@ use App\Models\Warehouse;
 use App\Services\Inventory\FefoAllocationService;
 use App\Services\Inventory\InventoryMovementService;
 use App\Support\Tenancy\CompanyContext;
-use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\Support\InventoryPrimitiveFixture;
@@ -47,6 +47,9 @@ class FefoAllocationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Exercise default allocation against the October receipts and expiry boundary.
+        $this->travelTo(CarbonImmutable::parse('2026-10-15 12:00:00', 'UTC'));
 
         $this->user = User::factory()->create(['locale' => 'ar']);
         $this->company = app(CreateCompanyAction::class)->execute($this->user, [
@@ -174,8 +177,6 @@ class FefoAllocationTest extends TestCase
 
     public function test_fefo_excludes_expired_lots_by_default_and_allows_them_when_requested(): void
     {
-        Carbon::setTestNow('2026-10-15');
-
         // Create expired lot (expired yesterday)
         $this->movementService->record(new StockMovementCommand(
             companyId: $this->company->id,
@@ -230,8 +231,6 @@ class FefoAllocationTest extends TestCase
         $allocWithExpired = $this->fefoService->allocate($this->product, $this->warehouse, Quantity::of(5), excludeExpired: false);
         $this->assertCount(1, $allocWithExpired);
         $this->assertSame($expiredLot->id, $allocWithExpired[0]['lot_id']);
-
-        Carbon::setTestNow();
     }
 
     public function test_fefo_tie_breaking_orders_by_received_date_then_id(): void
