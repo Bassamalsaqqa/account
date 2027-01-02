@@ -12,7 +12,12 @@
                          onRender(() => {
                              if ($wire.showPreview || document.activeElement !== document.body) return;
                              const button = $wire.$el.querySelector('#invoice-actions [data-mobile-confirm]');
-                             if (button && !button.disabled) button.focus();
+                             if (button && !button.disabled) {
+                                 button.focus();
+                                 if ($wire.$el.querySelector('#invoice-review-error')) {
+                                     $wire.$el.querySelector('#invoice-actions').scrollIntoView({block: 'center', behavior: 'instant'});
+                                 }
+                             }
                              else $wire.$el.querySelector('#invoice-actions')?.focus();
                          });
                      }
@@ -86,7 +91,7 @@
         </div>
     @endif
 
-    @if ($previewError)
+    @if ($previewError && ($showPreview || $draftConflict))
         <div role="alert" class="rounded-card border border-danger/30 bg-danger/10 p-3 text-xs text-danger font-medium flex items-center justify-between">
             <span>{{ $previewError }}</span>
             @if ($invoice && $draftConflict)
@@ -211,7 +216,14 @@
 
             @if (! $showPreview)
                 <div id="invoice-actions" tabindex="-1">
-                    <x-document-mobile-actions integrated :review-first="$this->requiresPaymentReview()" :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
+                    @php($reviewError = $draftConflict ? null : $previewError)
+                    @if ($reviewError)
+                        <div role="alert" class="flex items-center gap-2 bg-danger-bg px-3 py-2 text-sm font-medium text-danger">
+                            <span id="invoice-review-error" class="min-w-0 flex-1 wrap-anywhere">{{ $reviewError }}</span>
+                            <button type="button" wire:click="$set('previewError', null)" aria-label="{{ __('workflow.close') }}" class="min-h-11 min-w-11 font-bold">×</button>
+                        </div>
+                    @endif
+                    <x-document-mobile-actions integrated :review-first="$needsFreshReview || (bool) $reviewError || $this->requiresPaymentReview()" :confirm-description="$reviewError ? 'invoice-review-error' : null" :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
                 </div>
             @endif
         </section>

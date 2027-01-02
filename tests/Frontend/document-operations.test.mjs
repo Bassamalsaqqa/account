@@ -818,3 +818,28 @@ test('switching return source with rows uses form recovery, never a quantity ale
     assert.equal(attempts, 1);
     assert.equal(row.$refs.qtyInput.value, '3');
 });
+
+test('direct confirmation refusal centers the inline explanation and retry without stealing editing focus', async t => {
+    const previous = globalThis.window;
+    t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+    const frames = [];
+    globalThis.window = {requestAnimationFrame: fn => frames.push(fn), dispatchEvent() {}};
+    const calls = [];
+    const review = {focus: () => calls.push('review')};
+    const actions = {querySelector: () => review, scrollIntoView: options => calls.push(options.block)};
+    const ownerDocument = {body: {}};
+    const wire = {
+        $id: 'direct-refusal',
+        $el: {
+            isConnected: true, ownerDocument, querySelectorAll: () => [],
+            querySelector: selector => selector === '#invoice-review-error' ? {closest: () => actions} : null,
+        },
+        async saveAndConfirm() {},
+    };
+    for (const active of [ownerDocument.body, review, {tagName: 'INPUT'}]) {
+        ownerDocument.activeElement = active;
+        await enqueueDocumentOperation(wire, 'saveAndConfirm');
+        while (frames.length) frames.shift()();
+    }
+    assert.deepEqual(calls, ['review', 'center', 'review', 'center']);
+});

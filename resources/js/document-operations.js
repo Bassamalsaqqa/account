@@ -66,8 +66,19 @@ function focusSubmissionError(wire) {
         if (!root?.isConnected) return;
         const field = [...root.querySelectorAll('[aria-invalid=true]')].find(el => el.getClientRects().length && !el.disabled);
         const target = field ?? root.querySelector('[data-form-attention], [data-payment-error]');
-        target?.focus();
-        target?.scrollIntoView({block: 'center', behavior: 'instant'});
+        if (target) {
+            target.focus();
+            target.scrollIntoView({block: 'center', behavior: 'instant'});
+            return;
+        }
+        // A rejected one-step sale moves the sticky footer back into the form.
+        const actions = root.querySelector('#invoice-review-error')?.closest('#invoice-actions');
+        if (!actions) return;
+        const review = actions.querySelector('[data-mobile-confirm]');
+        const {activeElement, body} = root.ownerDocument;
+        if (activeElement !== body && activeElement !== review) return;
+        (review && !review.disabled ? review : actions).focus();
+        actions.scrollIntoView({block: 'center', behavior: 'instant'});
     }));
 }
 function quarantine(state, job, failure) {

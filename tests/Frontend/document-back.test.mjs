@@ -218,3 +218,20 @@ test('a rejected confirmation restores focus only if the preview closes and focu
     renderAction('confirmPost')();
     assert.deepEqual(focused, ['review']);
 });
+
+test('rejected review brings the reason and review button into view together', () => {
+    const {scope, renderAction, focused} = editor('sale');
+    scope.document.activeElement = scope.document.body = {};
+    const events = [];
+    scope.$wire.$el.querySelector = selector => ({
+        '#invoice-actions [data-mobile-confirm]': {focus: () => focused.push('review')},
+        '#invoice-review-error': {},
+        '#invoice-actions': {scrollIntoView: options => events.push(options.block)},
+    })[selector];
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, ['review']);
+    assert.deepEqual(events, ['center']);
+    scope.document.activeElement = {tagName: 'INPUT'};
+    renderAction('confirmPost')();
+    assert.deepEqual(events, ['center']);
+});

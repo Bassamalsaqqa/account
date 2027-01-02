@@ -26,7 +26,7 @@ return [
     'token_expires_at' => 'Preview expires at',
     'exchange_rate' => 'Exchange Rate',
     'form_changed_repreview_required' => 'Form data has changed since preview was generated. A fresh preview is required before posting.',
-    'preview_expired' => 'The preview confirmation token has expired. Please review again.',
+    'preview_expired' => 'This review expired. Check the details and review again.',
     'conflict_error' => 'A conflict or expiry occurred while posting. Please generate a fresh preview and try again.',
     'role_downgraded' => 'Your permissions have changed. You are not authorized to post this invoice.',
     'validation_error' => 'Preview validation failed. Please check invoice details.',

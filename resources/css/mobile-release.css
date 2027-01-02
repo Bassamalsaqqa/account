@@ -40,6 +40,7 @@
     .mobile-document-actions { position: fixed; }
     :is(.mobile-form-actions, .mobile-document-actions) { bottom: calc(var(--mobile-nav-height) + var(--mobile-viewport-inset)); }
     /* An exceptionally short viewport must still leave room to edit a field. */
+    #invoice-actions > [role="alert"] + [data-mobile-actions],
     .mobile-actions-inline [data-mobile-actions] { position: static !important; }
 }
 @media (width >= 64rem) { :root { --mobile-nav-height: 0px; } }

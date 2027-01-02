@@ -266,6 +266,9 @@ class InvoiceForm extends Component
     public ?string $previewError = null;
 
     #[Locked]
+    public bool $needsFreshReview = false;
+
+    #[Locked]
     public bool $draftConflict = false;
 
     public function mount(CompanyContext $context, ?string $publicId = null, ?int $customer_id = null): void
@@ -1101,6 +1104,7 @@ class InvoiceForm extends Component
         if ($this->showQuickCustomerModal || $this->showQuickProductModal) {
             return null;
         }
+        $reviewFirst = $reviewFirst || $this->needsFreshReview;
         $this->cancelPreview();
         $this->resetValidation();
         $response = $this->save(true, $commands);
@@ -1160,6 +1164,9 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
+        if (! $this->draftConflict) {
+            $this->previewError = null;
+        }
         if (! $this->salesLineAmountsAreExact()) {
             $this->invalidatePreviewTotals();
 
@@ -1342,7 +1349,6 @@ class InvoiceForm extends Component
         }
 
         // A review authorizes no posting until its token and revision are rechecked.
-        $this->previewError = null;
         try {
             $preview = $createdPreview ?? $this->postingReview($this->invoice, $user, $commands);
             if (($preview['draft_revision'] ?? null) !== $this->draftRevision) {
@@ -1357,6 +1363,9 @@ class InvoiceForm extends Component
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+            if (empty($preview['blockers']) && $this->confirmationToken) {
+                $this->needsFreshReview = false;
+            }
         } catch (ValidationException $error) {
             throw $error;
         } catch (\Throwable $e) {
@@ -1401,6 +1410,8 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
+        // Dismissing a failed confirmation must never turn retry into one-step posting.
+        $this->needsFreshReview = true;
         if (! $this->showPreview || ! $this->confirmationToken || ! $this->invoice) {
             $this->previewError = __('commands.preview_expired');
 
