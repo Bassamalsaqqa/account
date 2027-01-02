@@ -1,0 +1,141 @@
+{
+  "lookup": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000002",
+        "nickname": "الندى"
+      },
+      "response": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000002",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "alias_lookup",
+        "match": {
+          "party": {
+            "id": "01J00000000000000000000003",
+            "label": "متجر الندى"
+          },
+          "party_code": "001",
+          "source": "web",
+          "confirmed_at": "2026-12-31T12:00:00Z",
+          "expires_at": "2027-01-29T12:00:00Z"
+        },
+        "revision": "00000000-0000-4000-8000-000000000008",
+        "nickname": "الندى"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "nickname": "الندى"
+      },
+      "response": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000003",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "alias_lookup",
+        "match": null,
+        "revision": "00000000-0000-4000-8000-000000000008",
+        "nickname": "الندى"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000005",
+        "nickname": "الندى"
+      },
+      "response": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000005",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "alias_lookup",
+        "match": null,
+        "revision": null,
+        "nickname": "الندى"
+      }
+    }
+  ],
+  "remember": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000001",
+        "nickname": "الندى",
+        "party_label": "متجر الندى",
+        "party_id": "01J00000000000000000000003",
+        "party_code": "001",
+        "memory_revision": "00000000-0000-4000-8000-000000000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000001",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "alias_saved"
+      }
+    }
+  ],
+  "forget": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000004",
+        "nickname": "الندى",
+        "revision": "00000000-0000-4000-8000-000000000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "alias_version": 1,
+        "request_key": "00000000-0000-4000-8000-000000000004",
+        "company": {
+          "id": "01J00000000000000000000001",
+          "label": "Sample Shop"
+        },
+        "actor": {
+          "id": "01J00000000000000000000002",
+          "label": "Demo Reader"
+        },
+        "kind": "alias_forgotten"
+      }
+    }
+  ]
+}

@@ -13,7 +13,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
-/** @property Carbon $movement_date */
+/**
+ * @property Carbon $movement_date
+ * @property string $unit_cost_base
+ */
 class StockMovement extends Model
 {
     use BelongsToCompany;

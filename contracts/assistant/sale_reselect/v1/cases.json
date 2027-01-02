@@ -1,0 +1,22 @@
+{
+  "header": "X-Assistant-Sale-Reselect",
+  "value": "1",
+  "discovery": ["records/capabilities", "drafts/capabilities"],
+  "actions": {
+    "records/revise": "sale.draft",
+    "drafts/prepare": "sale.edit",
+    "drafts/revise": "sale.edit"
+  },
+  "field": "reselect_lines",
+  "valid": [
+    {"count": 1, "mask": [0]},
+    {"count": 2, "mask": [1]},
+    {"count": 12, "mask": [0, 3, 11]}
+  ],
+  "invalidForTwoLines": [null, false, [], {}, {"0": 0}, ["1"], [true], [-1], [2], [12], [0, 0], [1, 0], [0.5]],
+  "scenarios": [
+    {"row": 1, "selector": "ST-302", "label": "ST-302", "competitor": null, "expected": "review"},
+    {"row": 1, "selector": "ST-302", "label": "ST-302", "competitor": "sku", "expected": "reject"},
+    {"row": 1, "selector": "ST-302", "label": "ST-302", "competitor": "barcode", "expected": "reject"}
+  ]
+}

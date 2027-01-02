@@ -342,6 +342,10 @@ else
     echo "===> [4/7] Skipping database migrations by default (use --run-migrations to opt in)..."
 fi
 
+# Ordinary mobile sales also enforce company-wide event uniqueness. Check even
+# when rollout is off. This read-only gate never opts a deployment into DDL.
+"$PHP_BIN" artisan assistant:check-schema
+
 if [ "$RUN_PURCHASING_BOOTSTRAP" -eq 1 ]; then
     echo "===> [4/7] Provisioning purchasing foundation and static permissions (--run-bootstrap opt-in)..."
     "$PHP_BIN" artisan purchasing:bootstrap --all
@@ -409,6 +413,7 @@ mkdir "$BUILD_STAGE/next"
 cp -rp "$APP_DIR/public/build/." "$BUILD_STAGE/next/"
 normalize_static_build_permissions "$BUILD_STAGE/next"
 cmp -s "$APP_DIR/public/build/manifest.json" "$BUILD_STAGE/next/manifest.json"
+"$PHP_BIN" bin/release-identity.php --check --expected-code="$RELEASE_EXPECTED_CODE" --assets="$BUILD_STAGE/next"
 if [ -d "$PUBLIC_DIR/build" ]; then
     mv -- "$PUBLIC_DIR/build" "$BUILD_STAGE/previous"
 fi

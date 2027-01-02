@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant sharing v1",
+  "$defs": {
+    "PublicId": {
+      "type": "string",
+      "pattern": "^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
+      "format": "uuid"
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+      "maxLength": 200
+    },
+    "BusinessDate": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})(?![\\s\\S])",
+      "format": "date"
+    },
+    "Instant": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
+      "format": "date-time"
+    },
+    "Currency": {
+      "type": "string",
+      "pattern": "^(?:[A-Z]{3})(?![\\s\\S])"
+    },
+    "Named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        }
+      }
+    },
+    "PartyCode": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Amount": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,17})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "Balance": {
+      "type": "string",
+      "pattern": "^(?!-0\\.00(?![\\s\\S]))-?(?:0|[1-9][0-9]{0,17})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "Number": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "number",
+        "debit",
+        "credit",
+        "balance"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "number": {
+          "$ref": "#/$defs/Number"
+        },
+        "debit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "credit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "balance": {
+          "$ref": "#/$defs/Balance"
+        }
+      }
+    },
+    "Statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "opening",
+        "debits",
+        "credits",
+        "closing",
+        "rows"
+      ],
+      "properties": {
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "opening": {
+          "$ref": "#/$defs/Balance"
+        },
+        "debits": {
+          "$ref": "#/$defs/Amount"
+        },
+        "credits": {
+          "$ref": "#/$defs/Amount"
+        },
+        "closing": {
+          "$ref": "#/$defs/Balance"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/Row"
+          }
+        }
+      }
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "company",
+        "actor",
+        "kind",
+        "available"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "kind": {
+          "const": "sharing_capabilities"
+        },
+        "available": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ReviewRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "request_key",
+        "channel",
+        "scope",
+        "party_id",
+        "party_code",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "channel": {
+          "const": "synthetic_whatsapp"
+        },
+        "scope": {
+          "const": "all_currencies"
+        },
+        "party_id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "party_code": {
+          "$ref": "#/$defs/PartyCode"
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "request_key",
+        "channel",
+        "scope",
+        "party_id",
+        "party_code",
+        "from",
+        "to",
+        "company",
+        "actor",
+        "review_digest",
+        "share_id",
+        "kind",
+        "party",
+        "recipient",
+        "issued_at",
+        "expires_at",
+        "review_expires_at",
+        "locale",
+        "currencies"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "channel": {
+          "const": "synthetic_whatsapp"
+        },
+        "scope": {
+          "const": "all_currencies"
+        },
+        "party_id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "party_code": {
+          "$ref": "#/$defs/PartyCode"
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "review_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "share_id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "kind": {
+          "const": "sharing_review"
+        },
+        "party": {
+          "$ref": "#/$defs/Named"
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "^•••• [0-9]{4}(?![\\s\\S])"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/Instant"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Instant"
+        },
+        "review_expires_at": {
+          "$ref": "#/$defs/Instant"
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "ar"
+          ]
+        },
+        "currencies": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/Statement"
+          }
+        }
+      }
+    },
+    "ApproveRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "request_key",
+        "channel",
+        "scope",
+        "review_ref",
+        "review_digest",
+        "share_id",
+        "approved"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "channel": {
+          "const": "synthetic_whatsapp"
+        },
+        "scope": {
+          "const": "all_currencies"
+        },
+        "review_ref": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "review_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "share_id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "approved": {
+          "const": true
+        }
+      }
+    },
+    "StatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "request_key",
+        "channel",
+        "scope",
+        "review_ref",
+        "review_digest",
+        "share_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "channel": {
+          "const": "synthetic_whatsapp"
+        },
+        "scope": {
+          "const": "all_currencies"
+        },
+        "review_ref": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "review_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "share_id": {
+          "$ref": "#/$defs/PublicId"
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "sharing_version",
+        "request_key",
+        "channel",
+        "scope",
+        "review_ref",
+        "review_digest",
+        "share_id",
+        "company",
+        "actor",
+        "kind",
+        "state",
+        "simulated_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "sharing_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "channel": {
+          "const": "synthetic_whatsapp"
+        },
+        "scope": {
+          "const": "all_currencies"
+        },
+        "review_ref": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "review_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "share_id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "kind": {
+          "const": "sharing_receipt"
+        },
+        "state": {
+          "enum": [
+            "simulated",
+            "not_simulated"
+          ]
+        },
+        "simulated_at": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "simulated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "simulated_at": {
+            "$ref": "#/$defs/Instant"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "simulated_at": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Capabilities"
+      }
+    },
+    "review": {
+      "request": {
+        "$ref": "#/$defs/ReviewRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Review"
+      }
+    },
+    "approve": {
+      "request": {
+        "$ref": "#/$defs/ApproveRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Receipt"
+      }
+    },
+    "status": {
+      "request": {
+        "$ref": "#/$defs/StatusRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Receipt"
+      }
+    }
+  }
+}

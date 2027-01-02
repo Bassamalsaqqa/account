@@ -1,0 +1,67 @@
+{
+  "balance_request": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000900",
+    "input": {"kind":"text","text":"How much does the selected customer owe?"},
+    "context_ref": "a1fee531-5923-4c54-8ef4-000000000901"
+  },
+  "balance": {
+    "protocol_version": 1,
+    "kind": "answer",
+    "card_version": 1,
+    "company": {"id":"01JSZX6QRP3T8X14AA00000001","label":"مكتبة الساحة"},
+    "actor": {"id":"01JSZX6QRP3T8X14AA00000002","label":"موظف التجربة"},
+    "metric": "record.balance",
+    "record": {"id":"01JSZX6QRP3T8X14AA00000008","label":"دار اللوز"},
+    "balance": "68.00",
+    "direction": "owed_to_shop",
+    "currency": "ILS",
+    "as_of": "2026-12-29T10:00:00Z",
+    "basis": "posted_ledger"
+  },
+  "ambiguous": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000905",
+    "input": {"kind":"text","text":"بيع دفتر لحسن"}
+  },
+  "choice": {
+    "protocol_version": 1,
+    "kind": "choice",
+    "card_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000910",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000911",
+    "revision": 1,
+    "company": {"id":"01JSZX6QRP3T8X14AA00000001","label":"مكتبة الساحة"},
+    "actor": {"id":"01JSZX6QRP3T8X14AA00000002","label":"موظف التجربة"},
+    "state": "needs_choice",
+    "field": "customer",
+    "options": [
+      {"choice_ref":"ggggggggggggggggggggggggggggggggggggggggggg","label":"حسن صالح"},
+      {"choice_ref":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","label":"حسن يوسف"}
+    ],
+    "expires_at": "2026-12-29T08:05:00Z"
+  },
+  "prepare": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000920",
+    "content_type": "image/jpeg",
+    "byte_count": 83043
+  },
+  "permit": {
+    "protocol_version": 1,
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000921",
+    "upload_ref": "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjs",
+    "content_type": "image/jpeg",
+    "byte_limit": 83043,
+    "expires_at": "2026-12-29T08:01:00Z"
+  },
+  "media_turn": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000922",
+    "input": {
+      "kind": "media",
+      "operation_ref": "a1fee531-5923-4c54-8ef4-000000000921",
+      "media_ref": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ"
+    }
+  }
+}

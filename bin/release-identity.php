@@ -8,8 +8,61 @@ require dirname(__DIR__).'/vendor/autoload.php';
 use App\Support\ReleaseIdentity;
 use Symfony\Component\Process\Process;
 
+/** Bind every Vite file to its relative path. A matching manifest alone cannot detect a stale or corrupt chunk. */
+function releaseAssetDigest(string $directory): string
+{
+    $manifest = $directory.'/manifest.json';
+    if (is_link($directory) || ! is_file($manifest) || is_link($manifest)) {
+        throw new RuntimeException('A regular build directory and manifest are required.');
+    }
+    $entries = json_decode((string) file_get_contents($manifest), true, 32, JSON_THROW_ON_ERROR);
+    if (! is_array($entries) || ! $entries) {
+        throw new RuntimeException('Missing Vite entries.');
+    }
+    $expected = ['manifest.json' => true];
+    $inputs = ['resources/js/app.js', 'resources/css/app.css', 'resources/js/assistant/workspace.js', 'resources/css/assistant-workspace.css'];
+    foreach ($inputs as $input) {
+        $entry = $entries[$input] ?? [];
+        $file = $entry['file'] ?? null;
+        if (($entry['isEntry'] ?? null) !== true || ! is_string($file)
+            || ! str_ends_with($file, '.'.pathinfo($input, PATHINFO_EXTENSION)) || isset($expected[$file])) {
+            throw new RuntimeException('Missing or invalid required Vite entry '.$input);
+        }
+        $expected[$file] = true;
+    }
+    foreach ($entries as $entry) {
+        foreach ([$entry['file'] ?? null, ...($entry['css'] ?? []), ...($entry['assets'] ?? [])] as $name) {
+            if (! is_string($name) || ! preg_match('/\Aassets\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\z/', $name)
+                || str_ends_with(strtolower($name), '.map')) {
+                throw new RuntimeException('Invalid Vite asset path or source map.');
+            }
+            $expected[$name] = true;
+        }
+    }
+    $digests = [];
+    $files = new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS);
+    foreach (new RecursiveIteratorIterator($files, RecursiveIteratorIterator::SELF_FIRST) as $file) {
+        $path = $file->getPathname();
+        $name = substr($path, strlen($directory) + 1);
+        if ($name === 'assets' && $file->isDir() && ! $file->isLink()) {
+            continue;
+        }
+        if (! isset($expected[$name]) || $file->isLink() || ! $file->isFile()
+            || ($digest = hash_file('sha256', $path)) === false) {
+            throw new RuntimeException('Unexpected, linked or unreadable release asset.');
+        }
+        $digests[$name] = $digest;
+    }
+    if (array_diff_key($expected, $digests)) {
+        throw new RuntimeException('A required Vite asset is missing.');
+    }
+    ksort($digests, SORT_STRING);
+
+    return hash('sha256', json_encode($digests, JSON_THROW_ON_ERROR));
+}
+
 try {
-    $options = getopt('', ['write', 'check', 'check-cache', 'expected-code:']);
+    $options = getopt('', ['write', 'check', 'check-cache', 'expected-code:', 'assets:']);
     $modes = array_values(array_intersect(['write', 'check', 'check-cache'], array_keys($options)));
     $expected = $options['expected-code'] ?? null;
     if (count($modes) !== 1 || ! is_string($expected) || preg_match('/\A[0-9a-f]{40}\z/', $expected) !== 1) {
@@ -35,13 +88,17 @@ try {
     if (is_link($metadata) || is_link(dirname($metadata))) {
         throw new RuntimeException('Linked release metadata paths are refused.');
     }
+    if (isset($options['assets']) && ($modes[0] !== 'check' || ! is_string($options['assets']) || $options['assets'] === '')) {
+        throw new RuntimeException('Use --assets=<staged build directory> only with --check.');
+    }
     if ($modes[0] === 'write') {
+        $receipt = ['schema' => 1, ...$identity, 'asset_tree_sha256' => releaseAssetDigest(dirname($manifest))];
         $temporary = tempnam(dirname($metadata), 'release-');
         if ($temporary === false) {
             throw new RuntimeException('Cannot stage release metadata.');
         }
         try {
-            if (file_put_contents($temporary, json_encode(['schema' => 1, ...$identity], JSON_THROW_ON_ERROR)."\n") === false
+            if (file_put_contents($temporary, json_encode($receipt, JSON_THROW_ON_ERROR)."\n") === false
                 || ! chmod($temporary, 0644) || ! rename($temporary, $metadata)) {
                 throw new RuntimeException('Cannot publish release metadata.');
             }
@@ -53,6 +110,12 @@ try {
     }
     if (ReleaseIdentity::read($root.'/VERSION', $metadata) !== $identity) {
         throw new RuntimeException('Release metadata does not match source, VERSION and built assets.');
+    }
+    $receipt = json_decode((string) file_get_contents($metadata), true, 4, JSON_THROW_ON_ERROR);
+    $tree = $receipt['asset_tree_sha256'] ?? null;
+    if ($tree !== releaseAssetDigest(dirname($manifest))
+        || (isset($options['assets']) && $tree !== releaseAssetDigest(rtrim($options['assets'], '/')))) {
+        throw new RuntimeException('Build inventory does not match the qualified release.');
     }
     if ($modes[0] === 'check-cache') {
         $cache = $root.'/bootstrap/cache/config.php';

@@ -1,0 +1,102 @@
+{
+  "columns": ["event","attempt","micro_units","result","held","settled","dispatches"],
+  "cases": [
+    {
+      "name": "one last funded dispatch and competing attempt",
+      "global": 13,
+      "company": 10,
+      "buffer": 3,
+      "steps": [
+        ["reserve","a",10,"HELD",10,0,1],
+        ["reserve","b",1,"STOPPED",10,0,1],
+        ["reserve","a",10,"DUPLICATE",10,0,1],
+        ["reserve","a",8,"CONFLICT",10,0,1],
+        ["timeout","a",0,"UNCERTAIN",10,0,1],
+        ["expire","a",0,"UNCERTAIN",10,0,1],
+        ["settle","a",6,"SETTLED",0,6,1],
+        ["settle","a",6,"DUPLICATE",0,6,1],
+        ["settle","a",4,"CONFLICT",0,6,1],
+        ["reserve","b",4,"HELD",4,6,2],
+        ["settle","b",4,"SETTLED",0,10,2],
+        ["reserve","c",1,"STOPPED",0,10,2]
+      ],
+      "attempt_limit": 2,
+      "jobs": {"a":"first","b":"second","c":"third"}
+    },
+    {
+      "name": "uncertain work with funding remaining",
+      "global": 50,
+      "company": 20,
+      "buffer": 5,
+      "steps": [
+        ["reserve","a",9,"HELD",9,0,1],
+        ["fallback","b",5,"STOPPED",9,0,1],
+        ["retry","c",5,"STOPPED",9,0,1],
+        ["timeout","a",0,"UNCERTAIN",9,0,1],
+        ["fallback","b",5,"STOPPED",9,0,1],
+        ["retry","c",5,"STOPPED",9,0,1],
+        ["reserve","a",9,"DUPLICATE",9,0,1],
+        ["release","a",0,"NO_PROOF",9,0,1],
+        ["settle_failed","a",0,"SETTLED",0,0,1],
+        ["fallback","b",5,"HELD",5,0,2],
+        ["settle","b",5,"SETTLED",0,5,2],
+        ["retry","c",1,"STOPPED",0,5,2]
+      ],
+      "attempt_limit": 2,
+      "jobs": {"a":"first","b":"first","c":"first"}
+    },
+    {
+      "name": "shop ceiling and invalid usage",
+      "global": 100,
+      "company": 15,
+      "buffer": 0,
+      "steps": [
+        ["reserve","a",16,"STOPPED",0,0,0],
+        ["reserve","a",0,"STOPPED",0,0,0],
+        ["reserve","a",15,"HELD",15,0,1],
+        ["settle","missing",1,"NOT_FOUND",15,0,1],
+        ["settle","a",16,"RECONCILE",15,0,1],
+        ["reserve","c",1,"STOPPED",15,0,1],
+        ["settle","a",11,"SETTLED",0,11,1]
+      ],
+      "attempt_limit": 2,
+      "jobs": {"a":"first","b":"first","c":"first"}
+    },
+    {
+      "name": "only definitive failure and a bounded attempt count permit retry",
+      "company": 50,
+      "buffer": 1,
+      "global": 60,
+      "attempt_limit": 2,
+      "jobs": {"a":"job","b":"job","c":"job"},
+      "steps": [
+        ["retry","b",4,"STOPPED",0,0,0],
+        ["fallback","b",4,"STOPPED",0,0,0],
+        ["reserve","a",12,"HELD",12,0,1],
+        ["reserve","b",4,"STOPPED",12,0,1],
+        ["settle_failed","a",7,"SETTLED",0,7,1],
+        ["settle_failed","a",7,"DUPLICATE",0,7,1],
+        ["settle","a",7,"CONFLICT",0,7,1],
+        ["retry","b",8,"HELD",8,7,2],
+        ["fallback","b",8,"CONFLICT",8,7,2],
+        ["settle_failed","b",2,"SETTLED",0,9,2],
+        ["fallback","c",1,"STOPPED",0,9,2],
+        ["retry","c",1,"STOPPED",0,9,2]
+      ]
+    },
+    {
+      "name": "success is terminal even with headroom",
+      "company": 40,
+      "buffer": 0,
+      "global": 40,
+      "attempt_limit": 3,
+      "jobs": {"a":"job","b":"job"},
+      "steps": [
+        ["reserve","a",10,"HELD",10,0,1],
+        ["settle","a",3,"SETTLED",0,3,1],
+        ["retry","b",5,"STOPPED",0,3,1],
+        ["fallback","b",5,"STOPPED",0,3,1]
+      ]
+    }
+  ]
+}

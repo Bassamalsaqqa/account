@@ -1,0 +1,3102 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "employee.advance",
+          "salary.entry",
+          "salary.payment"
+        ]
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000003",
+        "action": "employee.advance",
+        "form": {
+          "employee_code": "00420",
+          "account": "Main cash",
+          "amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "n9FB10OhLccgZNnIf7iba8gi7PaQHWqa6zVU4m3sSHs",
+        "review_digest": "sha256:0312f8fa8151e815ecd328f2d65e89c7855f22bebad404c6a34b41cd5a617999",
+        "action": "employee.advance",
+        "terms": {
+          "form": {
+            "employee_code": "00420",
+            "account": "Main cash",
+            "amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000100",
+            "code": "00420",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Main cash"
+          },
+          "advance": null,
+          "salary": null,
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000003",
+        "action": "employee.advance",
+        "form": {
+          "employee_code": "م-٠٤٢1",
+          "account": "الصندوق الرئيسي",
+          "amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "BKnVOwq5idTjzcBaNJchxbrNh1JlUEIOk_8BbQs2Q0c",
+        "review_digest": "sha256:4d7d58ba288af7f683e7bf139e14d96b02a093f7f0409eb463fbc2a701a8fe61",
+        "action": "employee.advance",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢1",
+            "account": "الصندوق الرئيسي",
+            "amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000101",
+            "code": "م-٠٤٢1",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "الصندوق الرئيسي"
+          },
+          "advance": null,
+          "salary": null,
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000003",
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "00422",
+          "period_start": "2026-12-01",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.50",
+          "deduction": "0.25",
+          "advance_number": "ADV-102",
+          "advance_amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R14uZFsYNHrAjqFVXK3toGFGlzzwxc9A_eacik-LdYs",
+        "review_digest": "sha256:71a067d002d432028905e8921146e5363d9470ca4e35cee84405dc090c8cae88",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "00422",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.50",
+            "deduction": "0.25",
+            "advance_number": "ADV-102",
+            "advance_amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000102",
+            "code": "00422",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": {
+            "id": "01JSZX6QRP3T8X14AA00000202",
+            "number": "ADV-102",
+            "outstanding": "150.25",
+            "remaining": "110.05"
+          },
+          "salary": null,
+          "earned": "150.25",
+          "net": "110.05"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000003",
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "م-٠٤٢3",
+          "period_start": "2026-12-01",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.50",
+          "deduction": "0.25",
+          "advance_number": "ADV-103",
+          "advance_amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "qTaUC1_dnuAK4bb-9XGPGnQXptta4j45IMLQLIFotsY",
+        "review_digest": "sha256:c79a67191075d56eaf9f3c937098d5686f97fc0deab5166b446c402fff880bae",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢3",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.50",
+            "deduction": "0.25",
+            "advance_number": "ADV-103",
+            "advance_amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000103",
+            "code": "م-٠٤٢3",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": {
+            "id": "01JSZX6QRP3T8X14AA00000203",
+            "number": "ADV-103",
+            "outstanding": "150.25",
+            "remaining": "110.05"
+          },
+          "salary": null,
+          "earned": "150.25",
+          "net": "110.05"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000003",
+        "action": "salary.payment",
+        "form": {
+          "employee_code": "00424",
+          "account": "Main cash",
+          "salary_number": "SAL-104",
+          "amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "6JsaO9ttaxQ4JRVQMQBHBVpJxBlnz0L9TCCpBXLswNo",
+        "review_digest": "sha256:1dc18f5d2e7154806227b1477f7f8a25cf6da06d09c66964012a68d1acda9818",
+        "action": "salary.payment",
+        "terms": {
+          "form": {
+            "employee_code": "00424",
+            "account": "Main cash",
+            "salary_number": "SAL-104",
+            "amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000104",
+            "code": "00424",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Main cash"
+          },
+          "advance": null,
+          "salary": {
+            "id": "01JSZX6QRP3T8X14AA00000204",
+            "number": "SAL-104",
+            "outstanding": "150.25",
+            "remaining": "110.05"
+          },
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000003",
+        "action": "salary.payment",
+        "form": {
+          "employee_code": "م-٠٤٢5",
+          "account": "الصندوق الرئيسي",
+          "salary_number": "SAL-105",
+          "amount": "40.20"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "eNpGpj2SzalKKcEACVlFIBqLa4ZMgAqOChu2GalDmD8",
+        "review_digest": "sha256:87913f15392c14be35822c70a0b3c717d00928cf298bed8d7c62af42d29cd422",
+        "action": "salary.payment",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢5",
+            "account": "الصندوق الرئيسي",
+            "salary_number": "SAL-105",
+            "amount": "40.20"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000105",
+            "code": "م-٠٤٢5",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "الصندوق الرئيسي"
+          },
+          "advance": null,
+          "salary": {
+            "id": "01JSZX6QRP3T8X14AA00000205",
+            "number": "SAL-105",
+            "outstanding": "150.25",
+            "remaining": "110.05"
+          },
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000003",
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "00426",
+          "period_start": "2026-12-01",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.00",
+          "deduction": "0.00",
+          "advance_number": null,
+          "advance_amount": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "G1dixQQYrjE4ngu7HLFRTJ1Rqe5yPDaL310PFamHl9Q",
+        "review_digest": "sha256:18671fae254ae1f2b29221d7b7849c201ce1278a1486348d469ea76db93db2f3",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "00426",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.00",
+            "deduction": "0.00",
+            "advance_number": null,
+            "advance_amount": null
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000106",
+            "code": "00426",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": null,
+          "salary": null,
+          "earned": "150.00",
+          "net": "150.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000003",
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "م-٠٤٢7",
+          "period_start": "2026-12-01",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.00",
+          "deduction": "0.00",
+          "advance_number": null,
+          "advance_amount": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "bxgsbKnBGG_bLGYaqRvkUrb9LSpVhQDQ7dDCPSMR3po",
+        "review_digest": "sha256:4023010f94d400eed78c585b6cfcc07d81a0d239f1090e39faaeb3a24872b7aa",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢7",
+            "period_start": "2026-12-01",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.00",
+            "deduction": "0.00",
+            "advance_number": null,
+            "advance_amount": null
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000107",
+            "code": "م-٠٤٢7",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": null,
+          "salary": null,
+          "earned": "150.00",
+          "net": "150.00"
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000001",
+        "revision": 1,
+        "action": "employee.advance",
+        "form": {
+          "employee_code": "00420",
+          "account": "Main cash",
+          "amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "VYyhhBHBJlPGWJ3jcpfWxU5OaIAPr3usvHBhjMSparQ",
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "action": "employee.advance",
+        "terms": {
+          "form": {
+            "employee_code": "00420",
+            "account": "Main cash",
+            "amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000100",
+            "code": "00420",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Main cash"
+          },
+          "advance": null,
+          "salary": null,
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000001",
+        "revision": 1,
+        "action": "employee.advance",
+        "form": {
+          "employee_code": "م-٠٤٢1",
+          "account": "الصندوق الرئيسي",
+          "amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "Ov00GAqfTY2ZekvS_dtsA7wWD2sH89mpZhjyFY9zmqo",
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "action": "employee.advance",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢1",
+            "account": "الصندوق الرئيسي",
+            "amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000101",
+            "code": "م-٠٤٢1",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "الصندوق الرئيسي"
+          },
+          "advance": null,
+          "salary": null,
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000001",
+        "revision": 1,
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "00422",
+          "period_start": "2026-12-02",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.50",
+          "deduction": "0.25",
+          "advance_number": "ADV-102",
+          "advance_amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "2Bm0fmz0gkEBWNoA6X9s2-IHU6McQj_KZgpNki2KNhE",
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "00422",
+            "period_start": "2026-12-02",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.50",
+            "deduction": "0.25",
+            "advance_number": "ADV-102",
+            "advance_amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000102",
+            "code": "00422",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": {
+            "id": "01JSZX6QRP3T8X14AA00000202",
+            "number": "ADV-102",
+            "outstanding": "150.25",
+            "remaining": "0.00"
+          },
+          "salary": null,
+          "earned": "150.25",
+          "net": "0.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000001",
+        "revision": 1,
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "م-٠٤٢3",
+          "period_start": "2026-12-02",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.50",
+          "deduction": "0.25",
+          "advance_number": "ADV-103",
+          "advance_amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "DCvB4eqMsqwtF4zsAQGBLlnUqvRM7cXwgVMTZ0FS7pE",
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢3",
+            "period_start": "2026-12-02",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.50",
+            "deduction": "0.25",
+            "advance_number": "ADV-103",
+            "advance_amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000103",
+            "code": "م-٠٤٢3",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": {
+            "id": "01JSZX6QRP3T8X14AA00000203",
+            "number": "ADV-103",
+            "outstanding": "150.25",
+            "remaining": "0.00"
+          },
+          "salary": null,
+          "earned": "150.25",
+          "net": "0.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000001",
+        "revision": 1,
+        "action": "salary.payment",
+        "form": {
+          "employee_code": "00424",
+          "account": "Main cash",
+          "salary_number": "SAL-104",
+          "amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "7nqhGF1ZBo-O_NL4Q7UUgmRRFYpZcRClThLL5EA4SeM",
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "action": "salary.payment",
+        "terms": {
+          "form": {
+            "employee_code": "00424",
+            "account": "Main cash",
+            "salary_number": "SAL-104",
+            "amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000104",
+            "code": "00424",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Main cash"
+          },
+          "advance": null,
+          "salary": {
+            "id": "01JSZX6QRP3T8X14AA00000204",
+            "number": "SAL-104",
+            "outstanding": "150.25",
+            "remaining": "0.00"
+          },
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000001",
+        "revision": 1,
+        "action": "salary.payment",
+        "form": {
+          "employee_code": "م-٠٤٢5",
+          "account": "الصندوق الرئيسي",
+          "salary_number": "SAL-105",
+          "amount": "150.25"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "enyGhtvjVTEl9ZSICDD31xhpnCLkxP44XqmFw-jwln4",
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "action": "salary.payment",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢5",
+            "account": "الصندوق الرئيسي",
+            "salary_number": "SAL-105",
+            "amount": "150.25"
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000105",
+            "code": "م-٠٤٢5",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "الصندوق الرئيسي"
+          },
+          "advance": null,
+          "salary": {
+            "id": "01JSZX6QRP3T8X14AA00000205",
+            "number": "SAL-105",
+            "outstanding": "150.25",
+            "remaining": "0.00"
+          },
+          "earned": null,
+          "net": null
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000001",
+        "revision": 1,
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "00426",
+          "period_start": "2026-12-02",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.00",
+          "deduction": "0.00",
+          "advance_number": null,
+          "advance_amount": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "ZcdvqIaNEEh1uItn3mUbGdr1GyW85uSzrEkf_KIHn2A",
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "00426",
+            "period_start": "2026-12-02",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.00",
+            "deduction": "0.00",
+            "advance_number": null,
+            "advance_amount": null
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000106",
+            "code": "00426",
+            "label": "Sam Example"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": null,
+          "salary": null,
+          "earned": "150.00",
+          "net": "150.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000004",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000001",
+        "revision": 1,
+        "action": "salary.entry",
+        "form": {
+          "employee_code": "م-٠٤٢7",
+          "period_start": "2026-12-02",
+          "period_end": "2026-12-30",
+          "base_salary": "150.00",
+          "bonus": "0.00",
+          "deduction": "0.00",
+          "advance_number": null,
+          "advance_amount": null
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "I6OSb18vo8hVEQNBD1vsi49HxTnTlkq-TLnfEn3e2JE",
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "action": "salary.entry",
+        "terms": {
+          "form": {
+            "employee_code": "م-٠٤٢7",
+            "period_start": "2026-12-02",
+            "period_end": "2026-12-30",
+            "base_salary": "150.00",
+            "bonus": "0.00",
+            "deduction": "0.00",
+            "advance_number": null,
+            "advance_amount": null
+          },
+          "employee": {
+            "id": "01JSZX6QRP3T8X14AA00000107",
+            "code": "م-٠٤٢7",
+            "label": "سمر مثال"
+          },
+          "currency": "ILS",
+          "date": "2026-12-30",
+          "account": null,
+          "advance": null,
+          "salary": null,
+          "earned": "150.00",
+          "net": "150.00"
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "action_ref": "VYyhhBHBJlPGWJ3jcpfWxU5OaIAPr3usvHBhjMSparQ",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "ADV-00301"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "action_ref": "Ov00GAqfTY2ZekvS_dtsA7wWD2sH89mpZhjyFY9zmqo",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000301",
+          "number": "ADV-00302"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "action_ref": "2Bm0fmz0gkEBWNoA6X9s2-IHU6McQj_KZgpNki2KNhE",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000302",
+          "number": "SAL-00303"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "action_ref": "DCvB4eqMsqwtF4zsAQGBLlnUqvRM7cXwgVMTZ0FS7pE",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000303",
+          "number": "SAL-00304"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "action_ref": "7nqhGF1ZBo-O_NL4Q7UUgmRRFYpZcRClThLL5EA4SeM",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000304",
+          "number": "PAY-00305"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "action_ref": "enyGhtvjVTEl9ZSICDD31xhpnCLkxP44XqmFw-jwln4",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000305",
+          "number": "PAY-00306"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "action_ref": "ZcdvqIaNEEh1uItn3mUbGdr1GyW85uSzrEkf_KIHn2A",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000306",
+          "number": "SAL-00307"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "action_ref": "I6OSb18vo8hVEQNBD1vsi49HxTnTlkq-TLnfEn3e2JE",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000307",
+          "number": "SAL-00308"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "ADV-00301"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000100000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000301",
+          "number": "ADV-00302"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000200000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000302",
+          "number": "SAL-00303"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000300000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000303",
+          "number": "SAL-00304"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000400000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000304",
+          "number": "PAY-00305"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000500000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000305",
+          "number": "PAY-00306"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000600000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000306",
+          "number": "SAL-00307"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000700000012"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000307",
+          "number": "SAL-00308"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000008"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000009"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "lookup_id": "91c4ab21-a13f-4cdd-8cbe-000800000012"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000100000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000100000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000100000006",
+        "payload_digest": "sha256:4d86ff52c34088152487c962008f042a75cd8542781a241ac95817b215c2f5d7",
+        "review_digest": "sha256:fb3ea1af30e98e182f9ea196e7ef9b4365272ad108ba7b1725d882810b112984",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "ADV-00301"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "employee.advance",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000200000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000200000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000200000006",
+        "payload_digest": "sha256:f37e76e5a0df9ada1d8686abff91c863dc5d29b51eb5559cb4e55236d653ace8",
+        "review_digest": "sha256:cc62d6c4f8621ec0414a651f00e763af7819e22b3fddfc50cb8c2173c10eddca",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000301",
+          "number": "ADV-00302"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000300000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000300000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000300000006",
+        "payload_digest": "sha256:f3b230172052a174a4dfd063c26202f37c74e8042a81e87f3a0dbdde886d7a1b",
+        "review_digest": "sha256:f43a1526ff2680e30336a5d88d157fd9eb8515c937b33782a38dfd0d0126e7a9",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000302",
+          "number": "SAL-00303"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000400000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000400000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000400000006",
+        "payload_digest": "sha256:f2aaeabe0ae88630e64e5d18b6bcecc4f5ccb22f42f41aa27e4aaee0892677ea",
+        "review_digest": "sha256:0f634348b1289ccff99e8e8122c9bea685aff32bc8bbea4e2aa65e773b29974c",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000303",
+          "number": "SAL-00304"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000500000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000500000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000500000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000500000006",
+        "payload_digest": "sha256:a4b6df475479a30c599d6bc147d9a9c3d3c2a5c2438d05a737777d6967983d8a",
+        "review_digest": "sha256:d893cfda8e9ffda89280bbfda25e0be2e0974d28acb2986b0b9a64d0353289df",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000304",
+          "number": "PAY-00305"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.payment",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000600000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000600000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000600000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000600000006",
+        "payload_digest": "sha256:cc451e6730c163326a7e81921bfcec4304ea8b6e6e5a8a9121997cf8b1be2318",
+        "review_digest": "sha256:960b771725789a5203f791e8f1bd07c1cf6e04d8686cd761f490fdd42fdd5b5e",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000305",
+          "number": "PAY-00306"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000700000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000700000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000700000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000700000006",
+        "payload_digest": "sha256:6ff2fa8f3c80ddfb41843429b15406c72894a6356db25e2e758b0b894288df43",
+        "review_digest": "sha256:043492482ffaa8f913f2a01fd10e402bbe7c3f59f653aa841d0662cc49303324",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000306",
+          "number": "SAL-00307"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_status",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000020",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "payroll_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "salary.entry",
+        "operation_ref": "91c4ab21-a13f-4cdd-8cbe-000800000000",
+        "review_ref": "91c4ab21-a13f-4cdd-8cbe-000800000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "91c4ab21-a13f-4cdd-8cbe-000800000005",
+        "client_event_id": "91c4ab21-a13f-4cdd-8cbe-000800000006",
+        "payload_digest": "sha256:9bd2f449ee6ee00ad5def717dbe544ebbc5503cf349ee5294d170d1aa64d10e2",
+        "review_digest": "sha256:f82f737adbf1c376c09bef56ade8d3d8c38fe953b8f284eb97ae8825417b035d",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00000307",
+          "number": "SAL-00308"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ]
+}

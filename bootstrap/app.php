@@ -3,6 +3,7 @@
 use App\Http\Middleware\ApplicationSecurityHeaders;
 use App\Http\Middleware\ApplySupportView;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\AssistantBoundary;
 use App\Http\Middleware\EnsureCompanyContext;
 use App\Http\Middleware\EnsurePlatformAccess;
 use App\Http\Middleware\Phase11ApiBoundary;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(Phase12Boundary::class);
         $middleware->prepend(Phase11ApiBoundary::class);
+        $middleware->prepend(AssistantBoundary::class);
         $middleware->prepend(ApplicationSecurityHeaders::class);
         $middleware->prepend(AssignRequestId::class);
         $middleware->web(prepend: [PublicDocumentHeaders::class]);
@@ -47,6 +49,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['current_password', 'provider_secret', 'password', 'password_confirmation', 'code', 'recovery_code']);
 
+        $exceptions->render(static function (Throwable $exception, Request $request): ?Response {
+            return AssistantBoundary::matches($request) ? AssistantBoundary::failure($request, $exception) : null;
+        });
         $exceptions->reportable(static function (Throwable $exception): ?bool {
             try {
                 $request = app()->bound('request') ? app('request') : null;

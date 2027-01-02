@@ -1,0 +1,133 @@
+{
+  "android_tree": "d7954d936cc2ef8cec0566889eb653f5607f7e58",
+  "account_tree": "d74af9b1a6d4bb779ec30654dbc41ec211cf9336",
+  "android_inputs": [
+    "3607dc9391e5c0c478ac1ed55cf0521d9a84f5e5",
+    "1951cb1e6a9088700fac3bce4063943250a152c5"
+  ],
+  "account_inputs": [
+    "2e0d716dfff71545d5afe1d3d635efc492f5d2ca",
+    "f535b35a69edd72a0530731c1c6d11a0a714c78e"
+  ],
+  "android_patch": "15b5a2fc01b891e82b00e0d2351eabdad8f7f23871ae86dcf572e77dbd1576d4",
+  "account_patch": "8a999cea389320c07fc38024ff364221b5ed014c1b38898858582036f3d4a5b0",
+  "contracts": "2d3dfd679d6c91d63caa8a75a0adce1b6608f249",
+  "harness": "16356066c960885fb027a71e3c16a75daf4ec8829c86e6b555691b64799607c4",
+  "disposable_android": "d9357e0894386d6242e2d05d5a3c0300936b1a27",
+  "disposable_account": "e62c3436673c956d213e797d31142543105c706a",
+  "tests": {
+    "reselect-junit.xml": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "junit.xml": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    "assistant-junit.xml": {
+      "tests": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  },
+  "assistant": {
+    "original_receipt": true,
+    "healthy_reconciliations": 6,
+    "resumed_audio_sale": true,
+    "cash_documents": 4,
+    "saved_records": 5,
+    "saved_updates": 3,
+    "saved_catalog": 1,
+    "new_draft_sources": 2,
+    "saved_draft_edits": 4,
+    "saved_directories": 4,
+    "saved_quotes": 6,
+    "saved_purchases": 1,
+    "verified_approvals": 51,
+    "posted_invoices": 2,
+    "verified_movements": 9,
+    "posted_openings": 2,
+    "shortcut_removed": true,
+    "staff_changes": 2,
+    "payroll_documents": 3,
+    "payroll_inverses": 3,
+    "staff_pages": 3,
+    "trade_pages": 2,
+    "posted_returns": 2,
+    "stock_openings": 1,
+    "balance_selections": 4,
+    "direct_balances": 4,
+    "cash_retired": true,
+    "retired_confirmation_status": 409,
+    "unsaved_draft": true,
+    "verified_catalogue_reads": 1,
+    "sales_follow_ups": 2
+  },
+  "scenarios": [
+    {
+      "case": "sku-fresh",
+      "refusals": 3,
+      "review_unchanged": true,
+      "exact_retry": true,
+      "stored_drafts": 0,
+      "unintended_postings": 0,
+      "healthy_reconciliations": 6
+    },
+    {
+      "case": "sku-saved",
+      "refusals": 4,
+      "review_unchanged": true,
+      "exact_retry": true,
+      "stored_drafts": 1,
+      "unintended_postings": 0,
+      "healthy_reconciliations": 6
+    },
+    {
+      "case": "barcode-fresh",
+      "refusals": 3,
+      "review_unchanged": true,
+      "exact_retry": true,
+      "stored_drafts": 0,
+      "unintended_postings": 0,
+      "healthy_reconciliations": 6
+    },
+    {
+      "case": "barcode-saved",
+      "refusals": 4,
+      "review_unchanged": true,
+      "exact_retry": true,
+      "stored_drafts": 1,
+      "unintended_postings": 0,
+      "healthy_reconciliations": 6
+    }
+  ],
+  "checksums": {
+    "reselect-proof.json": "1824080b8c9381fbf91516955859449107816765df5cfe46051c470284254528",
+    "reselect-junit.xml": "8856e94cff83da822c4986dd665d3eb57f64fe4a9f66f9734ed5cb7cc630f4b8",
+    "assistant-proof.json": "33308f5c000147db4aac9995a54cec45ba974fc5f04bccaba882b48390b78714",
+    "junit.xml": "2e2893ba0afc96f6047ec55744c4cf354a77e62059174def03cf258dc2188229",
+    "source-pins.json": "f2baaf0d3bed18522a4aeb69efeba9e80c51b73f2277b12a504dc89ef29359a2",
+    "assistant-junit.xml": "9da5b15c5a14d2e18d846a797547da9942663f33f03ff750bd6c18eb095f8465"
+  },
+  "balance_reads": 12,
+  "exit": 0,
+  "final_guard_exit": 0,
+  "teardown": {
+    "confirmed_by": "Account owner",
+    "same_process": true,
+    "uptime_seconds": [
+      11,
+      408
+    ],
+    "schemas_before_and_after": 9,
+    "inventory_sha256_before_and_after": "95ad4956c14742614b5d287b8934fe49cf95ceba1f44bfde595189ac4925a8f4",
+    "db_exit": 0,
+    "listener_socket_pidfile_removed": true,
+    "lock_released": true
+  }
+}

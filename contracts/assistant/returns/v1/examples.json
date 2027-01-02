@@ -1,0 +1,1158 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "sale.return"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "sale.return"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000003",
+          "label": "Rami"
+        },
+        "actions": []
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000003",
+          "label": "رامي"
+        },
+        "actions": []
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000003",
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "INV-2026-00412",
+          "sku": "00412",
+          "quantity": "2",
+          "reason": "Unopened bottles ordered in excess"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA",
+        "review_digest": "sha256:6c1dd4250763b3aff6c9cf8cdbb9fe5bce50ada999455b3b72db4f590675bd39",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "INV-2026-00412",
+            "sku": "00412",
+            "quantity": "2",
+            "reason": "Unopened bottles ordered in excess"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093101",
+            "number": "INV-2026-00412",
+            "date": "2026-12-20"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093201",
+            "label": "Al-Noor Grocery"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093301",
+            "label": "Olive Oil 1L"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093401",
+            "label": "Main Store"
+          },
+          "unit_label": "Bottle",
+          "line_id": "01JSZX6QRP3T8X14AA00093501",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "10.000000",
+          "returned": "0.000000",
+          "remaining": "8.000000",
+          "quantity_base": "2.000000",
+          "subtotal": "100.00",
+          "discount": "10.00",
+          "tax": "14.40",
+          "total": "104.40",
+          "outstanding_before": "522.00",
+          "outstanding_after": "417.60"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000003",
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "ف-2026-00078",
+          "sku": "صنف-007",
+          "quantity": "1.5",
+          "reason": "إرجاع جزئي بطلب العميل"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC",
+        "review_digest": "sha256:5bed1c7fa2995aa8267970be5238d68a37ce213c7b9a4951d5ff8ef2956b8211",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "ف-2026-00078",
+            "sku": "صنف-007",
+            "quantity": "1.5",
+            "reason": "إرجاع جزئي بطلب العميل"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093102",
+            "number": "ف-2026-00078",
+            "date": "2026-12-22"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093202",
+            "label": "سوبرماركت الأمل"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093302",
+            "label": "أرز بسمتي 1 كغ"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093402",
+            "label": "المستودع الرئيسي"
+          },
+          "unit_label": "كيلو",
+          "line_id": "01JSZX6QRP3T8X14AA00093502",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "10.000000",
+          "returned": "2.500000",
+          "remaining": "6.000000",
+          "quantity_base": "1.500000",
+          "subtotal": "15.00",
+          "discount": "0.00",
+          "tax": "2.40",
+          "total": "17.40",
+          "outstanding_before": "87.00",
+          "outstanding_after": "69.60"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000003",
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "INV-2026-00419",
+          "sku": "SKU-0500",
+          "quantity": "2",
+          "reason": "Wrong size delivered"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6eE",
+        "review_digest": "sha256:f5d5c9d700b76e5282548c86d6aa9f2f56ff65904095f0605c116d0f9c73cac6",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "INV-2026-00419",
+            "sku": "SKU-0500",
+            "quantity": "2",
+            "reason": "Wrong size delivered"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093103",
+            "number": "INV-2026-00419",
+            "date": "2026-12-30"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093203",
+            "label": "Al-Salam Market"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093303",
+            "label": "Flour Bag 5kg"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093403",
+            "label": "Downtown Branch"
+          },
+          "unit_label": "Bag",
+          "line_id": "01JSZX6QRP3T8X14AA00093503",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "4.000000",
+          "returned": "1.000000",
+          "remaining": "1.000000",
+          "quantity_base": "2.000000",
+          "subtotal": "50.00",
+          "discount": "0.00",
+          "tax": "0.00",
+          "total": "50.00",
+          "outstanding_before": "75.00",
+          "outstanding_after": "25.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000003",
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "00425",
+          "sku": "00991",
+          "quantity": "0.25",
+          "reason": "إرجاع جزء من الكمية"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000001",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6eE7gG",
+        "review_digest": "sha256:2ba2303d047e2171906a451c4dd5081681f4fe4af43e73645833fb4fc0ff3f8a",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "00425",
+            "sku": "00991",
+            "quantity": "0.25",
+            "reason": "إرجاع جزء من الكمية"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093104",
+            "number": "00425",
+            "date": "2026-12-28"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093204",
+            "label": "بقالة النجمة"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093304",
+            "label": "بهارات مشكلة"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093404",
+            "label": "المتجر الرئيسي"
+          },
+          "unit_label": "كيلو",
+          "line_id": "01JSZX6QRP3T8X14AA00093504",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "2.000000",
+          "returned": "0.000000",
+          "remaining": "1.750000",
+          "quantity_base": "0.250000",
+          "subtotal": "20.00",
+          "discount": "2.00",
+          "tax": "0.00",
+          "total": "18.00",
+          "outstanding_before": "144.00",
+          "outstanding_after": "126.00"
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000004",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000001",
+        "revision": 1,
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "INV-2026-00412",
+          "sku": "00412",
+          "quantity": "3",
+          "reason": "Unopened bottles ordered in excess"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4bB",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "INV-2026-00412",
+            "sku": "00412",
+            "quantity": "3",
+            "reason": "Unopened bottles ordered in excess"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093101",
+            "number": "INV-2026-00412",
+            "date": "2026-12-20"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093201",
+            "label": "Al-Noor Grocery"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093301",
+            "label": "Olive Oil 1L"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093401",
+            "label": "Main Store"
+          },
+          "unit_label": "Bottle",
+          "line_id": "01JSZX6QRP3T8X14AA00093501",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "10.000000",
+          "returned": "0.000000",
+          "remaining": "7.000000",
+          "quantity_base": "3.000000",
+          "subtotal": "150.00",
+          "discount": "15.00",
+          "tax": "21.60",
+          "total": "156.60",
+          "outstanding_before": "522.00",
+          "outstanding_after": "365.40"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000004",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000001",
+        "revision": 1,
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "ف-2026-00078",
+          "sku": "صنف-007",
+          "quantity": "1.5",
+          "reason": "كمية زائدة عن حاجة العميل"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5dD",
+        "review_digest": "sha256:a6782070ef49bffed0d30bcd194ed2c65e2fac1291a7f05b6676fa5e0ed8fc7a",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "ف-2026-00078",
+            "sku": "صنف-007",
+            "quantity": "1.5",
+            "reason": "كمية زائدة عن حاجة العميل"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093102",
+            "number": "ف-2026-00078",
+            "date": "2026-12-22"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093202",
+            "label": "سوبرماركت الأمل"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093302",
+            "label": "أرز بسمتي 1 كغ"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093402",
+            "label": "المستودع الرئيسي"
+          },
+          "unit_label": "كيلو",
+          "line_id": "01JSZX6QRP3T8X14AA00093502",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "10.000000",
+          "returned": "2.500000",
+          "remaining": "6.000000",
+          "quantity_base": "1.500000",
+          "subtotal": "15.00",
+          "discount": "0.00",
+          "tax": "2.40",
+          "total": "17.40",
+          "outstanding_before": "87.00",
+          "outstanding_after": "69.60"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000004",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000001",
+        "revision": 1,
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "INV-2026-00419",
+          "sku": "SKU-0500",
+          "quantity": "3",
+          "reason": "Returned all remaining bags"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6fF",
+        "review_digest": "sha256:6858de73d7de3947d033a93e855043244626083dbd2bd36730c7f18976d768c6",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "INV-2026-00419",
+            "sku": "SKU-0500",
+            "quantity": "3",
+            "reason": "Returned all remaining bags"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093103",
+            "number": "INV-2026-00419",
+            "date": "2026-12-30"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093203",
+            "label": "Al-Salam Market"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093303",
+            "label": "Flour Bag 5kg"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093403",
+            "label": "Downtown Branch"
+          },
+          "unit_label": "Bag",
+          "line_id": "01JSZX6QRP3T8X14AA00093503",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "4.000000",
+          "returned": "1.000000",
+          "remaining": "0.000000",
+          "quantity_base": "3.000000",
+          "subtotal": "75.00",
+          "discount": "0.00",
+          "tax": "0.00",
+          "total": "75.00",
+          "outstanding_before": "75.00",
+          "outstanding_after": "0.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000004",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000001",
+        "revision": 1,
+        "action": "sale.return",
+        "form": {
+          "invoice_number": "00425",
+          "sku": "00991",
+          "quantity": "0.5",
+          "reason": "إرجاع جزء من الكمية"
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000002",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "R4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6eE7hH",
+        "review_digest": "sha256:2df785298a74eea421f8bc6acdec1b4bb41c4fdf857128c13a665e5640de1c28",
+        "action": "sale.return",
+        "terms": {
+          "form": {
+            "invoice_number": "00425",
+            "sku": "00991",
+            "quantity": "0.5",
+            "reason": "إرجاع جزء من الكمية"
+          },
+          "invoice": {
+            "id": "01JSZX6QRP3T8X14AA00093104",
+            "number": "00425",
+            "date": "2026-12-28"
+          },
+          "customer": {
+            "id": "01JSZX6QRP3T8X14AA00093204",
+            "label": "بقالة النجمة"
+          },
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00093304",
+            "label": "بهارات مشكلة"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00093404",
+            "label": "المتجر الرئيسي"
+          },
+          "unit_label": "كيلو",
+          "line_id": "01JSZX6QRP3T8X14AA00093504",
+          "return_date": "2026-12-30",
+          "currency": "ILS",
+          "disposition": "restock",
+          "sold": "2.000000",
+          "returned": "0.000000",
+          "remaining": "1.500000",
+          "quantity_base": "0.500000",
+          "subtotal": "40.00",
+          "discount": "4.00",
+          "tax": "0.00",
+          "total": "36.00",
+          "outstanding_before": "144.00",
+          "outstanding_after": "108.00"
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2,
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
+        "action_ref": "R1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4bB",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093601",
+          "number": "SR-2026-0001"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "review_digest": "sha256:a6782070ef49bffed0d30bcd194ed2c65e2fac1291a7f05b6676fa5e0ed8fc7a",
+        "action_ref": "R2cD3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5dD",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "review_digest": "sha256:a6782070ef49bffed0d30bcd194ed2c65e2fac1291a7f05b6676fa5e0ed8fc7a",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093602",
+          "number": "SR-2026-0002"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000300000006",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2,
+        "review_digest": "sha256:6858de73d7de3947d033a93e855043244626083dbd2bd36730c7f18976d768c6",
+        "action_ref": "R3eF4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6fF",
+        "payload_digest": "sha256:d5b477315339c00f8cb5829f58c146313726da251a122e11fbd855205a89ed1d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000300000006",
+        "payload_digest": "sha256:d5b477315339c00f8cb5829f58c146313726da251a122e11fbd855205a89ed1d",
+        "review_digest": "sha256:6858de73d7de3947d033a93e855043244626083dbd2bd36730c7f18976d768c6",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093603",
+          "number": "SR-2026-0003"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000400000006",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000002",
+        "revision": 2,
+        "review_digest": "sha256:2df785298a74eea421f8bc6acdec1b4bb41c4fdf857128c13a665e5640de1c28",
+        "action_ref": "R4gH5iJ6kL7mN8oP9qR0sT1uV2wX3yZ4aA5cC6eE7hH",
+        "payload_digest": "sha256:11f222a9bae827645bc5c344eeeed9e351fd738e86fe5ffd49853affac189f75"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000400000006",
+        "payload_digest": "sha256:11f222a9bae827645bc5c344eeeed9e351fd738e86fe5ffd49853affac189f75",
+        "review_digest": "sha256:2df785298a74eea421f8bc6acdec1b4bb41c4fdf857128c13a665e5640de1c28",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093604",
+          "number": "مرتجع-2026-0004"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000100000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000100000006",
+        "payload_digest": "sha256:314172d44f16bfbf84b3a3cc939196d4017f4f98ac7cae3223211d11ec692985",
+        "review_digest": "sha256:2c82fcc1d8bade9785c560c6db172a255af1d96c1d810db1216be3093e419fca",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093601",
+          "number": "SR-2026-0001"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "review_digest": "sha256:a6782070ef49bffed0d30bcd194ed2c65e2fac1291a7f05b6676fa5e0ed8fc7a",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093602",
+          "number": "SR-2026-0002"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000300000006",
+        "payload_digest": "sha256:d5b477315339c00f8cb5829f58c146313726da251a122e11fbd855205a89ed1d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000300000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000300000006",
+        "payload_digest": "sha256:d5b477315339c00f8cb5829f58c146313726da251a122e11fbd855205a89ed1d",
+        "review_digest": "sha256:6858de73d7de3947d033a93e855043244626083dbd2bd36730c7f18976d768c6",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093603",
+          "number": "SR-2026-0003"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000400000006",
+        "payload_digest": "sha256:11f222a9bae827645bc5c344eeeed9e351fd738e86fe5ffd49853affac189f75",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000400000007"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000400000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000400000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000400000006",
+        "payload_digest": "sha256:11f222a9bae827645bc5c344eeeed9e351fd738e86fe5ffd49853affac189f75",
+        "review_digest": "sha256:2df785298a74eea421f8bc6acdec1b4bb41c4fdf857128c13a665e5640de1c28",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093604",
+          "number": "مرتجع-2026-0004"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000010"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000011"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000012"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000013"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000014"
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000005",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000200000006",
+        "payload_digest": "sha256:923113592b3b403089cdcfb274e556e96a990a94134726fdaea655f47e008d8d",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:a6782070ef49bffed0d30bcd194ed2c65e2fac1291a7f05b6676fa5e0ed8fc7a",
+        "lookup_id": "e7c4b6a1-9d5f-4c28-8e31-000200000014"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000100000020",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000100000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000200000020",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_status",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000200000002",
+        "revision": 2,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000020",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "return_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "sale.return",
+        "operation_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000000",
+        "review_ref": "e7c4b6a1-9d5f-4c28-8e31-000300000002",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "e7c4b6a1-9d5f-4c28-8e31-000300000005",
+        "client_event_id": "e7c4b6a1-9d5f-4c28-8e31-000300000006",
+        "payload_digest": "sha256:d5b477315339c00f8cb5829f58c146313726da251a122e11fbd855205a89ed1d",
+        "review_digest": "sha256:6858de73d7de3947d033a93e855043244626083dbd2bd36730c7f18976d768c6",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00093603",
+          "number": "SR-2026-0003"
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ]
+}

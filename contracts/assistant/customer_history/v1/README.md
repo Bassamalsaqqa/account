@@ -1,0 +1,10 @@
+# Customer balance and last payment
+
+This optional read extends the existing web and native Assistant profile operations. The JSON request and response shapes are unchanged.
+
+* Send `X-Assistant-Customer-History: 1` on `profiles/capabilities`. The server echoes it when the caller can ask and has customer, sales report, money report and receipt access. Recheck live authority on each request.
+* Send the same header on a standalone `profiles/ask` for a supported compound customer question such as “قديش إلي عند أحمد؟ وآخر مرة متى دفعلي؟”. Do not attach a context, operation reference or sales follow-up header. Use the existing balance choices extension for ambiguity. Repeat the original text with the selected opaque token and a fresh request key. A choice alone authorizes no statement or delivery.
+* Accept history only on an authorized `record.balance` answer with matching company and actor, `X-Assistant-Balance-Role: customer`, the history echo, `X-Assistant-Shop-Date` and `X-Assistant-Last-Payment`. Require a valid YYYY-MM-DD shop date. Last payment must be a valid YYYY-MM-DD on or before that exact query cutoff, or `none`. It covers the latest posted, unreversed customer payment for that customer and currency through the current shop day. It does not include future payments. Never infer a date from a balance or treat an absent header as `none`.
+* When present, decode `X-Assistant-Customer-Code` once as percent-encoded UTF-8 and validate as a statement PartyCode. Without a usable code, require explicit selection. Bind a follow-up to both the public customer ID and code. Refresh the shop date before computing the previous calendar month. Clear continuity on interruption, scope change, expiry or correction. Never reuse a previous customer's review when correcting the name.
+
+The follow-up reads a statement. Reviewing a simulated share requires a separate step and approval. Cancelling resolves the pending review through the existing status operation. No message is delivered externally.

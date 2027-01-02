@@ -1,0 +1,803 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Small Trader Assistant cash workflows 1",
+  "$defs": {
+    "Allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "amount",
+        "outstanding"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "amount": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "outstanding": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        }
+      }
+    },
+    "Party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        }
+      }
+    },
+    "Terms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "amount",
+        "currency",
+        "date",
+        "account",
+        "counterparty",
+        "description",
+        "allocations",
+        "unallocated"
+      ],
+      "properties": {
+        "direction": {
+          "type": "string",
+          "enum": [
+            "in",
+            "out",
+            "transfer"
+          ]
+        },
+        "amount": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Money"
+        },
+        "currency": {
+          "type": "string",
+          "const": "ILS"
+        },
+        "date": {
+          "$ref": "../../v1/openapi.json#/components/schemas/BusinessDate"
+        },
+        "account": {
+          "$ref": "#/$defs/Party"
+        },
+        "counterparty": {
+          "$ref": "#/$defs/Party"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "allocations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "maxItems": 1,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "unallocated": {
+          "oneOf": [
+            {
+              "$ref": "../../v1/openapi.json#/components/schemas/Money"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Workflows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version",
+        "kind",
+        "company",
+        "actor",
+        "actions"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "workflows"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "customer.receipt",
+              "vendor.payment",
+              "expense.cash",
+              "account.transfer"
+            ]
+          },
+          "maxItems": 4,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "WorkReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version",
+        "kind",
+        "company",
+        "actor",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "state",
+        "action_ref",
+        "review_digest",
+        "action",
+        "terms"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_review"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "state": {
+          "type": "string",
+          "const": "awaiting_confirmation"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "customer.receipt",
+            "vendor.payment",
+            "expense.cash",
+            "account.transfer"
+          ]
+        },
+        "terms": {
+          "$ref": "#/$defs/Terms"
+        }
+      }
+    },
+    "WorkReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version",
+        "kind",
+        "company_id",
+        "operation_ref",
+        "request_key",
+        "client_event_id",
+        "payload_digest",
+        "review_digest",
+        "state",
+        "action",
+        "terms",
+        "document",
+        "posted_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "work_receipt"
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "state": {
+          "type": "string",
+          "const": "committed"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "customer.receipt",
+            "vendor.payment",
+            "expense.cash",
+            "account.transfer"
+          ]
+        },
+        "terms": {
+          "$ref": "#/$defs/Terms"
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "number"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+            },
+            "number": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+            }
+          }
+        },
+        "posted_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "status"
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "in_progress",
+            "unknown",
+            "rejected",
+            "cancelled"
+          ]
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "kind",
+        "workflow_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "company_id",
+        "state",
+        "checked_at"
+      ]
+    },
+    "ProvenAbsence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "status"
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "company_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/PublicId"
+        },
+        "state": {
+          "type": "string",
+          "const": "known_absent"
+        },
+        "checked_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "kind",
+        "workflow_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "company_id",
+        "state",
+        "checked_at",
+        "expires_at",
+        "review_digest",
+        "lookup_id"
+      ]
+    },
+    "Cancelled": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "status"
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "state": {
+          "type": "string",
+          "const": "cancelled"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "kind",
+        "workflow_version",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "state"
+      ]
+    },
+    "ConfirmRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "review_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "action_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "review_ref",
+        "revision",
+        "review_digest",
+        "action_ref",
+        "workflow_version"
+      ]
+    },
+    "StatusRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "client_event_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "payload_digest": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Digest"
+        },
+        "lookup_id": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "client_event_id",
+        "payload_digest",
+        "lookup_id",
+        "workflow_version"
+      ]
+    },
+    "CancelRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "workflow_version"
+      ]
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "PrepareRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version",
+        "request_key",
+        "text"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        }
+      }
+    },
+    "ReviseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "workflow_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "text"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "workflow_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        }
+      }
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Workflows"
+          }
+        ]
+      }
+    },
+    "prepare": {
+      "request": {
+        "$ref": "#/$defs/PrepareRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/WorkReview"
+          }
+        ]
+      }
+    },
+    "revise": {
+      "request": {
+        "$ref": "#/$defs/ReviseRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/WorkReview"
+          }
+        ]
+      }
+    },
+    "confirm": {
+      "request": {
+        "$ref": "#/$defs/ConfirmRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/WorkReceipt"
+          }
+        ]
+      }
+    },
+    "cancel": {
+      "request": {
+        "$ref": "#/$defs/CancelRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Cancelled"
+          },
+          {
+            "$ref": "#/$defs/WorkReceipt"
+          }
+        ]
+      }
+    },
+    "status": {
+      "request": {
+        "$ref": "#/$defs/StatusRequest"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Status"
+          },
+          {
+            "$ref": "#/$defs/ProvenAbsence"
+          },
+          {
+            "$ref": "#/$defs/WorkReceipt"
+          }
+        ]
+      }
+    }
+  }
+}

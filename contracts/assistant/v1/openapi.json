@@ -1,0 +1,1344 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Small Trader Assistant",
+    "version": "1.0.0",
+    "description": "Typed merchant operations. Use HTTPS, authenticated scope, application/json and Cache-Control: no-store. No arbitrary execution or model-defined actions."
+  },
+  "jsonSchemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "paths": {
+    "/api/assistant/v1/capabilities": {
+      "post": {
+        "operationId": "webCapabilities",
+        "summary": "Negotiate the permitted action and card subset for this authenticated scope.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Capabilities"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Capabilities"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/capabilities": {
+      "post": {
+        "operationId": "mobileCapabilities",
+        "summary": "Negotiate the permitted action and card subset for this authenticated scope.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Capabilities"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Capabilities"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/turn": {
+      "post": {
+        "operationId": "webTurn",
+        "summary": "Resolve one instruction without posting, saving or numbering a business draft.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Turn"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Turn"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/turn": {
+      "post": {
+        "operationId": "mobileTurn",
+        "summary": "Resolve one instruction without posting, saving or numbering a business draft.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Turn"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Turn"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/revise": {
+      "post": {
+        "operationId": "webRevise",
+        "summary": "Validate a single change to the exact current proposal and replace its approval.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Revise"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Revise"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/revise": {
+      "post": {
+        "operationId": "mobileRevise",
+        "summary": "Validate a single change to the exact current proposal and replace its approval.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Revise"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Revise"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/media/prepare": {
+      "post": {
+        "operationId": "webPrepareMedia",
+        "summary": "Request a single-use private transfer grant. This response never authorizes processing or posting.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/PrepareMedia"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/PrepareMedia"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/media/prepare": {
+      "post": {
+        "operationId": "mobilePrepareMedia",
+        "summary": "Request a single-use private transfer grant. This response never authorizes processing or posting.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/PrepareMedia"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/PrepareMedia"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/confirm": {
+      "post": {
+        "operationId": "webConfirm",
+        "summary": "Submit one explicit human action for the current server review. Replays must reauthorize.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Confirm"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Confirm"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/confirm": {
+      "post": {
+        "operationId": "mobileConfirm",
+        "summary": "Submit one explicit human action for the current server review. Replays must reauthorize.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Confirm"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Confirm"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/Error503"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/cancel": {
+      "post": {
+        "operationId": "webCancel",
+        "summary": "Discard an active proposal or return its authorized receipt if the commit won.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Cancel"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Cancel"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/LookupUnavailable"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/cancel": {
+      "post": {
+        "operationId": "mobileCancel",
+        "summary": "Discard an active proposal or return its authorized receipt if the commit won.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Cancel"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Cancel"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/Error409"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/LookupUnavailable"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    },
+    "/api/assistant/v1/status": {
+      "post": {
+        "operationId": "webStatus",
+        "summary": "Look up only the original attempt via ordinary read authorization, even during a spending stop. No inference or posting.",
+        "security": [{"WebSession":[],"Csrf":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Status"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Status"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/LookupUnavailable"}
+        }
+      }
+    },
+    "/api/mobile/assistant/v1/companies/{companyId}/status": {
+      "post": {
+        "operationId": "mobileStatus",
+        "summary": "Look up only the original attempt via ordinary read authorization, even during a spending stop. No inference or posting.",
+        "security": [{"MobileBearer":[]}],
+        "requestBody": {"$ref":"#/components/requestBodies/Status"},
+        "responses": {
+          "200": {"$ref":"#/components/responses/Status"},
+          "400": {"$ref":"#/components/responses/Error400"},
+          "401": {"$ref":"#/components/responses/Error401"},
+          "403": {"$ref":"#/components/responses/Error403"},
+          "404": {"$ref":"#/components/responses/Error404"},
+          "405": {"$ref":"#/components/responses/Error405"},
+          "406": {"$ref":"#/components/responses/Error406"},
+          "409": {"$ref":"#/components/responses/LookupConflict"},
+          "413": {"$ref":"#/components/responses/Error413"},
+          "415": {"$ref":"#/components/responses/Error415"},
+          "422": {"$ref":"#/components/responses/Error422"},
+          "429": {"$ref":"#/components/responses/Error429"},
+          "500": {"$ref":"#/components/responses/Error500"},
+          "503": {"$ref":"#/components/responses/LookupUnavailable"}
+        },
+        "parameters": [{"$ref":"#/components/parameters/Company"}]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WebSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "laravel-session",
+        "description": "Laravel session cookie. Substitute the configured session cookie name when different. Same-origin requests only."
+      },
+      "Csrf": {"type":"apiKey","in":"header","name":"X-CSRF-TOKEN"},
+      "MobileBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Current native token, device, membership and per-action capability. No web session."
+      }
+    },
+    "headers": {"NoStore":{"required":true,"schema":{"type":"string","const":"no-store"}}},
+    "parameters": {
+      "Company": {
+        "name": "companyId",
+        "in": "path",
+        "required": true,
+        "schema": {"$ref":"#/components/schemas/PublicId"},
+        "description": "Selected company, subject to independent active membership and device checks."
+      }
+    },
+    "schemas": {
+      "RequestId": {
+        "type": "string",
+        "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
+        "format": "uuid"
+      },
+      "OpaqueToken": {"type":"string","pattern":"^(?:[A-Za-z0-9_-]{43})(?![\\s\\S])"},
+      "Digest": {"type":"string","pattern":"^(?:sha256:[a-f0-9]{64})(?![\\s\\S])"},
+      "ConfirmRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "client_event_id": {"$ref":"#/components/schemas/RequestId"},
+          "payload_digest": {"$ref":"#/components/schemas/Digest"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "review_digest": {"$ref":"#/components/schemas/Digest"},
+          "action_ref": {"$ref":"#/components/schemas/OpaqueToken"}
+        },
+        "required": [
+          "protocol_version",
+          "request_key",
+          "operation_ref",
+          "client_event_id",
+          "payload_digest",
+          "review_ref",
+          "revision",
+          "review_digest",
+          "action_ref"
+        ]
+      },
+      "StatusRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "client_event_id": {"$ref":"#/components/schemas/RequestId"},
+          "payload_digest": {"$ref":"#/components/schemas/Digest"},
+          "lookup_id": {"$ref":"#/components/schemas/RequestId"}
+        },
+        "required": ["protocol_version","request_key","operation_ref","client_event_id","payload_digest","lookup_id"]
+      },
+      "PublicId": {"type":"string","pattern":"^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"},
+      "Money": {
+        "type": "string",
+        "pattern": "^(?:(?:0|[1-9][0-9]{0,13})\\.[0-9]{2})(?![\\s\\S])",
+        "description": "Exact nonnegative two-place decimal for this card. Never round higher-precision history to fit."
+      },
+      "Quantity": {
+        "type": "string",
+        "pattern": "^(?:(?:0\\.(?=[0-9]{1,6}(?![\\s\\S]))[0-9]*[1-9][0-9]*|[1-9][0-9]{0,13}(?:\\.[0-9]{1,6})?))(?![\\s\\S])"
+      },
+      "Currency": {"type":"string","pattern":"^(?:[A-Z]{3})(?![\\s\\S])"},
+      "Instant": {
+        "type": "string",
+        "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
+        "format": "date-time"
+      },
+      "BusinessDate": {"type":"string","pattern":"^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})(?![\\s\\S])","format":"date"},
+      "Label": {
+        "type": "string",
+        "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+        "maxLength": 200
+      },
+      "DocumentNumber": {
+        "type": "string",
+        "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+        "maxLength": 64
+      },
+      "NamedRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"id":{"$ref":"#/components/schemas/PublicId"},"label":{"$ref":"#/components/schemas/Label"}},
+        "required": ["id","label"]
+      },
+      "CapabilitiesRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "card_versions": {
+            "type": "array",
+            "items": {"type":"integer","minimum":1,"maximum":65535},
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        },
+        "required": ["protocol_version","card_versions"]
+      },
+      "Capabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "company": {"$ref":"#/components/schemas/NamedRecord"},
+          "actor": {"$ref":"#/components/schemas/NamedRecord"},
+          "card_version": {"type":"integer","const":1},
+          "actions": {
+            "type": "array",
+            "items": {"type":"string","enum":["sale.cash.partial","record.balance","media.prepare"]},
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        },
+        "required": ["protocol_version","company","actor","card_version","actions"]
+      },
+      "TurnRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "input": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"text"},
+                  "text": {
+                    "type": "string",
+                    "pattern": "^(?:(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]+)(?![\\s\\S])",
+                    "maxLength": 4096
+                  }
+                },
+                "required": ["kind","text"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"media"},
+                  "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+                  "media_ref": {"$ref":"#/components/schemas/OpaqueToken"}
+                },
+                "required": ["kind","operation_ref","media_ref"]
+              }
+            ]
+          },
+          "context_ref": {"$ref":"#/components/schemas/RequestId"}
+        },
+        "required": ["protocol_version","request_key","input"]
+      },
+      "ReviseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "change": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"choose"},
+                  "choice_ref": {"$ref":"#/components/schemas/OpaqueToken"}
+                },
+                "required": ["kind","choice_ref"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"set_quantity"},
+                  "line_ref": {"$ref":"#/components/schemas/RequestId"},
+                  "quantity": {"$ref":"#/components/schemas/Quantity"}
+                },
+                "required": ["kind","line_ref","quantity"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"set_unit_price"},
+                  "line_ref": {"$ref":"#/components/schemas/RequestId"},
+                  "unit_price": {"$ref":"#/components/schemas/Money"}
+                },
+                "required": ["kind","line_ref","unit_price"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"set_cash_received"},
+                  "cash_received": {"$ref":"#/components/schemas/Money"}
+                },
+                "required": ["kind","cash_received"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"kind":{"type":"string","const":"refresh"}},
+                "required": ["kind"]
+              }
+            ]
+          }
+        },
+        "required": ["protocol_version","request_key","operation_ref","review_ref","revision","change"]
+      },
+      "CancelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647}
+        },
+        "required": ["protocol_version","request_key","operation_ref","review_ref","revision"]
+      },
+      "PrepareMediaRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "content_type": {"type":"string","enum":["image/jpeg","image/png","audio/mp4","audio/ogg"]},
+          "byte_count": {"type":"integer","minimum":1,"maximum":2147483647}
+        },
+        "required": ["protocol_version","request_key","content_type","byte_count"]
+      },
+      "MediaPermit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "upload_ref": {"$ref":"#/components/schemas/OpaqueToken"},
+          "content_type": {"type":"string","enum":["image/jpeg","image/png","audio/mp4","audio/ogg"]},
+          "byte_limit": {"type":"integer","minimum":1,"maximum":2147483647},
+          "expires_at": {"$ref":"#/components/schemas/Instant"}
+        },
+        "required": ["protocol_version","operation_ref","upload_ref","content_type","byte_limit","expires_at"]
+      },
+      "Answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"answer"},
+          "card_version": {"type":"integer","const":1},
+          "company": {"$ref":"#/components/schemas/NamedRecord"},
+          "actor": {"$ref":"#/components/schemas/NamedRecord"},
+          "metric": {"type":"string","const":"record.balance"},
+          "record": {"$ref":"#/components/schemas/NamedRecord"},
+          "balance": {"$ref":"#/components/schemas/Money"},
+          "direction": {"type":"string","enum":["owed_to_shop","owed_by_shop","settled"]},
+          "currency": {"$ref":"#/components/schemas/Currency"},
+          "as_of": {"$ref":"#/components/schemas/Instant"},
+          "basis": {"type":"string","const":"posted_ledger"}
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "company",
+          "actor",
+          "metric",
+          "record",
+          "balance",
+          "direction",
+          "currency",
+          "as_of",
+          "basis"
+        ]
+      },
+      "Choice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"choice"},
+          "card_version": {"type":"integer","const":1},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "company": {"$ref":"#/components/schemas/NamedRecord"},
+          "actor": {"$ref":"#/components/schemas/NamedRecord"},
+          "state": {"type":"string","const":"needs_choice"},
+          "field": {"type":"string","enum":["customer","product","unit","warehouse","cash_account"]},
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "choice_ref": {"$ref":"#/components/schemas/OpaqueToken"},
+                "label": {"$ref":"#/components/schemas/Label"}
+              },
+              "required": ["choice_ref","label"]
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "expires_at": {"$ref":"#/components/schemas/Instant"}
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "operation_ref",
+          "review_ref",
+          "revision",
+          "company",
+          "actor",
+          "state",
+          "field",
+          "options",
+          "expires_at"
+        ]
+      },
+      "PriorPrice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_invoice_id": {"$ref":"#/components/schemas/PublicId"},
+          "source_number": {"$ref":"#/components/schemas/DocumentNumber"},
+          "source_date": {"$ref":"#/components/schemas/BusinessDate"},
+          "customer_id": {"$ref":"#/components/schemas/PublicId"},
+          "product_id": {"$ref":"#/components/schemas/PublicId"},
+          "unit_id": {"$ref":"#/components/schemas/PublicId"},
+          "unit_label": {"$ref":"#/components/schemas/Label"},
+          "conversion": {"$ref":"#/components/schemas/Quantity"},
+          "currency": {"$ref":"#/components/schemas/Currency"},
+          "unit_price": {"$ref":"#/components/schemas/Money"},
+          "prior_quantity": {"$ref":"#/components/schemas/Quantity"}
+        },
+        "required": [
+          "source_invoice_id",
+          "source_number",
+          "source_date",
+          "customer_id",
+          "product_id",
+          "unit_id",
+          "unit_label",
+          "conversion",
+          "currency",
+          "unit_price",
+          "prior_quantity"
+        ]
+      },
+      "SaleLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "line_ref": {"$ref":"#/components/schemas/RequestId"},
+          "product": {"$ref":"#/components/schemas/NamedRecord"},
+          "unit": {"$ref":"#/components/schemas/NamedRecord"},
+          "conversion": {"$ref":"#/components/schemas/Quantity"},
+          "quantity": {"$ref":"#/components/schemas/Quantity"},
+          "unit_price": {"$ref":"#/components/schemas/Money"},
+          "basis": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"kind":{"type":"string","const":"catalogue"}},
+                "required": ["kind"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {"kind":{"type":"string","const":"manual"}},
+                "required": ["kind"]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {"type":"string","const":"selected_prior"},
+                  "source": {"$ref":"#/components/schemas/PriorPrice"}
+                },
+                "required": ["kind","source"]
+              }
+            ]
+          },
+          "discount": {"type":"string","const":"0.00"},
+          "tax_rate": {
+            "type": "string",
+            "pattern": "^(?:(?:100(?:\\.0{1,6})?|(?:0|[1-9][0-9]?)(?:\\.[0-9]{1,6})?))(?![\\s\\S])"
+          },
+          "tax_inclusive": {"type":"boolean"},
+          "tax": {"$ref":"#/components/schemas/Money"},
+          "line_total": {"$ref":"#/components/schemas/Money"},
+          "offer": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "choice_ref": {"$ref":"#/components/schemas/OpaqueToken"},
+              "source": {"$ref":"#/components/schemas/PriorPrice"}
+            },
+            "required": ["choice_ref","source"]
+          }
+        },
+        "required": [
+          "line_ref",
+          "product",
+          "unit",
+          "conversion",
+          "quantity",
+          "unit_price",
+          "basis",
+          "discount",
+          "tax_rate",
+          "tax_inclusive",
+          "tax",
+          "line_total"
+        ]
+      },
+      "SaleTerms": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company": {"$ref":"#/components/schemas/NamedRecord"},
+          "actor": {"$ref":"#/components/schemas/NamedRecord"},
+          "intent": {"type":"string","const":"sale.cash.partial"},
+          "business_date": {"$ref":"#/components/schemas/BusinessDate"},
+          "customer": {"$ref":"#/components/schemas/NamedRecord"},
+          "warehouse": {"$ref":"#/components/schemas/NamedRecord"},
+          "cash_account": {"$ref":"#/components/schemas/NamedRecord"},
+          "lines": {"type":"array","items":{"$ref":"#/components/schemas/SaleLine"},"minItems":1,"maxItems":100},
+          "discount": {"type":"string","const":"0.00"},
+          "tax": {"$ref":"#/components/schemas/Money"},
+          "currency": {"$ref":"#/components/schemas/Currency"},
+          "minor_units": {"type":"integer","const":2},
+          "total": {"$ref":"#/components/schemas/Money"},
+          "cash_received": {"$ref":"#/components/schemas/Money"},
+          "due": {"$ref":"#/components/schemas/Money"}
+        },
+        "required": [
+          "company",
+          "actor",
+          "intent",
+          "business_date",
+          "customer",
+          "warehouse",
+          "cash_account",
+          "lines",
+          "discount",
+          "tax",
+          "currency",
+          "minor_units",
+          "total",
+          "cash_received",
+          "due"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"review"},
+          "card_version": {"type":"integer","const":1},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "state": {"type":"string","const":"awaiting_confirmation"},
+          "terms": {"$ref":"#/components/schemas/SaleTerms"},
+          "review_digest": {"$ref":"#/components/schemas/Digest"},
+          "action_ref": {"$ref":"#/components/schemas/OpaqueToken"},
+          "expires_at": {"$ref":"#/components/schemas/Instant"},
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "unit_price",
+                "quantity",
+                "cash_received",
+                "tax",
+                "total",
+                "due",
+                "source",
+                "availability",
+                "authority",
+                "terms"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "operation_ref",
+          "review_ref",
+          "revision",
+          "state",
+          "terms",
+          "review_digest",
+          "action_ref",
+          "expires_at",
+          "changes"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"receipt"},
+          "card_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "client_event_id": {"$ref":"#/components/schemas/RequestId"},
+          "payload_digest": {"$ref":"#/components/schemas/Digest"},
+          "company_id": {"$ref":"#/components/schemas/PublicId"},
+          "review_digest": {"$ref":"#/components/schemas/Digest"},
+          "state": {"type":"string","const":"committed"},
+          "invoice_id": {"$ref":"#/components/schemas/PublicId"},
+          "invoice_number": {"$ref":"#/components/schemas/DocumentNumber"},
+          "payment_id": {"$ref":"#/components/schemas/PublicId"},
+          "payment_receipt_number": {"$ref":"#/components/schemas/DocumentNumber"},
+          "posted_at": {"$ref":"#/components/schemas/Instant"},
+          "currency": {"$ref":"#/components/schemas/Currency"},
+          "minor_units": {"type":"integer","const":2},
+          "total": {"$ref":"#/components/schemas/Money"},
+          "cash_received": {"$ref":"#/components/schemas/Money"},
+          "due": {"$ref":"#/components/schemas/Money"}
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "request_key",
+          "operation_ref",
+          "client_event_id",
+          "payload_digest",
+          "company_id",
+          "review_digest",
+          "state",
+          "invoice_id",
+          "invoice_number",
+          "payment_id",
+          "payment_receipt_number",
+          "posted_at",
+          "currency",
+          "minor_units",
+          "total",
+          "cash_received",
+          "due"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"status"},
+          "card_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "client_event_id": {"$ref":"#/components/schemas/RequestId"},
+          "payload_digest": {"$ref":"#/components/schemas/Digest"},
+          "company_id": {"$ref":"#/components/schemas/PublicId"},
+          "state": {"type":"string","enum":["in_progress","unknown","rejected","cancelled"]},
+          "checked_at": {"$ref":"#/components/schemas/Instant"}
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "request_key",
+          "operation_ref",
+          "client_event_id",
+          "payload_digest",
+          "company_id",
+          "state",
+          "checked_at"
+        ]
+      },
+      "ProvenAbsence": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"status"},
+          "card_version": {"type":"integer","const":1},
+          "request_key": {"$ref":"#/components/schemas/RequestId"},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "client_event_id": {"$ref":"#/components/schemas/RequestId"},
+          "payload_digest": {"$ref":"#/components/schemas/Digest"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "company_id": {"$ref":"#/components/schemas/PublicId"},
+          "state": {"type":"string","const":"known_absent"},
+          "checked_at": {"$ref":"#/components/schemas/Instant"},
+          "expires_at": {"$ref":"#/components/schemas/Instant"},
+          "review_digest": {"$ref":"#/components/schemas/Digest"},
+          "lookup_id": {"$ref":"#/components/schemas/RequestId"}
+        },
+        "required": [
+          "protocol_version",
+          "kind",
+          "card_version",
+          "request_key",
+          "operation_ref",
+          "client_event_id",
+          "payload_digest",
+          "review_ref",
+          "revision",
+          "company_id",
+          "state",
+          "checked_at",
+          "expires_at",
+          "review_digest",
+          "lookup_id"
+        ]
+      },
+      "Cancelled": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"status"},
+          "card_version": {"type":"integer","const":1},
+          "operation_ref": {"$ref":"#/components/schemas/RequestId"},
+          "review_ref": {"$ref":"#/components/schemas/RequestId"},
+          "revision": {"type":"integer","minimum":1,"maximum":2147483647},
+          "state": {"type":"string","const":"cancelled"}
+        },
+        "required": ["protocol_version","kind","card_version","operation_ref","review_ref","revision","state"]
+      },
+      "Error400": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["INVALID_REQUEST"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error401": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["UNAUTHENTICATED"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error403": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["DENIED_WITHOUT_DATA"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error404": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["NOT_FOUND"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error405": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["METHOD_NOT_ALLOWED"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error406": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["NOT_ACCEPTABLE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error409": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["CONFLICT","STALE_REVIEW"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error413": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["TOO_LARGE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error415": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["UNSUPPORTED_MEDIA_TYPE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error422": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["UNSUPPORTED_VERSION","CANNOT_PREPARE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error429": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["RATE_LIMITED"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error500": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["UNAVAILABLE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "Error503": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","enum":["STOPPED","UNAVAILABLE"]}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "LookupConflict": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","const":"CONFLICT"}
+        },
+        "required": ["protocol_version","kind","code"]
+      },
+      "LookupUnavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "protocol_version": {"type":"integer","const":1},
+          "kind": {"type":"string","const":"exception"},
+          "code": {"type":"string","const":"UNAVAILABLE"}
+        },
+        "required": ["protocol_version","kind","code"]
+      }
+    },
+    "requestBodies": {
+      "Capabilities": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CapabilitiesRequest"}}}
+      },
+      "Turn": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/TurnRequest"}}}
+      },
+      "Revise": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ReviseRequest"}}}
+      },
+      "PrepareMedia": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/PrepareMediaRequest"}}}
+      },
+      "Confirm": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/ConfirmRequest"}}}
+      },
+      "Cancel": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/CancelRequest"}}}
+      },
+      "Status": {
+        "required": true,
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/StatusRequest"}}}
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error400"}}}
+      },
+      "Error401": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error401"}}}
+      },
+      "Error403": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error403"}}}
+      },
+      "Error404": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error404"}}}
+      },
+      "Error405": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error405"}}}
+      },
+      "Error406": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error406"}}}
+      },
+      "Error409": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error409"}}}
+      },
+      "Error413": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error413"}}}
+      },
+      "Error415": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error415"}}}
+      },
+      "Error422": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error422"}}}
+      },
+      "Error429": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error429"}}}
+      },
+      "Error500": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error500"}}}
+      },
+      "Error503": {
+        "description": "Render a local message by code. No echo or diagnostic detail.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Error503"}}}
+      },
+      "LookupConflict": {
+        "description": "The original request identity does not match.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LookupConflict"}}}
+      },
+      "LookupUnavailable": {
+        "description": "Retain the original identity. No retry authorization.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/LookupUnavailable"}}}
+      },
+      "Capabilities": {
+        "description": "Negotiate the permitted action and card subset for this authenticated scope.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/Capabilities"}}}
+      },
+      "Turn": {
+        "description": "Resolve one instruction without posting, saving or numbering a business draft.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {"$ref":"#/components/schemas/Answer"},
+                {"$ref":"#/components/schemas/Choice"},
+                {"$ref":"#/components/schemas/Review"}
+              ]
+            }
+          }
+        }
+      },
+      "Revise": {
+        "description": "Validate a single change to the exact current proposal and replace its approval.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {"oneOf":[{"$ref":"#/components/schemas/Review"},{"$ref":"#/components/schemas/Choice"}]}
+          }
+        }
+      },
+      "PrepareMedia": {
+        "description": "Request a single-use private transfer grant. This response never authorizes processing or posting.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {"application/json":{"schema":{"$ref":"#/components/schemas/MediaPermit"}}}
+      },
+      "Confirm": {
+        "description": "Submit one explicit human action for the current server review. Replays must reauthorize.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {"oneOf":[{"$ref":"#/components/schemas/Receipt"},{"$ref":"#/components/schemas/Status"}]}
+          }
+        }
+      },
+      "Cancel": {
+        "description": "Discard an active proposal or return its authorized receipt if the commit won.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {"oneOf":[{"$ref":"#/components/schemas/Cancelled"},{"$ref":"#/components/schemas/Receipt"}]}
+          }
+        }
+      },
+      "Status": {
+        "description": "Look up only the original attempt via ordinary read authorization, even during a spending stop. No inference or posting.",
+        "headers": {"Cache-Control":{"$ref":"#/components/headers/NoStore"}},
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {"$ref":"#/components/schemas/Status"},
+                {"$ref":"#/components/schemas/Receipt"},
+                {"$ref":"#/components/schemas/ProvenAbsence"}
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

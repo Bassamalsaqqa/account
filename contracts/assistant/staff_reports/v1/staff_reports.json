@@ -1,0 +1,564 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant staff reports v1",
+  "$defs": {
+    "PublicId": {
+      "type": "string",
+      "pattern": "^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
+      "format": "uuid"
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+      "maxLength": 200
+    },
+    "BusinessDate": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})(?![\\s\\S])",
+      "format": "date"
+    },
+    "Instant": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
+      "format": "date-time"
+    },
+    "Currency": {
+      "type": "string",
+      "pattern": "^(?:[A-Z]{3})(?![\\s\\S])"
+    },
+    "Named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        }
+      }
+    },
+    "Metric": {
+      "type": "string",
+      "enum": [
+        "payroll.statement"
+      ]
+    },
+    "EmployeeCode": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "Amount": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,13})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version",
+        "kind",
+        "company",
+        "actor",
+        "metrics"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "staff_report_capabilities"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "enum": [
+            [],
+            [
+              "payroll.statement"
+            ]
+          ]
+        }
+      }
+    },
+    "ReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version",
+        "request_key",
+        "metric",
+        "party_code",
+        "currency",
+        "page",
+        "from",
+        "to",
+        "party_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "metric": {
+          "$ref": "#/$defs/Metric"
+        },
+        "party_code": {
+          "$ref": "#/$defs/EmployeeCode"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "party_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PublicId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "page": {
+            "minimum": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "party_id": {
+            "$ref": "#/$defs/PublicId"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "salary_outstanding",
+        "advance_outstanding"
+      ],
+      "properties": {
+        "salary_outstanding": {
+          "$ref": "#/$defs/Amount"
+        },
+        "advance_outstanding": {
+          "$ref": "#/$defs/Amount"
+        }
+      }
+    },
+    "Statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version",
+        "kind",
+        "company",
+        "actor",
+        "request_key",
+        "metric",
+        "party_code",
+        "currency",
+        "page",
+        "from",
+        "to",
+        "party",
+        "total",
+        "timezone",
+        "as_of",
+        "summary",
+        "rows"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "staff_statement"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "metric": {
+          "$ref": "#/$defs/Metric"
+        },
+        "party_code": {
+          "$ref": "#/$defs/EmployeeCode"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "party": {
+          "$ref": "#/$defs/Employee"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "as_of": {
+          "$ref": "#/$defs/Instant"
+        },
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/Row"
+          }
+        }
+      }
+    },
+    "Query": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "EmployeeLabel": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "Employee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/EmployeeLabel"
+        }
+      }
+    },
+    "Match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "code": {
+          "$ref": "#/$defs/EmployeeCode"
+        },
+        "label": {
+          "$ref": "#/$defs/EmployeeLabel"
+        }
+      }
+    },
+    "SearchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version",
+        "request_key",
+        "query"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "query": {
+          "$ref": "#/$defs/Query"
+        }
+      }
+    },
+    "Matches": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "staff_report_version",
+        "kind",
+        "company",
+        "actor",
+        "request_key",
+        "query",
+        "matches",
+        "more"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "staff_report_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "staff_matches"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "query": {
+          "$ref": "#/$defs/Query"
+        },
+        "matches": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/Match"
+          }
+        },
+        "more": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "more": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "matches": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/$defs/Match"
+            },
+            "minItems": 5
+          }
+        }
+      }
+    },
+    "SignedAmount": {
+      "type": "string",
+      "pattern": "^(?!-0\\.00(?![\\s\\S]))-?(?:0|[1-9][0-9]{0,13})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "Row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "type",
+        "number",
+        "amount"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "type": {
+          "enum": [
+            "employee_advance",
+            "salary_entry",
+            "salary_payment",
+            "employee_advance_reversal",
+            "salary_entry_reversal",
+            "salary_payment_reversal"
+          ]
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u0890-\\u0891\\u08e2\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2064\\u2066-\\u206f\\ufeff\\ufff9-\\ufffb\ud804\udcbd\ud804\udccd\ud80d\udc30-\ud80d\udc3f\ud82f\udca0-\ud82f\udca3\ud834\udd73-\ud834\udd7a\udb40\udc01\udb40\udc20-\udb40\udc7f]+(?![\\s\\S])",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "amount": {
+          "$ref": "#/$defs/SignedAmount"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "employee_advance",
+                  "salary_entry",
+                  "salary_payment"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "amount": {
+                "$ref": "#/$defs/Amount"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "amount": {
+                "type": "string",
+                "pattern": "^(?:-.*|0\\.00)(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "amount": {
+                "const": "0.00"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "salary_entry",
+                  "salary_entry_reversal"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Capabilities"
+      }
+    },
+    "search": {
+      "request": {
+        "$ref": "#/$defs/SearchRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Matches"
+      }
+    },
+    "read": {
+      "request": {
+        "$ref": "#/$defs/ReadRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Statement"
+      }
+    }
+  }
+}

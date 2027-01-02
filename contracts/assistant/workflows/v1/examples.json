@@ -1,0 +1,767 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "workflows",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "actions": [
+          "customer.receipt",
+          "vendor.payment",
+          "expense.cash",
+          "account.transfer"
+        ]
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000300",
+        "text": "Receive 50 ILS cash from customer \"Al Nada Books\" into \"Cash - ILS\" today unallocated"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "work_review",
+        "state": "awaiting_confirmation",
+        "action": "customer.receipt",
+        "terms": {
+          "direction": "in",
+          "amount": "50.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000000",
+            "label": "Al Nada Books"
+          },
+          "description": "Cash received on account",
+          "allocations": [],
+          "unallocated": "50.00"
+        },
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000200",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "review_digest": "sha256:755bc22b1c379e5db538e1ea597e2dfa85667aad122a12e235fe855e3671c028"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000301",
+        "text": "Pay 25 ILS cash to supplier \"Paper\" from \"Cash - ILS\" today unallocated"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "work_review",
+        "state": "awaiting_confirmation",
+        "action": "vendor.payment",
+        "terms": {
+          "direction": "out",
+          "amount": "25.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000001",
+            "label": "Paper"
+          },
+          "description": "Supplier payment on account",
+          "allocations": [],
+          "unallocated": "25.00"
+        },
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "review_digest": "sha256:4adccb04e34360c80fd62270a3197f666e6f11910bb91a2feb3d7b0d67fa3616"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000302",
+        "text": "Record cash expense 30.25 ILS for \"Electricity\" from \"Cash - ILS\" today"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "work_review",
+        "state": "awaiting_confirmation",
+        "action": "expense.cash",
+        "terms": {
+          "direction": "out",
+          "amount": "30.25",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000002",
+            "label": "Electricity"
+          },
+          "description": "Operating expense",
+          "allocations": [],
+          "unallocated": null
+        },
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000102",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "review_digest": "sha256:8bef10cc5ec09938378f7c1c80199fee7298822116a3f1d0882d63030ca8d6b9"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000303",
+        "text": "Record internal transfer 50 ILS from \"Cash - ILS\" to \"Main Bank\" today"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "work_review",
+        "state": "awaiting_confirmation",
+        "action": "account.transfer",
+        "terms": {
+          "direction": "transfer",
+          "amount": "50.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000003",
+            "label": "Main Bank"
+          },
+          "description": "Internal transfer",
+          "allocations": [],
+          "unallocated": null
+        },
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000103",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000203",
+        "revision": 1,
+        "expires_at": "2026-12-29T08:05:00Z",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "review_digest": "sha256:e3211b2874de2d992f99c508fab30bf2cd00b32851f046151678ce51b6e5e0bb"
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000400",
+        "text": "Receive 40 ILS cash from customer \"Al Nada Books\" into \"Cash - ILS\" today unallocated",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000200",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "work_review",
+        "state": "awaiting_confirmation",
+        "action": "customer.receipt",
+        "terms": {
+          "direction": "in",
+          "amount": "40.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000000",
+            "label": "Al Nada Books"
+          },
+          "description": "Cash received on account",
+          "allocations": [],
+          "unallocated": "40.00"
+        },
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "مكتبة الساحة"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "موظف التجربة"
+        },
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 2,
+        "expires_at": "2026-12-29T08:06:00Z",
+        "action_ref": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A",
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000601",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000200",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "kind": "status",
+        "state": "cancelled",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000200",
+        "revision": 1
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000607",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "C-0001"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "customer.receipt",
+        "terms": {
+          "direction": "in",
+          "amount": "40.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000000",
+            "label": "Al Nada Books"
+          },
+          "description": "Cash received on account",
+          "allocations": [],
+          "unallocated": "40.00"
+        },
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf"
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 2,
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf",
+        "action_ref": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "C-0001"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "customer.receipt",
+        "terms": {
+          "direction": "in",
+          "amount": "40.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000000",
+            "label": "Al Nada Books"
+          },
+          "description": "Cash received on account",
+          "allocations": [],
+          "unallocated": "40.00"
+        },
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000201",
+        "revision": 1,
+        "review_digest": "sha256:4adccb04e34360c80fd62270a3197f666e6f11910bb91a2feb3d7b0d67fa3616",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b01",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b11",
+        "payload_digest": "sha256:eec60d8383f609b192f5082bc5a0a900b5c179b39e88020fe2bd59cb8d2905e4"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b01",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b11",
+        "payload_digest": "sha256:eec60d8383f609b192f5082bc5a0a900b5c179b39e88020fe2bd59cb8d2905e4",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000301",
+          "number": "C-0002"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "vendor.payment",
+        "terms": {
+          "direction": "out",
+          "amount": "25.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000001",
+            "label": "Paper"
+          },
+          "description": "Supplier payment on account",
+          "allocations": [],
+          "unallocated": "25.00"
+        },
+        "review_digest": "sha256:4adccb04e34360c80fd62270a3197f666e6f11910bb91a2feb3d7b0d67fa3616"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000102",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 1,
+        "review_digest": "sha256:8bef10cc5ec09938378f7c1c80199fee7298822116a3f1d0882d63030ca8d6b9",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b02",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b12",
+        "payload_digest": "sha256:c89738689b8697396566d5e1cd38799fefae2e87c243bc2b9955e6780ceaed13"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b02",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000102",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b12",
+        "payload_digest": "sha256:c89738689b8697396566d5e1cd38799fefae2e87c243bc2b9955e6780ceaed13",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000302",
+          "number": "C-0003"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "expense.cash",
+        "terms": {
+          "direction": "out",
+          "amount": "30.25",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000002",
+            "label": "Electricity"
+          },
+          "description": "Operating expense",
+          "allocations": [],
+          "unallocated": null
+        },
+        "review_digest": "sha256:8bef10cc5ec09938378f7c1c80199fee7298822116a3f1d0882d63030ca8d6b9"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000103",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000203",
+        "revision": 1,
+        "review_digest": "sha256:e3211b2874de2d992f99c508fab30bf2cd00b32851f046151678ce51b6e5e0bb",
+        "action_ref": "D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc",
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b03",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b13",
+        "payload_digest": "sha256:8d7f64c49e765ca158ea61626b61b63a62c244a991f85ed4591e6d22048dce63"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b03",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000103",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b13",
+        "payload_digest": "sha256:8d7f64c49e765ca158ea61626b61b63a62c244a991f85ed4591e6d22048dce63",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000303",
+          "number": "C-0004"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "account.transfer",
+        "terms": {
+          "direction": "transfer",
+          "amount": "50.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000003",
+            "label": "Main Bank"
+          },
+          "description": "Internal transfer",
+          "allocations": [],
+          "unallocated": null
+        },
+        "review_digest": "sha256:e3211b2874de2d992f99c508fab30bf2cd00b32851f046151678ce51b6e5e0bb"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c00"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "status",
+        "state": "known_absent",
+        "checked_at": "2026-12-29T08:02:05Z",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c00",
+        "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+        "revision": 2,
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf",
+        "expires_at": "2026-12-29T08:06:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c00"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "status",
+        "state": "unknown",
+        "checked_at": "2026-12-29T08:02:05Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c00"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b00",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000100",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b10",
+        "payload_digest": "sha256:8a189b7a46e2932d4b98e235a2965083441e3db2de5d2839c409ab3fedf421dc",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000300",
+          "number": "C-0001"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "customer.receipt",
+        "terms": {
+          "direction": "in",
+          "amount": "40.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000000",
+            "label": "Al Nada Books"
+          },
+          "description": "Cash received on account",
+          "allocations": [],
+          "unallocated": "40.00"
+        },
+        "review_digest": "sha256:a535ebe5d865c44324afdc004f8990b3e812f430aa4a88ddb8964f9a0edde2cf"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b01",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b11",
+        "payload_digest": "sha256:eec60d8383f609b192f5082bc5a0a900b5c179b39e88020fe2bd59cb8d2905e4",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c01"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b01",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b11",
+        "payload_digest": "sha256:eec60d8383f609b192f5082bc5a0a900b5c179b39e88020fe2bd59cb8d2905e4",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000301",
+          "number": "C-0002"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "vendor.payment",
+        "terms": {
+          "direction": "out",
+          "amount": "25.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000001",
+            "label": "Paper"
+          },
+          "description": "Supplier payment on account",
+          "allocations": [],
+          "unallocated": "25.00"
+        },
+        "review_digest": "sha256:4adccb04e34360c80fd62270a3197f666e6f11910bb91a2feb3d7b0d67fa3616"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b02",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000102",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b12",
+        "payload_digest": "sha256:c89738689b8697396566d5e1cd38799fefae2e87c243bc2b9955e6780ceaed13",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c02"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b02",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000102",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b12",
+        "payload_digest": "sha256:c89738689b8697396566d5e1cd38799fefae2e87c243bc2b9955e6780ceaed13",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000302",
+          "number": "C-0003"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "expense.cash",
+        "terms": {
+          "direction": "out",
+          "amount": "30.25",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000002",
+            "label": "Electricity"
+          },
+          "description": "Operating expense",
+          "allocations": [],
+          "unallocated": null
+        },
+        "review_digest": "sha256:8bef10cc5ec09938378f7c1c80199fee7298822116a3f1d0882d63030ca8d6b9"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b03",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000103",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b13",
+        "payload_digest": "sha256:8d7f64c49e765ca158ea61626b61b63a62c244a991f85ed4591e6d22048dce63",
+        "lookup_id": "a1fee531-5923-4c54-8ef4-000000000c03"
+      },
+      "response": {
+        "protocol_version": 1,
+        "workflow_version": 1,
+        "request_key": "a1fee531-5923-4c54-8ef4-000000000b03",
+        "operation_ref": "a1fee531-5923-4c54-8ef4-000000000103",
+        "client_event_id": "a1fee531-5923-4c54-8ef4-000000000b13",
+        "payload_digest": "sha256:8d7f64c49e765ca158ea61626b61b63a62c244a991f85ed4591e6d22048dce63",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "kind": "work_receipt",
+        "state": "committed",
+        "document": {
+          "id": "01JSZX6QRP3T8X14AA00000303",
+          "number": "C-0004"
+        },
+        "posted_at": "2026-12-29T08:02:00Z",
+        "action": "account.transfer",
+        "terms": {
+          "direction": "transfer",
+          "amount": "50.00",
+          "currency": "ILS",
+          "date": "2026-12-29",
+          "account": {
+            "id": "01JSZX6QRP3T8X14AA00000010",
+            "label": "Cash - ILS"
+          },
+          "counterparty": {
+            "id": "01JSZX6QRP3T8X14AA00000003",
+            "label": "Main Bank"
+          },
+          "description": "Internal transfer",
+          "allocations": [],
+          "unallocated": null
+        },
+        "review_digest": "sha256:e3211b2874de2d992f99c508fab30bf2cd00b32851f046151678ce51b6e5e0bb"
+      }
+    }
+  ]
+}

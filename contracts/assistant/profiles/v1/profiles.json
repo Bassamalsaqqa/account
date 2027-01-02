@@ -1,0 +1,1014 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Small Trader Assistant optional profiles 1",
+  "$defs": {
+    "Preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "allowed",
+        "revision"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "memory",
+            "audio",
+            "vision",
+            "alerts"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "Pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "channel",
+        "state"
+      ],
+      "properties": {
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "web",
+            "native",
+            "messaging"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "needs_choice",
+            "awaiting_confirmation"
+          ]
+        }
+      }
+    },
+    "MetricRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "value",
+        "currency"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "currency": {
+          "oneOf": [
+            {
+              "$ref": "../../v1/openapi.json#/components/schemas/Currency"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ProfileCapabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "company",
+        "actor",
+        "actions",
+        "metrics",
+        "media",
+        "consent"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "profiles"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "forget",
+              "handoff",
+              "resume",
+              "media/review",
+              "media/accept",
+              "ask",
+              "consent"
+            ]
+          },
+          "maxItems": 8,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "sales.summary",
+              "customers.balances",
+              "purchases.summary",
+              "vendors.balances",
+              "inventory.low-stock",
+              "inventory.expiry",
+              "money.balances",
+              "sales.by-period",
+              "sales.by-customer",
+              "sales.by-product",
+              "sales.unpaid",
+              "customers.top",
+              "customers.aging",
+              "purchases.by-period",
+              "purchases.by-vendor",
+              "purchases.by-product",
+              "purchases.unpaid",
+              "vendors.aging",
+              "inventory.stock",
+              "inventory.movements",
+              "expenses.summary",
+              "expenses.by-period",
+              "expenses.by-category",
+              "sales.last-invoice",
+              "catalogue.sale-price"
+            ]
+          },
+          "maxItems": 25,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "audio",
+              "vision"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "consent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Preference"
+          },
+          "maxItems": 4,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "company",
+        "actor",
+        "pending"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "workspace"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pending"
+          },
+          "maxItems": 8,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      }
+    },
+    "Consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "purpose",
+        "allowed",
+        "revision"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "consent"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "memory",
+            "audio",
+            "vision",
+            "alerts"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "Forgotten": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "forgotten"
+        }
+      }
+    },
+    "Handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "operation_ref",
+        "destination",
+        "handoff_ref",
+        "expires_at"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "handoff"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "destination": {
+          "type": "string",
+          "enum": [
+            "web",
+            "native",
+            "messaging"
+          ]
+        },
+        "handoff_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        }
+      }
+    },
+    "Transcript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "source",
+        "text",
+        "uncertain"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "transcript"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "source": {
+          "type": "string",
+          "const": "audio"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "uncertain": {
+          "type": "boolean"
+        }
+      }
+    },
+    "InvoiceDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "expires_at",
+        "source",
+        "confidence",
+        "supplier",
+        "number",
+        "page"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "invoice_document"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "expires_at": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "source": {
+          "type": "string",
+          "const": "image"
+        },
+        "confidence": {
+          "type": "string",
+          "const": "unverified"
+        },
+        "supplier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "number": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "page": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Insight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "kind",
+        "company",
+        "actor",
+        "metric",
+        "title",
+        "as_of",
+        "rows"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "const": "insight"
+        },
+        "company": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "actor": {
+          "$ref": "../../v1/openapi.json#/components/schemas/NamedRecord"
+        },
+        "metric": {
+          "type": "string",
+          "enum": [
+            "sales.summary",
+            "customers.balances",
+            "purchases.summary",
+            "vendors.balances",
+            "inventory.low-stock",
+            "inventory.expiry",
+            "money.balances",
+            "sales.by-period",
+            "sales.by-customer",
+            "sales.by-product",
+            "sales.unpaid",
+            "customers.top",
+            "customers.aging",
+            "purchases.by-period",
+            "purchases.by-vendor",
+            "purchases.by-product",
+            "purchases.unpaid",
+            "vendors.aging",
+            "inventory.stock",
+            "inventory.movements",
+            "expenses.summary",
+            "expenses.by-period",
+            "expenses.by-category",
+            "sales.last-invoice",
+            "catalogue.sale-price"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "as_of": {
+          "$ref": "../../v1/openapi.json#/components/schemas/Instant"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MetricRow"
+          },
+          "maxItems": 50,
+          "minItems": 0,
+          "uniqueItems": false
+        }
+      }
+    },
+    "CapabilitiesInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "WorkspaceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "ForgetInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "ConsentInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "purpose",
+        "allowed",
+        "revision"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "memory",
+            "audio",
+            "vision",
+            "alerts"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "revision": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    },
+    "HandoffInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "destination"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "destination": {
+          "type": "string",
+          "enum": [
+            "web",
+            "native",
+            "messaging"
+          ]
+        }
+      }
+    },
+    "ResumeInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "operation_ref",
+        "handoff_ref"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "handoff_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        }
+      }
+    },
+    "MediaReviewInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "operation_ref",
+        "media_ref"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "media_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/OpaqueToken"
+        }
+      }
+    },
+    "MediaAcceptInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "operation_ref",
+        "review_ref",
+        "revision",
+        "text"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "operation_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "review_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        }
+      }
+    },
+    "AskInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "profile_version",
+        "request_key",
+        "text"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "profile_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^(?=[\\s\\S]*\\S)[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+(?![\\s\\S])"
+        },
+        "context_ref": {
+          "$ref": "../../v1/openapi.json#/components/schemas/RequestId"
+        }
+      }
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ProfileCapabilities"
+          }
+        ]
+      }
+    },
+    "workspace": {
+      "request": {
+        "$ref": "#/$defs/WorkspaceInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Workspace"
+          }
+        ]
+      }
+    },
+    "forget": {
+      "request": {
+        "$ref": "#/$defs/ForgetInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Forgotten"
+          }
+        ]
+      }
+    },
+    "consent": {
+      "request": {
+        "$ref": "#/$defs/ConsentInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Consent"
+          }
+        ]
+      }
+    },
+    "handoff": {
+      "request": {
+        "$ref": "#/$defs/HandoffInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Handoff"
+          }
+        ]
+      }
+    },
+    "resume": {
+      "request": {
+        "$ref": "#/$defs/ResumeInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Review"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Choice"
+          }
+        ]
+      }
+    },
+    "media/review": {
+      "request": {
+        "$ref": "#/$defs/MediaReviewInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Transcript"
+          },
+          {
+            "$ref": "#/$defs/InvoiceDocument"
+          }
+        ]
+      }
+    },
+    "media/accept": {
+      "request": {
+        "$ref": "#/$defs/MediaAcceptInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Review"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Choice"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Answer"
+          }
+        ]
+      }
+    },
+    "ask": {
+      "request": {
+        "$ref": "#/$defs/AskInput"
+      },
+      "response": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Insight"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Review"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Choice"
+          },
+          {
+            "$ref": "../../v1/openapi.json#/components/schemas/Answer"
+          }
+        ]
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ProfileCapabilities"
+    },
+    {
+      "$ref": "#/$defs/Workspace"
+    },
+    {
+      "$ref": "#/$defs/Consent"
+    },
+    {
+      "$ref": "#/$defs/Forgotten"
+    },
+    {
+      "$ref": "#/$defs/Handoff"
+    },
+    {
+      "$ref": "#/$defs/Transcript"
+    },
+    {
+      "$ref": "#/$defs/InvoiceDocument"
+    },
+    {
+      "$ref": "#/$defs/Insight"
+    }
+  ]
+}

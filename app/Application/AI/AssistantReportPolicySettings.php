@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI;
 
+use App\Application\AI\Insights\StatementPolicy;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
 use App\Models\AiCompanyPolicy;
@@ -19,7 +20,7 @@ use SensitiveParameter;
 /** Explicit report access changes never activate AI or grant domain permissions. */
 final class AssistantReportPolicySettings
 {
-    /** @return array{revision: int, allowed_reports: list<string>}|null */
+    /** @return array{revision: int, allowed_reports: list<string>, statement_reports?: list<string>}|null */
     public function read(Company $company, User $actor): ?array
     {
         return DB::transaction(function () use ($company, $actor): ?array {
@@ -31,19 +32,35 @@ final class AssistantReportPolicySettings
             $reports = $policy->settings['questions']['allowed_reports'] ?? [];
             $this->validateReports($reports);
 
-            return ['revision' => (int) $policy->revision, 'allowed_reports' => $reports];
+            $state = ['revision' => (int) $policy->revision, 'allowed_reports' => $reports];
+            if (StatementPolicy::active()) {
+                $state['statement_reports'] = array_values(array_intersect(
+                    StatementPolicy::selection($policy->settings['questions'] ?? []), StatementPolicy::choices()
+                ));
+            }
+
+            return $state;
         });
     }
 
-    /** @param list<string> $reports */
+    /**
+     * @param  list<string>  $reports
+     * @param  list<string>|null  $statements  Omission preserves the locked selection.
+     */
     public function update(Company $company, User $actor, array $reports, int $expectedRevision,
-        #[SensitiveParameter] string $password = ''): AiCompanyPolicy
+        #[SensitiveParameter] string $password = '', ?array $statements = null): AiCompanyPolicy
     {
         $this->validateReports($reports);
 
-        return DB::transaction(function () use ($company, $actor, $reports, $expectedRevision, $password): AiCompanyPolicy {
+        return DB::transaction(function () use ($company, $actor, $reports, $expectedRevision, $password, $statements): AiCompanyPolicy {
             app(TenantWriteAccess::class)->assertWritable((int) $company->id);
             $this->authorizeOwner($company, $actor);
+            if ($statements !== null) {
+                StatementPolicy::selection(['statement_reports' => $statements]);
+                if (! StatementPolicy::active(lock: true) || array_diff($statements, StatementPolicy::choices())) {
+                    throw new AssistantUnavailable('policy_invalid');
+                }
+            }
             $policy = AiCompanyPolicy::where('company_id', $company->id)->lockForUpdate()->first();
             if ($policy === null) {
                 throw new AssistantUnavailable('policy_invalid');
@@ -58,19 +75,28 @@ final class AssistantReportPolicySettings
             }
             $previous = $questions['allowed_reports'] ?? [];
             $this->validateReports($previous);
+            $oldStatements = StatementPolicy::selection($questions);
+            // A temporarily unavailable profile must not be withdrawn by a change to other reports.
+            $hidden = array_diff($oldStatements, StatementPolicy::choices());
+            $newStatements = $statements === null ? $oldStatements : [...$statements, ...$hidden];
+            $addedStatements = array_diff($newStatements, $oldStatements);
+            $statementsChanged = $addedStatements !== [] || array_diff($oldStatements, $newStatements) !== [];
             $previousSet = $previous;
             $requestedSet = $reports;
             sort($previousSet);
             sort($requestedSet);
-            if ($requestedSet === $previousSet) {
+            if ($requestedSet === $previousSet && ! $statementsChanged) {
                 return $policy;
             }
-            if (array_diff($reports, $previous) !== []) {
+            if ($addedStatements !== [] || array_diff($reports, $previous) !== []) {
                 $passwordActor = app(SupportViewContext::class)->sessionActor($actor);
                 $freshActor = User::whereKey($passwordActor->id)->lockForUpdate()->firstOrFail();
                 if (! Hash::check($password, $freshActor->password)) {
                     throw new AuthorizationException('Fresh Owner password confirmation is required to expand report access.');
                 }
+            }
+            if ($requestedSet === $previousSet) {
+                $reports = $previous;
             }
             $settings['questions'] = [...$questions, 'allowed_reports' => $reports];
             $updated = app(AiGovernance::class)->updatePolicy($company, $actor, [
@@ -89,8 +115,23 @@ final class AssistantReportPolicySettings
             if ($otherBefore !== $otherAfter) {
                 throw new AssistantUnavailable('policy_invalid');
             }
+            if ($statementsChanged) {
+                // Keep the protected write inside this transaction and its one revision.
+                $validated = $updated->settings;
+                if ($newStatements === []) {
+                    unset($validated['questions']['statement_reports']);
+                } else {
+                    $validated['questions']['statement_reports'] = $newStatements;
+                }
+                $updated->settings = $validated;
+                if (! $updated->save()) {
+                    throw new AssistantUnavailable('policy_invalid');
+                }
+            }
             app(AuditService::class)->log((int) $company->id, 'ai.report_policy.updated',
                 'AI report access explicitly updated by the Company Owner.', (int) $actor->id, $updated,
+                before: ['allowed_reports' => $previous, 'statement_reports' => $oldStatements],
+                after: ['allowed_reports' => $reports, 'statement_reports' => $updated->settings['questions']['statement_reports'] ?? []],
                 meta: ['revision' => $updated->revision, 'previous_reports' => $previous, 'allowed_reports' => $reports]);
 
             return $updated;

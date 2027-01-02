@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssistantMemoryController;
+use App\Http\Controllers\AssistantWorkspaceController;
 use App\Http\Controllers\CompanyDataExportController;
 use App\Http\Controllers\Diagnostics\BugReportController;
 use App\Http\Controllers\ExpenseAttachmentController;
@@ -97,6 +98,7 @@ Route::get('/', function () {
 
 // Separate control plane: company Owner roles do not confer platform authority.
 Route::prefix('platform')->name('platform.')->middleware(['auth', 'throttle:platform'])->group(function () {
+    require __DIR__.'/assistant-platform.php';
     Route::get('/', [PlatformController::class, 'index'])->middleware('platform:company.read')->name('index');
     Route::get('/companies/create', [PlatformController::class, 'create'])->middleware('platform:company.provision')->name('companies.create');
     Route::post('/companies', [PlatformController::class, 'store'])->middleware(['platform:company.provision', 'password.confirm', 'throttle:platform-provision'])->name('companies.store');
@@ -169,6 +171,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Company-protected routes
     Route::middleware(['company.ensure'])->group(function () {
+        Route::get('assistant', AssistantWorkspaceController::class)->name('assistant.workspace');
         // Canonical Settings Redirect Shims (Phase 10/Round 6 retirement)
         Route::get('settings/ai', function () {
             return redirect()->route('settings.index', ['section' => 'ai'] + request()->query(), 301);

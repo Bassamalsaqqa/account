@@ -1,11 +1,19 @@
 """Regression checks for hosted verification and trusted local fallback."""
 import unittest
+from pathlib import Path
 
 from verify import decision
 
 
 class VerificationTest(unittest.TestCase):
     refusal = ["Job was not started because your account has exceeded its quota"]
+
+    def test_all_assistant_validators_are_wired_once(self):
+        tools = Path(__file__).resolve().parent
+        script = (tools / "verify-web.sh").read_text().splitlines()
+        expected = [f"python3 -OB tools/{p.name}" for p in tools.glob("validate-assistant-*.py")]
+        self.assertTrue(expected)
+        self.assertCountEqual(expected, [line for line in script if line.startswith("python3 -OB tools/validate-assistant-")])
 
     def test_first_attempt_refusal_allows_local_checks(self):
         run = dict(status="completed", conclusion="failure", run_attempt=1)

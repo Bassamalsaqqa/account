@@ -110,18 +110,24 @@ class VendorStatementQuery
         }
         $asOf = Carbon::parse($cutoffDate, $companyTz)->startOfDay();
 
-        // 1. Gather all posted transactions for this vendor
+        // A void takes effect on its persisted business date, including batchless receipts.
         $purchases = Purchase::query()
             ->where('company_id', $companyId)
             ->where('vendor_id', $vendor->id)
-            ->where('status', Purchase::STATUS_POSTED)
-            ->get();
+            ->where('purchase_date', '<=', $cutoffDate)
+            ->where(fn ($q) => $q->where('status', Purchase::STATUS_POSTED)
+                ->orWhere(fn ($void) => $void->where('status', Purchase::STATUS_VOID)
+                    ->where('void_business_date', '>', $cutoffDate)))
+            ->get()->keyBy('id');
 
         $returns = PurchaseReturn::query()
             ->with(['purchase' => fn ($query) => $query->where('company_id', $companyId)->select(['id', 'company_id', 'purchase_number'])])
             ->where('company_id', $companyId)
             ->where('vendor_id', $vendor->id)
-            ->where('status', Purchase::STATUS_POSTED)
+            ->where('return_date', '<=', $cutoffDate)
+            ->where(fn ($q) => $q->where('status', PurchaseReturn::STATUS_POSTED)
+                ->orWhere(fn ($void) => $void->where('status', PurchaseReturn::STATUS_VOID)
+                    ->where('void_business_date', '>', $cutoffDate)))
             ->get();
 
         $payments = VendorPayment::query()->with(['postingBatch:id,company_id,posted_at', 'reversalPostingBatch'])
@@ -182,8 +188,10 @@ class VendorStatementQuery
             }
         }
 
+        $purchasesByCurrency = [];
         foreach ($purchases as $pur) {
             $curr = $pur->currency_code;
+            $purchasesByCurrency[$curr][] = $pur;
             $currencies[$curr] = true;
             $rawRows[] = [
                 'id' => (int) $pur->id,
@@ -210,7 +218,7 @@ class VendorStatementQuery
                 'due_date' => null,
                 'type' => 'purchase_return',
                 'number' => $ret->return_number,
-                'reference' => $ret->purchase?->purchase_number,
+                'reference' => $purchases->get($ret->purchase_id)?->purchase_number,
                 'description' => __('purchasing.purchase_return').' #'.$ret->return_number,
                 'currency' => $curr,
                 'debit' => BigDecimal::of((string) $ret->grand_total_currency),
@@ -327,7 +335,7 @@ class VendorStatementQuery
                 ];
             }
 
-            $aging = $this->calculateAging($vendor, $curr, $asOf, $runningBalance);
+            $aging = $this->calculateAging($vendor, $curr, $asOf, $runningBalance, $purchasesByCurrency[$curr] ?? []);
 
             $resultCurrencies[$curr] = [
                 'currency' => $curr,
@@ -357,6 +365,7 @@ class VendorStatementQuery
      * - net_payable = max(signed_vendor_balance, 0)
      * - net_vendor_credit = max(-signed_vendor_balance, 0)
      *
+     * @param  list<Purchase>  $purchases
      * @return array{
      *     unspecified: string,
      *     current: string,
@@ -371,18 +380,10 @@ class VendorStatementQuery
      *     net_vendor_credit: string,
      * }
      */
-    protected function calculateAging(Vendor $vendor, string $currency, Carbon $asOf, BigDecimal $signedBalance): array
+    protected function calculateAging(Vendor $vendor, string $currency, Carbon $asOf, BigDecimal $signedBalance, array $purchases): array
     {
         $companyTz = $asOf->getTimezone()->getName();
         $minorUnits = in_array($currency, ['JOD', 'KWD', 'BHD', 'OMR'], true) ? 3 : 2;
-
-        $purchases = Purchase::query()
-            ->where('company_id', $vendor->company_id)
-            ->where('vendor_id', $vendor->id)
-            ->where('currency_code', $currency)
-            ->where('purchase_date', '<=', $asOf->toDateString())
-            ->where('status', Purchase::STATUS_POSTED)
-            ->get();
 
         $unspecified = BigDecimal::zero();
         $current = BigDecimal::zero();

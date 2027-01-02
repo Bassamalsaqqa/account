@@ -1,0 +1,168 @@
+[
+  {
+    "scenario": 0,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000100000006",
+      "operation_ref": "5faff170-4d3e-4f12-9a10-000100000000",
+      "client_event_id": "5faff170-4d3e-4f12-9a10-000100000007",
+      "review_ref": "5faff170-4d3e-4f12-9a10-000100000001",
+      "revision": 1,
+      "review_digest": "sha256:cf3af7d5e2b4ad22f64023f25e184cac74d61c0cac594b3c3252b93e248624ee",
+      "action_ref": "Zg_hMjvc4gxT2wDM1xqaVBWmNB3AgMhC1OyrgVnwXYU",
+      "payload_digest": "sha256:99598efa0f78239437c67e876da44d8671df371343af708bb8840b1191851e9c"
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "missing_phone",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000100000003",
+      "action": "employee.create",
+      "form": {
+        "code": "001",
+        "name": "Sam Lee",
+        "job_title": null,
+        "hire_date": null
+      }
+    }
+  },
+  {
+    "scenario": 0,
+    "reason": "salary",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000100000003",
+      "action": "employee.create",
+      "form": {
+        "code": "001",
+        "name": "Sam Lee",
+        "phone": null,
+        "job_title": null,
+        "hire_date": null,
+        "salary": "100.00"
+      }
+    }
+  },
+  {
+    "scenario": 1,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000200000006",
+      "operation_ref": "5faff170-4d3e-4f12-9a10-000200000000",
+      "client_event_id": "5faff170-4d3e-4f12-9a10-000200000007",
+      "review_ref": "5faff170-4d3e-4f12-9a10-000200000001",
+      "revision": 1,
+      "review_digest": "sha256:3231c59842b6b9a625903cfb528319d72f59f6f6ea073724efb7e0860ae27773",
+      "action_ref": "IpQbxCDZIKZfWUM682Q09j9S9TBp-X69hsC9OJx4ruQ",
+      "payload_digest": "sha256:405ef36b89f9c62f8dd0b8b499a80159a1337539f27785966597782d9325cdb1"
+    }
+  },
+  {
+    "scenario": 1,
+    "reason": "salary",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000200000003",
+      "action": "employee.edit",
+      "form": {
+        "code": "002",
+        "changes": {
+          "phone": null,
+          "salary": "100.00"
+        }
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000300000006",
+      "operation_ref": "5faff170-4d3e-4f12-9a10-000300000000",
+      "client_event_id": "5faff170-4d3e-4f12-9a10-000300000007",
+      "review_ref": "5faff170-4d3e-4f12-9a10-000300000001",
+      "revision": 1,
+      "review_digest": "sha256:2e9b4e5e046940c4c202a50bccdf32a8e16eeaf1e36ff51f2595c1250832d65c",
+      "action_ref": "XPdZDM8WRW8EC9sx3X1g4ekcq7Ttl4X-j0BHYTMNpEw",
+      "payload_digest": "sha256:f59711bddcc2c5718c13643e96d5f6f78cf0af5ed94a67d50316161544b6ef9b"
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "missing_phone",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000300000003",
+      "action": "employee.create",
+      "form": {
+        "code": "010",
+        "name": "سلمى علي",
+        "job_title": null,
+        "hire_date": null
+      }
+    }
+  },
+  {
+    "scenario": 2,
+    "reason": "salary",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000300000003",
+      "action": "employee.create",
+      "form": {
+        "code": "010",
+        "name": "سلمى علي",
+        "phone": null,
+        "job_title": null,
+        "hire_date": null,
+        "salary": "100.00"
+      }
+    }
+  },
+  {
+    "scenario": 3,
+    "reason": "stale_approval",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000400000006",
+      "operation_ref": "5faff170-4d3e-4f12-9a10-000400000000",
+      "client_event_id": "5faff170-4d3e-4f12-9a10-000400000007",
+      "review_ref": "5faff170-4d3e-4f12-9a10-000400000001",
+      "revision": 1,
+      "review_digest": "sha256:09d43e98ec1fe79ce5b6678a6b16080f2393c67920ccb6c289b824f33e9d21c1",
+      "action_ref": "h5lgLFao2RphW35gi0y7eGl5hP_q6H82fjuKL0kiL2c",
+      "payload_digest": "sha256:a3410b7f649a7dd213cb9a5ce1d2ef727c7aad8eead69b1c95f6e41976e61292"
+    }
+  },
+  {
+    "scenario": 3,
+    "reason": "salary",
+    "request": {
+      "protocol_version": 1,
+      "staff_version": 1,
+      "request_key": "5faff170-4d3e-4f12-9a10-000400000003",
+      "action": "employee.edit",
+      "form": {
+        "code": "020",
+        "changes": {
+          "phone": null,
+          "salary": "100.00"
+        }
+      }
+    }
+  }
+]

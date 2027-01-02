@@ -435,15 +435,31 @@ class SalesInvoiceCommands
             $warehouse = $whQuery->first();
         }
 
+        // Both passes visit lines in the original order. Only reuse a row actually
+        // locked by this preview. Confirmation builds its own map from scratch.
+        $lockedProducts = [];
+        $productForLine = static function (int $id) use ($inv, $lockRows, &$lockedProducts): ?Product {
+            if (isset($lockedProducts[$id])) {
+                return $lockedProducts[$id];
+            }
+
+            $query = Product::where('company_id', $inv->company_id)->whereKey($id);
+            if ($lockRows) {
+                $query->lockForUpdate();
+            }
+            /** @var Product|null $product */
+            $product = $query->first();
+            if ($lockRows && $product !== null) {
+                $lockedProducts[$id] = $product;
+            }
+
+            return $product;
+        };
+
         // Product, unit, pricing, discount, and tax canonical rule verification
         foreach ($lines as $line) {
             if ($line->product_id !== null) {
-                $pQuery = Product::where('company_id', $inv->company_id)->whereKey($line->product_id);
-                if ($lockRows) {
-                    $pQuery->lockForUpdate();
-                }
-                /** @var Product|null $prod */
-                $prod = $pQuery->first();
+                $prod = $productForLine($line->product_id);
                 if ($prod === null || ! $prod->active) {
                     $blockers[] = [
                         'code' => 'product_inactive',
@@ -515,12 +531,7 @@ class SalesInvoiceCommands
         $requirements = [];
         foreach ($lines as $line) {
             if ($line->product_id !== null) {
-                $pQuery = Product::where('company_id', $inv->company_id)->whereKey($line->product_id);
-                if ($lockRows) {
-                    $pQuery->lockForUpdate();
-                }
-                /** @var Product|null $product */
-                $product = $pQuery->first();
+                $product = $productForLine($line->product_id);
                 if ($product !== null && $product->track_stock) {
                     $requirements[] = [
                         'product' => $product,
@@ -817,12 +828,24 @@ class SalesInvoiceCommands
             ->map(fn ($acc) => ['id' => (int) $acc->id, 'active' => (bool) $acc->active])
             ->all();
 
-        $productsContext = [];
-        $unitsContext = [];
+        // Keep fingerprint snapshot reads separate from locking reads. The last
+        // occurrence supplies each value, but the first determines JSON key order.
+        $lastProduct = [];
+        $lastUnit = [];
+        foreach ($lines as $line) {
+            if ($line->product_id !== null) {
+                $lastProduct[$line->product_id] = $line;
+            }
+            if ($line->product_unit_id !== null) {
+                $lastUnit[$line->product_unit_id] = $line;
+            }
+        }
+        $productsContext = array_fill_keys(array_keys($lastProduct), null);
+        $unitsContext = array_fill_keys(array_keys($lastUnit), null);
         $taxesContext = [];
 
         foreach ($lines as $line) {
-            if ($line->product_id !== null) {
+            if ($line->product_id !== null && $lastProduct[$line->product_id] === $line) {
                 /** @var Product|null $p */
                 $p = Product::where('company_id', $invoice->company_id)->whereKey($line->product_id)->first();
                 if ($p !== null) {
@@ -839,7 +862,7 @@ class SalesInvoiceCommands
                 }
             }
 
-            if ($line->product_unit_id !== null) {
+            if ($line->product_unit_id !== null && $lastUnit[$line->product_unit_id] === $line) {
                 /** @var ProductUnit|null $pu */
                 $pu = ProductUnit::where('company_id', $invoice->company_id)->whereKey($line->product_unit_id)->first();
                 if ($pu !== null) {
@@ -891,8 +914,8 @@ class SalesInvoiceCommands
             'customer_identity' => $customerIdentity,
             'warehouse_identity' => $warehouseIdentity,
             'system_accounts' => $systemAccounts,
-            'products_context' => $productsContext,
-            'units_context' => $unitsContext,
+            'products_context' => array_filter($productsContext),
+            'units_context' => array_filter($unitsContext),
             'taxes_context' => $taxesContext,
             'stock_fingerprint' => $stockFingerprint,
         ];

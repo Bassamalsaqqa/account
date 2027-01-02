@@ -5,9 +5,48 @@ umask 077
 [[ $EUID != 0 && ! -e .env && ! -e .env.testing && ! -e bootstrap/cache/config.php ]]
 head=$(git rev-parse HEAD)
 [[ -z $(git status --porcelain) ]]
+# Round-trip the synthetic voice fixtures before starting the database suite.
+check_voice_fixture() {
+  local codec=$1 format=$2 bytes
+  bytes=$(ffmpeg -nostdin -v error -f lavfi -i sine=d=0.2 -c:a "$codec" \
+    -movflags frag_keyframe+empty_moov -f "$format" pipe:1 |
+    ffmpeg -nostdin -v error -xerror -protocol_whitelist pipe -i pipe:0 \
+      -map 0:a:0 -ac 1 -ar 16000 -f s16le pipe:1 | wc -c)
+  ((bytes >= 3200))
+  echo "Synthetic $format/$codec audio round-trip passed"
+}
+check_voice_fixture libopus ogg
+check_voice_fixture aac mp4
 python3 -B tools/test_verify.py
 python3 tools/validate-mobile-contract.py
 python3 -O tools/validate-mobile-contract.py
+python3 -OB tools/validate-assistant-contract.py
+python3 -OB tools/validate-assistant-profiles.py
+python3 -OB tools/validate-assistant-workflows.py
+python3 -OB tools/validate-assistant-records.py
+python3 -OB tools/validate-assistant-updates.py
+python3 -OB tools/validate-assistant-drafts.py
+python3 -OB tools/validate-assistant-catalog.py
+python3 -OB tools/validate-assistant-directories.py
+python3 -OB tools/validate-assistant-quotes.py
+python3 -OB tools/validate-assistant-purchases.py
+python3 -OB tools/validate-assistant-inventory.py
+python3 -OB tools/validate-assistant-amendments.py
+python3 -OB tools/validate-assistant-corrections.py
+python3 -OB tools/validate-assistant-openings.py
+python3 -OB tools/validate-assistant-posting.py
+python3 -OB tools/validate-assistant-receiving.py
+python3 -OB tools/validate-assistant-payroll-reversals.py
+python3 -OB tools/validate-assistant-payroll.py
+python3 -OB tools/validate-assistant-returns.py
+python3 -OB tools/validate-assistant-staff-reports.py
+python3 -OB tools/validate-assistant-staff.py
+python3 -OB tools/validate-assistant-statements.py
+python3 -OB tools/validate-assistant-sharing.py
+python3 -OB tools/validate-assistant-clarifications.py
+python3 -OB tools/validate-assistant-aliases.py
+python3 -OB tools/validate-assistant-receipt-lifecycle.py
+python3 -OB tools/validate-assistant-stock-openings.py
 base=${MARIADB_BASE:-/usr}
 work=$(mktemp -d /tmp/trader-qa.XXXXXXXX)
 echo "QA directory $work"

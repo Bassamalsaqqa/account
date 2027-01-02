@@ -1,0 +1,160 @@
+{
+  "ask": {
+    "protocol_version": 1,
+    "profile_version": 1,
+    "text": "How much does Ahmad owe us?",
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000958"
+  },
+  "choices": {
+    "protocol_version": 1,
+    "card_version": 1,
+    "kind": "balance_choices",
+    "company": {
+      "id": "01JSZX6QRP3T8X14AA00000001",
+      "label": "مكتبة الساحة"
+    },
+    "actor": {
+      "id": "01JSZX6QRP3T8X14AA00000002",
+      "label": "موظف التجربة"
+    },
+    "role": "customer",
+    "choices": [
+      {
+        "id": "01JSZX6QRP3T8X14AA00000020",
+        "label": "Ahmad",
+        "code": "C1",
+        "token": "17985316201111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "id": "01JSZX6QRP3T8X14AA00000021",
+        "label": "Ahmad",
+        "code": "C2",
+        "token": "17985316202222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ],
+    "expires_at": "2026-12-29T08:07:00Z"
+  },
+  "handoff": {
+    "protocol_version": 1,
+    "request_key": "a1fee531-5923-4c54-8ef4-000000000601",
+    "operation_ref": "a1fee531-5923-4c54-8ef4-000000000101",
+    "review_ref": "a1fee531-5923-4c54-8ef4-000000000202",
+    "revision": 2,
+    "review_digest": "sha256:b74e468bcad34e4fb64a5ded4bb83f663fc9aed1ec34f6dbe05798f85e4f7f9c"
+  },
+  "draft": {
+    "protocol_version": 1,
+    "record_version": 1,
+    "kind": "record_review",
+    "state": "awaiting_confirmation",
+    "company": {
+      "id": "01JSZX6QRP3T8X14AA00000001",
+      "label": "مكتبة الساحة"
+    },
+    "actor": {
+      "id": "01JSZX6QRP3T8X14AA00000002",
+      "label": "موظف التجربة"
+    },
+    "operation_ref": "a1fee531-5923-4c54-8ef4-0000000028a0",
+    "review_ref": "a1fee531-5923-4c54-8ef4-0000000028a1",
+    "revision": 1,
+    "expires_at": "2026-12-29T08:07:00Z",
+    "action_ref": "Jv-al2Fzhd9r_J86OgWEOOk_5qYWzr-8VPgsG4KhJnM",
+    "review_digest": "sha256:69643545b2a8ecf6d0cafaf02c13c987ed675a0c6b31e22d7ed5c65ac9192c4b",
+    "action": "sale.draft",
+    "terms": {
+      "form": {
+        "customer": "دار اللوز",
+        "document_locale": "ar",
+        "lines": [
+          {
+            "product": "ورق أبيض A4",
+            "unit_code": "TEST-REAM",
+            "quantity": "4",
+            "unit_price": "24.00",
+            "tax_code": null
+          },
+          {
+            "product": "دفتر ملاحظات",
+            "unit_code": "TEST-NOTEBOOK",
+            "quantity": "3",
+            "unit_price": null,
+            "tax_code": null
+          },
+          {
+            "product": "قلم حبر أزرق",
+            "unit_code": "TEST-BOX",
+            "quantity": "2",
+            "unit_price": null,
+            "tax_code": null
+          }
+        ],
+        "warehouse": "المخزن الأول",
+        "due_date": null
+      },
+      "customer": {
+        "id": "01JSZX6QRP3T8X14AA00000008",
+        "label": "دار اللوز"
+      },
+      "warehouse": {
+        "id": "01JSZX6QRP3T8X14AA00000009",
+        "label": "المخزن الأول"
+      },
+      "issue_date": "2026-12-29",
+      "currency": "ILS",
+      "lines": [
+        {
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000020",
+            "label": "ورق أبيض A4"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000030",
+            "label": "رزمة"
+          },
+          "quantity": "4",
+          "unit_price": "24.00",
+          "total": "96.00",
+          "basis": "manual",
+          "tax": null,
+          "tax_amount": "0.00"
+        },
+        {
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000021",
+            "label": "دفتر ملاحظات"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000031",
+            "label": "دفتر"
+          },
+          "quantity": "3",
+          "unit_price": "12.00",
+          "total": "36.00",
+          "basis": "catalogue",
+          "tax": null,
+          "tax_amount": "0.00"
+        },
+        {
+          "product": {
+            "id": "01JSZX6QRP3T8X14AA00000022",
+            "label": "قلم حبر أزرق"
+          },
+          "unit": {
+            "id": "01JSZX6QRP3T8X14AA00000032",
+            "label": "علبة"
+          },
+          "quantity": "2",
+          "unit_price": "18.00",
+          "total": "36.00",
+          "basis": "catalogue",
+          "tax": null,
+          "tax_amount": "0.00"
+        }
+      ],
+      "subtotal": "168.00",
+      "tax_amount": "0.00",
+      "total": "168.00"
+    }
+  }
+}

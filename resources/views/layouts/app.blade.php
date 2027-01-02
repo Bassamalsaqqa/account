@@ -1,6 +1,8 @@
 @php
     // Keep document-form exits as full loads: pending operation queues retain their recovery boundary.
     $softNavigationFromReadPage = request()->routeIs('dashboard', 'reports.index');
+    $assistantRollout = config('assistant_platform.enabled', false) === true;
+    $assistantWorkspace ??= $assistantRollout ? \App\Support\Assistant\WorkspaceContext::forRequest(request()) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
@@ -35,6 +37,10 @@
 
     <!-- Styles & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if ($assistantWorkspace)
+        @vite('resources/js/assistant/workspace.js')
+        @vite('resources/css/assistant-workspace.css')
+    @endif
     @livewireStyles
 
     @if (config('pwa.enabled', false))
@@ -156,6 +162,15 @@
                         <span :class="sidebarCollapsed ? 'shell:hidden' : ''">{{ __('app.nav_dashboard') }}</span>
                     </div>
                 </a>
+                @if ($assistantWorkspace['enabled'] ?? false)
+                    <a href="{{ route('assistant.workspace') }}" aria-current="{{ $assistantWorkspace['full'] ? 'page' : 'false' }}"
+                       :class="sidebarCollapsed ? 'shell:justify-center shell:px-0' : ''"
+                       title="{{ __('assistant_workspace.title') }}" aria-label="{{ __('assistant_workspace.title') }}"
+                       class="flex items-center gap-2.5 min-h-11 px-3 rounded-control text-text-secondary hover:bg-surface-soft font-semibold transition-colors">
+                        <x-icon name="message" class="w-4.5 h-4.5 shrink-0" />
+                        <span :class="sidebarCollapsed ? 'shell:hidden' : ''">{{ __('assistant_workspace.title') }}</span>
+                    </a>
+                @endif
                 @if($activeCompany && app(\App\Application\Reporting\Presentation\ReportRegistry::class)->hasVisible($activeCompany))
                     <a href="{{ route('reports.index') }}" @if($softNavigationFromReadPage) wire:navigate @endif aria-current="{{ request()->routeIs('reports.*') ? 'page' : 'false' }}"
                        :class="sidebarCollapsed ? 'shell:justify-center shell:px-0' : ''"
@@ -651,6 +666,14 @@
                 </details>
             @endif
 
+            @if ($assistantWorkspace && ! $assistantWorkspace['full'])
+                <button type="button" class="aw-trigger" aria-haspopup="dialog" @click="$dispatch('ai-open-assistant')"
+                        title="{{ __('assistant_workspace.open') }}" aria-label="{{ __('assistant_workspace.open') }}">
+                    <x-icon name="message" aria-hidden="true" />
+                    <span>{{ __('assistant_workspace.short') }}</span>
+                </button>
+            @endif
+
             <livewire:global-search />
 
             @if (! $isSupportView)
@@ -750,13 +773,19 @@
             @if($isSupportView)
                 @include('platform.support-banner')
             @endif
-            {{ $slot }}
-            @php($assistantContext = request()->routeIs('invoices.create') ? 'sales' : (request()->routeIs('purchases.create') ? 'purchase' : 'auto'))
-            @if (app(\App\Application\AI\AiGovernance::class)->canPresentLauncher($activeCompany, auth()->user(), $assistantContext))
-                @if ((request()->routeIs('settings.ai') || (request()->routeIs('settings.index') && request()->query('section') === 'ai')) && request()->boolean('open_assistant'))
-                    <livewire:ai.assistant-launcher :context="$assistantContext" :open-on-mount="true" />
-                @else
-                    <livewire:ai.assistant-entry :context="$assistantContext" />
+            @unless ($assistantWorkspace['full'] ?? false)
+                {{ $slot }}
+            @endunless
+            @if ($assistantWorkspace)
+                @include('assistant.entry', ['workspace' => $assistantWorkspace])
+            @elseif (! $assistantRollout)
+                @php($assistantContext = request()->routeIs('invoices.create') ? 'sales' : (request()->routeIs('purchases.create') ? 'purchase' : 'auto'))
+                @if (app(\App\Application\AI\AiGovernance::class)->canPresentLauncher($activeCompany, auth()->user(), $assistantContext))
+                    @if ((request()->routeIs('settings.ai') || (request()->routeIs('settings.index') && request()->query('section') === 'ai')) && request()->boolean('open_assistant'))
+                        <livewire:ai.assistant-launcher :context="$assistantContext" :open-on-mount="true" />
+                    @else
+                        <livewire:ai.assistant-entry :context="$assistantContext" />
+                    @endif
                 @endif
             @endif
         </main>

@@ -43,6 +43,7 @@ if [ "$1" = 'up' ]; then
 fi
 if [ "$1" = 'purchasing:bootstrap' ] && [ "${FAIL_PROVISIONING:-0}" = 1 ]; then exit 23; fi
 if [ "$1" = 'documents:bootstrap' ] && [ "${FAIL_DOCUMENTS:-0}" = 1 ]; then exit 24; fi
+if [ "$1" = 'assistant:check-schema' ] && [ "${FAIL_ASSISTANT_SCHEMA:-0}" = 1 ]; then exit 25; fi
 PHP
 chmod 0755 "$FIXTURE/php"
 
@@ -64,6 +65,7 @@ verify_success() {
     local expected="$FIXTURE/expected"
     printf '%s\n' 'down --retry=60 --render=errors.503' > "$expected"
     if [ "$mode" = normal ]; then printf '%s\n' 'migrate --force' >> "$expected"; fi
+    printf '%s\n' 'assistant:check-schema' >> "$expected"
     printf '%s\n' 'purchasing:bootstrap --all' 'documents:bootstrap --all' 'config:cache' 'route:cache' 'view:cache' 'event:cache' >> "$expected"
     diff -u "$expected" "$COMMAND_TRACE"
     [ -f "$FIXTURE/web/build/manifest.json" ]
@@ -75,6 +77,17 @@ verify_success() {
 
 verify_success normal
 verify_success skip
+
+rm -rf "$FIXTURE/web" && mkdir -p "$FIXTURE/web"
+rm -f "$FIXTURE/app/storage/framework/down" "$FIXTURE/app/storage/framework/maintenance.php"
+: > "$COMMAND_TRACE"
+result=0
+FAIL_ASSISTANT_SCHEMA=1 bash "$REPO_DIR/bin/deploy.sh" --skip-migrate --run-bootstrap > "$FIXTURE/output" 2>&1 || result=$?
+[ "$result" -eq 25 ]
+[ -f "$FIXTURE/app/storage/framework/down" ]
+[ ! -e "$FIXTURE/web/build" ]
+printf '%s\n' 'down --retry=60 --render=errors.503' 'assistant:check-schema' | diff -u - "$COMMAND_TRACE"
+printf 'PASS: missing assistant schema holds maintenance before provisioning, assets and cache warming\n'
 
 export FAIL_PROVISIONING=1
 export FAIL_DOCUMENTS=0

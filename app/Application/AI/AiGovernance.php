@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI;
 
+use App\Application\AI\Insights\StatementPolicy;
 use App\Application\Platform\SupportViewContext;
 use App\Application\Platform\TenantWriteAccess;
 use App\Application\Reporting\Security\ReportingGuard;
@@ -18,6 +19,7 @@ use App\Services\Audit\AuditService;
 use App\Services\Sales\SalesActorGuard;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -28,6 +30,28 @@ use Throwable;
 
 final class AiGovernance
 {
+    private static function legacyConfigured(): bool
+    {
+        return config('ai_assistant.enabled') === true && config('assistant_platform.enabled') !== true;
+    }
+
+    /** A configured or previously activated platform must never fall back to the old unmetered channel after a stop. */
+    public static function legacyEnabled(bool $admitting = false): bool
+    {
+        if (! self::legacyConfigured()) {
+            return false;
+        }
+        try {
+            // Historical activation is reconciled once by the forward migration.
+            // Never scan the operator or financial history on ordinary pages.
+            return DB::table('assistant_platform')->where('id', 1)->where('enabled', false)
+                ->whereNull('legacy_cutover_at')->where('held', 0)->where('settled', 0)
+                ->when($admitting, fn ($query) => $query->sharedLock())->first(['id']) !== null;
+        } catch (QueryException) {
+            return false;
+        }
+    }
+
     public function authorizeCapability(Company $company, User $actor, string $permission): void
     {
         DB::transaction(fn () => app(SalesActorGuard::class)->lockAndAuthorize((int) $company->id, $actor, $permission));
@@ -55,7 +79,7 @@ final class AiGovernance
             return false;
         }
 
-        if (config('ai_assistant.enabled') !== true) {
+        if (! self::legacyEnabled()) {
             return false;
         }
 
@@ -83,7 +107,7 @@ final class AiGovernance
             return false;
         }
 
-        if (config('ai_assistant.enabled') !== true) {
+        if (! self::legacyEnabled()) {
             return false;
         }
 
@@ -129,14 +153,19 @@ final class AiGovernance
 
     public function authorizeUse(Company $company, User $actor, string $intent, bool $speech = false): AiCompanyPolicy
     {
-        if (config('ai_assistant.enabled') !== true
+        if (! self::legacyConfigured()
             || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
             || $speech) {
             throw new AssistantUnavailable('disabled');
         }
 
         return DB::transaction(function () use ($company, $actor, $intent): AiCompanyPolicy {
+            // A plain read before the company lock would pin a repeatable-read
+            // snapshot of the actor's roles while a downgrade was still pending.
             $this->authorizeCapability($company, $actor, 'ai.assistant.use');
+            if (! self::legacyEnabled(admitting: true)) {
+                throw new AssistantUnavailable('disabled');
+            }
             if (! in_array($intent, ['sales', 'purchase', 'auto', 'question', 'connection_test'], true)) {
                 throw new AssistantUnavailable('intent_unsupported');
             }
@@ -203,6 +232,9 @@ final class AiGovernance
      */
     public function allowedIntents(Company $company, User $actor): array
     {
+        if (! self::legacyEnabled()) {
+            return [];
+        }
         $policy = AiCompanyPolicy::where('company_id', $company->id)->first();
         if ($policy === null || ! $policy->enabled) {
             return [];
@@ -266,6 +298,17 @@ final class AiGovernance
             if ((bool) $values['enabled'] !== (bool) $policy->enabled
                 || (bool) $values['personal_credentials_enabled'] !== (bool) $policy->personal_credentials_enabled) {
                 $this->requireOwner($company, $actor);
+            }
+            // Ordinary settings forms may omit or echo protected statement grants.
+            // Only AssistantReportPolicySettings can change them under the same lock.
+            $current = $policy->settings['questions'] ?? [];
+            $submitted = $values['settings']['questions'];
+            if (array_key_exists('statement_reports', $submitted)
+                && $submitted['statement_reports'] !== ($current['statement_reports'] ?? null)) {
+                throw new AssistantUnavailable('policy_invalid');
+            }
+            if (is_array($current) && array_key_exists('statement_reports', $current)) {
+                $values['settings']['questions']['statement_reports'] = StatementPolicy::selection($current);
             }
             $settings = $values['settings'];
             foreach ($settings['allowed_connections'] as $id) {
@@ -752,7 +795,7 @@ final class AiGovernance
         }
         if (isset($settings['questions'])) {
             if (! is_array($settings['questions'])
-                || array_diff(array_keys($settings['questions']), ['enabled', 'allowed_reports']) !== []) {
+                || array_diff(array_keys($settings['questions']), ['enabled', 'allowed_reports', 'statement_reports']) !== []) {
                 throw new AssistantUnavailable('policy_invalid');
             }
             if (! is_bool($settings['questions']['enabled'] ?? null)
@@ -772,6 +815,9 @@ final class AiGovernance
                 'enabled' => (bool) $settings['questions']['enabled'],
                 'allowed_reports' => array_values(array_unique($settings['questions']['allowed_reports'])),
             ];
+            if (array_key_exists('statement_reports', $settings['questions'])) {
+                $data['questions']['statement_reports'] = StatementPolicy::selection($settings['questions']);
+            }
         } else {
             $data['questions'] = [
                 'enabled' => false,

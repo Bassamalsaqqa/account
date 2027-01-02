@@ -1,0 +1,56 @@
+[
+  {"example":"revised","field":"terms.due","value":"72.00"},
+  {"example":"revised","field":"terms.total","value":"169.00"},
+  {"example":"revised","field":"terms.lines.0.line_total","value":"95.99"},
+  {
+    "example": "revised",
+    "field": "terms.lines.0.basis.source.unit_id",
+    "value": "01JSZX6QRP3T8X14AA00000031"
+  },
+  {
+    "example": "revised",
+    "field": "terms.lines.0.basis.source.customer_id",
+    "value": "01JSZX6QRP3T8X14AA00000009"
+  },
+  {"example":"revised","field":"terms.lines.0.basis.source.conversion","value":"12"},
+  {"example":"revised","field":"terms.lines.0.basis.source.currency","value":"USD"},
+  {"example":"revised","field":"terms.lines.0.basis.source.unit_price","value":"25.00"},
+  {
+    "example": "revised",
+    "field": "terms.lines.0.basis.source.product_id",
+    "value": "01JSZX6QRP3T8X14AA00000021"
+  },
+  {"example":"revised","field":"terms.lines.0.basis.source.source_date","value":"2027-01-31"},
+  {
+    "example": "revised",
+    "field": "terms.lines.1.line_ref",
+    "value": "a1fee531-5923-4c54-8ef4-000000000701"
+  },
+  {"example":"prior","field":"terms.cash_received","value":"172.00"},
+  {"example":"prior","field":"terms.cash_received","value":"0.00"},
+  {"example":"revised","field":"terms.lines.0.quantity","value":"5"},
+  {"example":"revised","field":"terms.lines.0.tax","value":"1.00"},
+  {"example":"revised","field":"terms.tax","value":"0.01"},
+  {"example":"revised","field":"terms.lines.1.basis.kind","value":"manual"},
+  {"example":"revised","field":"terms.lines.0.basis.source.source_number","value":"EX-0000"},
+  {"example":"revised","field":"revision","value":1},
+  {"example":"revised","field":"review_ref","value":"a1fee531-5923-4c54-8ef4-000000000201"},
+  {"example":"revised","field":"changes","value":[]},
+  {"example":"revised","field":"action_ref","value":"D1nTKIJXZrZrG0C1DnPpTQOzHQ3o3-8j72yN9Je6BQc"},
+  {
+    "example": "edit",
+    "field": "change.choice_ref",
+    "value": "brsdM7hwX1pITWD3hv9KE2bgfBvko1kKOEZYArDq_4A"
+  },
+  {"example":"confirm","field":"review_ref","value":"a1fee531-5923-4c54-8ef4-000000000201"},
+  {
+    "example": "confirm",
+    "field": "payload_digest",
+    "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {"example":"confirm","field":"client_event_id","value":"a1fee531-5923-4c54-8ef4-000000000500"},
+  {"example":"stale_confirm","field":"revision","value":2},
+  {"example":"lookup","field":"request_key","value":"a1fee531-5923-4c54-8ef4-000000000497"},
+  {"example":"both_reviews","field":"terms.lines.2.conversion","value":"50000000000000"},
+  {"example":"both_reviews","field":"terms.lines.2.conversion","value":"99999999999999.999999"}
+]

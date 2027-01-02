@@ -52,6 +52,8 @@ Keep the Laravel root **outside** `public_html`. `bin/deploy.sh` requires `PUBLI
 
 ### Update
 
+For the b1.8 Assistant candidate, complete the [mandatory schema and release checks](CONTROLLED_RELEASE_CHECKLIST.md#assistant-b18) even with rollout disabled. Check the exact pending migration list before authorizing DDL. The default command below skips migrations and will stop in maintenance if required schema is absent. A missing sharing or alias structure also blocks reopening. For an interrupted upgrade or restore, follow the same checklist and rerun `php artisan assistant:check-schema` before promotion. Keep the qualified metadata generated with the complete build. The b1.8 checker compares the private and staged asset trees against that same digest before switching directories.
+
 1. Follow the [maintenance, backup and fingerprint checklist](CONTROLLED_RELEASE_CHECKLIST.md) and [restore rehearsal](PHASE_10_BACKUP_RESTORE_RUNBOOK.md). Record the MariaDB version, isolation level and capture time. Keep key custody separate. Complete the [mobile authority preflight](SETUP_AND_OPERATIONS_GUIDE.md#mobile-authority-migration-preflight) before any approved DDL.
 2. Set `RELEASE_EXPECTED_CODE` to the approved full commit ID in both environments. Build on a clean local checkout of that commit.
 

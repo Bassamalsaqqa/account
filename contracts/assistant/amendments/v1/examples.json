@@ -1,0 +1,1630 @@
+{
+  "capabilities": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "actions": [
+          "purchase.edit"
+        ]
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_capabilities",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "actions": [
+          "purchase.edit"
+        ]
+      }
+    }
+  ],
+  "open": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "action": "purchase.edit",
+        "source": "d4e1c392-6f5a-4b34-9c32-000100000000"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "purchase.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00090100",
+          "number": null,
+          "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000000"
+        },
+        "terms": {
+          "form": {
+            "vendor": "V-001",
+            "vendor_invoice_number": "000",
+            "warehouse": null,
+            "document_locale": "en",
+            "due_date": "2027-01-29",
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": null,
+                "quantity": "2.5",
+                "unit_cost": "10.00",
+                "tax_code": "E16"
+              },
+              {
+                "product": "Ballpoint pen",
+                "unit_code": "PCS",
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax_code": "I16"
+              },
+              {
+                "product": "Sample flyer",
+                "unit_code": "PCS",
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax_code": null
+              }
+            ]
+          },
+          "vendor": {
+            "id": "01JSZX6QRP3T8X14AA00070001",
+            "label": "Paper Co"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00070010",
+            "label": "Main Warehouse"
+          },
+          "purchase_date": "2026-12-30",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00070101",
+                "label": "Exercise book"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00070201",
+                "label": "Box"
+              },
+              "quantity": "2.5",
+              "unit_cost": "10.00",
+              "tax": {
+                "code": "E16",
+                "rate": "16.000000",
+                "calculation": "exclusive"
+              },
+              "tax_amount": "4.00",
+              "total": "29.00"
+            },
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00070102",
+                "label": "Ballpoint pen"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00070202",
+                "label": "Piece"
+              },
+              "quantity": "3",
+              "unit_cost": "8.00",
+              "tax": {
+                "code": "I16",
+                "rate": "16.000000",
+                "calculation": "inclusive"
+              },
+              "tax_amount": "3.31",
+              "total": "24.00"
+            },
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00070103",
+                "label": "Sample flyer"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00070202",
+                "label": "Piece"
+              },
+              "quantity": "5",
+              "unit_cost": "0.00",
+              "tax": null,
+              "tax_amount": "0.00",
+              "total": "0.00"
+            }
+          ],
+          "subtotal": "49.00",
+          "tax_amount": "7.31",
+          "total": "53.00"
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "action": "purchase.edit",
+        "source": "d4e1c392-6f5a-4b34-9c32-000200000000"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "draft_source",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "action": "purchase.edit",
+        "source": {
+          "id": "01JSZX6QRP3T8X14AA00090200",
+          "number": null,
+          "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000000"
+        },
+        "terms": {
+          "form": {
+            "vendor": "ورّاق",
+            "vendor_invoice_number": "000128-ب",
+            "warehouse": "المخزن",
+            "document_locale": "ar",
+            "due_date": "2026-12-30",
+            "lines": [
+              {
+                "product": "دفتر مدرسي",
+                "unit_code": "قطعة",
+                "quantity": "3",
+                "unit_cost": "4.00",
+                "tax_code": "I16"
+              },
+              {
+                "product": "قلم أزرق",
+                "unit_code": null,
+                "quantity": "1.500000",
+                "unit_cost": "6.00",
+                "tax_code": "E16"
+              }
+            ]
+          },
+          "vendor": {
+            "id": "01JSZX6QRP3T8X14AA00070001",
+            "label": "ورّاق"
+          },
+          "warehouse": {
+            "id": "01JSZX6QRP3T8X14AA00070011",
+            "label": "المخزن"
+          },
+          "purchase_date": "2026-12-30",
+          "currency": "ILS",
+          "lines": [
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00070101",
+                "label": "دفتر مدرسي"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00070202",
+                "label": "قطعة"
+              },
+              "quantity": "3",
+              "unit_cost": "4.00",
+              "tax": {
+                "code": "I16",
+                "rate": "16.000000",
+                "calculation": "inclusive"
+              },
+              "tax_amount": "1.66",
+              "total": "12.00"
+            },
+            {
+              "product": {
+                "id": "01JSZX6QRP3T8X14AA00070102",
+                "label": "قلم أزرق"
+              },
+              "unit": {
+                "id": "01JSZX6QRP3T8X14AA00070201",
+                "label": "علبة"
+              },
+              "quantity": "1.500000",
+              "unit_cost": "6.00",
+              "tax": {
+                "code": "E16",
+                "rate": "16.000000",
+                "calculation": "exclusive"
+              },
+              "tax_amount": "1.44",
+              "total": "10.44"
+            }
+          ],
+          "subtotal": "21.00",
+          "tax_amount": "3.10",
+          "total": "22.44"
+        }
+      }
+    }
+  ],
+  "prepare": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000013",
+        "action": "purchase.edit",
+        "form": {
+          "source": "d4e1c392-6f5a-4b34-9c32-000100000000",
+          "proposed": {
+            "vendor": "V-001",
+            "vendor_invoice_number": "00042",
+            "warehouse": "Branch Store",
+            "document_locale": "en",
+            "due_date": null,
+            "lines": [
+              {
+                "product": "Exercise book",
+                "unit_code": null,
+                "quantity": "4",
+                "unit_cost": "10.00",
+                "tax_code": "E16"
+              },
+              {
+                "product": "Ballpoint pen",
+                "unit_code": "PCS",
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax_code": "I16"
+              },
+              {
+                "product": "Sample flyer",
+                "unit_code": "PCS",
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax_code": null
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000011",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "Myr60GwH6ZLTZr_ujHHG5hjlC8V02SV33Kz0V6eXp9M",
+        "review_digest": "sha256:66e7cad86bc55a02f87e46c97dc162b6937b806a8f8f999d9b17fdc1ff200b0b",
+        "action": "purchase.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00090100",
+            "number": null,
+            "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000000"
+          },
+          "before": {
+            "form": {
+              "vendor": "V-001",
+              "vendor_invoice_number": "000",
+              "warehouse": null,
+              "document_locale": "en",
+              "due_date": "2027-01-29",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": null,
+                  "quantity": "2.5",
+                  "unit_cost": "10.00",
+                  "tax_code": "E16"
+                },
+                {
+                  "product": "Ballpoint pen",
+                  "unit_code": "PCS",
+                  "quantity": "3",
+                  "unit_cost": "8.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "Sample flyer",
+                  "unit_code": "PCS",
+                  "quantity": "5",
+                  "unit_cost": "0.00",
+                  "tax_code": null
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "Paper Co"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070010",
+              "label": "Main Warehouse"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "Box"
+                },
+                "quantity": "2.5",
+                "unit_cost": "10.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "4.00",
+                "total": "29.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "Ballpoint pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "3.31",
+                "total": "24.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070103",
+                  "label": "Sample flyer"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "0.00"
+              }
+            ],
+            "subtotal": "49.00",
+            "tax_amount": "7.31",
+            "total": "53.00"
+          },
+          "after": {
+            "form": {
+              "vendor": "V-001",
+              "vendor_invoice_number": "00042",
+              "warehouse": "Branch Store",
+              "document_locale": "en",
+              "due_date": null,
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": null,
+                  "quantity": "4",
+                  "unit_cost": "10.00",
+                  "tax_code": "E16"
+                },
+                {
+                  "product": "Ballpoint pen",
+                  "unit_code": "PCS",
+                  "quantity": "3",
+                  "unit_cost": "8.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "Sample flyer",
+                  "unit_code": "PCS",
+                  "quantity": "5",
+                  "unit_cost": "0.00",
+                  "tax_code": null
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "Paper Co"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070012",
+              "label": "Branch Store"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "Box"
+                },
+                "quantity": "4",
+                "unit_cost": "10.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "6.40",
+                "total": "46.40"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "Ballpoint pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "3.31",
+                "total": "24.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070103",
+                  "label": "Sample flyer"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "0.00"
+              }
+            ],
+            "subtotal": "64.00",
+            "tax_amount": "9.71",
+            "total": "70.40"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000013",
+        "action": "purchase.edit",
+        "form": {
+          "source": "d4e1c392-6f5a-4b34-9c32-000200000000",
+          "proposed": {
+            "vendor": "ورّاق",
+            "vendor_invoice_number": "000128-ب",
+            "warehouse": "المخزن",
+            "document_locale": "ar",
+            "due_date": null,
+            "lines": [
+              {
+                "product": "دفتر مدرسي",
+                "unit_code": "قطعة",
+                "quantity": "5",
+                "unit_cost": "4.00",
+                "tax_code": "I16"
+              },
+              {
+                "product": "نشرة عينة",
+                "unit_code": "قطعة",
+                "quantity": "2",
+                "unit_cost": "0.00",
+                "tax_code": null
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000011",
+        "revision": 1,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "JYRHZ6bJys9hSIdPFyta9AAGFe0M3XBNvuglWHzGpOE",
+        "review_digest": "sha256:231447d3ea2c755959d17bacab5baea35f64baa15f272f45bbd360d0b1c1fbac",
+        "action": "purchase.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00090200",
+            "number": null,
+            "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000000"
+          },
+          "before": {
+            "form": {
+              "vendor": "ورّاق",
+              "vendor_invoice_number": "000128-ب",
+              "warehouse": "المخزن",
+              "document_locale": "ar",
+              "due_date": "2026-12-30",
+              "lines": [
+                {
+                  "product": "دفتر مدرسي",
+                  "unit_code": "قطعة",
+                  "quantity": "3",
+                  "unit_cost": "4.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "قلم أزرق",
+                  "unit_code": null,
+                  "quantity": "1.500000",
+                  "unit_cost": "6.00",
+                  "tax_code": "E16"
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "ورّاق"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070011",
+              "label": "المخزن"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "دفتر مدرسي"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "قطعة"
+                },
+                "quantity": "3",
+                "unit_cost": "4.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.66",
+                "total": "12.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "قلم أزرق"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "علبة"
+                },
+                "quantity": "1.500000",
+                "unit_cost": "6.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.44",
+                "total": "10.44"
+              }
+            ],
+            "subtotal": "21.00",
+            "tax_amount": "3.10",
+            "total": "22.44"
+          },
+          "after": {
+            "form": {
+              "vendor": "ورّاق",
+              "vendor_invoice_number": "000128-ب",
+              "warehouse": "المخزن",
+              "document_locale": "ar",
+              "due_date": null,
+              "lines": [
+                {
+                  "product": "دفتر مدرسي",
+                  "unit_code": "قطعة",
+                  "quantity": "5",
+                  "unit_cost": "4.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "نشرة عينة",
+                  "unit_code": "قطعة",
+                  "quantity": "2",
+                  "unit_cost": "0.00",
+                  "tax_code": null
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "ورّاق"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070011",
+              "label": "المخزن"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "دفتر مدرسي"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "قطعة"
+                },
+                "quantity": "5",
+                "unit_cost": "4.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "2.76",
+                "total": "20.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070103",
+                  "label": "نشرة عينة"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "قطعة"
+                },
+                "quantity": "2",
+                "unit_cost": "0.00",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "0.00"
+              }
+            ],
+            "subtotal": "20.00",
+            "tax_amount": "2.76",
+            "total": "20.00"
+          }
+        }
+      }
+    }
+  ],
+  "revise": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000014",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000011",
+        "revision": 1,
+        "action": "purchase.edit",
+        "form": {
+          "source": "d4e1c392-6f5a-4b34-9c32-000100000000",
+          "proposed": {
+            "vendor": "V-001",
+            "vendor_invoice_number": "00042-R",
+            "warehouse": "Branch Store",
+            "document_locale": "en",
+            "due_date": "2027-02-15",
+            "lines": [
+              {
+                "product": "SKU-PEN",
+                "unit_code": "PCS",
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax_code": "I16"
+              },
+              {
+                "product": "Exercise book",
+                "unit_code": null,
+                "quantity": "4",
+                "unit_cost": "10.00",
+                "tax_code": "E16"
+              },
+              {
+                "product": "Sample flyer",
+                "unit_code": "PCS",
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax_code": null
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "Test shop"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "Nada"
+        },
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "rmVNNUDzZIxqnnDCCl64IrN66p56xk3tngIk25dUmm8",
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "action": "purchase.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00090100",
+            "number": null,
+            "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000000"
+          },
+          "before": {
+            "form": {
+              "vendor": "V-001",
+              "vendor_invoice_number": "000",
+              "warehouse": null,
+              "document_locale": "en",
+              "due_date": "2027-01-29",
+              "lines": [
+                {
+                  "product": "Exercise book",
+                  "unit_code": null,
+                  "quantity": "2.5",
+                  "unit_cost": "10.00",
+                  "tax_code": "E16"
+                },
+                {
+                  "product": "Ballpoint pen",
+                  "unit_code": "PCS",
+                  "quantity": "3",
+                  "unit_cost": "8.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "Sample flyer",
+                  "unit_code": "PCS",
+                  "quantity": "5",
+                  "unit_cost": "0.00",
+                  "tax_code": null
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "Paper Co"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070010",
+              "label": "Main Warehouse"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "Box"
+                },
+                "quantity": "2.5",
+                "unit_cost": "10.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "4.00",
+                "total": "29.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "Ballpoint pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "3.31",
+                "total": "24.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070103",
+                  "label": "Sample flyer"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "0.00"
+              }
+            ],
+            "subtotal": "49.00",
+            "tax_amount": "7.31",
+            "total": "53.00"
+          },
+          "after": {
+            "form": {
+              "vendor": "V-001",
+              "vendor_invoice_number": "00042-R",
+              "warehouse": "Branch Store",
+              "document_locale": "en",
+              "due_date": "2027-02-15",
+              "lines": [
+                {
+                  "product": "SKU-PEN",
+                  "unit_code": "PCS",
+                  "quantity": "3",
+                  "unit_cost": "8.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "Exercise book",
+                  "unit_code": null,
+                  "quantity": "4",
+                  "unit_cost": "10.00",
+                  "tax_code": "E16"
+                },
+                {
+                  "product": "Sample flyer",
+                  "unit_code": "PCS",
+                  "quantity": "5",
+                  "unit_cost": "0.00",
+                  "tax_code": null
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "Paper Co"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070012",
+              "label": "Branch Store"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "Ballpoint pen"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "3",
+                "unit_cost": "8.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "3.31",
+                "total": "24.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "Exercise book"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "Box"
+                },
+                "quantity": "4",
+                "unit_cost": "10.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "6.40",
+                "total": "46.40"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070103",
+                  "label": "Sample flyer"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "Piece"
+                },
+                "quantity": "5",
+                "unit_cost": "0.00",
+                "tax": null,
+                "tax_amount": "0.00",
+                "total": "0.00"
+              }
+            ],
+            "subtotal": "64.00",
+            "tax_amount": "9.71",
+            "total": "70.40"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000014",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000011",
+        "revision": 1,
+        "action": "purchase.edit",
+        "form": {
+          "source": "d4e1c392-6f5a-4b34-9c32-000200000000",
+          "proposed": {
+            "vendor": "ورّاق",
+            "vendor_invoice_number": "000128-ب",
+            "warehouse": "المستودع الرئيسي",
+            "document_locale": "ar",
+            "due_date": "2027-01-15",
+            "lines": [
+              {
+                "product": "دفتر مدرسي",
+                "unit_code": "قطعة",
+                "quantity": "5",
+                "unit_cost": "4.50",
+                "tax_code": "I16"
+              },
+              {
+                "product": "قلم أزرق",
+                "unit_code": null,
+                "quantity": "2",
+                "unit_cost": "6.00",
+                "tax_code": "E16"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_review",
+        "state": "awaiting_confirmation",
+        "company": {
+          "id": "01JSZX6QRP3T8X14AA00000001",
+          "label": "دكان الاختبار"
+        },
+        "actor": {
+          "id": "01JSZX6QRP3T8X14AA00000002",
+          "label": "ندى"
+        },
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "expires_at": "2026-12-30T09:05:00Z",
+        "action_ref": "xacPAQzUCVNl6uXR8eFgH7Kw4uJgW8m49cfkGjHZCpU",
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "action": "purchase.edit",
+        "terms": {
+          "source": {
+            "id": "01JSZX6QRP3T8X14AA00090200",
+            "number": null,
+            "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000000"
+          },
+          "before": {
+            "form": {
+              "vendor": "ورّاق",
+              "vendor_invoice_number": "000128-ب",
+              "warehouse": "المخزن",
+              "document_locale": "ar",
+              "due_date": "2026-12-30",
+              "lines": [
+                {
+                  "product": "دفتر مدرسي",
+                  "unit_code": "قطعة",
+                  "quantity": "3",
+                  "unit_cost": "4.00",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "قلم أزرق",
+                  "unit_code": null,
+                  "quantity": "1.500000",
+                  "unit_cost": "6.00",
+                  "tax_code": "E16"
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "ورّاق"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070011",
+              "label": "المخزن"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "دفتر مدرسي"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "قطعة"
+                },
+                "quantity": "3",
+                "unit_cost": "4.00",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "1.66",
+                "total": "12.00"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "قلم أزرق"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "علبة"
+                },
+                "quantity": "1.500000",
+                "unit_cost": "6.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.44",
+                "total": "10.44"
+              }
+            ],
+            "subtotal": "21.00",
+            "tax_amount": "3.10",
+            "total": "22.44"
+          },
+          "after": {
+            "form": {
+              "vendor": "ورّاق",
+              "vendor_invoice_number": "000128-ب",
+              "warehouse": "المستودع الرئيسي",
+              "document_locale": "ar",
+              "due_date": "2027-01-15",
+              "lines": [
+                {
+                  "product": "دفتر مدرسي",
+                  "unit_code": "قطعة",
+                  "quantity": "5",
+                  "unit_cost": "4.50",
+                  "tax_code": "I16"
+                },
+                {
+                  "product": "قلم أزرق",
+                  "unit_code": null,
+                  "quantity": "2",
+                  "unit_cost": "6.00",
+                  "tax_code": "E16"
+                }
+              ]
+            },
+            "vendor": {
+              "id": "01JSZX6QRP3T8X14AA00070001",
+              "label": "ورّاق"
+            },
+            "warehouse": {
+              "id": "01JSZX6QRP3T8X14AA00070010",
+              "label": "المستودع الرئيسي"
+            },
+            "purchase_date": "2026-12-30",
+            "currency": "ILS",
+            "lines": [
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070101",
+                  "label": "دفتر مدرسي"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070202",
+                  "label": "قطعة"
+                },
+                "quantity": "5",
+                "unit_cost": "4.50",
+                "tax": {
+                  "code": "I16",
+                  "rate": "16.000000",
+                  "calculation": "inclusive"
+                },
+                "tax_amount": "3.10",
+                "total": "22.50"
+              },
+              {
+                "product": {
+                  "id": "01JSZX6QRP3T8X14AA00070102",
+                  "label": "قلم أزرق"
+                },
+                "unit": {
+                  "id": "01JSZX6QRP3T8X14AA00070201",
+                  "label": "علبة"
+                },
+                "quantity": "2",
+                "unit_cost": "6.00",
+                "tax": {
+                  "code": "E16",
+                  "rate": "16.000000",
+                  "calculation": "exclusive"
+                },
+                "tax_amount": "1.92",
+                "total": "13.92"
+              }
+            ],
+            "subtotal": "34.50",
+            "tax_amount": "5.02",
+            "total": "36.42"
+          }
+        }
+      }
+    }
+  ],
+  "confirm": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "action_ref": "rmVNNUDzZIxqnnDCCl64IrN66p56xk3tngIk25dUmm8",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090100",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "action_ref": "xacPAQzUCVNl6uXR8eFgH7Kw4uJgW8m49cfkGjHZCpU",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090200",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ],
+  "status": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-000100000018"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090100",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00010000001e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00010000001e"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-000200000018"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090200",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001a"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "in_progress",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001b"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "unknown",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001c"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "rejected",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001d"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "cancelled",
+        "checked_at": "2026-12-30T09:03:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001e"
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "state": "known_absent",
+        "checked_at": "2026-12-30T09:03:00Z",
+        "expires_at": "2026-12-30T09:05:00Z",
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "lookup_id": "d4e1c392-6f5a-4b34-9c32-00020000001e"
+      }
+    }
+  ],
+  "cancel": [
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000015",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000011",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000011",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000019",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000100000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000100000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000100000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000100000017",
+        "payload_digest": "sha256:d03b9344767c72ab515131998725590a91dace60445e75ec0308383a3bbf58d3",
+        "review_digest": "sha256:098bd8119d85de368fd49e5de5d30e7a18466072de458f91b00757b40071e83a",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090100",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000015",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000011",
+        "revision": 1
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_status",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000011",
+        "revision": 1,
+        "state": "cancelled"
+      }
+    },
+    {
+      "request": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000019",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2
+      },
+      "response": {
+        "protocol_version": 1,
+        "amendment_version": 1,
+        "kind": "record_result",
+        "state": "saved",
+        "action": "purchase.edit",
+        "operation_ref": "d4e1c392-6f5a-4b34-9c32-000200000010",
+        "review_ref": "d4e1c392-6f5a-4b34-9c32-000200000012",
+        "revision": 2,
+        "company_id": "01JSZX6QRP3T8X14AA00000001",
+        "request_key": "d4e1c392-6f5a-4b34-9c32-000200000016",
+        "client_event_id": "d4e1c392-6f5a-4b34-9c32-000200000017",
+        "payload_digest": "sha256:c267282e6b7761200b6be409d1ffd3ea026cad41098c05f10d71aa2395c261a2",
+        "review_digest": "sha256:64b1616cacc7d8cde4b91f25d98a56d2f96c833b41443f4139209bfd818ba320",
+        "record": {
+          "id": "01JSZX6QRP3T8X14AA00090200",
+          "number": null
+        },
+        "saved_at": "2026-12-30T09:02:00Z"
+      }
+    }
+  ]
+}

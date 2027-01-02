@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Assistant statements v1",
+  "$defs": {
+    "PublicId": {
+      "type": "string",
+      "pattern": "^(?:[0-7][0-9A-HJKMNP-TV-Z]{25})(?![\\s\\S])"
+    },
+    "RequestId": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})(?![\\s\\S])",
+      "format": "uuid"
+    },
+    "Label": {
+      "type": "string",
+      "pattern": "^(?:(?=.*\\S)[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]+)(?![\\s\\S])",
+      "maxLength": 200
+    },
+    "BusinessDate": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2})(?![\\s\\S])",
+      "format": "date"
+    },
+    "Instant": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(?![\\s\\S])",
+      "format": "date-time"
+    },
+    "Currency": {
+      "type": "string",
+      "pattern": "^(?:[A-Z]{3})(?![\\s\\S])"
+    },
+    "Named": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/PublicId"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        }
+      }
+    },
+    "Metric": {
+      "type": "string",
+      "enum": [
+        "customers.statement",
+        "vendors.statement"
+      ]
+    },
+    "PartyCode": {
+      "type": "string",
+      "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "Amount": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,13})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "Balance": {
+      "type": "string",
+      "pattern": "^(?!-0\\.00(?![\\s\\S]))-?(?:0|[1-9][0-9]{0,13})\\.[0-9]{2}(?![\\s\\S])"
+    },
+    "CapabilitiesRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "statement_version"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "statement_version": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "statement_version",
+        "kind",
+        "company",
+        "actor",
+        "metrics"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "statement_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "statement_capabilities"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Metric"
+          },
+          "enum": [
+            [],
+            [
+              "customers.statement"
+            ],
+            [
+              "vendors.statement"
+            ],
+            [
+              "customers.statement",
+              "vendors.statement"
+            ]
+          ]
+        }
+      }
+    },
+    "ReadRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "statement_version",
+        "request_key",
+        "metric",
+        "party_code",
+        "currency",
+        "page",
+        "from",
+        "to",
+        "party_id"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "statement_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "metric": {
+          "$ref": "#/$defs/Metric"
+        },
+        "party_code": {
+          "$ref": "#/$defs/PartyCode"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "party_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PublicId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "page": {
+            "minimum": 2
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "party_id": {
+            "$ref": "#/$defs/PublicId"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening",
+        "debits",
+        "credits",
+        "closing"
+      ],
+      "properties": {
+        "opening": {
+          "$ref": "#/$defs/Balance"
+        },
+        "debits": {
+          "$ref": "#/$defs/Amount"
+        },
+        "credits": {
+          "$ref": "#/$defs/Amount"
+        },
+        "closing": {
+          "$ref": "#/$defs/Balance"
+        }
+      }
+    },
+    "CustomerRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "type",
+        "number",
+        "debit",
+        "credit",
+        "balance"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "type": {
+          "enum": [
+            "opening_balance",
+            "reversal",
+            "currency_allocation",
+            "payment_reversal",
+            "invoice",
+            "return",
+            "payment"
+          ]
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "debit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "credit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "balance": {
+          "$ref": "#/$defs/Balance"
+        }
+      }
+    },
+    "VendorRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "type",
+        "number",
+        "debit",
+        "credit",
+        "balance"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "type": {
+          "enum": [
+            "opening_balance",
+            "reversal",
+            "currency_allocation",
+            "payment_reversal",
+            "purchase",
+            "purchase_return",
+            "vendor_payment"
+          ]
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^(?!\\s)(?!.*\\s(?![\\s\\S]))[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]+(?![\\s\\S])",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "debit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "credit": {
+          "$ref": "#/$defs/Amount"
+        },
+        "balance": {
+          "$ref": "#/$defs/Balance"
+        }
+      }
+    },
+    "Statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_version",
+        "statement_version",
+        "kind",
+        "company",
+        "actor",
+        "request_key",
+        "metric",
+        "party_code",
+        "currency",
+        "page",
+        "from",
+        "to",
+        "party",
+        "total",
+        "timezone",
+        "as_of",
+        "summary",
+        "rows"
+      ],
+      "properties": {
+        "protocol_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "statement_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "statement"
+        },
+        "company": {
+          "$ref": "#/$defs/Named"
+        },
+        "actor": {
+          "$ref": "#/$defs/Named"
+        },
+        "request_key": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "metric": {
+          "$ref": "#/$defs/Metric"
+        },
+        "party_code": {
+          "$ref": "#/$defs/PartyCode"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "from": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "to": {
+          "$ref": "#/$defs/BusinessDate"
+        },
+        "party": {
+          "$ref": "#/$defs/Named"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "as_of": {
+          "$ref": "#/$defs/Instant"
+        },
+        "summary": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 5
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "customers.statement"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rows": {
+                "items": {
+                  "$ref": "#/$defs/CustomerRow"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "rows": {
+                "items": {
+                  "$ref": "#/$defs/VendorRow"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "summary": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "total": {
+                "const": 0
+              },
+              "rows": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "x-operations": {
+    "capabilities": {
+      "request": {
+        "$ref": "#/$defs/CapabilitiesRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Capabilities"
+      }
+    },
+    "read": {
+      "request": {
+        "$ref": "#/$defs/ReadRequest"
+      },
+      "response": {
+        "$ref": "#/$defs/Statement"
+      }
+    }
+  }
+}

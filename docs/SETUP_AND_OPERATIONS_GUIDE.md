@@ -36,6 +36,8 @@ php artisan app:bootstrap-company --email="admin@example.com" --name-ar="شرك�
 
 ## 3. Testing & Release Qualification
 
+Full verification requires FFmpeg on the QA runner's PATH with the `lavfi` sine source and the `libopus` and `aac` encoders. On Ubuntu, install the `ffmpeg` package. These synthetic voice tests run with live providers disabled. Skipped tests prevent full qualification.
+
 Build assets with `npm run build` before feature tests. [QA dependencies](../tools/requirements-qa.txt) include the mobile validators and software barcode decoder. Use Python 3.11 or newer. Keep the virtual environment active when testing. All DB tests MUST target an isolated **test-only loopback MariaDB** server (never production or any persistent application database). The test DB user requires `CREATE`, `DROP`, `ALTER`, `INDEX`, `INSERT`, `SELECT`, `UPDATE`, `DELETE`, and `TRIGGER` grants for temporary schemas (`accounting_p8_tmp_%`).
 
 ```bash

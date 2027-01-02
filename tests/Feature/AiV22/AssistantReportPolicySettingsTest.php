@@ -247,6 +247,144 @@ class AssistantReportPolicySettingsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_statement_choices_require_cutover_and_both_switches_and_never_default_on(): void
+    {
+        config(['assistant_platform.enabled' => true, 'assistant_platform.profiles_enabled' => true,
+            'assistant_platform.statements_enabled' => true]);
+        Livewire::test(AiSettings::class)->assertDontSee('Customer statement')->assertDontSee('Vendor statement');
+        DB::table('assistant_platform')->where('id', 1)->update(['enabled' => true]);
+        Livewire::test(AiSettings::class)->assertDontSee('Customer statement')->assertDontSee('Vendor statement');
+        $this->activateStatements();
+        foreach (['profiles_enabled', 'statements_enabled', 'enabled'] as $flag) {
+            config(["assistant_platform.$flag" => false]);
+            Livewire::test(AiSettings::class)->assertDontSee('Customer statement')->assertDontSee('Vendor statement');
+            config(["assistant_platform.$flag" => true]);
+        }
+        Livewire::test(AiSettings::class)->assertSee('Customer statement')->assertSee('Vendor statement')
+            ->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)->call('saveReportPolicy');
+        $this->assertArrayNotHasKey('statement_reports', $this->policy->fresh()->settings['questions']);
+        app()->setLocale('ar');
+        $this->owner->update(['locale' => 'ar']);
+        Livewire::test(AiSettings::class)->assertSee('كشف حساب العميل')->assertSee('كشف حساب المورد');
+    }
+
+    public function test_owner_statement_grants_are_separate_password_protected_audited_and_revocable_without_consent_changes(): void
+    {
+        $governance = app(AiGovernance::class);
+        $fingerprint = $governance->consentFingerprint($this->policy, $this->connection, 'question');
+        $governance->recordConsent($this->company, $this->owner, $this->connection->public_id, $fingerprint, 'question');
+        $preferences = DB::table('ai_user_preferences')->get()->toArray();
+        $this->activateStatements();
+        $both = ['customers.statement', 'vendors.statement'];
+        $screen = Livewire::test(AiSettings::class)->set('reportAllowlist', [...self::ORIGINAL_REPORTS, ...$both])
+            ->call('saveReportPolicy', 'incorrect')->assertSee(__('assistant_policy.authorization_failed'));
+        $this->assertSame($this->policy->revision, $this->policy->fresh()->revision);
+        $screen->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.saved'));
+        $updated = $this->policy->fresh();
+        $this->assertSame($this->policy->revision + 1, $updated->revision);
+        $this->assertSame(self::ORIGINAL_REPORTS, $updated->settings['questions']['allowed_reports']);
+        $this->assertSame($both, $updated->settings['questions']['statement_reports']);
+        $this->assertSame($fingerprint, $governance->consentFingerprint($updated, $this->connection, 'question'));
+        $governance->requireConsent($updated, $this->connection, $this->owner, 'question');
+        $this->assertEquals($preferences, DB::table('ai_user_preferences')->get()->toArray());
+        $audit = AuditEvent::where('event_key', 'ai.report_policy.updated')->sole();
+        $this->assertSame([], $audit->before_json['statement_reports']);
+        $this->assertSame($both, $audit->after_json['statement_reports']);
+        $stale = Livewire::test(AiSettings::class)->assertSet('reportAllowlist', [...self::ORIGINAL_REPORTS, ...$both]);
+        $screen->set('reportAllowlist', self::ORIGINAL_REPORTS)->call('saveReportPolicy')->assertSee(__('assistant_policy.saved'));
+        $stale->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.stale'));
+        $this->assertSame($this->policy->settings, $this->policy->fresh()->settings);
+        Http::assertNothingSent();
+    }
+
+    public function test_payroll_statement_is_a_separate_opt_in_and_hidden_access_survives_trade_settings_edits(): void
+    {
+        $this->activateStatements();
+        $chosen = [...self::ORIGINAL_REPORTS, 'payroll.statement'];
+        config(['assistant_platform.staff_reports_enabled' => 'true']);
+        $previous = Livewire::test(AiSettings::class)->assertDontSee('Employee financial statement');
+        $previous->set('reportAllowlist', $chosen)->call('saveReportPolicy', self::PASSWORD)
+            ->assertSee(__('assistant_policy.invalid'));
+        config(['assistant_platform.staff_reports_enabled' => true]);
+        $previous->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.invalid'));
+        $screen = Livewire::test(AiSettings::class)->assertSee('Employee financial statement')
+            ->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)->set('reportAllowlist', $chosen)
+            ->call('saveReportPolicy', 'incorrect')->assertSee(__('assistant_policy.authorization_failed'));
+        self::assertSame($this->policy->revision, $this->policy->fresh()->revision);
+        $screen->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['payroll.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+
+        config(['assistant_platform.staff_reports_enabled' => false]);
+        $screen->set('reportAllowlist', self::ORIGINAL_REPORTS)->call('saveReportPolicy')->assertSee(__('assistant_policy.invalid'));
+        Livewire::test(AiSettings::class)->assertDontSee('Employee financial statement')->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)
+            ->set('reportAllowlist', [...self::ORIGINAL_REPORTS, 'customers.statement'])
+            ->call('saveReportPolicy', self::PASSWORD)->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['customers.statement', 'payroll.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+        config(['assistant_platform.staff_reports_enabled' => true]);
+        Livewire::test(AiSettings::class)->set('reportAllowlist', [...self::ORIGINAL_REPORTS, 'customers.statement'])
+            ->call('saveReportPolicy')->assertSee(__('assistant_policy.saved'));
+        self::assertSame(['customers.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+        Http::assertNothingSent();
+    }
+
+    public function test_general_policy_cannot_grant_statements_and_legacy_saves_preserve_existing_selection(): void
+    {
+        $this->activateStatements();
+        $input = $this->policy->only(['enabled', 'personal_credentials_enabled', 'follow_up_enabled', 'workflow_mode', 'speech_method', 'settings']);
+        $input['settings']['questions']['statement_reports'] = ['customers.statement'];
+        $governance = app(AiGovernance::class);
+        try {
+            $governance->updatePolicy($this->company, $this->owner, $input, $this->policy->revision);
+            $this->fail('General policy settings cannot expand statement access.');
+        } catch (AssistantUnavailable $e) {
+            $this->assertSame('policy_invalid', $e->diagnosticReason());
+        }
+        $granted = $this->service()->update($this->company, $this->owner, self::ORIGINAL_REPORTS,
+            $this->policy->revision, self::PASSWORD, ['customers.statement']);
+        $screen = Livewire::test(AiSettings::class);
+        config(['assistant_platform.statements_enabled' => false]);
+        $screen->set('reportAllowlist', self::ORIGINAL_REPORTS)->call('saveReportPolicy')->assertSee(__('assistant_policy.invalid'));
+        $input['follow_up_enabled'] = false;
+        $echo = $governance->updatePolicy($this->company, $this->owner, $input, $granted->revision);
+        unset($input['settings']['questions']['statement_reports']);
+        $legacy = $governance->updatePolicy($this->company, $this->owner, $input, $echo->revision);
+        $this->assertSame(['customers.statement'], $legacy->settings['questions']['statement_reports']);
+        Livewire::test(AiSettings::class)->assertSet('reportAllowlist', self::ORIGINAL_REPORTS)
+            ->set('reportAllowlist', [])->call('saveReportPolicy')->assertSee(__('assistant_policy.saved'));
+        $this->assertSame(['customers.statement'], $this->policy->fresh()->settings['questions']['statement_reports']);
+    }
+
+    public function test_invalid_statement_choices_and_revoked_owner_cannot_change_access(): void
+    {
+        $this->activateStatements();
+        foreach ([['customers.statement', 'customers.statement'], ['sales.summary'], ['customers.statement' => true], [null]] as $invalid) {
+            try {
+                $this->service()->update($this->company, $this->owner, self::ORIGINAL_REPORTS,
+                    $this->policy->revision, self::PASSWORD, $invalid);
+                $this->fail('Invalid statement selection must fail.');
+            } catch (AssistantUnavailable $e) {
+                $this->assertSame('policy_invalid', $e->diagnosticReason());
+            }
+        }
+        $settings = $this->policy->settings;
+        $settings['questions']['statement_reports'] = null;
+        $this->policy->update(['settings' => $settings]);
+        Livewire::test(AiSettings::class)->assertSet('reportPolicyRevision', null)->assertSee(__('assistant_policy.invalid'));
+        unset($settings['questions']['statement_reports']);
+        $this->policy->update(['settings' => $settings]);
+        $screen = Livewire::test(AiSettings::class)->set('reportAllowlist', ['vendors.statement']);
+        CompanyUser::where('company_id', $this->company->id)->where('user_id', $this->owner->id)->update(['is_owner' => false]);
+        $screen->call('saveReportPolicy', self::PASSWORD)->assertForbidden();
+        $this->assertSame($this->policy->revision, $this->policy->fresh()->revision);
+    }
+
+    private function activateStatements(): void
+    {
+        config(['assistant_platform.enabled' => true, 'assistant_platform.profiles_enabled' => true,
+            'assistant_platform.statements_enabled' => true]);
+        DB::table('assistant_platform')->where('id', 1)->update(['enabled' => true, 'legacy_cutover_at' => now()]);
+    }
+
     private function service(): AssistantReportPolicySettings
     {
         return app(AssistantReportPolicySettings::class);

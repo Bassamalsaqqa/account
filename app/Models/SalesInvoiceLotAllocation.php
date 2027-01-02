@@ -8,6 +8,7 @@ use App\Support\Tenancy\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** @property string $unit_cost_base */
 class SalesInvoiceLotAllocation extends Model
 {
     use BelongsToCompany;

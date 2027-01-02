@@ -1,0 +1,380 @@
+{
+  "channels": ["web","native","messaging"],
+  "entries": [
+    "capabilities",
+    "turn",
+    "local_choice",
+    "report",
+    "draft",
+    "revise",
+    "media_prepare",
+    "media_process",
+    "resume",
+    "confirm",
+    "dispatch",
+    "retry",
+    "fallback",
+    "delivery",
+    "alert",
+    "legacy_turn",
+    "direct_component"
+  ],
+  "prerequisites": {
+    "authenticated": true,
+    "company_active": true,
+    "member": true,
+    "role_current": true,
+    "scope_matches": true,
+    "operator_allowed": true,
+    "binding_current": true,
+    "read_allowed": true,
+    "action_allowed": true,
+    "price_allowed": true,
+    "cash_allowed": true,
+    "device_capable": true,
+    "enabled": true,
+    "entitled": true,
+    "funding": "verified",
+    "price_current": true,
+    "global_free": 20,
+    "company_free": 18,
+    "buffer": 1,
+    "reserve": 8,
+    "alerts_on": true,
+    "recipient_consent": true,
+    "prior_disposition": "none",
+    "provider_consent": true,
+    "terms_verified": true,
+    "purpose_eligible": true,
+    "remaining_attempts": 1,
+    "primary_constraints_met": true
+  },
+  "cases": [
+    {"name":"normal","entry":"*","facts":{},"result":"ALLOW"},
+    {"name":"released off","entry":"*","facts":{"enabled":false},"result":"STOPPED"},
+    {"name":"unpaid company","entry":"*","facts":{"entitled":false},"result":"STOPPED"},
+    {"name":"empty central","entry":"*","facts":{"global_free":0},"result":"STOPPED"},
+    {"name":"empty shop","entry":"*","facts":{"company_free":0},"result":"STOPPED"},
+    {"name":"protected buffer","entry":"*","facts":{"global_free":1},"result":"STOPPED"},
+    {"name":"unverified funding","entry":"*","facts":{"funding":"unknown"},"result":"STOPPED"},
+    {"name":"old balance","entry":"*","facts":{"funding":"stale"},"result":"STOPPED"},
+    {
+      "name": "wrong company before any lookup",
+      "entry": "*",
+      "facts": {"scope_matches":false,"enabled":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {"name":"expired login","entry":"*","facts":{"authenticated":false},"result":"UNAUTHENTICATED"},
+    {
+      "name": "disabled company",
+      "entry": "*",
+      "facts": {"company_active":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {"name":"revoked member","entry":"*","facts":{"member":false},"result":"DENIED_WITHOUT_DATA"},
+    {
+      "name": "shop switch while processing",
+      "entry": "media_process",
+      "facts": {"binding_current":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "support restrictions",
+      "entry": "confirm",
+      "facts": {"operator_allowed":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "removed after preview",
+      "entry": "confirm",
+      "facts": {"role_current":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "no price grant",
+      "entry": "revise",
+      "facts": {"price_allowed":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "no price at confirm",
+      "entry": "confirm",
+      "facts": {"price_allowed":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "no allocation right",
+      "entry": "confirm",
+      "facts": {"cash_allowed":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "cash device disabled",
+      "channel": "native",
+      "entry": "confirm",
+      "facts": {"device_capable":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "transcript cannot grant sale",
+      "entry": "draft",
+      "facts": {"action_allowed":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "unlinked sender",
+      "channel": "messaging",
+      "entry": "turn",
+      "facts": {"binding_current":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "copied approval",
+      "channel": "messaging",
+      "entry": "confirm",
+      "facts": {"binding_current":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "old link at delivery",
+      "channel": "messaging",
+      "entry": "delivery",
+      "facts": {"binding_current":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {"name":"alerts switch","entry":"alert","facts":{"alerts_on":false},"result":"SUPPRESSED"},
+    {
+      "name": "withdrawn consent",
+      "entry": "alert",
+      "facts": {"recipient_consent":false},
+      "result": "SUPPRESSED"
+    },
+    {
+      "name": "delivery suppression",
+      "entry": "delivery",
+      "facts": {"recipient_consent":false},
+      "result": "SUPPRESSED"
+    },
+    {"name":"price expired","entry":"dispatch","facts":{"price_current":false},"result":"STOPPED"},
+    {"name":"no headroom","entry":"dispatch","facts":{"global_free":8},"result":"STOPPED"},
+    {"name":"no bounded estimate","entry":"dispatch","facts":{"reserve":0},"result":"STOPPED"},
+    {
+      "name": "last allowance",
+      "entry": "dispatch",
+      "facts": {"global_free":9,"company_free":8},
+      "result": "ALLOW"
+    },
+    {
+      "name": "fallback forbidden",
+      "entry": "fallback",
+      "facts": {"prior_disposition":"uncertain"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "retry forbidden",
+      "entry": "retry",
+      "facts": {"prior_disposition":"uncertain"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "ordinary read survives",
+      "entry": "status",
+      "facts": {"enabled":false,"entitled":false,"global_free":0,"action_allowed":false},
+      "result": "ALLOW"
+    },
+    {
+      "name": "receipt still private",
+      "entry": "status",
+      "facts": {"read_allowed":false,"global_free":0},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {"name":"revoked viewer","entry":"status","facts":{"member":false},"result":"DENIED_WITHOUT_DATA"},
+    {
+      "name": "foreign receipt",
+      "entry": "status",
+      "facts": {"scope_matches":false},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "discard survives",
+      "entry": "cancel",
+      "facts": {"enabled":false,"global_free":0},
+      "result": "ALLOW"
+    },
+    {
+      "name": "opt out survives",
+      "entry": "suppress",
+      "facts": {"enabled":false,"entitled":false,"global_free":0,"recipient_consent":false},
+      "result": "ALLOW"
+    },
+    {
+      "name": "checkout unaffected",
+      "entry": "ordinary",
+      "facts": {"enabled":false,"entitled":false,"global_free":0},
+      "result": "ALLOW"
+    },
+    {
+      "name": "dispatch requires provider_consent",
+      "entry": "dispatch",
+      "facts": {"provider_consent":false,"prior_disposition":"none"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "dispatch requires terms_verified",
+      "entry": "dispatch",
+      "facts": {"terms_verified":false,"prior_disposition":"none"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "dispatch requires purpose_eligible",
+      "entry": "dispatch",
+      "facts": {"purpose_eligible":false,"prior_disposition":"none"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "dispatch requires primary_constraints_met",
+      "entry": "dispatch",
+      "facts": {"primary_constraints_met":false,"prior_disposition":"none"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "dispatch needs remaining attempts",
+      "entry": "dispatch",
+      "facts": {"remaining_attempts":0,"prior_disposition":"none"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "dispatch separately funded",
+      "entry": "dispatch",
+      "facts": {"prior_disposition":"none"},
+      "result": "ALLOW"
+    },
+    {
+      "name": "retry requires provider_consent",
+      "entry": "retry",
+      "facts": {"provider_consent":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "retry requires terms_verified",
+      "entry": "retry",
+      "facts": {"terms_verified":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "retry requires purpose_eligible",
+      "entry": "retry",
+      "facts": {"purpose_eligible":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "retry requires primary_constraints_met",
+      "entry": "retry",
+      "facts": {"primary_constraints_met":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "retry needs remaining attempts",
+      "entry": "retry",
+      "facts": {"remaining_attempts":0,"prior_disposition":"failed"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "retry separately funded",
+      "entry": "retry",
+      "facts": {"prior_disposition":"failed"},
+      "result": "ALLOW"
+    },
+    {
+      "name": "fallback requires provider_consent",
+      "entry": "fallback",
+      "facts": {"provider_consent":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "fallback requires terms_verified",
+      "entry": "fallback",
+      "facts": {"terms_verified":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "fallback requires purpose_eligible",
+      "entry": "fallback",
+      "facts": {"purpose_eligible":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "fallback requires primary_constraints_met",
+      "entry": "fallback",
+      "facts": {"primary_constraints_met":false,"prior_disposition":"failed"},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {
+      "name": "fallback needs remaining attempts",
+      "entry": "fallback",
+      "facts": {"remaining_attempts":0,"prior_disposition":"failed"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "fallback separately funded",
+      "entry": "fallback",
+      "facts": {"prior_disposition":"failed"},
+      "result": "ALLOW"
+    },
+    {"name":"retry after none","entry":"retry","facts":{"prior_disposition":"none"},"result":"STOPPED"},
+    {
+      "name": "retry after in_flight",
+      "entry": "retry",
+      "facts": {"prior_disposition":"in_flight"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "retry after succeeded",
+      "entry": "retry",
+      "facts": {"prior_disposition":"succeeded"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "fallback after none",
+      "entry": "fallback",
+      "facts": {"prior_disposition":"none"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "fallback after in_flight",
+      "entry": "fallback",
+      "facts": {"prior_disposition":"in_flight"},
+      "result": "STOPPED"
+    },
+    {
+      "name": "fallback after succeeded",
+      "entry": "fallback",
+      "facts": {"prior_disposition":"succeeded"},
+      "result": "STOPPED"
+    },
+    {"name":"unknown bypass","entry":"unregistered","facts":{},"result":"DENIED_WITHOUT_DATA"},
+    {
+      "name": "nonfinancial device",
+      "entry": "draft",
+      "facts": {"device_capable":false},
+      "result": "DENIED_WITHOUT_DATA",
+      "channel": "native"
+    },
+    {"name":"invalid reserve data","entry":"dispatch","facts":{"reserve":true},"result":"STOPPED"},
+    {
+      "name": "provider processing independent of notification choice",
+      "entry": "dispatch",
+      "facts": {"recipient_consent":false},
+      "result": "ALLOW"
+    },
+    {
+      "name": "no fallback after failure without consent",
+      "entry": "fallback",
+      "facts": {"provider_consent":false,"recipient_consent":true},
+      "result": "DENIED_WITHOUT_DATA"
+    },
+    {"name":"invalid headroom","entry":"local_choice","facts":{"buffer":-1},"result":"STOPPED"},
+    {"name":"missing balance","entry":"confirm","facts":{"global_free":null},"result":"STOPPED"}
+  ],
+  "by_entry": {"retry":{"prior_disposition":"failed"},"fallback":{"prior_disposition":"failed"}}
+}

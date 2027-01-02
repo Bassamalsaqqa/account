@@ -34,6 +34,7 @@
 
     @php
         $platformPermissions = request()->attributes->get('platform_permissions', []);
+        $canManageAssistant = in_array('assistant.manage', $platformPermissions, true);
         $inSupport = session()->has(\App\Application\Platform\SupportViewSession::KEY);
         $hasCompanyNavigation = in_array('company.read', $platformPermissions, true) || in_array('company.provision', $platformPermissions, true);
     @endphp
@@ -78,9 +79,17 @@
             @endif
 
             <!-- Governance Group -->
-            @if(in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
+            @if($canManageAssistant || in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
                 <div class="space-y-1">
                     <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
+                    @if($canManageAssistant)
+                        <a href="{{ route('platform.assistant.index') }}"
+                           @if(request()->routeIs('platform.assistant.*')) aria-current="page" @endif
+                           class="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-control text-sm font-semibold transition-colors text-text-secondary hover:bg-surface-soft">
+                            <x-icon name="message" class="w-4 h-4 shrink-0" />
+                            <span>{{ __('assistant_platform.title') }}</span>
+                        </a>
+                    @endif
                     @if(in_array('audit.read', $platformPermissions, true))
                         <a href="{{ route('platform.audit') }}"
                            @if(request()->routeIs('platform.audit')) aria-current="page" @endif
@@ -179,9 +188,17 @@
                     </div>
                 @endif
 
-                @if(in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
+                @if($canManageAssistant || in_array('audit.read', $platformPermissions, true) || in_array('support.bug_reports.view', $platformPermissions, true))
                     <div class="space-y-1">
                         <span class="px-2.5 text-xs font-semibold text-text-muted block mb-1.5">{{ __('platform.nav_governance') }}</span>
+                        @if($canManageAssistant)
+                            <a href="{{ route('platform.assistant.index') }}"
+                               @if(request()->routeIs('platform.assistant.*')) aria-current="page" @endif
+                               class="flex min-h-11 items-center gap-3 px-3 rounded-control text-sm font-medium transition-colors text-text-secondary hover:bg-surface-soft">
+                                <x-icon name="message" class="w-5 h-5 shrink-0" />
+                                <span>{{ __('assistant_platform.title') }}</span>
+                            </a>
+                        @endif
                         @if(in_array('audit.read', $platformPermissions, true))
                             <a href="{{ route('platform.audit') }}"
                                @if(request()->routeIs('platform.audit')) aria-current="page" @endif

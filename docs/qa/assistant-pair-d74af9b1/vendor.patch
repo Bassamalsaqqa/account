@@ -1,0 +1,24 @@
+diff --git a/app/Domain/Purchasing/Queries/VendorStatementQuery.php b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
+index e4ddd072..710878a2 100644
+--- a/app/Domain/Purchasing/Queries/VendorStatementQuery.php
++++ b/app/Domain/Purchasing/Queries/VendorStatementQuery.php
+@@ -121,7 +121,6 @@ private function read(Vendor $vendor, ?string $fromDate = null, ?string $toDate
+             ->get()->keyBy('id');
+
+         $returns = PurchaseReturn::query()
+-            ->with(['purchase' => fn ($query) => $query->where('company_id', $companyId)->select(['id', 'company_id', 'purchase_number'])])
+             ->where('company_id', $companyId)
+             ->where('vendor_id', $vendor->id)
+             ->where('return_date', '<=', $cutoffDate)
+diff --git a/tests/Feature/AI/AssistantStatementsTest.php b/tests/Feature/AI/AssistantStatementsTest.php
+index d62f92a1..d1570e3a 100644
+--- a/tests/Feature/AI/AssistantStatementsTest.php
++++ b/tests/Feature/AI/AssistantStatementsTest.php
+@@ -194,6 +194,7 @@ public function test_vendor_statement_preserves_the_cutoff_after_later_return_an
+         $before = ['ar' => $snapshot('ar'), 'en' => $snapshot('en')];
+         foreach ($before as $locale => $statement) {
+             $this->assertSame('16.00', $statement['aging']['days_1_30']);
++            $this->assertSame($purchase->purchase_number, $statement['entries'][0]['reference']);
+             $this->assertSame(__('purchasing.purchase_return', [], $locale).' #'.$return->return_number,
+                 $statement['entries'][0]['description']);
+         }

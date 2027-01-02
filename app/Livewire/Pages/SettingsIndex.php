@@ -10,8 +10,10 @@ use App\Actions\Company\UpdateCompanyLocalizationAction;
 use App\Actions\Company\UpdateCompanyMemberRoleAction;
 use App\Actions\Company\UpdateCompanySecurityAction;
 use App\Actions\Company\UpdateRolePermissionsAction;
+use App\Application\AI\AiGovernance;
 use App\Application\AI\AssistantUnavailable;
 use App\Application\AI\DeepSeekQuickConnect;
+use App\Application\AI\Platform\AssistantAccess;
 use App\Domain\Accounting\Exceptions\BaseCurrencyLockedException;
 use App\Livewire\Concerns\HasTablePageSize;
 use App\Models\AiCompanyPolicy;
@@ -795,8 +797,8 @@ class SettingsIndex extends Component
                 ->where('user_id', $user->id)->where('status', 'active')->where('is_owner', true)->exists();
 
             $canManageAi = $user->can('ai.settings.manage');
-            $isGloballyDisabled = config('ai_assistant.enabled') !== true
-                || in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true);
+            $isGloballyDisabled = in_array((string) $company->id, config('ai_assistant.disabled_company_ids', []), true)
+                || (! AiGovernance::legacyEnabled() && ! app(AssistantAccess::class)->fundedForSettings($company, $user));
             if ($isGloballyDisabled) {
                 $aiStatus = 'globally_disabled';
             } else {

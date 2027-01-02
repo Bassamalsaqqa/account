@@ -29,6 +29,7 @@ Arabic-speaking small merchants, retail/wholesale traders, and their authorized 
 4. **Server-Side Authorization**: Company boundary isolation, role permissions, and sensitive cost/profit data are strictly enforced server-side.
 5. **Subscription Enforcement**: Global and per-company subscription enforcement remains OFF until explicitly authorized by the owner.
 6. **AI Assistant Scope**: Built-in assistant answers permitted operational questions and drafts editable proposals; it never commits financial or inventory transactions directly.
+   The [proposed human confirmation boundary](docs/adr/0014-assistant-human-confirmation.md) is separately gated and disabled by default. Only an authenticated person's deliberate decision on the exact current review can invoke an eligible business command. Opening a link, accepting a transcript or receiving a suggestion cannot post a transaction.
 
 ## Owner Workflow Standards & UI Patterns
 

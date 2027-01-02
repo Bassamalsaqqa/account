@@ -10,7 +10,10 @@ export default defineConfig({
     },
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css', 'resources/js/app.js',
+                'resources/css/assistant-workspace.css', 'resources/js/assistant/workspace.js',
+            ],
             refresh: true,
         }),
         tailwindcss(),

@@ -80,6 +80,11 @@ class PostVendorPaymentAction
      *         purchase_id: int,
      *         allocated_amount: string|BigDecimal,
      *         payment_currency_amount?: string|BigDecimal,
+     *     }|array{
+     *         kind: 'opening_trade_item',
+     *         opening_trade_item_id: int,
+     *         allocated_amount: string|BigDecimal,
+     *         payment_currency_amount?: string|BigDecimal,
      *     }>
      * } $data
      */
