@@ -1,19 +1,46 @@
 <div data-entry-form data-document-save-review class="space-y-4 pb-4"
+      :class="{ 'purchase-preview-stale': renderedRevision !== previewRevision || quantityPending || failedUnits.length > 0 }"
       x-data="{
           saving: false, documentBusy: false, documentBlocked: false, documentRecovering: false,
           sentAction: null, retryAction: null,
           edited: false, discardOnce: false, lastField: null,
-          previewTimer: null, previewRevision: 0, previewPending: false, removePreviewInterceptor: null,
+          failedUnits: [], previewFailed: false, quantityPending: false, previewTimer: null, previewRevision: 0, renderedRevision: 0, previewPending: false, removePreviewInterceptor: null,
           init() {
               this.edited = Boolean($wire.aiFormToken);
-              this.removePreviewInterceptor = $wire.$interceptMessage(({ message, onSend, onSuccess }) => {
-                  onSuccess?.(({ payload, onRender }) => {
+              this.removePreviewInterceptor = $wire.$interceptMessage(({ message, onSend, onSuccess, onFailure, onError, onCancel }) => {
+                  const rev = this.previewRevision;
+                  const unitChanges = () => [...message.actions].filter(action => action.name === 'changeUnit');
+                  const failed = () => {
+                      // Unit changes are commands, not model updates. A refresh cannot replay them.
+                      for (const { params: [key] } of unitChanges()) {
+                          if (!this.failedUnits.includes(key)) this.failedUnits.push(key);
+                      }
+                      this.resetFailedUnits();
+                      if (rev === this.previewRevision && rev !== this.renderedRevision) this.previewFailed = true;
+                  };
+                  onFailure?.(failed);
+                  onError?.(failed);
+                  onCancel?.(failed);
+                  onSuccess?.(({ payload, onRender, onMorphed }) => {
+                      // A lookup can sync the input without replacing the calculated amounts.
+                      if (payload.effects?.html) onMorphed(() => {
+                          if (this.failedUnits.length) {
+                              // A validation refusal also returns HTML. Only accept the unit the server retained.
+                              this.failedUnits = this.failedUnits.filter(key => {
+                                  const change = unitChanges().findLast(action => action.params[0] === key);
+                                  const line = $wire.lines.find(row => row.row_key === key);
+                                  return !change || String(line?.product_unit_id) !== String(change.params[1]);
+                              });
+                              this.resetFailedUnits();
+                          }
+                          this.renderedRevision = rev;
+                          this.previewFailed = rev !== this.previewRevision && !this.previewPending && !this.documentBusy;
+                      });
                       if (payload.effects?.redirect) this.edited = false;
                       else if ([...message.actions].some(action => action.name === 'saveQuickVendor')) {
                           onRender(() => { if (!$wire.showQuickVendorModal) this.edited = true; });
                       }
                   });
-                  const rev = this.previewRevision;
                   onSend(() => {
                       // A failed quantity step can stop a queued save before it is sent.
                       const write = [...message.actions].find(action => ['saveDraft', 'saveAndConfirm'].includes(action.name));
@@ -21,13 +48,35 @@
                       // A renderless lookup can carry edits but cannot redraw their totals.
                       if ([...message.actions].some(action => action.name === 'searchSelector')) return;
                       if (this.previewRevision === rev) {
+                          this.previewFailed = false;
                           clearTimeout(this.previewTimer);
                           this.previewPending = false;
                       }
                   });
               });
           },
+          resetFailedUnits(focus = false) {
+              if (!this.failedUnits.length) return;
+              const rows = [...$wire.$el.querySelectorAll('[data-document-row]')];
+              this.failedUnits = this.failedUnits.filter(key => {
+                  const select = rows.find(row => row.dataset.documentRow === key)?.querySelector('.line-unit select');
+                  if (!select || select.options.length < 2) return false;
+                  select.value = '';
+                  if (focus) {
+                      select.focus();
+                      focus = false;
+                  }
+                  return true;
+              });
+          },
+          retryPurchasePreview() {
+              if (this.failedUnits.length || !this.previewFailed || this.retryAction || this.documentBusy || !this.canEdit()) return;
+              this.previewFailed = false;
+              this.previewPending = true;
+              this.flushPendingPreview();
+          },
           schedulePurchasePreview() {
+              this.previewFailed = false;
               this.previewRevision++;
               this.previewPending = true;
               clearTimeout(this.previewTimer);
@@ -60,10 +109,17 @@
               this.submitPurchase('saveDraft');
           },
           purchaseBlocked(action) {
-              return this.saving || this.documentBlocked || (!!this.retryAction && this.retryAction !== action);
+              return this.failedUnits.length > 0 || this.saving || this.documentBlocked || (!!this.retryAction && this.retryAction !== action);
           },
           purchaseQueueState(detail) {
               if (detail.id !== $wire.$id) return;
+              // Stepper taps change the displayed quantity without a native input event.
+              if (detail.quantityStep) {
+                  this.previewRevision++;
+                  this.quantityPending = true;
+                  this.previewFailed = false;
+              }
+              if (!detail.busy && !detail.blocked) this.quantityPending = false;
               const reviewed = this.documentBlocked && !detail.blocked && this.retryAction;
               const quantityStopped = !this.sentAction && this.documentBusy && !detail.busy && detail.blocked && detail.failedTargets?.length;
               if (detail.busy || detail.blocked) this.edited = true;
@@ -98,6 +154,7 @@
                   .finally(() => { this.saving = false; this.flushPendingPreview(); });
           }
       }"
+      @change.capture="if ($event.target.hasAttribute('data-purchase-preview-change')) previewRevision++"
       @input="if (!$event.target.closest('[role=dialog], [role=combobox], #purchase-barcodeSearch')) edited = true;
               if ($event.target.hasAttribute('data-purchase-preview-input')) schedulePurchasePreview()"
       @click="if ($event.target.closest('[data-touch-stepper] button, [data-purchase-discount]')) edited = true"
@@ -214,7 +271,7 @@
                             />
                             @if ($canManageVendors)
                                 <button type="button" id="purchase-create-vendor" wire:click="openQuickVendorModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickVendorModal" :disabled="documentBusy || saving">
-                                    + {{ __('workflow.quick_vendor') }}
+                                    <span aria-hidden="true">+</span> <span class="party-create-label">{{ __('workflow.quick_vendor') }}</span>
                                 </button>
                             @endif
                         </div>
@@ -227,8 +284,9 @@
                     @include('livewire.partials.trade-item-search', [
                         'prefix' => 'purchase',
                         'context' => 'purchasing',
-                        'searchHint' => __('sales.find_product'),
-                        'searchLabel' => __('purchasing.search_products'),
+                        'searchHint' => __('purchasing.search_products'),
+                        'searchLabel' => __('sales.search_products'),
+                        'entryCount' => $hideStarter ? 0 : count($lines),
                     ])
 
                     <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}"
@@ -255,15 +313,23 @@
                 @if ($showPreview && ! empty($previewData['settlement']))
                     @include('livewire.partials.immediate-purchase-review', ['review' => $previewData['settlement']])
                 @endif
+                @if ($canPost && ! $cartEmpty)
+                    <p id="purchase-confirm-hint" x-show="!retryAction" class="text-sm leading-normal text-text-primary">{{ __('purchase_entry.confirm_hint') }}</p>
+                @endif
             </section>
 
             {{-- One action bar. Both commands must flush queued steps and resume deferred purchase previews on failure. --}}
-            <footer data-mobile-actions class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
-                @if ($canPost && ! $cartEmpty)
-                    <p id="purchase-confirm-hint" x-show="!retryAction" class="mx-auto mb-2 max-w-lg text-sm leading-snug">{{ __('purchase_entry.confirm_hint') }}</p>
-                @endif
+            <footer data-mobile-actions="purchase" class="mobile-document-actions inset-x-0 z-30 border-t border-border-control bg-surface px-3 py-2 lg:static lg:px-0 lg:pb-0">
                 <p wire:loading.delay wire:target="saveDraft" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.saving') }}</p>
                 <p wire:loading.delay wire:target="saveAndConfirm" role="status" class="text-sm text-text-secondary">{{ __('purchase_entry.confirming') }}</p>
+                <x-secondary-button type="button" x-cloak x-show="failedUnits.length" x-on:click="resetFailedUnits(true)">
+                    {{ __('purchase_entry.reselect_unit') }}
+                </x-secondary-button>
+                <x-secondary-button type="button" data-retry-purchase-preview x-cloak
+                    x-show="!failedUnits.length && previewFailed && !saving && !documentBusy && !documentBlocked && !retryAction"
+                    x-on:click="retryPurchasePreview()">
+                    {{ __('purchase_entry.retry_preview') }}
+                </x-secondary-button>
                 <div class="mx-auto flex max-w-lg flex-wrap items-center justify-between gap-2">
                     <div data-mobile-total class="min-w-20 flex-1 lg:hidden">
                         @if ($cartEmpty)

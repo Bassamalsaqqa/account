@@ -433,8 +433,9 @@ class VendorStatementQuery
             ->where('opening_date', '<=', $asOf->toDateString())
             ->get();
 
+        $openingPositions = OpeningTradeItem::calculateOutstandingBatch($openingItems, $asOf->toDateString());
         foreach ($openingItems as $item) {
-            $outstanding = $item->calculateOutstanding($asOf->toDateString());
+            $outstanding = $openingPositions[(int) $item->id];
             if ($outstanding->isLessThanOrEqualTo(0)) {
                 continue;
             }

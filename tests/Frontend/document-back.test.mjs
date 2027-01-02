@@ -56,6 +56,13 @@ function editor(page, aiFormToken = null) {
             scope.blocked = !!detail.blocked;
             event(handler('document-operation-state.window'), { detail: { id: wire.$id, ...detail } });
         },
+        renderAction(name) {
+            let render;
+            intercept({ message: { actions: [{ name }] }, onSuccess(fn) {
+                fn({ payload: { effects: {} }, onRender(callback) { render = callback; } });
+            } });
+            return () => render?.();
+        },
         redirect() {
             intercept({ message: { actions: [] }, onSend() {}, onSuccess(fn) { fn({ payload: { effects: { redirect: '/saved' } } }); } });
         },
@@ -178,4 +185,53 @@ test('interrupted return source locks both selectors until review, without claim
     scope.run('saveDraft', [], true);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(scope.operationFailed, true);
+});
+
+test('sale cancel focuses the restored action after rendering without stealing focus from edits', () => {
+    const {scope, renderAction, focused} = editor('sale');
+    const render = renderAction('cancelPreview');
+    assert.deepEqual(focused, []);
+    scope.document.activeElement = scope.document.body = {};
+    scope.$wire.$el.querySelector = selector => selector === '#invoice-actions [data-mobile-confirm]'
+        ? { focus: () => focused.push('review') } : null;
+    render();
+    assert.deepEqual(focused, ['review']);
+    renderAction('saveDraft')();
+    scope.document.activeElement = {tagName: 'INPUT'};
+    renderAction('cancelPreview')();
+    assert.deepEqual(focused, ['review']);
+});
+
+test('a rejected confirmation restores focus only if the preview closes and focus was lost', () => {
+    const {scope, renderAction, focused} = editor('sale');
+    scope.document.activeElement = scope.document.body = {};
+    scope.$wire.$el.querySelector = selector => selector === '#invoice-actions [data-mobile-confirm]'
+        ? { focus: () => focused.push('review') } : null;
+    scope.$wire.showPreview = true;
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, []);
+    const render = renderAction('confirmPost');
+    scope.$wire.showPreview = false;
+    render();
+    assert.deepEqual(focused, ['review']);
+    scope.document.activeElement = {tagName: 'INPUT'};
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, ['review']);
+});
+
+test('rejected review brings the reason and review button into view together', () => {
+    const {scope, renderAction, focused} = editor('sale');
+    scope.document.activeElement = scope.document.body = {};
+    const events = [];
+    scope.$wire.$el.querySelector = selector => ({
+        '#invoice-actions [data-mobile-confirm]': {focus: () => focused.push('review')},
+        '#invoice-review-error': {},
+        '#invoice-actions': {scrollIntoView: options => events.push(options.block)},
+    })[selector];
+    renderAction('confirmPost')();
+    assert.deepEqual(focused, ['review']);
+    assert.deepEqual(events, ['center']);
+    scope.document.activeElement = {tagName: 'INPUT'};
+    renderAction('confirmPost')();
+    assert.deepEqual(events, ['center']);
 });

@@ -812,6 +812,11 @@ input[type='radio']:focus {
 }
 .trade-summary-body { padding: .75rem; overflow-wrap: anywhere; }
 .trade-summary .mobile-document-actions { border: 0; }
+
+/* Reserve space for the new amounts throughout debounce and network delay. */
+.purchase-preview-stale :is([data-purchase-calculated], [data-purchase-summary] bdi, [data-mobile-total] bdi, .settlement-balance, [aria-labelledby="purchase-settlement-review-heading"]) {
+    visibility: hidden;
+}
 .trade-summary .settlement-choices { padding: .5rem; }
 .trade-summary .settlement-choices > div:first-of-type { gap: .125rem; }
 .trade-summary .settlement-choices label:has(input[type="radio"]) { padding-inline: .25rem; }
@@ -942,7 +947,7 @@ div:has(> .party-picker > .party-create-button) {
         display: flex;
         gap: .5rem;
         align-items: center;
-        flex-wrap: wrap;
+        overflow-wrap: anywhere;
         justify-content: space-between;
         font-size: .875rem;
         background: var(--ij-payment-tray);
@@ -953,6 +958,8 @@ div:has(> .party-picker > .party-create-button) {
         padding-inline: .5rem;
         cursor: pointer;
     }
+    /* Move the whole date below its label before breaking the date itself. */
+    .trade-date-summary bdi { display: inline-block; max-width: 100%; }
     .trade-date-summary + .trade-date-fields:not(.is-editing, :focus-within) { display: none; }
 }
 .trade-defaults-toggle {
@@ -988,6 +995,17 @@ div:has(> .party-picker > .party-create-button) {
 @container (width < 36rem) {
     .trade-panel { --panel-space: .5rem; }
     .trade-party { row-gap: 0; }
+    .invoice-line .line-product .invoice-product-summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        list-style: none;
+        font-size: 1rem;
+        line-height: 1.25;
+        &::-webkit-details-marker { display: none; }
+        & > bdi { text-decoration: underline dotted var(--color-text-secondary); text-underline-offset: .18em; }
+    }
+    .invoice-line[data-document-row] .line-price > label > svg { display: none; }
     .invoice-line .line-product summary bdi[dir="ltr"] { display: block; }
     .invoice-line .line-total > div > :first-child { margin-bottom: 0; }
     .invoice-line .line-total > div > output { padding: 0; }
@@ -1034,10 +1052,40 @@ div:has(> .party-picker > .party-create-button) {
 @container (21rem <= width < 32rem) {
     #extendedDetailsDrawer { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-/* Two complete rows on a typical phone. Keep selectors in source order and
-   let the remove action wrap when the net amount needs the whole column. */
-@container (21rem <= width < 36rem) {
-    .trade-panel .invoice-line[data-document-row], .trade-panel .purchase-entry[data-document-row] { padding-block: .25rem; }
+/* On small phones keep the draft and confirm actions beside ordinary totals.
+   Large amounts, enlarged type and longer translations still wrap as a group. */
+@media (width < 25rem) {
+    [data-entry-form]:has(.trade-cart) {
+        & > :has(h1) { margin-block-end: .25rem; }
+        & .trade-party { margin-block-end: .375rem; }
+        & .trade-panel > :not(:last-child) { margin-block-end: .25rem; }
+        & .mobile-document-actions {
+            padding-inline: .5rem;
+            & :is([data-mobile-total] + div, :has(> [data-mobile-total])) { gap: .25rem; }
+            & [data-mobile-total] bdi { font-size: 1rem; }
+            & [data-mobile-total] + div button { padding-inline: .25rem; font-size: .875rem; }
+        }
+    }
+}
+@container (16rem <= width < 21rem) {
+    .trade-party > div:has(> .party-picker > .party-create-button) {
+        grid-template-columns: minmax(0, 1fr) 44px;
+        column-gap: .25rem;
+        & .party-picker > div { grid-column: 1; }
+        & .party-create-button { grid-area: 2 / 2; padding: 0; font-size: 1.125rem; }
+        & .party-create-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    }
+    /* Expand to full width before editing the native date or showing errors. */
+    .trade-dates:has([aria-controls="purchase-dates"][aria-expanded="false"]) {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: .25rem;
+        & > div { grid-column: auto; }
+        & button { padding-inline: .25rem; gap: .25rem; }
+    }
+    .invoice-line .line-product:not(:has(details[open])) > details:first-child { flex-basis: 5rem; }
+    .trade-panel [data-document-row] { padding-block: .25rem; }
+}
+@container (16rem <= width < 36rem) {
     /* Keep the live status and its pending dot beside the quantity label.
        Failed operations retain the full explanation below the stepper. */
     .invoice-line .line-quantity [data-stepper-feedback]:not(.text-danger) {
@@ -1047,6 +1095,11 @@ div:has(> .party-picker > .party-create-button) {
         width: .75rem;
         & .truncate { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; }
     }
+}
+/* Two complete rows on a typical phone. Keep selectors in source order and
+   let the remove action wrap when the net amount needs the whole column. */
+@container (21rem <= width < 36rem) {
+    .trade-panel .invoice-line[data-document-row], .trade-panel .purchase-entry[data-document-row] { padding-block: .25rem; }
     .invoice-line:not(:has(.line-tax, details[open])) {
         /* Share part of the price column with the unit in the row above.
            This keeps the stepper and amount widths independent of the label. */
@@ -1168,7 +1221,8 @@ div:has(> .party-picker > .party-create-button) {
         box-shadow: 0 0 0 .5rem var(--ij-row-alt);
     }
     & .line-total :is(output, bdi) { font: 700 1rem/1.5 var(--ij-font); }
-    & .line-total:dir(rtl) > div > bdi { text-align: right; }
+    & .line-total .line-net output { padding-block: 0; }
+    & .line-total:dir(rtl) div > bdi { text-align: right; }
     & .line-total :is(output, div > bdi) { white-space: nowrap; overflow-x: auto; }
 }
 [data-touch-stepper] > .inline-flex > button {

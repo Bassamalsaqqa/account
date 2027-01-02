@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {captureRowFocus, restoreRowFocus} from '../../resources/js/document-row-focus.js';
+import {captureRowBindings, captureRowFocus, restoreRowFocus, syncReindexedRowBindings} from '../../resources/js/document-row-focus.js';
 
 function fixture() {
     const row = {contains: el => el === field};
@@ -52,4 +52,31 @@ test('transient blank display recovers only an unchanged final bound string', ()
     restoreRowFocus(saved, root, doc);
     assert.equal(field.value, 'exact 1.000');
     assert.deepEqual(field.range, [2, 4, 'backward']);
+});
+
+test('capture reads each binding and row once, then checks the live binding after render', () => {
+    const {root, row, field} = fixture();
+    row.dataset = {documentRow: 'retained'};
+    let reads = 0;
+    let lookups = 0;
+    const model = {name: 'wire:model.change', value: 'lines.1.quantity'};
+    Object.defineProperty(field, 'attributes', {get() { reads++; return [{name: 'id'}, model]; }});
+    field.closest = () => { lookups++; return row; };
+    field.value = '12.';
+    field._x_model = {get: () => '12.000000000000001'};
+    root.querySelectorAll = () => [{attributes: [{name: 'wire:change'}]}, field];
+    const saved = captureRowBindings(root);
+    assert.equal(saved.length, 1);
+    assert.equal(reads, 1);
+    assert.equal(lookups, 1);
+    syncReindexedRowBindings(saved, root);
+    assert.equal(field.value, '12.', 'unchanged binding preserves partial input');
+    model.value = 'lines.0.quantity';
+    field.value = '';
+    syncReindexedRowBindings(saved, root);
+    assert.equal(field.value, '12.000000000000001');
+    row.dataset.documentRow = 'replacement';
+    field.value = 'new';
+    syncReindexedRowBindings(saved, root);
+    assert.equal(field.value, 'new');
 });

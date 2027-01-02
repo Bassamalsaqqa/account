@@ -7,6 +7,20 @@
              this.stopListening = $wire.$interceptMessage(({ message, onSuccess }) => {
                  onSuccess(({ payload, onRender }) => {
                      if (payload.effects?.redirect) this.edited = false;
+                     else if ([...message.actions].some(action => action.name === 'cancelPreview' || action.name === 'confirmPost')) {
+                         // The editor actions are recreated when the preview closes.
+                         onRender(() => {
+                             if ($wire.showPreview || document.activeElement !== document.body) return;
+                             const button = $wire.$el.querySelector('#invoice-actions [data-mobile-confirm]');
+                             if (button && !button.disabled) {
+                                 button.focus();
+                                 if ($wire.$el.querySelector('#invoice-review-error')) {
+                                     $wire.$el.querySelector('#invoice-actions').scrollIntoView({block: 'center', behavior: 'instant'});
+                                 }
+                             }
+                             else $wire.$el.querySelector('#invoice-actions')?.focus();
+                         });
+                     }
                      else if ([...message.actions].some(action => action.name === 'saveQuickCustomer')) {
                          onRender(() => { if (!$wire.showQuickCustomerModal) this.edited = true; });
                      }
@@ -77,7 +91,7 @@
         </div>
     @endif
 
-    @if ($previewError)
+    @if ($previewError && ($showPreview || $draftConflict))
         <div role="alert" class="rounded-card border border-danger/30 bg-danger/10 p-3 text-xs text-danger font-medium flex items-center justify-between">
             <span>{{ $previewError }}</span>
             @if ($invoice && $draftConflict)
@@ -122,7 +136,7 @@
                         />
                         @if ($canManageCustomers)
                             <button type="button" id="invoice-create-customer" wire:click="openQuickCustomerModal" class="party-create-button" aria-haspopup="dialog" wire:loading.attr="disabled" wire:target="openQuickCustomerModal" :disabled="documentBusy || saving">
-                                + {{ __('sales.invoice_new_customer') }}
+                                <span aria-hidden="true">+</span> <span class="party-create-label">{{ __('sales.invoice_new_customer') }}</span>
                             </button>
                         @endif
                     </div>
@@ -137,6 +151,7 @@
                     'context' => 'sales',
                     'searchHint' => __('sales.find_product'),
                     'searchLabel' => __('sales.search_products'),
+                    'entryCount' => $hideStarter ? 0 : count($lines),
                 ])
                 <p data-row-mutation-status data-retry-label="{{ __('workflow.retry_after_line_update') }}" data-busy-label="{{ __('workflow.updating_lines') }}" role="status" class="text-sm text-text-secondary empty:hidden"></p>
 
@@ -200,18 +215,22 @@
             </div>
 
             @if (! $showPreview)
-                <div id="invoice-actions" tabindex="-1"
-                     @if ($canPost)
-                         @focus.self="$nextTick(() => $el.querySelector('[data-mobile-confirm]')?.focus())"
-                     @endif>
-                    <x-document-mobile-actions integrated :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
+                <div id="invoice-actions" tabindex="-1">
+                    @php($reviewError = $draftConflict ? null : $previewError)
+                    @if ($reviewError)
+                        <div role="alert" class="flex items-center gap-2 bg-danger-bg px-3 py-2 text-sm font-medium text-danger">
+                            <span id="invoice-review-error" class="min-w-0 flex-1 wrap-anywhere">{{ $reviewError }}</span>
+                            <button type="button" wire:click="$set('previewError', null)" aria-label="{{ __('workflow.close') }}" class="min-h-11 min-w-11 font-bold">×</button>
+                        </div>
+                    @endif
+                    <x-document-mobile-actions integrated :review-first="$needsFreshReview || (bool) $reviewError || $this->requiresPaymentReview()" :confirm-description="$reviewError ? 'invoice-review-error' : null" :empty-label="($hideStarter || !$lines) ? __('sales.choose_item') : null" :total="$previewGrandTotal" :currency="$currency_code" :valid="$documentTotalsValid" :can-confirm="$canPost" :confirm-label="__('commands.review_post')" />
                 </div>
             @endif
         </section>
     </div>
 
     @if ($showPreview && $previewData)
-        <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="invoice-actions" />
+        <x-sales-command-preview :preview="$previewData" :invoice="$invoice" :currency="$currency_code" confirm-action="confirmPost" cancel-action="cancelPreview" cancel-return-id="" />
     @endif
 
     @include('livewire.partials.quick-customer-modal')

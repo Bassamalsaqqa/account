@@ -70,13 +70,8 @@
                                 ]) }}
                             </p>
                         @endif
-                        @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_discount'] ?? null))
-                            <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
-                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_discount']) }} {{ $currency_code }}</bdi>
-                            </p>
-                        @endif
                         @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['preview_tax'] ?? null))
-                            <p class="text-sm text-text-secondary">{{ __('purchasing.tax') }}
+                            <p data-purchase-calculated class="text-sm text-text-secondary">{{ __('purchasing.tax') }}
                                 <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_tax']) }} {{ $currency_code }}</bdi>
                             </p>
                         @endif
@@ -91,7 +86,7 @@
 
                 <div class="line-unit min-w-0">
                     <label for="line-unit-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit') }}</label>
-                    <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" class="w-full min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
+                    <select wire:key="pf-unit-{{ $line['row_key'] }}" id="line-unit-{{ $index }}" @error('lines.'.$index.'.product_unit_id') aria-invalid="true" aria-describedby="line-unit-{{ $index }}-error" @enderror wire:change="changeUnit('{{ $line['row_key'] }}', $event.target.value)" data-purchase-preview-change class="w-full min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm" @disabled(empty($line['product_id'])) :disabled="documentBusy || saving">
                         <option value="" disabled @selected(! $selectedUnit)>{{ __('purchasing.select_unit') }}</option>
                         @foreach($unitOptions[$index] ?? [] as $unit)
                             <option value="{{ $unit->id }}" @selected(($line['product_unit_id'] ?? null) == $unit->id)>{{ $unit->unit->name() }}</option>
@@ -115,15 +110,17 @@
                 </div>
 
                 <div class="line-price min-w-0">
-                    <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span></label>
+                    <label for="line-unit_cost-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.unit_cost') }} <span class="text-danger">*</span> <x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" /></label>
                     <input wire:key="pf-cost-{{ $line['row_key'] }}" id="line-unit_cost-{{ $index }}" @error('lines.'.$index.'.unit_cost') aria-invalid="true" aria-describedby="line-unit_cost-{{ $index }}-error" @enderror wire:model="lines.{{ $index }}.unit_cost" data-purchase-preview-input inputmode="decimal" dir="ltr" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2 bg-canvas rounded-control text-base lg:text-sm font-mono tabular-nums text-end" placeholder="0.00" :disabled="documentBusy || saving"/>
                     @error('lines.'.$index.'.unit_cost') <span id="line-unit_cost-{{ $index }}-error" role="alert" class="text-danger text-xs block mt-1">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="line-total flex items-center justify-between gap-1 min-w-0">
-                    <div class="min-w-0">
+                    <div data-purchase-calculated class="min-w-0">
                         <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('purchasing.line_total') }}</span>
-                        <output class="block py-1 font-bold tabular-nums"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                        <x-trade-line-amount :discount="$documentTotalsValid ? ($line['preview_discount'] ?? null) : null" :currency="$currency_code">
+                            <output class="block py-1 font-bold tabular-nums"><bdi dir="ltr">{{ isset($line['preview_total']) ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['preview_total']) : '—' }}</bdi></output>
+                        </x-trade-line-amount>
                     </div>
                     <button type="button" aria-label="{{ __('purchasing.remove_line') }} {{ $index + 1 }}" wire:click="removeLine('{{ $line['row_key'] }}')"
                             wire:loading.attr="disabled" wire:target="removeLine" :disabled="documentBusy || saving"
@@ -150,7 +147,7 @@
                     @if($taxes->isNotEmpty())
                         <div>
                             <label for="line-tax-{{ $index }}" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.tax') }}</label>
-                            <select wire:key="pf-tax-{{ $line['row_key'] }}" id="line-tax-{{ $index }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="line-tax-{{ $index }}-error" @enderror wire:model.live="lines.{{ $index }}.tax_rate_id" class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+                            <select wire:key="pf-tax-{{ $line['row_key'] }}" id="line-tax-{{ $index }}" @error('lines.'.$index.'.tax_rate_id') aria-invalid="true" aria-describedby="line-tax-{{ $index }}-error" @enderror wire:model.live="lines.{{ $index }}.tax_rate_id" data-purchase-preview-change class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                                 <option value="">{{ __('purchasing.no_tax') }}</option>
                                 @foreach($taxes as $tax)
                                     <option value="{{ $tax->id }}">{{ $tax->displayName() }} ({{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($tax->rate) }}%) — {{ __('refinement.tax_'.$tax->calculation) }}</option>

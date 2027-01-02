@@ -62,6 +62,26 @@
                     @endif
                 </div>
 
+                @if (($settlement['mode'] ?? null) === 'partial')
+                    <div id="settlement-prospective-summary"
+                         role="status"
+                         aria-live="polite"
+                         class="settlement-balance @sm:col-span-2 rounded-control p-3 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-medium text-text-secondary">
+                                {{ __('fin1.outstanding_invoice_amount') }}
+                            </span>
+                            <span class="font-mono text-base font-bold tabular-nums wrap-anywhere text-text-primary" dir="ltr" x-bind:style="previewVisibility">
+                                @if ($prospectiveRemainingBalance !== null)
+                                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($prospectiveRemainingBalance) }} {{ $currency_code }}
+                                @else
+                                    —
+                                @endif
+                            </span>
+                        </div>
+                    </div>
+                @endif
+
                 <div>
                     <label for="settlement-method" class="mb-1 block text-sm font-semibold">{{ __('fin1.payment_method') }}</label>
                     <select id="settlement-method" wire:model.live="settlement.payment_method" @error('settlement.payment_method') aria-invalid="true" aria-describedby="settlement-payment_method-error" @enderror class="min-h-11 lg:min-h-9.5 w-full rounded-control bg-canvas px-3 text-base lg:text-sm">
@@ -176,26 +196,6 @@
                     </div>
                 @endif
             </div>
-
-            @if (($settlement['mode'] ?? null) === 'partial')
-                <div id="settlement-prospective-summary"
-                     role="status"
-                     aria-live="polite"
-                     class="settlement-balance rounded-control p-3 text-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="font-medium text-text-secondary">
-                            {{ __('fin1.outstanding_invoice_amount') }}
-                        </span>
-                        <span class="font-mono text-base font-bold tabular-nums wrap-anywhere text-text-primary" dir="ltr" x-bind:style="previewVisibility">
-                            @if ($prospectiveRemainingBalance !== null)
-                                {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($prospectiveRemainingBalance) }} {{ $currency_code }}
-                            @else
-                                —
-                            @endif
-                        </span>
-                    </div>
-                </div>
-            @endif
             @foreach (['payment_method', 'money_account_id', 'currency_code'] as $field)
                 @error('settlement.'.$field) <p id="settlement-{{ $field }}-error" role="alert" class="text-sm text-danger">{{ $message }}</p> @enderror
             @endforeach

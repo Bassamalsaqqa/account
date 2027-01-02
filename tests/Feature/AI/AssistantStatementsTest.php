@@ -194,6 +194,7 @@ final class AssistantStatementsTest extends TestCase
         $before = ['ar' => $snapshot('ar'), 'en' => $snapshot('en')];
         foreach ($before as $locale => $statement) {
             $this->assertSame('16.00', $statement['aging']['days_1_30']);
+            $this->assertSame($purchase->purchase_number, $statement['entries'][0]['reference']);
             $this->assertSame(__('purchasing.purchase_return', [], $locale).' #'.$return->return_number,
                 $statement['entries'][0]['description']);
         }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'entry_lines' => 'Lines',
     'total_unavailable_short' => 'Unavailable',
     'operation_waiting' => 'The result is still unknown. Keep this tab open. If you tried to save, check the records in a new tab. Do not submit again.',
     'payment_review' => 'The reply was lost. Check whether the payment was saved before continuing.',

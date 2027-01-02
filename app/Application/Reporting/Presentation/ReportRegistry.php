@@ -4472,13 +4472,13 @@ final class ReportRegistry
     /** @param array<string, mixed> $filters */
     public function execute(Company $company, string $key, array $filters): ReportResult
     {
-        return $this->run($company, $key, $filters, false);
+        return $this->run($company, $key, $filters, 'execute');
     }
 
     /** @param array<string, mixed> $filters */
     public function executeForCsv(Company $company, string $key, array $filters, ?PostedPurchaseLines $snapshot): ReportResult
     {
-        return $this->run($company, $key, $filters, false, $snapshot);
+        return $this->run($company, $key, $filters, 'execute', $snapshot);
     }
 
     /** @param array<string, mixed> $filters */
@@ -4488,11 +4488,21 @@ final class ReportRegistry
             throw new InvalidArgumentException('Totals projection is not supported for this report.');
         }
 
-        return $this->run($company, $key, $filters, true);
+        return $this->run($company, $key, $filters, 'executeTotals');
     }
 
     /** @param array<string, mixed> $filters */
-    private function run(Company $company, string $key, array $filters, bool $totalsOnly, ?PostedPurchaseLines $snapshot = null): ReportResult
+    public function executeHome(Company $company, string $key, array $filters): ReportResult
+    {
+        if (! in_array($key, ['sales.summary', 'purchases.summary', 'money.balances'], true)) {
+            throw new InvalidArgumentException('Home projection is not supported for this report.');
+        }
+
+        return $this->run($company, $key, $filters, 'executeHome');
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function run(Company $company, string $key, array $filters, string $method, ?PostedPurchaseLines $snapshot = null): ReportResult
     {
         if (! $this->allows($company, $key)) {
             throw new AuthorizationException('Report source access is required.');
@@ -4510,7 +4520,7 @@ final class ReportRegistry
             }
         }
         $query = app($definition['query']);
-        $callback = [$query, $totalsOnly ? 'executeTotals' : 'execute'];
+        $callback = [$query, $method];
         if (! is_callable($callback)) {
             throw new \LogicException('Invalid report query registration.');
         }

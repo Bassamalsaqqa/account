@@ -40,6 +40,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use App\Services\Money\CurrencyMinorUnitsResolver;
 use App\Services\Money\EligibleMoneyAccounts;
+use App\Services\Sales\ImmediateSettlementPreview;
 use App\Services\Sales\SalesActorGuard;
 use App\Services\Sales\SalesProductSelection;
 use App\Services\Search\ProductCodeMatch;
@@ -263,6 +264,9 @@ class InvoiceForm extends Component
     public ?array $previewData = null;
 
     public ?string $previewError = null;
+
+    #[Locked]
+    public bool $needsFreshReview = false;
 
     #[Locked]
     public bool $draftConflict = false;
@@ -1080,11 +1084,27 @@ class InvoiceForm extends Component
         $this->recalculateSettlementPreview();
     }
 
-    public function saveAndConfirm(SalesInvoiceCommands $commands): mixed
+    public function requiresPaymentReview(): bool
+    {
+        $mode = $this->settlement['mode'] ?? 'unpaid';
+        if ($mode !== 'full' || $this->cashExcess !== '') {
+            return $mode === 'partial' || $this->cashExcess !== '';
+        }
+
+        $received = $this->settlement['amount'] ?? '';
+        $applied = ($this->settlement['payment_currency_amount'] ?? '') ?: $this->previewGrandTotal;
+
+        return is_string($received) && is_string($applied)
+            && preg_match('/^\d+(?:\.\d{1,6})?$/D', $received) && preg_match('/^\d+(?:\.\d{1,6})?$/D', $applied)
+            && BigDecimal::of($received)->isGreaterThan($applied);
+    }
+
+    public function saveAndConfirm(SalesInvoiceCommands $commands, bool $reviewFirst = false): mixed
     {
         if ($this->showQuickCustomerModal || $this->showQuickProductModal) {
             return null;
         }
+        $reviewFirst = $reviewFirst || $this->needsFreshReview;
         $this->cancelPreview();
         $this->resetValidation();
         $response = $this->save(true, $commands);
@@ -1114,7 +1134,11 @@ class InvoiceForm extends Component
 
             return null;
         }
-        if ($this->showPreview && $this->cashExcess !== 'credit' && InvoiceConfirmation::canConfirmDirectly($this->previewData ?? [])) {
+        $payment = $this->previewData['settlement'] ?? [];
+        if (! $reviewFirst && $this->showPreview && $this->cashExcess === ''
+            && ($payment['mode'] ?? null) !== 'partial'
+            && ! SalesMoneyFormatter::isPositive($payment['unallocated_payment_amount'] ?? null)
+            && InvoiceConfirmation::canConfirmDirectly($this->previewData ?? [])) {
             return $this->confirmPost($commands);
         }
 
@@ -1140,6 +1164,9 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
+        if (! $this->draftConflict) {
+            $this->previewError = null;
+        }
         if (! $this->salesLineAmountsAreExact()) {
             $this->invalidatePreviewTotals();
 
@@ -1322,7 +1349,6 @@ class InvoiceForm extends Component
         }
 
         // A review authorizes no posting until its token and revision are rechecked.
-        $this->previewError = null;
         try {
             $preview = $createdPreview ?? $this->postingReview($this->invoice, $user, $commands);
             if (($preview['draft_revision'] ?? null) !== $this->draftRevision) {
@@ -1337,6 +1363,9 @@ class InvoiceForm extends Component
             $this->executeKey = (string) Str::uuid();
             $this->previewDigest = $this->settlementDigest();
             $this->showPreview = true;
+            if (empty($preview['blockers']) && $this->confirmationToken) {
+                $this->needsFreshReview = false;
+            }
         } catch (ValidationException $error) {
             throw $error;
         } catch (\Throwable $e) {
@@ -1354,9 +1383,24 @@ class InvoiceForm extends Component
         $choice = $this->settlementChoice((string) $invoice->grand_total_currency, $invoice->currency_code);
         $this->settlementPreview = $choice['mode'] !== 'unpaid';
 
-        return $this->settlementPreview
+        $preview = $this->settlementPreview
             ? app(ImmediateSaleCommands::class)->preview($invoice, $user, $choice)
             : $commands->preview($invoice, $user);
+
+        // Display only. The canonical receipt excludes cash handed back.
+        $preview['base_currency'] = app(CompanyContext::class)->company()->base_currency_code;
+        if ($this->cashExcess === 'change' && isset($preview['settlement'])) {
+            $change = app(ImmediateSettlementPreview::class)->cashExcess(
+                (string) $invoice->grand_total_currency, $invoice->currency_code,
+                $this->settlement, $preview['settlement']['payment_currency']
+            );
+            if ($change !== null) {
+                $preview['cash_change'] = $change;
+                $preview['cash_tendered'] = $this->settlement['amount'];
+            }
+        }
+
+        return $preview;
     }
 
     public function confirmPost(SalesInvoiceCommands $commands): mixed
@@ -1366,6 +1410,8 @@ class InvoiceForm extends Component
             abort(403, 'Unauthorized to post invoices.');
         }
 
+        // Dismissing a failed confirmation must never turn retry into one-step posting.
+        $this->needsFreshReview = true;
         if (! $this->showPreview || ! $this->confirmationToken || ! $this->invoice) {
             $this->previewError = __('commands.preview_expired');
 

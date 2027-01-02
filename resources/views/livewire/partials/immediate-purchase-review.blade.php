@@ -21,7 +21,12 @@
                     <dd dir="ltr" class="text-start font-semibold tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($review[$field]) }} {{ $review[$currencyField] }}</dd>
                 </div>
             @endforeach
-            @foreach (['payment_date', 'exchange_rate', ...($review['payment_method'] === 'check' ? ['check_number', 'bank_name', 'drawer', 'due_date'] : [])] as $field)
+            @php
+                $showRate = $review['purchase_currency'] !== $review['payment_currency']
+                    || ($baseCurrencyCode ?? null) !== $review['payment_currency']
+                    || !preg_match('/^1(?:\.0+)?$/D', $review['exchange_rate'] ?? '');
+            @endphp
+            @foreach (['payment_date', ...($showRate ? ['exchange_rate'] : []), ...($review['payment_method'] === 'check' ? ['check_number', 'bank_name', 'drawer', 'due_date'] : [])] as $field)
                 <div>
                     <dt class="text-text-secondary">{{ __('purchase_settlement.'.$field) }}</dt>
                     <dd class="break-words font-semibold">{{ $review[$field] ?? '—' }}</dd>

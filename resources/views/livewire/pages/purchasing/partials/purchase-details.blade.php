@@ -13,7 +13,7 @@
         @if (! $errors->hasAny(['purchase_date', 'due_date']) && $purchase_date !== '')
             <button type="button" class="trade-date-summary" @click="editDates = true; $nextTick(() => $refs.date.focus())"
                     :aria-expanded="editDates" aria-controls="purchase-dates">
-                <span>{{ __('sales.date') }} <bdi dir="ltr" x-text="$wire.purchase_date"></bdi></span>
+                <span>{{ __('purchasing.purchase_date') }} <bdi dir="ltr" x-text="$wire.purchase_date"></bdi></span>
                 <x-icon name="edit" class="size-4 shrink-0" />
             </button>
         @endif
@@ -22,7 +22,7 @@
                 <!-- Purchase Date -->
                 <div class="min-w-0">
                     <label for="purchase-purchase_date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('purchasing.purchase_date') }} <span class="text-danger">*</span>
+                        {{ __('purchasing.purchase_date') }} <span class="text-danger">*</span> <x-trade-date-hint field="purchase_date" />
                     </label>
                     <input x-ref="date" id="purchase-purchase_date" @error('purchase_date') aria-invalid="true" aria-describedby="purchase-purchase_date-error" @enderror type="date" dir="ltr" wire:model="purchase_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" required :disabled="documentBusy || saving"/>
                     @error('purchase_date') <span id="purchase-purchase_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror
@@ -90,7 +90,7 @@
                 <label for="purchase-currency" class="block text-sm font-semibold text-text-primary mb-1.5">
                     {{ __('purchasing.currency') }} <span class="text-danger">*</span>
                 </label>
-                <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
+                <select id="purchase-currency" @error('currency_code') aria-invalid="true" aria-describedby="purchase-currency-error" @enderror wire:model.live="currency_code" data-purchase-preview-change dir="ltr" class="w-full min-h-11 lg:min-h-9.5 px-3 bg-canvas rounded-control text-base lg:text-sm text-text-primary" :disabled="documentBusy || saving">
                     @foreach($currencies as $currency)
                         <option value="{{ $currency->currency_code }}">{{ $currency->currency_code }}</option>
                     @endforeach
@@ -127,7 +127,7 @@
 
     <div>
         <label for="purchase-due_date" class="block text-xs font-semibold text-text-secondary mb-1">
-            {{ __('purchasing.due_date') }}
+            {{ __('purchasing.due_date') }} <x-trade-date-hint field="due_date" />
         </label>
         <input id="purchase-due_date" @error('due_date') aria-invalid="true" aria-describedby="purchase-due_date-error" @enderror type="date" dir="ltr" wire:model="due_date" class="w-full min-w-0 min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving"/>
         @error('due_date') <span id="purchase-due_date-error" role="alert" class="text-danger text-xs mt-1 block">{{ $message }}</span> @enderror

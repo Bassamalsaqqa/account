@@ -458,6 +458,23 @@ final class PurchaseFormSnapshotReplayTest extends Phase5ETestCase
         $this->assertDatabaseCount('posting_batches', 0);
     }
 
+    #[DataProvider('locales')]
+    public function test_partial_payment_shows_the_purchase_balance_after_the_amount(string $locale): void
+    {
+        $this->useLocale($locale);
+        $this->form(false, true)
+            ->set('settlement.mode', 'partial')
+            ->set('settlement.amount', '40')
+            ->assertHasNoErrors()
+            ->assertSeeHtmlInOrder([
+                'id="purchase-settlement-payment_date"',
+                'id="settlement-date-help"',
+                'id="purchase-settlement-amount"',
+                __('purchase_settlement.outstanding_purchase_amount'),
+                '10.25 ILS',
+            ]);
+    }
+
     public function test_unpaid_direct_preview_reports_the_reviewed_amount_without_assuming_a_payment(): void
     {
         $form = $this->form(false, false);

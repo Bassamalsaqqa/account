@@ -111,18 +111,18 @@
         </div>
     @endif
 
-    <!-- Customer & Warehouse Server Identity -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-soft/40 rounded-control text-xs">
-        <div>
-            <span class="text-text-muted block text-xs">{{ __('commands.customer') }}</span>
-            <span class="font-bold text-text-primary">{{ $customerName ?: '—' }}</span>
+    <dl class="space-y-1 text-sm wrap-anywhere">
+        <div class="flex flex-wrap justify-between gap-x-3">
+            <dt class="text-text-secondary">{{ __('commands.customer') }}</dt>
+            <dd class="font-bold"><bdi>{{ $customerName ?: '—' }}</bdi></dd>
         </div>
-        <div>
-            <span class="text-text-muted block text-xs">{{ __('commands.warehouse') }}</span>
-            <span class="font-bold text-text-primary">{{ $warehouseName ?: '—' }}</span>
-        </div>
-    </div>
-
+        @if (!empty($invoiceData['due_date']))
+            <div class="flex flex-wrap justify-between gap-x-3">
+                <dt class="text-text-secondary">{{ __('sales.due_date') }}</dt>
+                <dd><bdi dir="ltr" class="tabular-nums">{{ $invoiceData['due_date'] }}</bdi></dd>
+            </div>
+        @endif
+    </dl>
 
     <!-- Blockers (if any) - Strict localized code or generic, never raw message leak -->
     @if ($hasBlockers)
@@ -168,36 +168,118 @@
         </div>
     @endif
 
-    <!-- Totals & EXACT Exchange Rate Summary Grid (Responsive, break-all for long numbers) -->
     @if ($grandTotal !== null)
-        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3 p-3.5 bg-surface-soft/60 rounded-control text-xs">
+        <dl class="space-y-1 text-sm wrap-anywhere">
+            @foreach (['subtotal' => ['', $subtotal], 'discount_total' => ['-', $discountTotal], 'tax_total' => ['+', $taxTotal]] as $label => [$sign, $amount])
+                <div class="flex flex-wrap justify-between gap-x-3">
+                    <dt class="text-text-secondary">{{ __('commands.'.$label) }}</dt>
+                    <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ $sign }}{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($amount) }}</bdi></dd>
+                </div>
+            @endforeach
+            <div class="flex flex-wrap justify-between gap-x-3 border-t border-border pt-1 font-bold text-primary">
+                <dt>{{ __('commands.grand_total') }}</dt>
+                <dd><bdi dir="ltr" class="font-mono tabular-nums">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($grandTotal) }} {{ $currencyCode }}</bdi></dd>
+            </div>
+        </dl>
+    @endif
+
+    @if (isset($preview['settlement']))
+        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement'], 'change' => $preview['cash_change'] ?? null, 'tendered' => $preview['cash_tendered'] ?? null, 'baseCurrency' => $preview['base_currency'] ?? null])
+    @endif
+
+    <!-- Line Items Table -->
+    <div class="space-y-2">
+        <h3 class="text-xs font-bold text-text-primary">
+            {{ __('commands.lines_summary') }}
+        </h3>
+        @php
+            $amountLabel = \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($discountTotal) ? __('documents.after_discount') : __('commands.line_total');
+        @endphp
+        <div class="review-lines overflow-x-auto">
+            <table class="w-full text-start text-xs border-collapse">
+                <thead>
+                    <tr class="bg-surface-soft text-text-muted font-bold text-xs border-b border-border">
+                        <th scope="col" class="py-2 px-3 text-start">#</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.product') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.unit') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.quantity') }}</th>
+                        <th scope="col" class="py-2 px-3 text-start">{{ __('commands.unit_price') }}</th>
+                        <th scope="col" class="py-2 px-3 text-end">{{ $amountLabel }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                    @forelse ($linesData as $idx => $line)
+                        @php
+                            $lineNumber = $line['line_number'] ?? ($idx + 1);
+                            $productName = app()->getLocale() === 'en'
+                                ? ($line['product_name_en'] ?? $line['item_description'] ?? '')
+                                : ($line['product_name_ar'] ?? $line['item_description'] ?? '');
+                            $description = $line['item_description'] ?? '';
+                            $unitName = app()->getLocale() === 'en'
+                                ? ($line['unit_name_en'] ?? '')
+                                : ($line['unit_name_ar'] ?? '');
+                            $quantity = (string) ($line['quantity'] ?? '');
+                            $unitPrice = (string) ($line['unit_price'] ?? '');
+                            $lineTotal = (string) ($line['line_total'] ?? '');
+                        @endphp
+                        <tr class="hover:bg-surface-soft/40">
+                            <td class="py-2 px-3 text-text-muted">{{ $lineNumber }}</td>
+                            <td class="py-2 px-3">
+                                <span class="font-bold text-text-primary">{{ $description ?: $productName }}</span>
+                                @include('partials.line-adjustments', [
+                                    'discountKey' => $invoice?->discount_scope === 'document' ? 'discount_share' : 'discount',
+                                    'discount' => $line['line_discount'] ?? null,
+                                    'tax' => $line['line_tax'] ?? null,
+                                ])
+                                @if (!empty($line['product_sku']))
+                                    <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
+                                @endif
+                            </td>
+                            <td class="py-2 px-3 text-text-muted">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.unit') }}</span>
+                                <bdi>{{ $unitName ?: '—' }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono break-all">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.quantity') }}</span>
+                                <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($quantity) }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono break-all">
+                                <span class="review-caption" aria-hidden="true">{{ __('commands.unit_price') }}</span>
+                                <bdi dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unitPrice) : '—' }}</bdi>
+                            </td>
+                            <td class="py-2 px-3 font-mono font-bold text-end break-all">
+                                <span class="review-caption" aria-hidden="true">{{ $amountLabel }}</span>
+                                <bdi dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lineTotal) : '—' }}</bdi>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-3 px-3 text-center text-text-muted">{{ __('commands.no_stock_allocation') }}</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid gap-2 sm:grid-cols-3 bg-surface-soft/60 rounded-control p-3 text-xs wrap-anywhere">
+        <div>
+            <span class="text-text-muted block">{{ __('commands.warehouse') }}</span>
+            <bdi class="font-bold">{{ $warehouseName ?: '—' }}</bdi>
+        </div>
+        @if ($grandTotal !== null)
             <div>
                 <span class="text-text-muted block text-xs">{{ __('commands.currency') }}</span>
                 <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $currencyCode }}</span>
             </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.subtotal') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($subtotal) }}</span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.discount_total') }} / {{ __('commands.tax_total') }}</span>
-                <span class="font-bold font-mono text-text-primary break-all" dir="ltr">
-                    <span>-{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($discountTotal) }}</span> /
-                    <span>+{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($taxTotal) }}</span>
-                </span>
-            </div>
-            <div>
-                <span class="text-text-muted block text-xs">{{ __('commands.grand_total') }}</span>
-                <span class="font-bold font-mono text-primary text-sm break-all" dir="ltr">
-                    {{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($grandTotal) }} {{ $currencyCode }}
-                </span>
-            </div>
-        </div>
-    @endif
+            @if (($preview['base_currency'] ?? null) !== $currencyCode || !preg_match('/^1(?:\.0+)?$/D', $exchangeRate))
+                <div>
+                    <span class="text-text-muted block text-xs">{{ __('commands.exchange_rate') }}</span>
+                    <span class="font-bold font-mono text-text-primary break-all" dir="ltr">{{ $exchangeRate }}</span>
+                </div>
+            @endif
+        @endif
+    </div>
 
     <!-- Stock Availability & FEFO Allocations -->
     @if (!empty($stockProducts))
@@ -242,77 +324,22 @@
         </div>
     @endif
 
-    <!-- Line Items Table -->
-    <div class="space-y-2">
-        <h3 class="text-xs font-bold text-text-primary">
-            {{ __('commands.lines_summary') }}
-        </h3>
-        <div class="overflow-x-auto">
-            <table class="w-full text-start text-xs border-collapse">
-                <thead>
-                    <tr class="bg-surface-soft text-text-muted font-bold text-xs border-b border-border">
-                        <th class="py-2 px-3 text-start">#</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.product') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.unit') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.quantity') }}</th>
-                        <th class="py-2 px-3 text-start">{{ __('commands.unit_price') }}</th>
-                        <th class="py-2 px-3 text-end">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($discountTotal) ? __('documents.after_discount') : __('commands.line_total') }}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-border">
-                    @forelse ($linesData as $idx => $line)
-                        @php
-                            $lineNumber = $line['line_number'] ?? ($idx + 1);
-                            $productName = app()->getLocale() === 'en'
-                                ? ($line['product_name_en'] ?? $line['item_description'] ?? '')
-                                : ($line['product_name_ar'] ?? $line['item_description'] ?? '');
-                            $description = $line['item_description'] ?? '';
-                            $unitName = app()->getLocale() === 'en'
-                                ? ($line['unit_name_en'] ?? '')
-                                : ($line['unit_name_ar'] ?? '');
-                            $quantity = (string) ($line['quantity'] ?? '');
-                            $unitPrice = (string) ($line['unit_price'] ?? '');
-                            $lineTotal = (string) ($line['line_total'] ?? '');
-                        @endphp
-                        <tr class="hover:bg-surface-soft/40">
-                            <td class="py-2 px-3 text-text-muted">{{ $lineNumber }}</td>
-                            <td class="py-2 px-3">
-                                <span class="font-bold text-text-primary">{{ $description ?: $productName }}</span>
-                                @include('partials.line-adjustments', [
-                                    'discountKey' => $invoice?->discount_scope === 'document' ? 'discount_share' : 'discount',
-                                    'discount' => $line['line_discount'] ?? null,
-                                    'tax' => $line['line_tax'] ?? null,
-                                ])
-                                @if (!empty($line['product_sku']))
-                                    <span class="text-xs text-text-muted font-mono block">{{ __('commands.sku') }}: {{ $line['product_sku'] }}</span>
-                                @endif
-                            </td>
-                            <td class="py-2 px-3 text-text-muted">{{ $unitName ?: '—' }}</td>
-                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayQuantity($quantity) }}</td>
-                            <td class="py-2 px-3 font-mono break-all" dir="ltr">{{ $unitPrice !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($unitPrice) : '—' }}</td>
-                            <td class="py-2 px-3 font-mono font-bold text-end break-all" dir="ltr">{{ $lineTotal !== '' ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($lineTotal) : '—' }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-3 px-3 text-center text-text-muted">{{ __('commands.no_stock_allocation') }}</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    @if (isset($preview['settlement']))
-        @include('livewire.partials.immediate-sale-review', ['review' => $preview['settlement']])
-    @endif
-
-    <!-- Action Buttons with Live Status and Focus Restoration -->
-    <div class="flex flex-wrap items-center justify-end gap-3 pt-3">
+    {{-- Keep actions after the full review for warnings, checks, conversion and excess receipts. --}}
+    @php
+        $payment = $preview['settlement'] ?? null;
+        $simpleReview = !$payment || ($payment['payment_method'] !== 'check'
+            && $payment['payment_currency'] === $payment['invoice_currency']
+            && !\App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($payment['unallocated_payment_amount']));
+    @endphp
+    <div @class([
+        'flex flex-wrap items-center justify-end gap-2 bg-surface py-2',
+        'max-lg:[@media(min-height:36rem)]:sticky bottom-(--mobile-nav-height) z-10' => $canExecute && empty($warnings) && $simpleReview && preg_match('/^1(?:\.0+)?$/D', $exchangeRate),
+    ])>
         <button type="button"
                 wire:click="{{ $cancelAction }}"
                 @click="if (returnFocusId) { setTimeout(() => document.getElementById(returnFocusId)?.focus(), 50); }"
                 wire:loading.attr="disabled"
-                class="min-h-11 px-4 py-2 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">
+                class="min-h-11 px-3 py-2 rounded-control border border-border text-xs font-bold text-text-secondary hover:bg-surface-soft transition-colors cursor-pointer">
             {{ __('commands.cancel_preview') }}
         </button>
 
@@ -320,7 +347,7 @@
             <button type="button"
                     wire:click="{{ $confirmAction }}"
                     wire:loading.attr="disabled"
-                    class="min-h-11 px-5 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer flex items-center gap-2">
+                    class="min-h-11 px-3 py-2 rounded-control bg-primary text-white text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer flex items-center gap-2">
                 <span wire:loading wire:target="{{ $confirmAction }}" class="inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden="true"></span>
                 <span>{{ __('commands.confirm_post') }}</span>
             </button>
@@ -329,7 +356,7 @@
                     disabled
                     aria-disabled="true"
                     title="{{ __('commands.cannot_confirm_blockers') }}"
-                    class="min-h-11 px-5 py-2 rounded-control bg-slate-200 text-slate-500 text-sm font-bold cursor-not-allowed">
+                    class="min-h-11 px-3 py-2 rounded-control bg-slate-200 text-slate-500 text-sm font-bold cursor-not-allowed">
                 {{ __('commands.confirm_post') }}
             </button>
         @endif

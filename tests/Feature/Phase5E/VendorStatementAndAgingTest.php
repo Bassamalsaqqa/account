@@ -13,7 +13,10 @@ use App\Actions\Purchasing\ReverseVendorPaymentAction;
 use App\Domain\Purchasing\Queries\VendorStatementQuery;
 use App\Livewire\Pages\Purchasing\VendorDetail;
 use App\Models\OpeningTradeItem;
+use App\Services\Purchasing\PurchasePayableAsOf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -51,6 +54,7 @@ class VendorStatementAndAgingTest extends Phase5ETestCase
         $group = $query->execute($this->vendor, $day, $day)['currencies']['ILS'];
         $this->assertSame(['purchase', 'vendor_payment', 'purchase_return'], array_column($group['entries'], 'type'));
         $this->assertSame([$purchase->purchase_number, $payment->payment_number, $return->return_number], array_column($group['entries'], 'number'));
+        $this->assertSame($purchase->purchase_number, $group['entries'][2]['reference']);
         $this->assertSame(['1000.00', '800.00', '700.00'], array_column($group['entries'], 'balance'));
         $this->assertSame('0.00', $group['opening_balance']);
         $this->assertSame('1000.00', $group['total_credits']);
@@ -237,6 +241,77 @@ class VendorStatementAndAgingTest extends Phase5ETestCase
         $stmtAfterApp = $query->execute($this->vendor)['currencies']['ILS'];
         // No new principal statement entry added! Advance application is only an internal allocation of already-paid cash
         $this->assertCount($entriesCountBefore, $stmtAfterApp['entries']);
+    }
+
+    public function test_vendor_aging_batches_purchase_lines_lots_and_opening_allocations(): void
+    {
+        $this->travelTo(Carbon::parse('2026-10-06 12:00:00', 'UTC'));
+        $purchases = [];
+        for ($i = 1; $i <= 21; $i++) {
+            $purchases[$i] = $this->createAndPostPurchase();
+        }
+        for ($i = 1; $i <= 3; $i++) {
+            app(PostOpeningTradeItemAction::class)->execute(
+                company: $this->company,
+                side: OpeningTradeItem::SIDE_VENDOR,
+                partyId: $this->vendor->id,
+                openingDate: '2026-10-01',
+                amount: '12.34',
+                currencyCode: 'ILS',
+                exchangeRate: '1',
+                actor: $this->owner,
+                idempotencyKey: 'vendor-aging-'.$i,
+                originalReference: 'OPEN-'.$i,
+                dueDate: '2026-10-02',
+            );
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        try {
+            $group = app(VendorStatementQuery::class)->execute($this->vendor, null, '2026-10-06')['currencies']['ILS'];
+            $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $sql): string => strtolower(str_replace('`', '', $sql)));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+
+        $this->assertSame('2137.02', $group['closing_balance']);
+        $this->assertSame('2137.02', $group['aging']['gross_open_purchases']);
+        $this->assertSame('2100.00', $group['aging']['unspecified']);
+        $this->assertSame('37.02', $group['aging']['days_1_30']);
+        $this->assertCount(1, $queries->filter(fn (string $sql): bool => str_contains($sql, 'from vendor_payment_allocations ')
+            && str_contains($sql, 'as relief')));
+        foreach (['purchase_lines', 'purchase_line_lots'] as $table) {
+            $this->assertCount(2, $queries->filter(fn (string $sql): bool => str_contains($sql, "from {$table} ")));
+        }
+        $this->assertCount(1, $queries->filter(fn (string $sql): bool => str_contains($sql, 'from vendor_payment_allocations as a')
+            && str_contains($sql, 'join posting_batches as eb') && str_contains($sql, 'a.allocated_amount')));
+
+        $payment = app(PostVendorPaymentAction::class)->execute($this->company, $this->owner, [
+            'vendor_id' => $this->vendor->id, 'money_account_id' => $this->ilsCashAccount->id,
+            'payment_date' => '2026-10-04', 'payment_method' => 'cash', 'amount' => '30', 'exchange_rate' => '1',
+            'idempotency_key' => 'vendor-aging-payment',
+            'allocations' => [
+                ['purchase_id' => $purchases[20]->id, 'allocated_amount' => '10'],
+                ['purchase_id' => $purchases[21]->id, 'allocated_amount' => '20'],
+            ],
+        ]);
+        app(ReverseVendorPaymentAction::class)->execute($payment, $this->owner, 'Later reversal', '2026-10-06');
+        $reader = app(PurchasePayableAsOf::class);
+        $before = $reader->forPurchases($purchases, Carbon::parse('2026-10-05'));
+        $after = $reader->forPurchases($purchases, Carbon::parse('2026-10-06'));
+        $this->assertSame('90.000000', (string) $before[$purchases[20]->id]);
+        $this->assertSame('80.000000', (string) $before[$purchases[21]->id]);
+        foreach ([20, 21] as $index) {
+            $this->assertSame('100.000000', (string) $after[$purchases[$index]->id]);
+        }
+
+        // A stale loaded relation must not mask a damaged line in the next batch.
+        $purchases[21]->load('lines');
+        DB::table('purchase_lines')->where('purchase_id', $purchases[21]->id)->update(['line_total' => '99.00']);
+        $this->expectException(InvalidArgumentException::class);
+        $reader->forPurchases($purchases, Carbon::parse('2026-10-06'));
     }
 
     /** Scenario 22: Aging due today/future/current/each overduebucket/null unspecified/partial payment/Return/advance/credit/multicurrency; credits never overdue; exact gross/unapplied/net */

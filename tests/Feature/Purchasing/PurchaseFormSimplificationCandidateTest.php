@@ -203,8 +203,8 @@ final class PurchaseFormSimplificationCandidateTest extends TestCase
             ->set('lines.0.unit_cost', '25.00');
 
         $this->assertThat([
-            'trade-summary-body', '</section>', 'data-mobile-actions',
-            'id="purchase-confirm-hint"', __('purchase_entry.confirm_hint'), 'data-mobile-confirm', '</footer>',
+            'trade-summary-body', 'id="purchase-confirm-hint"', __('purchase_entry.confirm_hint'),
+            '</section>', 'data-mobile-actions', 'data-mobile-confirm', '</footer>',
         ], new SeeInOrder($test->html()));
 
         $test->call('saveDraft');

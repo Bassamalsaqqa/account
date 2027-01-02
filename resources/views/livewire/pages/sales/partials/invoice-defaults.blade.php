@@ -3,8 +3,10 @@
         @if (! $errors->hasAny(['issue_date', 'due_date']) && $issue_date !== '')
             <button type="button" class="trade-date-summary" @click="editDates = true; $nextTick(() => $refs.date.focus())"
                     :aria-expanded="editDates" aria-controls="invoice-dates">
-                <span>{{ __('sales.date') }} <bdi dir="ltr" x-text="$wire.issue_date"></bdi></span>
-                <span x-show="$wire.due_date">{{ __('sales.due_date') }} <bdi dir="ltr" x-text="$wire.due_date"></bdi></span>
+                <span class="flex min-w-0 flex-1 flex-wrap justify-between gap-x-4">
+                    <span>{{ __('sales.date') }} <bdi dir="ltr" x-text="$wire.issue_date"></bdi></span>
+                    <span x-show="$wire.due_date">{{ __('sales.due_date') }} <bdi dir="ltr" x-text="$wire.due_date"></bdi></span>
+                </span>
                 <x-icon name="edit" class="size-4 shrink-0" />
             </button>
         @endif
@@ -13,7 +15,7 @@
                 <!-- Issue Date -->
                 <div class="min-w-0">
                     <label for="invoice-issue-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.date') }} <span class="text-danger">*</span>
+                        {{ __('sales.date') }} <span class="text-danger">*</span> <x-trade-date-hint field="issue_date" />
                     </label>
                     <input x-ref="date" id="invoice-issue-date" @error('issue_date') aria-invalid="true" aria-describedby="invoice-issue-date-error" @enderror type="date" dir="ltr"
                            wire:model="issue_date"
@@ -25,7 +27,7 @@
                 <!-- Due Date -->
                 <div class="min-w-0">
                     <label for="invoice-due-date" class="block text-sm font-semibold text-text-primary mb-1.5">
-                        {{ __('sales.due_date') }}
+                        {{ __('sales.due_date') }} <x-trade-date-hint field="due_date" />
                     </label>
                     <input id="invoice-due-date" @error('due_date') aria-invalid="true" aria-describedby="invoice-due-date-error" @enderror type="date" dir="ltr"
                            wire:model="due_date"

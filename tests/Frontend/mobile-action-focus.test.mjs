@@ -144,6 +144,16 @@ test('cramped keyboards move actions into flow so editing retains usable space',
     assert.ok(f.field.getBoundingClientRect().bottom <= 242);
 });
 
+test('a wrapped action bar leaves room to review the net and deduction together without focus', () => {
+    const f = fixture({barHeight: 674, direction: 'rtl'});
+    f.page.activeElement = null;
+    const query = f.page.querySelector;
+    f.page.querySelector = selector => selector === '.line-total .line-net'
+        ? {getBoundingClientRect: () => ({height: 83})} : query(selector);
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), true);
+});
+
 test('visible controls do not jump; tall controls do not oscillate between edges', () => {
     assert.equal(focusScrollDelta({top: 80, bottom: 124, height: 44}, 64, 600), 0);
     assert.equal(focusScrollDelta({top: 50, bottom: 750, height: 700}, 64, 600), -22);
@@ -224,4 +234,71 @@ test('shell teardown disconnects observers and pending focus work', () => {
     assert.equal(f.listeners.size, 0);
     assert.equal(f.disconnected(), 2);
     assert.equal(f.properties.size, 0);
+});
+
+test('focused partial payment keeps its remaining amount above wrapped actions in both directions', () => {
+    for (const [id, direction] of [['settlement-amount', 'rtl'], ['purchase-settlement-amount', 'ltr']]) {
+        const f = fixture({barHeight: 296, direction, fieldHeight: 72});
+        f.field.id = id;
+        const amount = {getBoundingClientRect: () => ({
+            bottom: f.field.getBoundingClientRect().bottom + 122, height: 24,
+        })};
+        f.field.closest = selector => selector === '.trade-summary' ? {querySelector: () => amount} : null;
+        f.flush();
+        assert.equal(amount.getBoundingClientRect().bottom, f.bar.getBoundingClientRect().top - 8);
+        const settled = f.scroll();
+        f.controller.schedule();
+        f.flush();
+        assert.equal(f.scroll(), settled);
+        f.browser.visualViewport.height = 220;
+        f.controller.schedule();
+        f.flush();
+        assert.ok(f.field.getBoundingClientRect().top >= 72);
+        assert.ok(f.field.getBoundingClientRect().bottom <= 212);
+    }
+});
+
+test('a read-only full payment does not move the footer for the balance', () => {
+    const f = fixture({barHeight: 296});
+    f.field.id = 'purchase-settlement-amount';
+    f.field.readOnly = true;
+    f.field.closest = selector => selector === '.trade-summary' ? {querySelector: () => {
+        throw new Error('full payment should not group the balance');
+    }} : null;
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), false);
+    assert.equal(f.field.getBoundingClientRect().bottom, f.bar.getBoundingClientRect().top - 8);
+});
+
+test('oversized purchase actions move inline before focus and float again when space returns', () => {
+    for (const direction of ['ltr', 'rtl']) {
+        const f = fixture({width: 320, direction, barHeight: 264});
+        f.bar.dataset = {mobileActions: 'purchase'};
+        f.page.activeElement = null;
+        const start = f.scroll();
+        for (const [height, inline] of [[720, true], [792, false], [720, true], [900, false]]) {
+            f.browser.visualViewport.height = height;
+            f.emit('viewport:resize');
+            f.flush();
+            assert.equal(f.classes.has('mobile-actions-inline'), inline);
+            assert.equal(f.properties.get('--mobile-action-clearance'), (900 - height + 72 + (inline ? 0 : 264)) + 'px');
+            assert.equal(f.scroll(), start);
+        }
+    }
+});
+
+test('a keyboard-focused purchase action stays in view when the footer moves inline', () => {
+    const f = fixture({width: 320, barHeight: 264, insideBar: true});
+    f.bar.dataset = {mobileActions: 'purchase'};
+    f.field.matches = selector => selector === 'button:focus-visible';
+    f.field.closest = () => null;
+    const start = f.scroll();
+    f.flush();
+    assert.equal(f.scroll(), start);
+    f.browser.visualViewport.height = 720;
+    f.emit('viewport:resize');
+    f.flush();
+    assert.equal(f.classes.has('mobile-actions-inline'), true);
+    assert.equal(f.field.getBoundingClientRect().bottom, 712);
+    assert.equal(f.page.activeElement, f.field);
 });

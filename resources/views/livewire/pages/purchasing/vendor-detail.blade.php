@@ -1,6 +1,6 @@
 <div class="space-y-5 [overflow-wrap:anywhere]">
     @if($canStatement)
-        <div class="flex justify-end"><x-document-actions route-name="pdf.vendor-statement" :parameters="['publicId' => $vendor->public_id, 'from' => $statementFrom, 'to' => $statementTo]" :permissions="['purchasing.document.pdf']" /></div>
+        <div class="flex flex-wrap justify-end gap-2"><x-document-actions route-name="pdf.vendor-statement" :parameters="['publicId' => $vendor->public_id, 'from' => $statementFrom, 'to' => $statementTo]" :permissions="['purchasing.document.pdf']" /></div>
     @endif
     <!-- Top Action / Info Banner -->
     <div class="bg-surface rounded-card p-4 sm:p-5 space-y-4">

@@ -37,7 +37,7 @@ final class DashboardReports
         foreach (['sales.summary' => 'commercial_net_sales_base', 'purchases.summary' => 'net_purchases_base'] as $key => $field) {
             $filters = ['period' => $period->toArray(), 'per_page' => 1];
             try {
-                $result = $registry->executeTotals($company, $key, $filters);
+                $result = $registry->executeHome($company, $key, $filters);
             } catch (AuthorizationException) {
                 continue;
             }
@@ -47,7 +47,7 @@ final class DashboardReports
 
         $filters = ['period' => $today->toArray(), 'per_page' => 50];
         try {
-            $balances = $registry->execute($company, 'money.balances', $filters);
+            $balances = $registry->executeHome($company, 'money.balances', $filters);
             foreach ($balances->rows as $row) {
                 $output['accounts'][] = ['name' => $row['name'], 'type' => $row['account_type'],
                     'currency' => $row['currency_code'], 'display' => $row['balance_currency'] === null ? null

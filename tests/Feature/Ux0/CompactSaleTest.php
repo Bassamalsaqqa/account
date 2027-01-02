@@ -60,7 +60,7 @@ final class CompactSaleTest extends Phase5ETestCase
         $html = $form->html(false);
         $this->assertSame(1, substr_count($html, 'data-mobile-actions'));
         $this->assertSame(1, substr_count($html, 'data-row-mutation-action @click="handleSaveDraft()"'));
-        $this->assertSame(1, substr_count($html, "enqueueDocumentOperation(\$wire, 'saveAndConfirm')"));
+        $this->assertSame(1, substr_count($html, "enqueueDocumentOperation(\$wire, 'saveAndConfirm', [true])"));
         $this->assertSame(1, substr_count($html, 'id="invoice-line-'.$key.'-quantity"'));
         $this->assertSame(1, substr_count($html, 'id="settlement-amount"'));
         $this->assertSame(1, substr_count($html, 'id="settlement-mode-partial"'));

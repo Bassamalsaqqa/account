@@ -47,7 +47,7 @@ final class SalesSummaryReportQuery
      */
     public function execute(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
-        return $this->read($company, $filters, $actor, false);
+        return $this->read($company, $filters, $actor, 'full');
     }
 
     /** Same authorized totals without querying unused document rows or pagination.
@@ -55,11 +55,17 @@ final class SalesSummaryReportQuery
      */
     public function executeTotals(Company $company, ReportFilters|array $filters = [], ?User $actor = null): ReportResult
     {
-        return $this->read($company, $filters, $actor, true);
+        return $this->read($company, $filters, $actor, 'totals');
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function executeHome(Company $company, array $filters): ReportResult
+    {
+        return $this->read($company, $filters, null, 'home');
     }
 
     /** @param ReportFilters|array<string, mixed> $filters */
-    private function read(Company $company, ReportFilters|array $filters, ?User $actor, bool $totalsOnly): ReportResult
+    private function read(Company $company, ReportFilters|array $filters, ?User $actor, string $projection): ReportResult
     {
         $company = $this->guard->company($company, $actor, [
             ReportPermissionCatalog::REPORTS_SALES_VIEW,
@@ -86,7 +92,7 @@ final class SalesSummaryReportQuery
             COALESCE(SUM(tax_base), 0) as tax_base,
             COALESCE(SUM(is_issued_invoice), 0) as original_invoice_count
         ');
-        if (! $totalsOnly && $validatedFilters->grouping === null) {
+        if ($projection === 'full' && $validatedFilters->grouping === null) {
             // Each event occupies a row, including returns and late reversals.
             $totalsQuery->selectRaw('COUNT(*) as event_count');
         }
@@ -100,6 +106,13 @@ final class SalesSummaryReportQuery
         $invoiceCount = (int) ($totalsRow->original_invoice_count ?? 0);
 
         $commercialNetSalesBase = $grossSalesBase->minus($returnsBase);
+        if ($projection === 'home') {
+            return TradeResultPresenter::create(
+                self::REPORT_TYPE, $company, $validatedFilters,
+                ['commercial_net_sales_base' => (string) $commercialNetSalesBase->toScale(6)], [], null, ['projection' => 'home']
+            );
+        }
+
         $averageInvoiceBase = $invoiceCount > 0
             ? (string) $grossSalesBase->dividedBy($invoiceCount, 6, RoundingMode::HALF_UP)
             : '0.000000';
@@ -151,7 +164,7 @@ final class SalesSummaryReportQuery
         ];
 
         // 3. Paginated detail rows (by grouping or event rows)
-        if ($totalsOnly) {
+        if ($projection === 'totals') {
             return TradeResultPresenter::create(
                 reportType: self::REPORT_TYPE,
                 company: $company,

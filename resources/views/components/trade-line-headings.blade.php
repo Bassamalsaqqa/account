@@ -3,7 +3,7 @@
     <span>{{ __('sales.product') }}</span>
     <span>{{ __('sales.unit') }}</span>
     <span>{{ __('sales.quantity') }}</span>
-    <span>{{ __($purchase ? 'purchasing.unit_cost' : 'sales.unit_price') }}</span>
+    <span>{{ __($purchase ? 'purchasing.unit_cost' : 'sales.unit_price') }} <x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" /></span>
     @if ($tax)
         <span>{{ __('sales.tax') }}</span>
     @endif

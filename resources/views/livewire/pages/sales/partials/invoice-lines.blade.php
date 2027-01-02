@@ -25,7 +25,7 @@
         <div class="document-entry-field line-product min-w-0">
             <details wire:key="inv-product-{{ $line['row_key'] }}" data-entry-disclosure
                      data-auto-open="{{ $productError ? '1' : '0' }}" @if ($productError) open @endif>
-                <summary class="cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <summary class="invoice-product-summary cursor-pointer wrap-anywhere rounded-control text-base font-semibold text-text-primary hover:text-primary focus-visible:ring-2 focus-visible:ring-primary">
                     <bdi>{{ $selectedProduct?->displayName() ?? __('sales.product') }}</bdi>
                     <span class="flex flex-wrap gap-x-2 text-xs font-normal text-text-secondary">
                         @if ($selectedProduct?->sku)
@@ -51,11 +51,6 @@
                     :has-error="$errors->has('lines.'.$index.'.product_id')"
                 />
                 @error('lines.'.$index.'.product_id') <span id="invoice-line-{{ $line['row_key'] }}-product-id-error" role="alert" class="text-danger text-xs block">{{ $message }}</span> @enderror
-                @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['discount_amount'] ?? null))
-                    <p class="text-sm text-text-secondary">{{ __('documents.discount_share') }}
-                        <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['discount_amount']) }} {{ $currency_code }}</bdi>
-                    </p>
-                @endif
                 @if ($documentTotalsValid && \App\Domain\Sales\Formatters\SalesMoneyFormatter::isPositive($line['tax_amount'] ?? null))
                     <p class="text-sm text-text-secondary">{{ __('sales.tax') }}
                         <bdi dir="ltr">{{ \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['tax_amount']) }} {{ $currency_code }}</bdi>
@@ -118,7 +113,7 @@
             @endif
         </div>
 
-        <div class="document-entry-field line-quantity min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</span>
+        <div class="document-entry-field line-quantity min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-quantity" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.quantity') }}</label>
             @php
                 $selectedProductUnit = $selectedProduct && !empty($line['product_unit_id']) ? $selectedProduct->productUnits->firstWhere('id', $line['product_unit_id']) : null;
                 $lineAllowsFraction = $selectedProductUnit?->unit?->allows_fraction ?? false;
@@ -141,7 +136,7 @@
             @enderror
         </div>
 
-        <div class="document-entry-field line-price min-w-0"><span class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }}</span>
+        <div class="document-entry-field line-price min-w-0"><label for="invoice-line-{{ $line['row_key'] }}-unit-price" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('sales.unit_price') }} @if ($canChangePrice)<x-icon name="edit" aria-hidden="true" class="inline-block size-4 align-text-bottom" />@endif</label>
             <input wire:key="inv-price-{{ $line['row_key'] }}" id="invoice-line-{{ $line['row_key'] }}-unit-price" aria-label="{{ __('sales.unit_price') }} {{ $index + 1 }}" @error('lines.'.$index.'.unit_price') aria-invalid="true" aria-describedby="invoice-line-{{ $line['row_key'] }}-unit-price-error" @enderror type="number" inputmode="decimal"
                    step="any"
                    wire:model="lines.{{ $index }}.unit_price"
@@ -179,9 +174,11 @@
         <div class="document-entry-field line-total flex min-w-0 items-center justify-between gap-1">
             <div class="min-w-0">
                 <span class="block text-xs font-semibold text-text-secondary mb-1">{{ $hasTradeDiscount ? __('documents.after_discount') : __('sales.total') }}</span>
-                <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
-                    {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
-                </bdi>
+                <x-trade-line-amount :discount="$documentTotalsValid ? ($line['discount_amount'] ?? null) : null" :currency="$currency_code" x-bind:style="previewVisibility">
+                    <bdi dir="ltr" x-bind:style="previewVisibility" class="block wrap-anywhere font-mono text-base font-bold tabular-nums">
+                        {{ $documentTotalsValid ? \App\Domain\Sales\Formatters\SalesMoneyFormatter::displayDecisionMoney($line['line_total'] ?? '0') : '—' }}
+                    </bdi>
+                </x-trade-line-amount>
             </div>
             <button type="button"
                     wire:click="removeLine('{{ $line['row_key'] }}')"

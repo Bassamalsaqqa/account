@@ -34,8 +34,8 @@ function failedTargets(state) {
             field: job.field ?? 'quantity',
         }));
 }
-function announce(state) {
-    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
+function announce(state, quantityStep = false) {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('document-operation-state', {detail: {id: state.wire.$id, quantityStep, busy: isDocumentBusy(state.wire), blocked: state.blocked, recovering: Boolean(state.recoveryPromise), failedTargets: failedTargets(state)}}));
 }
 export function isDocumentBusy(wire) {
     const state = queues.get(keyFor(wire));
@@ -66,8 +66,19 @@ function focusSubmissionError(wire) {
         if (!root?.isConnected) return;
         const field = [...root.querySelectorAll('[aria-invalid=true]')].find(el => el.getClientRects().length && !el.disabled);
         const target = field ?? root.querySelector('[data-form-attention], [data-payment-error]');
-        target?.focus();
-        target?.scrollIntoView({block: 'center', behavior: 'instant'});
+        if (target) {
+            target.focus();
+            target.scrollIntoView({block: 'center', behavior: 'instant'});
+            return;
+        }
+        // A rejected one-step sale moves the sticky footer back into the form.
+        const actions = root.querySelector('#invoice-review-error')?.closest('#invoice-actions');
+        if (!actions) return;
+        const review = actions.querySelector('[data-mobile-confirm]');
+        const {activeElement, body} = root.ownerDocument;
+        if (activeElement !== body && activeElement !== review) return;
+        (review && !review.disabled ? review : actions).focus();
+        actions.scrollIntoView({block: 'center', behavior: 'instant'});
     }));
 }
 function quarantine(state, job, failure) {
@@ -228,7 +239,7 @@ export function enqueueQuantityStep(wire, index, direction, options = {}) {
     const delay = Math.min(150, Math.max(0, options.debounceMs ?? 100), Math.max(0, 300 - (Date.now() - job.created)));
     if (job.directions.length === 100) seal(state);
     else job.timer = setTimeout(() => { if (state.open === job) seal(state); void drain(state); }, delay);
-    announce(state);
+    announce(state, true);
     void drain(state);
     return promise;
 }

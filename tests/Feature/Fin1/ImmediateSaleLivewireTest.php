@@ -6,12 +6,15 @@ namespace Tests\Feature\Fin1;
 
 use App\Actions\Sales\CreateMoneyAccountAction;
 use App\Actions\Sales\CreateSalesInvoiceDraftAction;
+use App\Actions\Sales\PostSalesInvoiceAction;
 use App\Livewire\Pages\Sales\InvoiceForm;
 use App\Livewire\Pages\Sales\PaymentDetail;
+use App\Models\CommandReceipt;
 use App\Models\Currency;
 use App\Models\CustomerPayment;
 use App\Models\MoneyAccount;
 use App\Models\SalesInvoice;
+use Dom\HTMLDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -93,10 +96,14 @@ final class ImmediateSaleLivewireTest extends TestCase
     public function test_explicit_confirm_preserves_atomic_partial_payment_and_allocation(): void
     {
         $invoice = $this->draft();
-        $this->form($invoice)->set('settlement.mode', 'partial')
+        $form = $this->form($invoice)->set('settlement.mode', 'partial')
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', '40')->set('settlement.invoice_amount', '40')
             ->set('settlement.exchange_rate', '3.5')->call('saveAndConfirm')
+            ->assertHasNoErrors()->assertNoRedirect()->assertSet('showPreview', true);
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
+        $form->call('confirmPost')
             ->assertHasNoErrors()->assertRedirect(route('invoices.show', $invoice->public_id));
         $this->assertTrue($invoice->fresh()->isPosted());
         $this->assertSame('60.000000', (string) $invoice->fresh()->calculateOutstanding());
@@ -111,7 +118,8 @@ final class ImmediateSaleLivewireTest extends TestCase
             $component = $this->form($invoice)->set('settlement.mode', 'partial')
                 ->set('settlement.money_account_id', (string) $this->cash->id)
                 ->set('settlement.amount', '40')->set('settlement.invoice_amount', '40')
-                ->set('settlement.exchange_rate', '3.5')->call('save', true)
+                ->set('settlement.exchange_rate', '3.5')->assertSee(__('commands.preview_title'))
+                ->call('saveAndConfirm', true)
                 ->assertHasNoErrors()->assertSet('showPreview', true)->assertSet('settlementPreview', true)
                 ->assertSee(__('fin1.review'))->assertSet('previewData.settlement.outstanding_invoice_amount', '60.000000');
             $this->assertTrue($invoice->fresh()->isDraft());
@@ -168,15 +176,46 @@ final class ImmediateSaleLivewireTest extends TestCase
         $this->assertDatabaseCount('posting_batches', 0);
     }
 
+    public function test_dismissal_and_invalid_retry_do_not_restore_one_step_posting(): void
+    {
+        $invoice = $this->draft();
+        $this->mock(PostSalesInvoiceAction::class, function ($mock): void {
+            $mock->shouldReceive('execute')->once()->andThrow(new \InvalidArgumentException('Stale review'));
+        });
+        $form = $this->form($invoice)->call('saveAndConfirm')->assertNoRedirect()
+            ->assertSet('previewError', __('commands.preview_expired'))->assertSet('needsFreshReview', true);
+        $this->app->forgetInstance(PostSalesInvoiceAction::class);
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $receipts = CommandReceipt::where('action', 'sales_invoice.execute')->where('sales_invoice_id', $invoice->id);
+        $this->assertSame(0, $receipts->count());
+        $form->set('lines.0.quantity', '0')->call('saveAndConfirm')->assertHasErrors()
+            ->assertSet('previewError', null)->assertSet('needsFreshReview', true);
+        $form->call('confirmPost')->assertSet('previewError', __('commands.preview_expired'))->set('previewError', null)
+            ->set('lines.0.quantity', '1')->call('saveAndConfirm')->assertHasNoErrors()
+            ->assertNoRedirect()->assertSet('showPreview', true)->assertSet('needsFreshReview', false);
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertSame(0, $receipts->count());
+        $form->call('confirmPost')->assertRedirect(route('invoices.show', $invoice->public_id));
+        $this->assertTrue($invoice->fresh()->isPosted());
+        $this->assertSame(1, $receipts->count());
+        $this->assertDatabaseCount('customer_payments', 0);
+    }
+
     public function test_editing_payment_after_preview_requires_new_review(): void
     {
         $invoice = $this->draft();
-        $this->form($invoice)->set('settlement.mode', 'full')
+        $form = $this->form($invoice)->set('settlement.mode', 'full')
             ->set('settlement.money_account_id', (string) $this->cash->id)
             ->set('settlement.amount', '100')->set('settlement.exchange_rate', '3.5')
             ->call('save', true)->assertSet('showPreview', true)
             ->set('settlement.amount', '120')->assertSet('showPreview', false)
-            ->call('confirmPost')->assertNoRedirect();
+            ->call('confirmPost')->assertNoRedirect()->assertSet('settlement.amount', '120');
+        $page = HTMLDocument::createFromString($form->html(false), LIBXML_NOERROR);
+        $this->assertSame(1, $page->querySelectorAll('#invoice-actions [role="alert"]')->length);
+        $this->assertSame(__('commands.preview_expired'), trim($page->querySelector('#invoice-actions #invoice-review-error')->textContent));
+        $this->assertSame(1, $page->querySelectorAll('#invoice-actions button[data-mobile-confirm][aria-describedby="invoice-review-error"]')->length);
+        $form->set('settlement.amount', '100')->call('saveAndConfirm', true)->assertNoRedirect()->assertSet('showPreview', true)
+            ->assertSet('previewError', null);
         $this->assertTrue($invoice->fresh()->isDraft());
         $this->assertDatabaseCount('customer_payments', 0);
     }
@@ -215,6 +254,22 @@ final class ImmediateSaleLivewireTest extends TestCase
             ->assertSet('prospectiveRemainingExact', '60.000000')
             ->assertSee(__('fin1.outstanding_invoice_amount'))
             ->assertSee('60.00 USD');
+    }
+
+    public function test_full_cross_currency_excess_pauses_for_credit_review_without_a_client_flag(): void
+    {
+        $invoice = $this->draft();
+        $cashIls = MoneyAccount::where('company_id', $this->company->id)->where('currency_code', 'ILS')->first()
+            ?? app(CreateMoneyAccountAction::class)->execute($this->company, $this->owner, ['account_type' => 'cash', 'name_ar' => 'صندوق شيكل', 'name_en' => 'Cash ILS', 'currency_code' => 'ILS']);
+        $this->form($invoice)->set('settlement.mode', 'full')
+            ->set('settlement.money_account_id', (string) $cashIls->id)
+            ->set('settlement.amount', '380')->set('settlement.payment_currency_amount', '350')
+            ->set('settlement.exchange_rate', '1')->assertSee(__('commands.preview_title'))
+            ->call('saveAndConfirm')->assertHasNoErrors()->assertNoRedirect()
+            ->assertSet('showPreview', true)->assertSee(__('fin1.customer_credit'))
+            ->assertSee('30.00 ILS')->assertSee('350.00 ILS')->assertSee('380.00 ILS');
+        $this->assertTrue($invoice->fresh()->isDraft());
+        $this->assertDatabaseCount('customer_payments', 0);
     }
 
     public function test_prospective_remaining_balance_updates_for_cross_currency_partial_settlement(): void
@@ -307,6 +362,12 @@ final class ImmediateSaleLivewireTest extends TestCase
                 ->assertHasNoErrors()
                 ->assertSee(__('fin1.outstanding_invoice_amount'))
                 ->assertSee('60.00 USD')
+                ->assertSeeHtmlInOrder([
+                    'id="settlement-amount"',
+                    'id="settlement-prospective-summary"',
+                    '60.00 USD',
+                    'id="settlement-method"',
+                ])
                 ->set('settlement.amount', '150')
                 ->assertSee(__('fin1.partial_amount_exceeds_total'));
         }

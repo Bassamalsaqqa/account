@@ -14,7 +14,7 @@
             <div class="grid @if($discount_type !== 'none') min-[360px]:grid-cols-2 @else grid-cols-1 @endif gap-2">
                 <div>
                     <label for="purchase-discount-type" class="block text-xs font-semibold text-text-secondary mb-1">{{ __('purchasing.discount') }}</label>
-                    <select id="purchase-discount-type" wire:model.live="discount_type" class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
+                    <select id="purchase-discount-type" wire:model.live="discount_type" data-purchase-preview-change class="w-full min-h-11 lg:min-h-9.5 px-2.5 bg-surface rounded-control text-base lg:text-sm" :disabled="documentBusy || saving">
                         <option value="none">{{ __('purchasing.discount_none') }}</option>
                         <option value="percent">{{ __('purchasing.discount_percent') }}</option>
                         <option value="fixed">{{ __('purchasing.discount_fixed') }}</option>
