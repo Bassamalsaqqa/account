@@ -11,6 +11,23 @@ final readonly class BalanceQuestion
 {
     private function __construct(public ?string $type, public ?string $name = null) {}
 
+    public static function customerHistory(string $text): ?self
+    {
+        $text = Str::rtrim(Str::squish($text), '?.!؟');
+        $when = '(?:متى|إيمتى|ايمتى|إمتى|امتى|إيمتا|ايمتا|إمتا|امتا)';
+        $last = '[آا]خر مر[ةه]';
+        $pattern = '~^(?:قديش|أديش|اديش|كم) (?:إلي|الي|لي|إلنا|النا) (?:عند|على) (.+?)'
+            ."(?: ?[؟?،,.] ?| )و? ?(?:$last $when|$when $last) دفع ?(?:لي|لنا)$~uD";
+        if (! preg_match($pattern, $text, $match)) {
+            return null;
+        }
+
+        // Apply the same name, direction and temporal exclusions as a simple balance.
+        $question = self::parse('قديش إلنا عند '.$match[1]);
+
+        return $question?->name !== null ? $question : null;
+    }
+
     public static function parse(string $text): ?self
     {
         $text = Str::rtrim(Str::squish($text), '?.!؟');

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Sales\PostCustomerPaymentAction;
+use App\Actions\Sales\ReverseCustomerPaymentAction;
 use App\Models\Customer;
 use App\Models\MobileAccessToken;
 use App\Models\MobileDevice;
@@ -50,6 +52,57 @@ final class AssistantBalanceChoicesTest extends TestCase
     private function ask(string $text = self::CUSTOMER): array
     {
         return ['profile_version' => 1, 'request_key' => (string) Str::uuid(), 'text' => $text];
+    }
+
+    private const HISTORY = ['X-Assistant-Customer-History' => '1'];
+
+    private const QUESTION = 'قديش إلي عند أحمد؟ وآخر مرة متى دفعلي؟';
+
+    public function test_history_is_negotiated_and_bound_to_the_selected_customer(): void
+    {
+        $headers = self::HISTORY + self::HEADER;
+        $this->api('profiles/capabilities', ['profile_version' => 1], $headers)->assertOk()
+            ->assertHeader('X-Assistant-Customer-History', '1')->assertHeader('X-Assistant-Balance-Choices', '1');
+        $this->api('turn', [], self::HISTORY)->assertStatus(400);
+        $this->api('profiles/ask', $this->ask(), ['X-Assistant-Customer-History' => '0'])->assertStatus(400);
+        $this->api('profiles/ask', $this->ask(self::QUESTION), self::HEADER)->assertHeaderMissing('X-Assistant-Last-Payment');
+        $this->api('profiles/ask', $this->ask(self::QUESTION), self::HISTORY)->assertStatus(422);
+        $choice = $this->api('profiles/ask', $this->ask(self::QUESTION), $headers)->assertOk()
+            ->assertHeaderMissing('X-Assistant-Customer-History')->assertHeaderMissing('X-Assistant-Last-Payment')
+            ->assertHeaderMissing('X-Assistant-Customer-Code')->assertJsonCount(2, 'choices')->json('choices.0');
+        $headers['X-Assistant-Balance-Choice'] = $choice['token'];
+        $this->api('profiles/ask', $this->ask(self::QUESTION), $headers)->assertOk()
+            ->assertJsonPath('record.id', $choice['id'])->assertHeader('X-Assistant-Last-Payment', 'none')
+            ->assertHeader('X-Assistant-Customer-Code', $choice['code'])->assertHeader('X-Assistant-Balance-Role', 'customer');
+        $this->tenant();
+        $this->assistantOwnerRole()->revokePermissionTo('money.receipt.view');
+        $this->api('profiles/capabilities', ['profile_version' => 1], self::HISTORY)->assertOk()
+            ->assertHeaderMissing('X-Assistant-Customer-History');
+        $this->api('profiles/ask', $this->ask(self::QUESTION), $headers)->assertForbidden()
+            ->assertHeaderMissing('X-Assistant-Last-Payment')->assertJsonMissingPath('balance');
+    }
+
+    public function test_history_uses_last_live_receipt_and_preserves_the_balance_card(): void
+    {
+        $this->freezeTime();
+        $this->customer->update(['code' => 'AB / 12']);
+        $today = now($this->company->timezone);
+        $post = fn (int $days) => app(PostCustomerPaymentAction::class)->execute($this->company, $this->owner, [
+            'customer_id' => $this->customer->id, 'money_account_id' => $this->cash->id,
+            'payment_date' => $today->copy()->subDays($days)->toDateString(), 'payment_method' => 'cash',
+            'amount' => '10', 'exchange_rate' => '1', 'idempotency_key' => (string) Str::uuid(), 'allocations' => [],
+        ]);
+        $post(2);
+        app(ReverseCustomerPaymentAction::class)->execute($post(1), $this->owner, reason: 'Synthetic correction');
+        $plain = $this->api('profiles/ask', $this->ask('قديش إلنا عند الندى؟'), self::HISTORY + self::HEADER)
+            ->assertOk()->assertHeaderMissing('X-Assistant-Customer-History')->assertHeaderMissing('X-Assistant-Last-Payment')
+            ->assertHeaderMissing('X-Assistant-Customer-Code')->assertHeaderMissing('X-Assistant-Shop-Date')->json();
+        foreach (['قديش إلي عند الندى؟ وآخر مرة متى دفعلي؟', 'كم الي عند الندى ومتى اخر مرة دفع لي؟'] as $text) {
+            $this->api('profiles/ask', $this->ask($text), self::HISTORY)->assertOk()->assertExactJson($plain)
+                ->assertHeader('X-Assistant-Customer-History', '1')->assertHeader('X-Assistant-Customer-Code', 'AB%20%2F%2012')
+                ->assertHeader('X-Assistant-Shop-Date', $today->toDateString())
+                ->assertHeader('X-Assistant-Last-Payment', $today->copy()->subDays(2)->toDateString());
+        }
     }
 
     public function test_discovery_and_directional_choices_are_opt_in_and_minimal(): void

@@ -47,10 +47,11 @@ export function profileControls(config, call, active, now) {
                 return;
             }
             return this.run('balanceRead', async token => {
+                const visible = this.visibilityVersion();
                 const reply = await this.profileCall(token, 'ask', { text }, false, choice.token);
                 check(reply.card.kind === 'answer' && reply.card.metric === 'record.balance'
                     && reply.card.record.id === id && reply.card.record.label === choice.label);
-                await this.showReply(token, reply, text, choice.code);
+                await this.showReply(token, reply, text, choice.code, visible);
                 if (active(token) && result) this.$nextTick(() => result.focus({ preventScroll: true }));
             });
         },

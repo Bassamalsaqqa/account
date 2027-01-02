@@ -323,3 +323,14 @@ test('void receipt recovery requires the lifecycle opt-in and response echo', as
     headers['X-Assistant-Record-Status'] = 'removed';
     await assert.rejects(exchange());
 });
+
+test('a deleted purchase draft clears recovery without reopening, receiving or recreating it', async () => {
+    const { ui, calls, services, receipt } = await fixture(0, { status: 'removed' });
+    assert.equal(ui.recordStatus, 'removed');
+    assert.deepEqual(ui.recordCard, receipt);
+    assert.equal(services.purchaseStore.pending, null);
+    assert.ok(!ui.reopenAction() && !ui.canReceive() && !ui.savedRecordUrl());
+    await ui.openDraft();
+    await ui.receiveGoods(click());
+    assert.deepEqual(calls.map(([path]) => path), ['purchases/status']);
+});

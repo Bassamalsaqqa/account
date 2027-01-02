@@ -48,12 +48,12 @@ export function workspace(config, services = {}) {
     const upload = services.upload ?? ((file, permit) => transfer(file, permit, csrf(), scopedFetch));
     const elapsed = services.elapsed ?? (() => performance.now());
     let epoch = 0;
-    let salesTurn, handoffRequest;
+    let salesTurn, customerTurn, handoffRequest;
     let visibilityEpoch = 0;
     const loseVisibility = () => {
         if (document.hidden) {
             visibilityEpoch++;
-            salesTurn = null;
+            salesTurn = customerTurn = null;
         }
     };
     let store, saved, command, activeLookup, parent, timer, viewport, root;
@@ -201,7 +201,7 @@ export function workspace(config, services = {}) {
         },
         invalidate() {
             epoch++;
-            salesTurn = null;
+            salesTurn = customerTurn = null;
             this.clearCash();
             this.resetRecords();
             this.resetProfiles();
@@ -238,7 +238,7 @@ export function workspace(config, services = {}) {
         },
         async run(name, work) {
             if (this.busy) return;
-            salesTurn = null;
+            salesTurn = customerTurn = null;
             const token = ++epoch;
             this.busy = name;
             this.notice = '';
@@ -518,7 +518,7 @@ export function workspace(config, services = {}) {
             return this.labels.records[action];
         },
         openTask({ action, kind }) {
-            salesTurn = null;
+            salesTurn = customerTurn = null;
             if (kind === 'statement') this.chooseStatement(action);
             else if (kind === 'work') this.chooseWork(action);
             else if (kind === 'record') this.chooseRecord(action);
@@ -526,7 +526,7 @@ export function workspace(config, services = {}) {
         chooseWork(action) {
             if (this.busy || this.phase !== 'idle' || this.message.trim() || this.preview || this.media.file
                 || this.media.loading || this.media.recording || (action && !this.workActions.includes(action))) return;
-            salesTurn = null;
+            salesTurn = customerTurn = null;
             this.workAction = action;
             this.error = '';
             if (action) return this.resetCash();
@@ -578,13 +578,13 @@ export function workspace(config, services = {}) {
             if ((!text && !file) || (file && (!this.canAttach || text))) return;
             const forget = !file && forgetCommand(text);
             if (forget) {
-                salesTurn = null;
+                salesTurn = customerTurn = null;
                 return this.handleForget(forget);
             }
             this.clearAlias();
             // Only the immediately preceding visible typed read can supply context.
-            const previous = salesTurn;
-            salesTurn = null;
+            const previous = salesTurn, customer = customerTurn;
+            salesTurn = customerTurn = null;
             const guidance = !file && salePrompt(text);
             if (guidance) {
                 this.error = guidance;
@@ -620,6 +620,23 @@ export function workspace(config, services = {}) {
             }
             // Keep recipient details out of questions, drafts and workflow revisions.
             const localText = text.normalize('NFKC').replace(/[\u0640\u064B-\u065F\u200B-\u200F]/gu, '');
+            if (!file && /^(?:طيب )?(?:ابعتله|إبعتله|ابعثله|ابعت له|ابعث له) كشف الشهر الماضي[.!]?$/.test(localText)) {
+                const current = () => {
+                    const age = elapsed() - customer.tick, wallAge = Date.now() - customer.wall;
+                    return customer.line === this.lines.at(-1) && !globalThis.document?.hidden && visibleAtStart === visibilityEpoch
+                        && company && actor && company === config.company && actor === config.actor && proof === config.proof
+                        && Math.min(age, wallAge) >= 0 && Math.max(age, wallAge) < 1_200_000;
+                };
+                if (customer && current()
+                    && this.phase === 'idle' && !this.context && !this.workAction && config.statementReview
+                    && this.statementMetrics.includes('customers.statement') && this.statementDate) {
+                    this.message = '';
+                    this.chooseStatement('customers.statement');
+                    if (this.statementForm) return this.previousCustomerStatement(customer.line, current);
+                }
+                this.error = 'share_guidance';
+                return;
+            }
             const statement = /\bstatements?\b|كشف|كشوف|بيانا?\s+ل?(?:ال|ل)?حساب/iu.test(localText);
             const shareIntent = /\b(?:re-?send|send|share|email|mail|forward|deliver|whats\s*app|text|link|sharing|sending)\b|بعت|بعث|رسل|رسال|شارك|مشاركة|واتس|رابط|تحويل|^حول\s+/iu.test(localText);
             if (!file && !statement && (shareIntent || /[إا]لى\s/u.test(localText)) && /بيانات\s+ل?(?:ال|ل)?حساب/u.test(localText)) {
@@ -697,7 +714,7 @@ export function workspace(config, services = {}) {
                         check(choices);
                         return this.showBalanceChoices(reply, text);
                     }
-                    await this.showReply(token, reply, text);
+                    await this.showReply(token, reply, text, null, visibleAtStart);
                     if (eligible && visibleAtStart === visibilityEpoch && active(token) && reply.card.kind === 'insight' && reply.card.metric === 'sales.summary') {
                         const match = /^(?:sales this month(?: in ([a-z]{3}))?|كم بعنا هالشهر(?: ([a-z]{3}))?)[?؟]?$/i.exec(text);
                         const currency = (match?.[1] ?? match?.[2])?.toUpperCase();
@@ -728,7 +745,8 @@ export function workspace(config, services = {}) {
                 await this.showReply(token, await call(token, 'turn', body), sent);
             });
         },
-        async showReply(token, { card, time }, sent, accountCode = null) {
+        visibilityVersion() { return visibilityEpoch; },
+        async showReply(token, { card, time, history }, sent, accountCode = null, visible = null) {
             if (!active(token)) return;
             if (card.kind === 'insight') {
                 check(this.profile.metrics.includes(card.metric) && card.as_of <= time);
@@ -738,7 +756,14 @@ export function workspace(config, services = {}) {
                 if (card.kind === 'answer') check(card.as_of <= time);
             }
             const answer = ['answer', 'insight'].includes(card.kind) ? card : null;
-            this.lines = [...this.lines.slice(-7), { text: sent, answer, accountCode }];
+            if (history) {
+                check(answer?.metric === 'record.balance' && (!accountCode || history.code === accountCode));
+                accountCode = history.code;
+            }
+            this.lines = [...this.lines.slice(-7), { text: sent, answer, accountCode, ...(history && { payment: history.date }) }];
+            if (history?.code && visible === visibilityEpoch && !globalThis.document?.hidden) {
+                customerTurn = { tick: elapsed(), wall: Date.now(), line: this.lines.at(-1) };
+            }
             this.media.clear();
             this.clearPreview();
             this.message = '';

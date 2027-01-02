@@ -7,6 +7,7 @@ namespace App\Application\AI\Sales;
 use App\Application\Commands\StockAvailabilityQuery;
 use App\Application\Reporting\Security\ReportingGuard;
 use App\Domain\Inventory\Exceptions\InsufficientStockException;
+use App\Domain\Inventory\Services\UnitConversionService;
 use App\Domain\Sales\Calculators\SalesLineCalculationInput;
 use App\Domain\Sales\Calculators\SalesLineCalculator;
 use App\Models\Company;
@@ -75,15 +76,20 @@ final class SalePricing
         $total = BigDecimal::zero();
         $lines = $details = $requirements = [];
         // Reuse only within this build. Every revision and approval locks and reads afresh.
-        $mappings = $validated = $prior = [];
+        if (! array_is_list($input['lines'])) {
+            throw new InvalidArgumentException('Ordered sale lines required.');
+        }
+        $prior = $requests = [];
+        foreach ($input['lines'] as $index => $line) {
+            $requests[] = ['product' => (int) $records['product'.$index]->id, 'unit' => (int) $records['unit'.$index]->id,
+                'quantity' => $rules->quantity($line['quantity'])];
+        }
+        $selections = app(UnitConversionService::class)->resolveQuoteUnits($company->id, $requests);
         foreach ($input['lines'] as $index => $line) {
             $product = $records['product'.$index];
             $unit = $records['unit'.$index];
-            $mapping = $mappings[$product->id][$unit->id] ??= ProductUnit::where('company_id', $company->id)->where('product_id', $product->id)
-                ->where('unit_id', $unit->id)->where('active', true)->lockForUpdate()->firstOrFail();
-            $quantity = $rules->quantity($line['quantity']);
-            // Fraction and base precision depend on the quantity as well as the mapping.
-            $selected = $validated[$mapping->id][(string) $quantity->toBigDecimal()] ??= $rules->selectedUnit($product, $mapping->id, $quantity);
+            $quantity = $requests[$index]['quantity'];
+            $selected = $selections[$index];
             $conversion = BigDecimal::of($selected->conversion_to_base)->strippedOfTrailingZeros();
             $base = $quantity->toBigDecimal()->multipliedBy($conversion)->strippedOfTrailingZeros();
             if ($base->getScale() > 6 || $base->isGreaterThan('99999999999999.999999')) {

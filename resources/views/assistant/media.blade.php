@@ -2,7 +2,7 @@
     <div class="aw-media">
         <div x-show="!media.file && !message.trim() && !media.recording && !media.loading" class="aw-media-controls">
             <input type="file" hidden x-ref="imageFile" accept="image/jpeg,image/png"
-                   @change="media.select($event.target.files[0]); $event.target.value = ''" />
+                   @change="if ($event.target.files.length) media.select($event.target.files[0]); $event.target.value = ''" />
             <button type="button" class="aw-link" x-show="allowsMedia('vision')" @click="$refs.imageFile.click()" :disabled="!!busy">
                 <x-icon name="receipt" aria-hidden="true" />
                 {{ __('assistant_workspace.dynamic.photo') }}
@@ -21,7 +21,18 @@
                 </button>
             </template>
             <template x-if="media.file?.type.startsWith('image/')">
-                <img :src="media.url" alt="{{ __('assistant_workspace.dynamic.photo') }}" />
+                <div class="aw-photo">
+                    <p role="status">
+                        <span x-show="media.prepared">{{ __('assistant_workspace.photo_prepared') }}</span>
+                        {{ __('assistant_workspace.photo_check') }}
+                    </p>
+                    <button type="button" class="aw-link" :aria-pressed="media.zoomed" @click="media.zoomed = !media.zoomed">
+                        {{ __('assistant_workspace.photo_zoom') }}
+                    </button>
+                    <div class="aw-photo-view" :class="{ 'aw-zoomed': media.zoomed }" :tabindex="media.zoomed ? 0 : -1">
+                        <img :src="media.url" alt="{{ __('assistant_workspace.dynamic.photo') }}" />
+                    </div>
+                </div>
             </template>
             <template x-if="media.file?.type.startsWith('audio/')">
                 <audio controls :src="media.url" aria-label="{{ __('assistant_workspace.dynamic.voice') }}"></audio>

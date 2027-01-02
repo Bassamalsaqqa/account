@@ -124,7 +124,10 @@
 .aw-compose-row textarea { flex: 1 1 9rem; min-block-size: 3rem; max-block-size: 8rem; resize: vertical; }
 .aw-compose-row button { margin-inline-start: auto; }
 .aw-media-controls { margin-block-end: .5rem; }
-.aw-media img { max-block-size: 6rem; border-radius: var(--ij-radius-control); }
+.aw-photo { inline-size: 100%; min-inline-size: 0; }
+.aw-photo-view { max-block-size: 32dvh; overflow: auto; }
+.aw-photo-view img { max-inline-size: 100%; max-block-size: 32dvh; margin-inline: auto; }
+.aw-photo-view.aw-zoomed img { max-block-size: none; max-inline-size: none; max-width: none; }
 .aw-media audio { max-inline-size: 100%; }
 .aw-total { color: var(--ij-on-total); background: var(--ij-total); }
 .aw-total div bdi { color: var(--ij-total-caption); font-size: .875rem; }
@@ -183,7 +186,7 @@
 .aw-root[data-short] .aw-actions, .aw-root[data-short] .aw-composer { position: sticky; bottom: 0; }
 .aw-root[data-short] .aw-history { overflow: visible; }
 /* The action group may be taller than the space left by the keyboard. */
-.aw-root[data-short] .aw-chat .aw-actions { position: static; }
+.aw-root[data-short] .aw-chat .aw-actions, .aw-root[data-short] .aw-composer:has(.aw-photo) { position: static; }
 
 /* With enlarged type, a fixed-height page can leave no space between the
    shop identity and the composer. Let the document scroll as one surface. */

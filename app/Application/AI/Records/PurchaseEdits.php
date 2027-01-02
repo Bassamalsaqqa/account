@@ -286,6 +286,11 @@ final readonly class PurchaseEdits implements DocumentRecord
             throw new AuthorizationException;
         }
 
-        return $this->drafts->lifecycle($who, self::DRAFT, self::after($terms, $record), $record, $evidence);
+        $status = $this->drafts->lifecycle($who, self::DRAFT, self::after($terms, $record), $record, $evidence);
+        if ($status === 'removed') {
+            throw new AuthorizationException;
+        }
+
+        return $status;
     }
 }

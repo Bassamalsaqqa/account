@@ -628,22 +628,132 @@ test('private transfer only sends the prepared bytes with bound headers and veri
     await assert.rejects(transfer(file, { ...permit, byte_limit: 2 }, 'csrf', async () => response(reply)));
 });
 
-test('media selection checks size, type, dimensions and discards local bytes without uploading', async () => {
-    const media = mediaInput({ image: async () => ({ width: 1200, height: 900, close() {} }) });
+// Minimal headers for the pre-decode guard. Pixel decoding is injected below.
+function camera(width, height, bytes = 0) {
+    return new Blob([Uint8Array.of(255, 216, 255, 225, 0, 4, 0, 0, 255, 192, 0, 8, 8,
+        height >> 8, height, width >> 8, width, 1, 255, 218, 0, 2), new Uint8Array(bytes)], { type: 'image/jpeg' });
+}
+
+function cameraInput(width, height, encode) {
+    const draws = [];
+    const canvas = {
+        getContext: () => ({ fillRect() {}, drawImage: () => draws.push([canvas.width, canvas.height]) }),
+        toBlob: encode,
+    };
+    const media = mediaInput({
+        browser: { document: { createElement: () => canvas } },
+        image: async (_, options) => {
+            assert.equal(options.imageOrientation, 'from-image');
+            if (width * height > 8000000 || Math.max(width, height) > 4096) {
+                assert.equal(options.resizeQuality, 'high');
+                assert.ok(options.resizeWidth * options.resizeHeight <= 8000000);
+                return { width: options.resizeWidth, height: options.resizeHeight, close() {} };
+            }
+            return { width, height, close() {} };
+        },
+    });
+    return { media, draws, canvas };
+}
+
+test('media rejects malformed, unsupported and excessive files before decoding', async () => {
+    let decoded = false;
+    const media = mediaInput({ image: () => { decoded = true; } });
     for (const file of [new Blob(['x'], { type: 'image/svg+xml' }), new Blob([], { type: 'image/png' }),
         new Blob([new Uint8Array(2097153)], { type: 'image/jpeg' })]) {
         await media.select(file);
         assert.equal(media.file, null);
-        assert.equal(media.error, 'media_invalid');
+        assert.equal(media.error, 'photo_invalid');
     }
-    const good = new Blob(['x'], { type: 'image/png' });
-    const oversized = mediaInput({ image: async () => ({ width: 4096, height: 2000, close() {} }) });
-    await oversized.select(good);
-    assert.equal(oversized.file, null);
+    for (const file of [camera(10001, 50), camera(9000, 6000), camera(100, 100, 16 * 1024 * 1024)]) {
+        await media.select(file);
+        assert.equal(media.error, 'photo_large');
+    }
+    assert.equal(decoded, false);
+});
+
+test('in-budget PNG stays byte-identical and removal revokes the preview', async () => {
+    const good = new Blob([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13,
+        73, 72, 68, 82, 0, 0, 4, 176, 0, 0, 3, 132), new Uint8Array(13),
+        Uint8Array.of(73, 68, 65, 84, 0, 0, 0, 0)], { type: 'image/png' });
+    const { media } = cameraInput(1200, 900, done => done(camera(1200, 900)));
     await media.select(good);
     assert.equal(media.file, good);
+    assert.equal(media.prepared, false);
+    const url = media.url;
     media.clear();
     assert.equal(media.file, null);
+    await assert.rejects(fetch(url));
+
+    const output = camera(1200, 900);
+    let trial = 0;
+    const dense = cameraInput(1200, 900, done => done(++trial === 1 ? camera(1200, 900, 2097152) : output));
+    await dense.media.select(good);
+    assert.equal(dense.media.file, output);
+    assert.equal(dense.media.prepared, true);
+    dense.media.clear();
+    await dense.media.select(new Blob([good.slice(0, 37), 'acTL', good.slice(41)], { type: 'image/png' }));
+    assert.equal(dense.media.error, 'photo_invalid');
+    assert.equal(trial, 2);
+});
+
+test('small mirrored JPEGs are sent as upright pixels without unsupported orientation tags', async () => {
+    for (const orientation of [2, 4, 5, 7]) {
+        const jpeg = camera(640, 480);
+        const exif = Uint8Array.of(255, 225, 0, 34, 69, 120, 105, 102, 0, 0, 73, 73, 42, 0, 8, 0, 0, 0,
+            1, 0, 18, 1, 3, 0, 1, 0, 0, 0, orientation, 0, 0, 0, 0, 0, 0, 0);
+        const [w, h] = orientation < 5 ? [640, 480] : [480, 640];
+        const output = camera(w, h);
+        // APP1 may precede the frame or appear between the frame and first scan.
+        for (const offset of [2, 18]) {
+            const { media } = cameraInput(w, h, done => done(output));
+            await media.select(new Blob([jpeg.slice(0, offset), exif, jpeg.slice(offset)], { type: 'image/jpeg' }));
+            assert.equal(media.file, output);
+            assert.equal(media.prepared, true);
+            media.clear();
+        }
+    }
+});
+
+test('large portrait camera images keep rotated proportions and retry within transfer limits', async () => {
+    const output = camera(1, 1);
+    for (const [width, height] of [[4032, 3024], [8064, 6048], [2000, 1500], [6000, 1000]]) {
+        let attempts = 0;
+        const { media, draws, canvas } = cameraInput(height, width, done => done(++attempts === 1
+            ? camera(1, 1, 2097152) : output));
+        const jpeg = camera(width, height, 3000000);
+        const exif = Uint8Array.of(255, 225, 0, 34, 69, 120, 105, 102, 0, 0, 73, 73, 42, 0, 8, 0, 0, 0,
+            1, 0, 18, 1, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0);
+        await media.select(new Blob([jpeg.slice(0, 2), exif, jpeg.slice(2)], { type: 'image/jpeg' }));
+        assert.equal(media.file, output);
+        assert.equal(media.prepared, true);
+        assert.equal(attempts, 2);
+        const [w, h] = draws[0];
+        assert.ok(w * h <= 8000000 && h <= 4096 && h >= Math.min(width, 3200));
+        assert.ok(Math.abs(w - h * height / width) < 1);
+        assert.equal(canvas.width, 0);
+        media.clear();
+    }
+});
+
+test('a cancelled encode cannot replace a retake and exhausted retries leave nothing to send', async () => {
+    const pending = Promise.withResolvers();
+    const { media } = cameraInput(4032, 3024, pending.resolve);
+    const selection = media.select(camera(4032, 3024));
+    const finish = await pending.promise;
+    media.clear();
+    const replacement = camera(1, 1);
+    media.preview(replacement);
+    finish(camera(2, 2));
+    await selection;
+    assert.equal(media.file, replacement);
+    media.clear();
+    const large = camera(1, 1, 2097152);
+    let attempts = 0;
+    const failed = cameraInput(4032, 3024, done => { attempts++; done(large); });
+    await failed.media.select(camera(4032, 3024));
+    assert.equal(attempts, 8);
+    assert.equal(failed.media.error, 'photo_large');
+    assert.equal(failed.media.file, null);
 });
 
 test('cannot show a preselected prior price without a choice, or quietly change another quantity', async () => {
@@ -688,7 +798,10 @@ test('new photo proceeds only through prepare and authenticated private upload t
         },
     });
     await ui.start();
-    ui.media.preview(file);
+    ui.media = cameraInput(4032, 3024, done => done(file)).media;
+    await ui.media.select(camera(4032, 3024));
+    assert.deepEqual(calls.map(call => call.name), ['capabilities']);
+    assert.deepEqual(await (await fetch(ui.media.url)).bytes(), await file.bytes());
     await ui.sendMessage();
     assert.deepEqual(calls.map(call => call.name), ['capabilities', 'media/prepare', 'private', 'turn']);
     assert.deepEqual(calls.at(-1).body.input, other.media_turn.input);

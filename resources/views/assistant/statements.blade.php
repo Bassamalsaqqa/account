@@ -7,6 +7,17 @@
             <button type="button" class="aw-link" @click="leaveStatement()" :disabled="!!busy">{{ __('assistant_workspace.back') }}</button>
         </div>
         <p x-show="sharingStatement">{{ $st['share_select'] }}</p>
+        <p role="status" x-show="customerConversation && !sharingStatement && sharingOutcome === 'not_simulated'">{{ $st['simulation']['not_simulated'] }}</p>
+        <template x-if="customerConversation">
+            <form class="aw-record-form" autocomplete="off" @submit.prevent="reviseStatement()">
+                <label class="block">
+                    <span>{{ $st['follow_up'] }}</span>
+                    <x-text-input class="block w-full mt-1" dir="auto" x-model="customerPrompt" maxlength="200"
+                        x-bind:disabled="!!busy" />
+                </label>
+                <x-secondary-button type="submit" x-bind:disabled="!!busy || !customerPrompt.trim()">{{ $st['update'] }}</x-secondary-button>
+            </form>
+        </template>
         @if (($workspace['staffReports'] ?? false) === true)
             <template x-if="statementForm.metric === 'payroll.statement'">
                 <div>

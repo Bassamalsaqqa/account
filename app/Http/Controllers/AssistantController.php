@@ -29,13 +29,19 @@ final class AssistantController
         $action = (string) $request->route('assistantAction');
         $lifecycle = 'X-Assistant-Receipt-Lifecycle';
         $extended = $request->headers->has($lifecycle);
-        if ($extended && ($request->headers->all($lifecycle) !== ['1']
-            || ! preg_match('~^(records|drafts|posting|receiving)/(status|confirm|cancel)$~D', $action))) {
+        $lifecycleVersion = str_starts_with($action, 'purchases/') ? '2' : '1';
+        if ($extended && ($request->headers->all($lifecycle) !== [$lifecycleVersion]
+            || ! preg_match('~^(records|drafts|posting|receiving|purchases)/(status|confirm|cancel)$~D', $action))) {
             throw new AssistantFault;
         }
         $handoff = 'X-Assistant-Sale-Handoff';
         if (($request->headers->has($handoff) || $action === 'sale-handoff')
             && (! in_array($action, ['capabilities', 'sale-handoff'], true) || $request->headers->all($handoff) !== ['1'])) {
+            throw new AssistantFault;
+        }
+        $history = 'X-Assistant-Customer-History';
+        if ($request->headers->has($history) && (! in_array($action, ['profiles/capabilities', 'profiles/ask'], true)
+            || $request->headers->all($history) !== ['1'])) {
             throw new AssistantFault;
         }
         $choices = $request->headers->has('X-Assistant-Balance-Choices');
@@ -77,7 +83,7 @@ final class AssistantController
                     if (! $extended) {
                         throw AssistantFault::unavailable();
                     }
-                    $response->headers->set($lifecycle, '1');
+                    $response->headers->set($lifecycle, $lifecycleVersion);
                 }
                 $response->headers->set('X-Assistant-Record-Status', $recordStatus);
             }
@@ -111,6 +117,9 @@ final class AssistantController
             $advertiseChoices = false;
             $card = app(ProfileCommands::class)->handle($identity, substr($action, 9), $data, $request, $advertiseFollowUp, $aliases, $advertiseChoices);
             $response = $this->answerResponse($request, $card);
+            if ($request->attributes->get('assistant_history_available') === true) {
+                $response->headers->set($history, '1');
+            }
             if ($advertiseChoices) {
                 $response->headers->set('X-Assistant-Balance-Choices', '1');
             }
@@ -152,6 +161,15 @@ final class AssistantController
                 throw AssistantFault::unavailable();
             }
             $response->headers->set('X-Assistant-Balance-Role', $party[1]);
+            $history = $request->attributes->get('assistant_customer_history');
+            if (is_array($history) && $party[1] === 'customer' && $history['id'] === $party[0]) {
+                $response->headers->set('X-Assistant-Customer-History', '1');
+                $response->headers->set('X-Assistant-Shop-Date', $history['shop_date']);
+                $response->headers->set('X-Assistant-Last-Payment', $history['date']);
+                if ($history['code'] !== null) {
+                    $response->headers->set('X-Assistant-Customer-Code', rawurlencode($history['code']));
+                }
+            }
         }
 
         return $response;

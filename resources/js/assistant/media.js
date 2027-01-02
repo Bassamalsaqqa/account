@@ -1,5 +1,7 @@
+import { preparePhoto } from './photo.js';
+
 // Media stays in memory only until send, removal, dismissal or scope change.
-export function mediaInput({ image = file => createImageBitmap(file), browser = globalThis } = {}) {
+export function mediaInput({ browser = globalThis, image = (file, options) => browser.createImageBitmap(file, options) } = {}) {
     const mime = ['audio/mp4', 'audio/ogg;codecs=opus'].find(type => browser.MediaRecorder?.isTypeSupported?.(type));
     let epoch = 0;
     let recorder, stream, interval, limit;
@@ -12,13 +14,14 @@ export function mediaInput({ image = file => createImageBitmap(file), browser = 
     };
 
     return {
-        file: null, uploaded: null, url: '', error: '', loading: false, recording: false, seconds: 0,
+        prepared: false, zoomed: false, file: null, uploaded: null, url: '', error: '', loading: false, recording: false, seconds: 0,
         canRecord: Boolean(mime && browser.navigator?.mediaDevices?.getUserMedia),
 
         clear() {
             epoch++;
             release();
             if (this.url) URL.revokeObjectURL(this.url);
+            this.prepared = this.zoomed = false;
             this.file = this.uploaded = null;
             this.url = this.error = '';
             this.loading = this.recording = false;
@@ -30,14 +33,12 @@ export function mediaInput({ image = file => createImageBitmap(file), browser = 
             const id = epoch;
             this.loading = true;
             try {
-                if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 2097152) throw Error();
-                const bitmap = await image(file);
-                const { width, height } = bitmap;
-                bitmap.close();
-                if (!width || !height || width > 4096 || height > 4096 || width * height > 8000000) throw Error();
-                if (id === epoch) this.preview(file);
-            } catch {
-                if (id === epoch) this.error = 'media_invalid';
+                const photo = await preparePhoto(file, image, browser, () => id === epoch);
+                if (id !== epoch) return;
+                this.preview(photo);
+                this.prepared = photo !== file;
+            } catch (error) {
+                if (id === epoch) this.error = error?.message === 'photo_large' ? 'photo_large' : 'photo_invalid';
             } finally {
                 if (id === epoch) this.loading = false;
             }
@@ -47,8 +48,8 @@ export function mediaInput({ image = file => createImageBitmap(file), browser = 
                 this.error = 'media_invalid';
                 return;
             }
-            this.file = file;
             this.url = URL.createObjectURL(file);
+            this.file = file;
         },
         async record() {
             if (!this.canRecord || this.loading || this.recording) return;

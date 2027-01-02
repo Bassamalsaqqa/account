@@ -600,3 +600,139 @@ test('optional simulation refusal retains only a freshly authorized identical st
         }
     }
 });
+
+test('cancel closes only the reviewed simulation and keeps the read-only statement', async () => {
+    const store = proofStore();
+    const { ui, requests } = await sharingSetup(store, (verb, body) => {
+        assert.equal(verb, 'status');
+        assert.ok(!('approved' in body));
+        return reply(receipt(body, false));
+    });
+    const page = structuredClone(ui.statementPage);
+    await ui.reviewSharing();
+    const ref = ui.sharingReview.request_key;
+    await Promise.all([ui.cancelSharing(), ui.approveSharing()]);
+    assert.equal(ui.sharingReview, null);
+    assert.equal(ui.sharingOutcome, 'not_simulated');
+    assert.equal(ui.sharingPending, false);
+    assert.equal(store.saved, null);
+    assert.deepEqual(ui.statementPage, page);
+    assert.equal(requests.at(-1).body.review_ref, ref);
+    assert.ok(!requests.some(r => r.action === 'sharing/approve'));
+});
+
+test('a lost cancel acknowledgement can only retry status with the original proof', async () => {
+    const store = proofStore();
+    let first = true;
+    const { ui, requests } = await sharingSetup(store, (verb, body) => {
+        assert.equal(verb, 'status');
+        if (first) { first = false; throw Error('UNAVAILABLE'); }
+        return reply(receipt(body, false));
+    });
+    await ui.reviewSharing();
+    await ui.cancelSharing();
+    assert.ok(ui.sharingPending);
+    const proof = structuredClone(store.saved.status);
+    await ui.approveSharing();
+    await ui.lookupSharing();
+    assert.equal(ui.sharingOutcome, 'not_simulated');
+    assert.deepEqual(requests.slice(-2).map(r => r.body), [proof, proof]);
+    assert.ok(!requests.some(r => r.action === 'sharing/approve'));
+});
+
+test('a fresh customer answer carries the exact identity and previous shop month into a read only', async t => {
+    const original = globalThis.document;
+    const page = globalThis.document = new EventTarget();
+    t.after(() => {
+        if (original === undefined) delete globalThis.document;
+        else globalThis.document = original;
+    });
+    for (const reason of ['fresh', 'expired', 'interrupted', 'refresh-hidden', 'refresh-expired']) {
+        let elapsed = 0, loaded = false;
+        const { ui, requests } = await setup(0, { elapsed: () => elapsed,
+            discovery() {
+                if (loaded && reason === 'refresh-hidden') {
+                    page.hidden = true;
+                    page.dispatchEvent(new Event('visibilitychange'));
+                    page.hidden = false;
+                }
+                if (loaded && reason === 'refresh-expired') elapsed = 1_200_000;
+                loaded = true;
+                return reply(structuredClone(capabilities[0].response));
+            },
+            config: { statementReview: '/customers/RECORD_ID/statement' },
+            respond(result, body) {
+                Object.assign(result.card, { from: body.from, summary: null, rows: [], total: 0 });
+                return result;
+            } });
+        ui.leaveStatement();
+        ui.actions = ['record.balance'];
+        const { company, actor, party, currency, party_code } = read[0].response;
+        const answer = { protocol_version: 1, card_version: 1, kind: 'answer', metric: 'record.balance',
+            company, actor, record: party, currency, as_of: time, balance: '12.00', direction: 'owed_to_shop' };
+        ui.profile.actions = ['ask'];
+        ui.balanceEnabled = true;
+        ui.statementDate = '2024-12-31'; // Discovery predated the new shop month.
+        const ask = 'قديش إلي عند أحمد؟ وآخر مرة متى دفعلي؟';
+        ui.init();
+        ui.profileCall = async () => {
+            if (reason === 'interrupted') {
+                page.hidden = true;
+                page.dispatchEvent(new Event('visibilitychange'));
+                page.hidden = false;
+            }
+            return { card: answer, time, history: { date: '2024-12-28', code: party_code } };
+        };
+        ui.message = ask;
+        await ui.sendMessage();
+        assert.equal(ui.lines.at(-1)?.payment, '2024-12-28');
+        if (reason === 'expired') elapsed = 1_200_000;
+        ui.message = 'طيب ابعتله كشف الشهر الماضي.';
+        await ui.sendMessage();
+        if (reason !== 'fresh') {
+            assert.ok(!requests.some(r => r.action === 'statements/read'), reason);
+            assert.equal(ui.error, 'share_guidance');
+            assert.equal(ui.statementForm, null);
+            continue;
+        }
+        assert.equal(requests.at(-1).action, 'statements/read');
+        const { party_id, from, to } = requests.at(-1).body;
+        assert.deepEqual([party_id, from, to], [party.id, '2024-12-01', '2024-12-31']);
+        assert.equal(ui.statementPage?.party.id, party.id);
+        assert.equal(ui.sharingReview, null);
+    }
+});
+
+test('Palestinian correction closes the review, removes the previous identity and never transfers approval', async () => {
+    const { ui, requests } = await sharingSetup(proofStore(), (_, body) => reply(receipt(body, false)));
+    ui.customerConversation = true;
+    await ui.reviewSharing();
+    ui.customerPrompt = 'لا استنى، قصدي أحمد تبع المكتبة.';
+    await ui.reviseStatement();
+    assert.equal(requests.at(-1).action, 'sharing/status');
+    assert.equal(ui.statementPage, null);
+    assert.equal(ui.statementForm.party_code, '');
+    assert.equal(ui.sharingStatement, false);
+    assert.equal(ui.sharingReview, null);
+    ui.customerPrompt = 'خلص بس ورجيني الكشف بدون ما تبعته.';
+    await ui.reviseStatement();
+    assert.equal(ui.statementProblem, 'party_code');
+    assert.ok(!requests.some(r => r.action === 'sharing/approve'));
+});
+
+test('failed cancellation storage keeps the review retryable but disallows approval', async () => {
+    const store = proofStore();
+    const save = store.save;
+    const { ui, requests } = await sharingSetup(store, (_, body) => reply(receipt(body, false)));
+    await ui.reviewSharing();
+    const ref = ui.sharingReview.request_key;
+    store.save = () => { throw Error('storage'); };
+    await ui.cancelSharing();
+    assert.equal(ui.sharingReview.request_key, ref);
+    await ui.approveSharing();
+    assert.equal(requests.at(-1).action, 'sharing/review');
+    store.save = save;
+    await ui.cancelSharing();
+    assert.equal(requests.at(-1).body.review_ref, ref);
+    assert.equal(ui.sharingOutcome, 'not_simulated');
+});

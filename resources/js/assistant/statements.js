@@ -81,7 +81,70 @@ export function statementControls(config, call, active, now, sharingStore, root)
     return {
         ...aliasControls(config, call, active, granted),
         ...sharingControls(config, call, active, now, granted, sharingStore, root, checkPage),
-        sharingStatement: false,
+        sharingStatement: false, customerPrompt: '', customerConversation: false,
+        async previousCustomerStatement(line, current) {
+            const form = this.statementForm;
+            if (form?.metric !== 'customers.statement' || !line.accountCode || !inScope()) return;
+            // A workspace may have been open across midnight in the shop's time zone.
+            let ready = false;
+            await this.run('statementRead', async token => {
+                const { card, shopDate } = await call(token, 'statements/capabilities', { ...versions });
+                check(validStatement(card, 'Capabilities') && validStatement(shopDate, 'BusinessDate'));
+                checkScope(card, config);
+                check(card.metrics.includes('customers.statement'), 'DENIED_WITHOUT_DATA');
+                this.statementDate = shopDate;
+                ready = true;
+            });
+            if (!ready || this.statementForm !== form || !inScope()) return;
+            if (!current()) {
+                this.leaveStatement();
+                this.error = 'share_guidance';
+                return;
+            }
+            const end = new Date(this.statementDate.slice(0, 8) + '01T00:00:00Z');
+            end.setUTCDate(0);
+            form.to = end.toISOString().slice(0, 10);
+            form.from = form.to.slice(0, 8) + '01';
+            form.currency = line.answer.currency;
+            form.party_code = line.accountCode;
+            this.aliasChoice = { ...line.answer.record, code: line.accountCode };
+            this.sharingStatement = this.customerConversation = true;
+            await this.readStatement();
+            if (this.statementPage && this.sharingStatement) await this.discoverSharing();
+        },
+        async reviseStatement() {
+            if (this.busy || !this.customerConversation || !granted(this, 'customers.statement')
+                || this.phase !== 'statement' || this.statementForm?.metric !== 'customers.statement') return;
+            const text = this.customerPrompt.trim().replace(/[.!؟]+$/u, '');
+            const correction = /^(?:لا\s+(?:استنى|استنا)[،,]?\s+)?قصدي\s+(.+)$/u.exec(text);
+            const only = /^(?:خلص )?(?:بس )?(?:ورجيني|فرجيني|اعرض) الكشف(?: بدون ما (?:تبعته|ترسله|تبعثه))?$/u.test(text);
+            if (!correction && !only) {
+                this.error = 'share_guidance';
+                return;
+            }
+            const form = this.statementForm;
+            if (this.sharingReview) {
+                await this.cancelSharing();
+                if (this.sharingOutcome !== 'not_simulated') return;
+            }
+            if (this.sharingPending || this.sharingDamaged || this.sharingOutcome === 'simulated'
+                || this.statementForm !== form || !inScope()) return;
+            this.customerPrompt = '';
+            this.sharingStatement = false;
+            if (correction) {
+                this.clearStatementPage(true);
+                form.party_code = '';
+                if (this.canUseAlias()) {
+                    this.aliasInput = correction[1];
+                    return this.aliasAction('lookup');
+                }
+                this.statementProblem = 'party_code';
+                this.$nextTick?.(() => this.$refs.party_code?.focus());
+                return;
+            }
+            if (!this.statementPage) return this.readStatement();
+            this.error = '';
+        },
         statementReviewUrl() {
             const page = this.statementPage;
             if (!this.sharingStatement || this.busy || this.phase !== 'statement' || !config.statementReview
@@ -114,6 +177,8 @@ export function statementControls(config, call, active, now, sharingStore, root)
             });
         },
         resetStatementForm() {
+            this.customerPrompt = '';
+            this.customerConversation = false;
             this.clearAlias();
             this.aliasChoice = null;
             this.clearSharing(true);

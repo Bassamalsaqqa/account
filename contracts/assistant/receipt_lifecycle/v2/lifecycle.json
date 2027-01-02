@@ -1,0 +1,8 @@
+{
+  "header": "X-Assistant-Receipt-Lifecycle",
+  "value": "2",
+  "verbs": ["confirm", "cancel", "status"],
+  "profiles": {
+    "purchases": {"action": "purchase.draft", "status": "removed"}
+  }
+}

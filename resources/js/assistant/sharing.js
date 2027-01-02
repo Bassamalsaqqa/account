@@ -62,12 +62,43 @@ export function sharingControls(config, call, active, now, granted, supplied, ro
         await restore(ui, token);
         focus(ui);
     }
+    function decide(ui, approve) {
+        if (ui.busy || !ui.sharingReview || (approve && ui.cancellingShare)) return;
+        if (!permitted(ui)) return ui.invalidate();
+        const card = ui.sharingReview;
+        const original = snapshot;
+        if (approve) ui.clearSharing();
+        else ui.cancellingShare = true;
+        const current = generation;
+        const fresh = () => current === generation && ui.canReviewSharing()
+            && original === JSON.stringify([ui.statementPage, card]) && now() < card.review_expires_at;
+        return ui.run('sharing', async token => {
+            check(fresh(), 'STALE_REVIEW');
+            await restore(ui, token);
+            if (!active(token)) return;
+            check(fresh(), 'STALE_REVIEW');
+            const status = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
+                review_ref: card.request_key, review_digest: card.review_digest, share_id: card.share_id };
+            check(validSharingRequest('status', status));
+            const proof = { client_event_id: status.request_key, company: config.company, actor: config.actor, status };
+            await store.save(proof);
+            if (!active(token)) return;
+            check(permitted(ui), 'DENIED_WITHOUT_DATA');
+            const ready = fresh();
+            if (!approve) ui.clearSharing();
+            pending = proof;
+            ui.sharingPending = true;
+            check(ready, 'STALE_REVIEW');
+            await settle(ui, token, approve);
+        });
+    }
     return {
-        sharingDamaged: false, sharingPosition: 0, sharingCount: 0,
+        cancellingShare: false, sharingDamaged: false, sharingPosition: 0, sharingCount: 0,
         sharingAvailable: false, sharingPending: false, sharingReview: null, sharingOutcome: '',
         clearSharing(reset = false) {
             generation++;
             clearTimeout(timer);
+            this.cancellingShare = false;
             snapshot = this.sharingReview = null;
             this.sharingOutcome = '';
             if (reset) {
@@ -142,34 +173,8 @@ export function sharingControls(config, call, active, now, granted, supplied, ro
                 focus(this);
             });
         },
-        approveSharing() {
-            if (this.busy || !this.sharingReview) return;
-            if (!permitted(this)) return this.invalidate();
-            const card = this.sharingReview;
-            const original = snapshot;
-            this.clearSharing();
-            const current = generation;
-            const fresh = () => current === generation && this.canReviewSharing()
-                && original === JSON.stringify([this.statementPage, card]) && now() < card.review_expires_at;
-            return this.run('sharing', async token => {
-                check(fresh(), 'STALE_REVIEW');
-                await restore(this, token);
-                if (!active(token)) return;
-                check(fresh(), 'STALE_REVIEW');
-                const status = { ...sharingVersion, ...sharingScope, request_key: crypto.randomUUID(),
-                    review_ref: card.request_key, review_digest: card.review_digest, share_id: card.share_id };
-                check(validSharingRequest('status', status));
-                const proof = { client_event_id: status.request_key, company: config.company, actor: config.actor, status };
-                await store.save(proof);
-                if (!active(token)) return;
-                check(permitted(this), 'DENIED_WITHOUT_DATA');
-                const ready = fresh();
-                pending = proof;
-                this.sharingPending = true;
-                check(ready, 'STALE_REVIEW');
-                await settle(this, token, true);
-            });
-        },
+        approveSharing() { return decide(this, true); },
+        cancelSharing() { return decide(this, false); },
         showSharingPending() {
             if (this.busy || !this.sharingPending || !permitted(this)) return;
             this.sharingOutcome = '';

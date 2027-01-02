@@ -25,6 +25,7 @@ use Tests\TestCase;
  * APP_ENV=testing PHASE8_ALLOW_DISPOSABLE_DB=1 SALE_PRICING_SAMPLES=20 \
  * php tests/Support/run-phase8-disposable.php -- --no-progress tests/Benchmarks/SalePricingBenchmarkTest.php
  * Add SALE_PRICING_DISTINCT_SKU_ONLY=1 to run only distinct products sharing one unit.
+ * SALE_PRICING_LONG_ONLY=1 compares 100 repeated and distinct SKUs with history and one shared unit.
  * Compare identical runs on fresh schemas. Each JSON line excludes one warm-up.
  */
 final class SalePricingBenchmarkTest extends TestCase
@@ -57,15 +58,16 @@ final class SalePricingBenchmarkTest extends TestCase
             $this->startWebAssistant();
             $this->actingAs($this->owner);
             $skuOnly = getenv('SALE_PRICING_DISTINCT_SKU_ONLY') === '1';
-            $shapes = $skuOnly ? ['distinct-sku'] : ['repeated', 'distinct'];
-            $this->catalogue($skuOnly);
+            $long = getenv('SALE_PRICING_LONG_ONLY') === '1';
+            $shapes = $skuOnly && ! $long ? ['distinct-sku'] : ['repeated', 'distinct'];
+            $this->catalogue($skuOnly || $long);
             $this->probe = new SalePricingProbe(DB::connection());
             $cell = 0;
-            foreach ([true, false] as $history) {
+            foreach (($long ? [true] : [true, false]) as $history) {
                 if (! $history) {
                     $this->assistantOwnerRole()->revokePermissionTo('reports.sales.view');
                 }
-                foreach ([1, 10, 100] as $lines) {
+                foreach (($long ? [100] : [1, 10, 100]) as $lines) {
                     foreach ($shapes as $shape) {
                         $cell++;
                         $indices = $shape === 'repeated' ? array_fill(0, $lines, 0) : range(0, $lines - 1);

@@ -9,12 +9,15 @@ use App\Actions\Sales\VoidSalesInvoiceAction;
 use App\Application\AI\Sales\SaleQuote;
 use App\Application\AI\Sales\StaleQuote;
 use App\Domain\Inventory\Exceptions\InvalidQuantityException;
+use App\Domain\Inventory\Services\UnitConversionService;
+use App\Domain\Inventory\ValueObjects\Quantity;
 use App\Models\ProductUnit;
 use App\Models\Unit;
 use App\Models\User;
 use App\Support\Tenancy\CompanyContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Spatie\Permission\Models\Role;
 use Tests\Support\AssistantSaleFixture;
@@ -45,6 +48,65 @@ final class SaleQuoteTest extends TestCase
         }
         $this->assertDatabaseCount('sales_invoices', 1);
         $this->assertDatabaseCount('customer_payments', 0);
+    }
+
+    public function test_distinct_units_use_one_locked_snapshot_and_are_refreshed_on_the_next_quote(): void
+    {
+        $this->assistantSaleFixture();
+        $service = app(UnitConversionService::class);
+        $lines = [];
+        foreach ($this->products as $product) {
+            $lines[] = ['product' => $product->id, 'unit' => $product->base_unit_id, 'quantity' => Quantity::of('1')];
+        }
+        DB::enableQueryLog();
+        try {
+            DB::flushQueryLog();
+            $selections = $service->resolveQuoteUnits($this->company->id, $lines);
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+        }
+        $this->assertCount(3, $queries);
+        foreach ($queries as $query) {
+            $this->assertStringContainsString('for update', strtolower($query['query']));
+        }
+        foreach ($lines as $i => $line) {
+            $this->assertSame($line['product'], $selections[$i]->product->id);
+            $this->assertSame($line['unit'], $selections[$i]->unit->id);
+        }
+        $selections[1]->update(['is_default_sale' => false]);
+        $this->expectException(InvalidArgumentException::class);
+        $service->resolveQuoteUnits($this->company->id, $lines);
+    }
+
+    public function test_alternate_and_default_mappings_share_the_locked_declared_base_constraints(): void
+    {
+        $this->assistantSaleFixture();
+        $product = $this->products[0];
+        $base = ProductUnit::where('product_id', $product->id)->sole();
+        $base->update(['is_default_sale' => false]);
+        $base->unit->update(['allows_fraction' => true, 'decimal_places' => 2]);
+        $lines = [];
+        foreach (['pair', 'bundle'] as $name) {
+            $unit = Unit::create(['company_id' => $this->company->id, 'code' => $name, 'name_en' => $name,
+                'name_ar' => $name, 'allows_fraction' => true, 'decimal_places' => 2, 'active' => true]);
+            ProductUnit::create(['company_id' => $this->company->id, 'product_id' => $product->id,
+                'unit_id' => $unit->id, 'is_default_sale' => $name === 'pair', 'conversion_to_base' => $name === 'pair' ? '2' : '3']);
+            $lines[] = ['product' => $product->id, 'unit' => $unit->id, 'quantity' => Quantity::of('0.5')];
+        }
+        $service = app(UnitConversionService::class);
+        DB::enableQueryLog();
+        try {
+            DB::flushQueryLog();
+            $resolved = $service->resolveQuoteUnits($this->company->id, $lines);
+            $this->assertCount(3, DB::getQueryLog());
+            $this->assertSame(array_column($lines, 'unit'), array_column($resolved, 'unit_id'));
+        } finally {
+            DB::disableQueryLog();
+        }
+        $base->unit->update(['allows_fraction' => false, 'decimal_places' => 0]);
+        $this->expectException(InvalidQuantityException::class);
+        $service->resolveQuoteUnits($this->company->id, $lines);
     }
 
     public function test_repeated_unit_still_rejects_a_fraction_on_the_second_line(): void

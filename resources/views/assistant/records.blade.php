@@ -8,12 +8,14 @@
         <template x-if="phase === 'recordEdit'">
             @include('assistant.record-form')
         </template>
-        @endif
         <template x-for="review in (phase === 'recordReview' ? [recordCard] : [])" :key="review.review_ref">
             <div class="aw-record-details">
                 <p><bdi x-text="review.company.label"></bdi> · <span x-show="review.payroll_reversal_version">{{ $p['operator'] }}</span> <bdi x-text="review.actor.label"></bdi></p>
                 <p>{{ __('assistant_workspace.expires') }} <time :datetime="review.expires_at"><bdi x-text="shopTime(review.expires_at)"></bdi></time></p>
+                @if (($workspace['payroll'] ?? false) || ($workspace['payrollReversals'] ?? false))
                 @include('assistant.payroll-review')
+                @endif
+                @if (($workspace['inventory'] ?? false) || ($workspace['corrections'] ?? false) || ($workspace['stockOpenings'] ?? false))
                 <template x-if="review.inventory_version || review.correction_version || review.stock_opening_version">
                     <div>
                         <div class="aw-between"><span x-show="review.inventory_version">{{ $r['movement_date'] }}</span>
@@ -84,6 +86,8 @@
                         <p x-show="review.correction_version">{{ $r['correction_effect'] }}</p>
                     </div>
                 </template>
+                @endif
+                @if (($workspace['returns'] ?? false))
                 <template x-if="review.return_version">
                     <div>
                         <template x-if="isPurchaseReturn(review.action)">
@@ -139,6 +143,8 @@
                         <p x-show="!isPurchaseReturn(review.action)"><strong>{{ $r['return_effect'] }}</strong></p>
                     </div>
                 </template>
+                @endif
+                @if (($workspace['openings'] ?? false))
                 <template x-if="review.opening_version">
                     <div>
                         <div class="aw-between">{{ $r['resolved'] }} <strong><bdi class="break-all" x-text="review.terms.party.label"></bdi></strong></div>
@@ -156,6 +162,7 @@
                         <p>{{ $r['opening_effect'] }}</p>
                     </div>
                 </template>
+                @endif
                 <template x-if="(review.terms.party && !review.opening_version) || review.catalog_version">
                     <div>
                         <div class="aw-between">{{ $r['resolved'] }} <strong><bdi x-text="(review.terms.party ?? review.terms.product).label"></bdi></strong></div>
@@ -178,6 +185,7 @@
                         @endforeach
                     </div>
                 </template>
+                @if (($workspace['quotes'] ?? false))
                 <template x-if="review.quote_version">
                     <div>
                         <div class="aw-between">{{ $r['quotation_number'] }} <bdi dir="ltr" x-text="review.terms.form.quotation_number"></bdi></div>
@@ -191,6 +199,7 @@
                         @endforeach
                     </div>
                 </template>
+                @endif
                 <template x-if="!review.receiving_version && !review.posting_version && !review.return_version && !review.opening_version && !review.inventory_version && !review.correction_version && !review.stock_opening_version && !review.terms.lines && !review.quote_version && !review.payroll_version && !review.payroll_reversal_version && !review.staff_version">
                     <div>
                         @foreach (['name_ar', 'name_en', 'code', 'phone', 'sku', 'barcode', 'unit_code', 'sale_price', 'currency'] as $key)
@@ -215,6 +224,7 @@
                         </template>
                     </div>
                 </template>
+                @if (($workspace['staff'] ?? false))
                 <template x-if="review.staff_version">
                     <div>
                         <div class="aw-between">{{ $r['staff_code'] }}
@@ -233,6 +243,8 @@
                         <p>{{ $r['staff_effect'] }}</p>
                     </div>
                 </template>
+                @endif
+                @if (($workspace['directories'] ?? false))
                 <template x-if="review.directory_version">
                     <div>
                         @foreach (['name_ar', 'name_en'] as $key)
@@ -258,6 +270,8 @@
                         </template>
                     </div>
                 </template>
+                @endif
+                @if (($workspace['drafts'] ?? false) || ($workspace['amendments'] ?? false))
                 <template x-if="isDraftEdit()">
                     <div>
                         <div class="aw-between">{{ $r['source_draft'] }}
@@ -266,6 +280,7 @@
                         <p x-show="review.draft_version">{{ $r['draft_effect'] }}</p>
                     </div>
                 </template>
+                @endif
                 <template x-for="(snapshot, side) in (review.receiving_version || review.posting_version ? [review.terms.invoice] : isDraftEdit() ? [review.terms.before, review.terms.after] : review.terms.lines ? [review.terms] : [])" :key="side">
                     <div>
                         <h3 x-show="isDraftEdit()" x-text="side === 0 ? labels.recordValues.before : labels.recordValues.after"></h3>
@@ -353,6 +368,7 @@
                         </p>
                     </div>
                 </template>
+                @if (($workspace['receiving'] ?? false))
                 <template x-if="review.receiving_version">
                     <div>
                         <div class="aw-between">
@@ -362,6 +378,8 @@
                         <p>{{ $r['receive_effect'] }}</p>
                     </div>
                 </template>
+                @endif
+                @if (($workspace['posting'] ?? false))
                 <template x-if="review.posting_version">
                     <div>
                         <div class="aw-between">{{ $r['credit_paid'] }} <bdi dir="ltr" class="tabular-nums" x-text="review.terms.paid + ' ILS'"></bdi></div>
@@ -375,6 +393,7 @@
                         </template>
                     </div>
                 </template>
+                @endif
                 <p x-show="review.quote_version">{{ $r['quote_effect'] }}</p>
                 <p x-show="review.purchase_version">{{ $r['purchase_effect'] }}</p>
                 <p x-show="review.amendment_version">{{ $r['amendment_effect'] }}</p>
@@ -403,6 +422,7 @@
                 </div>
             </div>
         </template>
+        @endif
         <template x-if="phase === 'recordSaved'">
             <div class="aw-record-details">
                 <template x-if="recordCard.opening_version">
@@ -432,7 +452,7 @@
                     <bdi dir="ltr" class="whitespace-pre-wrap break-all" x-text="recordCard.record.number"></bdi>
                 </div>
                 <p x-show="recordCard.quote_version">{{ $r['quote_effect'] }}</p>
-                <p x-show="recordCard.purchase_version">{{ $r['purchase_effect'] }}</p>
+                <p x-show="recordCard.purchase_version && recordStatus !== 'removed'">{{ $r['purchase_effect'] }}</p>
                 <p x-show="recordCard.amendment_version">{{ $r['amendment_saved'] }}</p>
                 <p x-show="recordStatus !== 'removed' && !recordCard.receiving_version && !recordCard.posting_version && !recordCard.return_version && !recordCard.opening_version && !recordCard.inventory_version && !recordCard.correction_version && !recordCard.stock_opening_version && !recordCard.quote_version && !recordCard.purchase_version && !recordCard.amendment_version && !recordCard.payroll_version && !recordCard.payroll_reversal_version && !recordCard.staff_version">{{ $r['effect'] }}</p>
                 <p x-show="recordCard.staff_version">{{ $r['staff_effect'] }}</p>

@@ -282,11 +282,13 @@ export async function post(action, request, csrf, send = fetch, followUp = false
         && valid(base, optional?.request ?? schema(requestBodies[refName(operation.requestBody)]), contract?.$defs), 'INVALID_REQUEST');
 
     const headers = { 'Content-Type': 'application/json' };
-    const lifecycle = ['records', 'drafts', 'posting', 'receiving'].includes(family) && ['confirm', 'status', 'cancel'].includes(verb);
+    const lifecycle = !['confirm', 'status', 'cancel'].includes(verb) ? null
+        : family === 'purchases' ? '2' : ['records', 'drafts', 'posting', 'receiving'].includes(family) ? '1' : null;
     if (masked || discovery) headers['X-Assistant-Sale-Reselect'] = '1';
-    if (lifecycle) headers['X-Assistant-Receipt-Lifecycle'] = '1';
+    if (lifecycle) headers['X-Assistant-Receipt-Lifecycle'] = lifecycle;
     if (action === 'capabilities') headers[clarification.handoffHeader] = '1';
     if (action === 'profiles/capabilities' || balance) headers[clarification.balanceHeader] = '1';
+    if (action === 'profiles/capabilities' || balance) headers['X-Assistant-Customer-History'] = '1';
     if (selecting) headers[clarification.selectionHeader] = balance;
     if (action === 'profiles/capabilities') headers['X-Assistant-Aliases'] = '1';
     if (followUp || action === 'profiles/capabilities') headers['X-Assistant-Follow-Up'] = '1';
@@ -305,7 +307,15 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     if (result.status !== 200) throw Object.assign(Error(result.card.code), { status: result.status });
     const { card, started, time, shopDate, documentStatus } = result;
     if (action === 'capabilities' && result.saleHandoff) return { card, started, time, saleHandoff: true };
-    if (action === 'profiles/capabilities') return { card, started, time, balanceChoices: result.balanceChoices, followUps: result.followUps, aliases: result.aliases };
+    if (action === 'profiles/capabilities') return { card, started, time, customerHistory: result.customerHistory, balanceChoices: result.balanceChoices, followUps: result.followUps, aliases: result.aliases };
+    if (result.customerHistory || result.payment !== null || result.customerCode !== null) {
+        check(balance && result.customerHistory && result.role === 'customer' && card.kind === 'answer'
+            && card.metric === 'record.balance' && validStatement(shopDate, 'BusinessDate')
+            && (result.payment === 'none' || (validStatement(result.payment, 'BusinessDate') && result.payment <= shopDate)));
+        const code = result.customerCode === null ? null : decodeURIComponent(result.customerCode);
+        check(code === null || validStatement(code, 'PartyCode'));
+        return { card, started, time, history: { date: result.payment, code } };
+    }
     if (contract === aliases) {
         check(card.request_key === request.request_key && card.actor.id !== card.company.id);
         if (verb === 'lookup') {
@@ -323,9 +333,10 @@ export async function post(action, request, csrf, send = fetch, followUp = false
     }
     if (isRecord(contract)) {
         check(valid(shopDate, 'BusinessDate'));
+        if (family === 'purchases' && result.lifecycle !== null) check(result.recordStatus === 'removed');
         if (result.recordStatus === 'removed' || (result.recordStatus === 'void' && family !== 'returns')) {
-            check(lifecycle && result.lifecycle && card.kind === 'record_result'
-                && (result.recordStatus === 'removed' ? ['sale.draft', 'sale.edit'].includes(card.action)
+            check(lifecycle && result.lifecycle === lifecycle && card.kind === 'record_result'
+                && (result.recordStatus === 'removed' ? ['sale.draft', 'sale.edit', 'purchase.draft'].includes(card.action)
                     : ['posting', 'receiving'].includes(family)));
         }
         if (masked) check(result.reselection, 'UNAVAILABLE');
@@ -359,10 +370,14 @@ async function exchange(send, path, csrf, body, headers) {
     const aliasMode = response.headers.get('X-Assistant-Aliases');
     return { aliases: ['1', 'erase'].includes(aliasMode) ? aliasMode : null, status: response.status, card: await readBody(response), started, time, shopDate, documentStatus,
         saleHandoff: response.headers.get(clarification.handoffHeader) === '1',
+        customerHistory: response.headers.get('X-Assistant-Customer-History') === '1',
+        payment: response.headers.get('X-Assistant-Last-Payment'),
+        customerCode: response.headers.get('X-Assistant-Customer-Code'),
+        role: response.headers.get('X-Assistant-Balance-Role'),
         balanceChoices: response.headers.get(clarification.balanceHeader) === '1',
         followUps: response.headers.get('X-Assistant-Follow-Up') === '1',
         reselection: response.headers.get('X-Assistant-Sale-Reselect') === '1',
-        lifecycle: response.headers.get('X-Assistant-Receipt-Lifecycle') === '1',
+        lifecycle: response.headers.get('X-Assistant-Receipt-Lifecycle'),
         recordStatus: response.headers.get('X-Assistant-Record-Status') };
 }
 

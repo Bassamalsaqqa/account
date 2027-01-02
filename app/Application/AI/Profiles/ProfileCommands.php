@@ -42,11 +42,12 @@ final readonly class ProfileCommands
     public function handle(AssistantIdentity $who, string $verb, array $input, Request $request, bool &$advertiseFollowUp = false, ?string &$aliases = null, bool &$advertiseChoices = false): array
     {
         $advertiseChoices = false;
+        $history = $request->headers->has('X-Assistant-Customer-History');
         $choices = $request->headers->has('X-Assistant-Balance-Choices');
         $aliases = null;
         $advertiseFollowUp = false;
         $followUp = $request->headers->has('X-Assistant-Follow-Up');
-        if ($choices && (! in_array($who->channel, ['web', 'native'], true)
+        if (($choices || $history) && (! in_array($who->channel, ['web', 'native'], true)
             || ($verb === 'ask' && ($followUp || array_key_exists('context_ref', $input) || array_key_exists('operation_ref', $input))))) {
             throw new AssistantFault;
         }
@@ -68,10 +69,14 @@ final readonly class ProfileCommands
             return app(ReviewedMedia::class)->review($who, $input);
         }
 
-        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases, $choices, &$advertiseChoices) {
+        return DB::transaction(function () use ($who, $verb, $input, $request, $work, $followUp, &$advertiseFollowUp, &$aliases, $choices, $history, &$advertiseChoices) {
             $permissions = $who->lock($work);
             if ($verb === 'capabilities') {
                 $card = $this->capabilities($who, $permissions, WorkspaceContext::linkedReview($request) !== null, self::acceptsPrices($request));
+                if ($history && in_array('ask', $card['actions'], true)
+                    && app(AssistantReads::class)->historyAvailable($who->company, $who->actor)) {
+                    $request->attributes->set('assistant_history_available', true);
+                }
                 $advertiseChoices = $choices && in_array('ask', $card['actions'], true)
                     && app(AssistantReads::class)->available($who->company, $who->actor);
                 $advertiseFollowUp = $followUp && in_array('sales.summary', $card['metrics'], true) && $this->allowsFollowUp($who);
@@ -86,14 +91,15 @@ final readonly class ProfileCommands
                 return $this->followUp($who, $input);
             }
 
-            if ($choices && $verb === 'ask') {
+            if (($choices || $history) && $verb === 'ask') {
                 $selection = $request->header('X-Assistant-Balance-Choice');
-                $question = BalanceQuestion::parse($input['text']);
+                $compound = $history ? BalanceQuestion::customerHistory($input['text']) : null;
+                $question = $compound ?? ($choices ? BalanceQuestion::parse($input['text']) : null);
                 if ($question?->type !== null && $question->name !== null) {
-                    $this->operations->claim($who, 'profiles/ask/balance', $input + ['selection' => $selection]);
-                    $mode = new BalanceChoices($who->authority($permissions), $selection);
+                    $this->operations->claim($who, $compound ? 'profiles/ask/history' : 'profiles/ask/balance', $input + ['selection' => $selection]);
+                    $mode = $choices ? new BalanceChoices($who->authority($permissions), $selection) : null;
 
-                    return app(AssistantReads::class)->answer($who->company, $who->actor, $input['text'], choices: $mode, request: $request)
+                    return app(AssistantReads::class)->answer($who->company, $who->actor, $input['text'], choices: $mode, request: $request, history: $compound !== null)
                         ?? throw AssistantFault::denied();
                 }
                 if ($selection !== null) {

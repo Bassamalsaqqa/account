@@ -583,6 +583,7 @@ export async function verifyResult(result, parent) {
         return recordStatus;
     }
     if (card.quote_version) return validQuoteField(recordStatus, 'CurrentStatus') ? recordStatus : 'unverified';
+    if (card.purchase_version && card.action === 'purchase.draft' && recordStatus === 'removed') return recordStatus;
     if (card.purchase_version || card.amendment_version || card.action === 'quotation.convert') {
         if (card.amendment_version) {
             const source = parent.source_ref ?? parent.terms.source.operation_ref;

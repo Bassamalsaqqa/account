@@ -86,6 +86,8 @@ final class AssistantWorkspaceViewTest extends TestCase
                 self::assertStringContainsString(__('assistant_workspace.message'), $html);
                 self::assertStringNotContainsString('assistant_workspace.', $html);
                 self::assertStringContainsString(__('assistant_workspace.records.opening_ref'), $html);
+                self::assertStringContainsString("phase === 'recordSaved'", $html);
+                self::assertStringNotContainsString('review in (phase', $html);
                 self::assertSame(1, substr_count($html, "stockLabel('recordSaved')"));
                 self::assertStringContainsString("aria-atomic=\"true\" x-text=\"receiptHasEffect ? stockLabel('recordSaved') : ''\"", $html);
                 self::assertStringContainsString("x-text=\"receiptHasEffect ? '' : stockLabel(phase)", $html);
@@ -117,6 +119,11 @@ final class AssistantWorkspaceViewTest extends TestCase
                 }
                 $records = view('assistant.entry', compact('workspace'))->render();
                 self::assertStringNotContainsString('id="aw-cash-amount"', $records);
+                self::assertStringContainsString('review in (phase', $records);
+                self::assertStringContainsString('x-if="review.return_version"', $records);
+                self::assertStringNotContainsString('x-if="review.receiving_version"', $records);
+                $workspace['receiving'] = true;
+                self::assertStringContainsString('x-if="review.receiving_version"', view('assistant.entry', compact('workspace'))->render());
                 $decimal = '~<input\b(?=[^>]*\binputmode="decimal")[^>]*>~i';
                 preg_match_all($decimal, $cash, $cashInputs);
                 preg_match_all($decimal, $records, $recordInputs);

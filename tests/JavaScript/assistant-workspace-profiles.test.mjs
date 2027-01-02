@@ -673,3 +673,24 @@ test('an explicit invoice copy opens only editable purchase fields and sends not
         ui.invalidate();
     }
 });
+
+test('customer history requires a customer balance, valid payment date and safe statement reference', async () => {
+    const ask = (role, date, code, day = '2026-01-02') => post('profiles/ask', { ...examples.ask[0].request,
+        text: 'قديش إلي عند أحمد؟ وآخر مرة متى دفعلي؟' }, 'csrf', async (_, { headers }) => {
+        assert.equal(headers['X-Assistant-Customer-History'], '1');
+        const result = response(other.balance);
+        result.headers.set('X-Assistant-Customer-History', '1');
+        result.headers.set('X-Assistant-Balance-Role', role);
+        if (day) result.headers.set('X-Assistant-Shop-Date', day);
+        result.headers.set('X-Assistant-Last-Payment', date);
+        if (code) result.headers.set('X-Assistant-Customer-Code', code);
+        return result;
+    }, false, true);
+    assert.deepEqual((await ask('customer', '2026-01-02', 'AB%20%2F%2012')).history, { date: '2026-01-02', code: 'AB / 12' });
+    assert.deepEqual((await ask('customer', 'none')).history, { date: 'none', code: null });
+    await assert.rejects(ask('customer', '2026-01-03'));
+    await assert.rejects(ask('customer', 'none', null, null));
+    await assert.rejects(ask('vendor', 'none'));
+    await assert.rejects(ask('customer', '2026-02-30'));
+    await assert.rejects(ask('customer', 'none', '%0A'));
+});

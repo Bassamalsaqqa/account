@@ -75,6 +75,11 @@
                             <p><span x-text="labels.direction[line.answer.direction]"></span>
                                 <bdi dir="ltr" x-text="line.answer.balance + ' ' + line.answer.currency"></bdi>
                             </p>
+                            <template x-if="line.payment">
+                                <p><span x-text="line.payment === 'none' ? @js(__('assistant_workspace.no_payment')) : @js(__('assistant_workspace.last_payment'))"></span>
+                                    <bdi dir="ltr" x-text="line.payment === 'none' ? '' : line.payment"></bdi>
+                                </p>
+                            </template>
                             <small>{{ __('assistant_workspace.basis') }} <bdi dir="ltr" x-text="line.answer.as_of"></bdi></small>
                         </div>
                     </template>

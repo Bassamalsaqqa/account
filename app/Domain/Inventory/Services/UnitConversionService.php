@@ -13,6 +13,7 @@ use App\Models\StockMovement;
 use App\Models\Unit;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
 final class UnitConversionService
@@ -186,6 +187,68 @@ final class UnitConversionService
             );
         }
 
+        return $this->validateSalesSelection($product, $defaultUnit, $selected, $selectedUnit, $quantity);
+    }
+
+    /**
+     * Lock the complete sales configuration for a single quote. No state survives
+     * revision or confirmation. Unit choices use unit IDs, not membership IDs.
+     *
+     * @param  list<array{product:int,unit:int,quantity:Quantity}>  $lines
+     * @return list<ProductUnit>
+     */
+    public function resolveQuoteUnits(int $companyId, array $lines): array
+    {
+        $choices = [];
+        foreach ($lines as $line) {
+            $choices[$line['product']][$line['unit']] = true;
+        }
+        $ids = array_keys($choices);
+        $products = Product::where('company_id', $companyId)->whereKey($ids)
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $memberships = ProductUnit::where('company_id', $companyId)->whereIn('product_id', $ids)
+            ->where(function ($query) use ($choices) {
+                $query->where('is_base', true)->orWhere('is_default_sale', true);
+                foreach ($choices as $productId => $units) {
+                    $query->orWhere(fn ($q) => $q->where('product_id', $productId)->whereIn('unit_id', array_keys($units)));
+                }
+            })
+            ->orderBy('id')->lockForUpdate()->get();
+        $units = Unit::where('company_id', $companyId)->whereIn('id', $memberships->pluck('unit_id')->unique())
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+        $byProduct = $memberships->groupBy('product_id');
+        $resolved = [];
+        foreach ($lines as $line) {
+            $product = $products->get($line['product']);
+            $rows = $byProduct->get($line['product']);
+            if (! $product?->active || ! $rows) {
+                throw new InvalidArgumentException('Active product and sales mapping required.');
+            }
+            $active = $rows->where('active', true);
+            $defaults = $active->where('is_default_sale', true);
+            $matches = $active->where('unit_id', $line['unit']);
+            if ($defaults->count() !== 1 || $matches->count() !== 1) {
+                throw new InvalidArgumentException('Exactly one default and one selected sales mapping are required.');
+            }
+            $default = $defaults->sole();
+            $selected = $matches->sole();
+            $defaultUnit = $this->assertProductUnitCoherence($default, $product, $units->get($default->unit_id));
+            $unit = $this->assertProductUnitCoherence($selected, $product, $units->get($selected->unit_id));
+            $baseUnit = $units->get($product->base_unit_id);
+            if (! $baseUnit) {
+                throw new InvalidUnitConversionException('Declared base unit is missing.');
+            }
+            $selected->setRelation('unit', $unit);
+            $resolved[] = $this->validateSalesSelection($product, $defaultUnit, $selected, $unit,
+                $line['quantity'], $rows->where('is_base', true), $baseUnit);
+        }
+
+        return $resolved;
+    }
+
+    /** @param  Collection<int, ProductUnit>|null  $baseRows */
+    private function validateSalesSelection(Product $product, Unit $defaultUnit, ProductUnit $selected, Unit $selectedUnit, Quantity $quantity, ?Collection $baseRows = null, ?Unit $baseUnit = null): ProductUnit
+    {
         $quantity->validateUnitConstraints($selectedUnit);
 
         $conversion = BigDecimal::of((string) $selected->conversion_to_base);
@@ -197,10 +260,11 @@ final class UnitConversionService
         }
 
         // Reuse only units freshly queried in this invocation to avoid duplicate DB lookups.
-        $baseRow = $this->getHealthyBaseUnitForProduct($product, [
-            (int) $defaultUnit->id => $defaultUnit,
-            (int) $selectedUnit->id => $selectedUnit,
-        ]);
+        $fresh = [(int) $defaultUnit->id => $defaultUnit, (int) $selectedUnit->id => $selectedUnit];
+        if ($baseUnit !== null) {
+            $fresh[(int) $baseUnit->id] = $baseUnit;
+        }
+        $baseRow = $this->getHealthyBaseUnitForProduct($product, $fresh, lockedBaseRows: $baseRows);
         /** @var Unit $declaredBaseUnit */
         $declaredBaseUnit = $baseRow->getRelation('unit');
 
@@ -241,8 +305,9 @@ final class UnitConversionService
 
     /**
      * @param  array<int, Unit>  $freshUnitsById
+     * @param  Collection<int, ProductUnit>|null  $lockedBaseRows
      */
-    private function getHealthyBaseUnitForProduct(Product $product, array $freshUnitsById = [], bool $lockDeclaredUnit = false): ProductUnit
+    private function getHealthyBaseUnitForProduct(Product $product, array $freshUnitsById = [], bool $lockDeclaredUnit = false, ?Collection $lockedBaseRows = null): ProductUnit
     {
         // 1. Product declared base unit must exist, belong to same company, and be active
         $declaredBaseId = (int) $product->base_unit_id;
@@ -262,7 +327,7 @@ final class UnitConversionService
         }
 
         // 2. Exactly one base row invariant per product matching products.base_unit_id
-        $baseRows = ProductUnit::where('company_id', $product->company_id)
+        $baseRows = $lockedBaseRows ?? ProductUnit::where('company_id', $product->company_id)
             ->where('product_id', $product->id)
             ->where('is_base', true)
             ->lockForUpdate()

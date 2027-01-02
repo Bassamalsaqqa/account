@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\AI;
 
+use App\Actions\Purchasing\DeletePurchaseDraftAction;
 use App\Actions\Sales\DeleteSalesInvoiceDraftAction;
+use App\Models\Purchase;
 use App\Models\SalesInvoice;
 use App\Models\Vendor;
 use App\Support\Mobile\Contract\CanonicalJsonSerializer as Json;
@@ -386,6 +388,57 @@ final class AssistantEditWorkflowTest extends TestCase
         $current = $this->openDraft('quotation', $draft['operation_ref'])->assertOk()->json();
         $fresh = $this->event('drafts', $this->propose($current, '5')->assertOk()->json());
         $this->sendProfile('drafts', 'confirm', $fresh)->assertOk()->assertHeader(self::STATUS, 'draft');
+    }
+
+    public function test_deleted_purchase_preserves_creation_only_with_opt_in_current_scope_and_audit_proof(): void
+    {
+        config(['assistant_platform.purchases_enabled' => true]);
+        Vendor::create(['company_id' => $this->company->id, 'name_en' => 'Paper',
+            'name_ar' => 'الورق', 'status' => 'active', 'created_by' => $this->owner->id]);
+        $review = $this->reviewRecord('purchases', 'purchase.draft', ['vendor' => 'Paper',
+            'vendor_invoice_number' => '00023', 'warehouse' => null, 'document_locale' => 'en', 'due_date' => null,
+            'lines' => [['product' => 'ST-301', 'unit_code' => null, 'quantity' => '2', 'unit_cost' => '1.02', 'tax_code' => null]]]);
+        $event = $this->event('purchases', $review);
+        $header = 'X-Assistant-Receipt-Lifecycle';
+        $this->withHeader($header, '2');
+        $saved = $this->sendProfile('purchases', 'confirm', $event)->assertOk()->assertHeader(self::STATUS, 'draft')
+            ->assertHeaderMissing($header)->json();
+        $this->withoutHeader($header);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $purchase = Purchase::where('public_id', $saved['record']['id'])->sole();
+        app(DeletePurchaseDraftAction::class)->execute($purchase, $this->owner);
+        $before = $this->effects();
+        $count = DB::table('purchases')->count();
+        $this->statusOf('purchases', $event)->assertStatus(503)->assertJsonMissingPath('record');
+        $this->withHeader($header, '1');
+        $this->statusOf('purchases', $event)->assertBadRequest()->assertJsonMissingPath('record');
+        $this->withHeader($header, '2');
+        $this->sendProfile('purchases', 'capabilities', [])->assertBadRequest();
+        $cancel = ['request_key' => (string) Str::uuid()] + Arr::only($event, ['operation_ref', 'review_ref', 'revision']);
+        foreach ([$this->statusOf('purchases', $event), $this->sendProfile('purchases', 'confirm', $event),
+            $this->sendProfile('purchases', 'cancel', $cancel)] as $response) {
+            $response->assertOk()->assertExactJson($saved)->assertHeader($header, '2')->assertHeader(self::STATUS, 'removed');
+        }
+        self::assertSame($before, $this->effects());
+        self::assertSame($count, DB::table('purchases')->count());
+        $this->assertDatabaseMissing('purchases', ['public_id' => $purchase->public_id]);
+
+        $audit = DB::table('audit_events')->where('event_key', 'purchase.draft.deleted')->where('subject_id', $purchase->id);
+        self::assertSame(1, $audit->update(['subject_type' => Vendor::class]));
+        $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record');
+        $audit->update(['subject_type' => Purchase::class]);
+        $duplicate = Arr::except((array) $audit->sole(), ['id', 'public_id']);
+        $duplicateId = DB::table('audit_events')->insertGetId(['public_id' => (string) Str::ulid()] + $duplicate);
+        $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record');
+        DB::table('audit_events')->where('id', $duplicateId)->delete();
+        $creation = DB::table('audit_events')->where('event_key', 'purchase.draft.created')->where('subject_id', $purchase->id);
+        self::assertSame(1, $creation->update(['actor_user_id' => null]));
+        $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record');
+        $creation->update(['actor_user_id' => $this->owner->id]);
+        $this->statusOf('purchases', $event)->assertOk()->assertExactJson($saved);
+        app(CompanyContext::class)->setCompany($this->company, $this->owner);
+        $this->assistantOwnerRole()->revokePermissionTo('purchasing.cost.view');
+        $this->statusOf('purchases', $event)->assertForbidden()->assertJsonMissingPath('record');
     }
 
     public function test_supplier_draft_save_is_exact_recoverable_and_separate_from_receiving_and_payment(): void

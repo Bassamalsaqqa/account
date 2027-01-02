@@ -190,3 +190,24 @@ test('Arabic corrections require fresh approval and recover a lost save while pa
     assert.equal(items.size, 0);
     assert.equal(calls.filter(c => c.path === 'purchases/confirm').length, 1);
 });
+
+test('only saved purchase results can acknowledge subsequent removal with a v2 echo', async () => {
+    for (const [verb, pairs] of Object.entries(examples)) {
+        const version = ['confirm', 'cancel', 'status'].includes(verb) ? '2' : undefined;
+        for (const { request, response } of pairs) {
+            const exchange = echo => post('purchases/' + verb, request, 'csrf', async (_, init) => {
+                assert.equal(init.headers['X-Assistant-Receipt-Lifecycle'], version);
+                return Response.json(response, { headers: {
+                    'Cache-Control': 'no-store', 'X-Assistant-Time': time, 'X-Assistant-Started-At': time,
+                    'X-Assistant-Shop-Date': shopDate, 'X-Assistant-Record-Status': 'removed',
+                    ...(echo && { 'X-Assistant-Receipt-Lifecycle': echo }),
+                } });
+            });
+            for (const echo of [undefined, '1', '2']) {
+                if (version && echo === version && response.kind === 'record_result') {
+                    assert.deepEqual(await exchange(echo), reply(response, 'removed'));
+                } else await assert.rejects(exchange(echo));
+            }
+        }
+    }
+});

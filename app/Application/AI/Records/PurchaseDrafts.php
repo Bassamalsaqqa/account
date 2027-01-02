@@ -14,6 +14,7 @@ use App\Domain\Inventory\Exceptions\InvalidQuantityException;
 use App\Domain\Inventory\Exceptions\InvalidUnitConversionException;
 use App\Domain\Money\Exceptions\InvalidMoneyException;
 use App\Exceptions\NoActiveCompanyException;
+use App\Models\AuditEvent;
 use App\Models\Company;
 use App\Models\CompanyLanguage;
 use App\Models\Purchase;
@@ -242,9 +243,12 @@ final class PurchaseDrafts implements DocumentRecord
             || ! array_key_exists('number', $record) || $record['number'] !== null) {
             throw new InvalidArgumentException;
         }
-        $purchase = Purchase::where('company_id', $company->id)->where('created_by', $who->actor->id)
+        $purchase = Purchase::where('company_id', $company->id)
             ->where('public_id', $record['id'])->lockForUpdate()->first();
-        if (! $purchase || $purchase->public_id !== $record['id']) {
+        if (! $purchase && self::deletedByOwner($who, $record['id'])) {
+            return 'removed';
+        }
+        if (! $purchase || $purchase->created_by !== $who->actor->id || $purchase->public_id !== $record['id']) {
             throw new AuthorizationException;
         }
 
@@ -254,5 +258,26 @@ final class PurchaseDrafts implements DocumentRecord
             Purchase::STATUS_DRAFT => PurchaseDraftMatch::status($purchase, $terms, $evidence),
             default => throw new InvalidArgumentException,
         };
+    }
+
+    private static function deletedByOwner(AssistantIdentity $who, string $publicId): bool
+    {
+        $companyId = $who->company->id;
+        $events = AuditEvent::where('company_id', $companyId)->where('event_key', 'purchase.draft.deleted')
+            ->where('before_json->public_id', $publicId)->limit(2)->lockForUpdate()->get();
+        $deleted = $events->first();
+        if (! $deleted || $events->count() !== 1 || $deleted->subject_type !== Purchase::class
+            || ! $deleted->actor_user_id || ! $deleted->subject_id || ($deleted->before_json['public_id'] ?? null) !== $publicId
+            || Purchase::where('company_id', $companyId)->whereKey($deleted->subject_id)->lockForUpdate()->first()) {
+            return false;
+        }
+
+        // The owner who discarded the draft may differ from the receipt holder.
+        $creations = AuditEvent::where('company_id', $companyId)->where('event_key', 'purchase.draft.created')
+            ->where('subject_type', Purchase::class)->where('subject_id', $deleted->subject_id)->limit(2)->lockForUpdate()->get();
+        $created = $creations->first();
+
+        return $created && $creations->count() === 1 && $created->id < $deleted->id
+            && $created->actor_user_id === $who->actor->id;
     }
 }

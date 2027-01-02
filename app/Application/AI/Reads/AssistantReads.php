@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\AI\Reads;
 
+use App\Application\AI\Insights\StatementPolicy;
 use App\Application\Reporting\Queries\CustomerBalancesReportQuery;
 use App\Application\Reporting\Queries\VendorBalancesReportQuery;
 use App\Application\Reporting\Security\ReportingGuard;
@@ -35,6 +36,19 @@ final class AssistantReads
         return $this->permitted($company, $actor) !== [];
     }
 
+    public function historyAvailable(Company $company, User $actor): bool
+    {
+        try {
+            $this->guard->readPermissions($company, $actor, [
+                'ai.assistant.use', ...self::GRANTS['customer'], 'reports.money.view', 'money.receipt.view',
+            ]);
+
+            return true;
+        } catch (AuthorizationException|NoActiveCompanyException) {
+            return false;
+        }
+    }
+
     /** @return list<string> */
     private function permitted(Company $company, User $actor): array
     {
@@ -51,9 +65,9 @@ final class AssistantReads
      * @param  array<string,mixed>|null  $context
      * @return array<string,mixed>|null
      */
-    public function answer(Company $company, User $actor, string $text, ?array $context = null, ?BalanceChoices $choices = null, ?Request $request = null): ?array
+    public function answer(Company $company, User $actor, string $text, ?array $context = null, ?BalanceChoices $choices = null, ?Request $request = null, bool $history = false): ?array
     {
-        $question = BalanceQuestion::parse($text);
+        $question = $history ? BalanceQuestion::customerHistory($text) : BalanceQuestion::parse($text);
         if ($question === null) {
             return null;
         }
@@ -65,6 +79,9 @@ final class AssistantReads
         $actor = User::whereKey($actor->id)->sharedLock()->first();
         if (! $company || ! $actor || ! CompanyUser::where('company_id', $company->id)
             ->where('user_id', $actor->id)->where('status', 'active')->sharedLock()->first()) {
+            throw new AuthorizationException;
+        }
+        if ($history && ! $this->historyAvailable($company, $actor)) {
             throw new AuthorizationException;
         }
         $party = $this->resolve($company, $question, $context, $this->permitted($company, $actor), $choices, $text);
@@ -88,6 +105,27 @@ final class AssistantReads
         if ($amount->stripTrailingZeros()->getScale() > 2 || $amount->abs()->isGreaterThan('99999999999999.99')
             || ! preg_match('/^[A-Z]{3}$/D', $row['currency_code'])) {
             throw new InvalidArgumentException('Unsupported balance.');
+        }
+
+        if ($history) {
+            if (! $party instanceof Customer || ! $party->active || ! $this->historyAvailable($company, $actor)) {
+                throw new AuthorizationException;
+            }
+            $shopDate = now($company->timezone)->toDateString();
+            $date = DB::table('customer_payments as p')
+                ->join('posting_batches as b', 'b.id', '=', 'p.posting_batch_id')
+                ->where('p.company_id', $company->id)->where('p.customer_id', $party->id)
+                ->where('p.currency_code', $row['currency_code'])->where('p.is_reversed', false)
+                ->whereNull('p.reversal_posting_batch_id')->whereNull('p.reversed_at')
+                ->where('b.company_id', $company->id)->where('b.source_type', 'customer_payment')
+                ->whereColumn('b.source_id', 'p.id')->whereColumn('b.posting_date', 'p.payment_date')
+                ->where('b.status', 'posted')->whereNull('b.reversed_by_batch_id')
+                ->where('p.payment_date', '<=', $shopDate)
+                ->orderByDesc('p.payment_date')->value('p.payment_date');
+            $request?->attributes->set('assistant_customer_history', [
+                'id' => $party->public_id, 'date' => $date ?? 'none', 'shop_date' => $shopDate,
+                'code' => StatementPolicy::reference($party->code, 64) ? $party->code : null,
+            ]);
         }
 
         // Bind response metadata to the authorized result, never the wording or sign.

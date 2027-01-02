@@ -74,7 +74,8 @@
                 </div>
             </template>
             <p>{{ $sim['channel'] }} <strong><bdi dir="ltr" x-text="copy.recipient"></bdi></strong></p>
-            <x-primary-button type="button" @click="approveSharing()" x-bind:disabled="!!busy">{{ $sim['approve'] }}</x-primary-button>
+            <x-secondary-button type="button" @click="cancelSharing()" x-bind:disabled="!!busy">{{ $sim['cancel'] }}</x-secondary-button>
+            <x-primary-button type="button" @click="approveSharing()" x-bind:disabled="!!busy || cancellingShare">{{ $sim['approve'] }}</x-primary-button>
         </div>
     </template>
 </div>
